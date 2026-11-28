@@ -23,9 +23,9 @@ Stages: `config loaded`, `first paint` (main screen mounted and refreshed), `sta
 screen), `cookie jar ready` (browser cookies extracted). The log is in `<temp>/TermTube/`; find the lines with `grep "startup stage"`. The clock
 starts when `src.logger` is imported, so interpreter start and the `src.main` import chain are not counted; compare with `time termtube --version`.
 
-## mpv's own log (audio)
+## mpv's own log
 
-With `--debug`, the audio player also starts mpv with `--msg-level=all=info --log-file=<log dir>/<timestamp>-mpv.log`, next to the app's debug
-log. Without it mpv only prints errors, and since mpv's terminal input is off (`--no-input-terminal`, `stdin` closed) a failure can read
+With `--debug`, both players start mpv with `--msg-level=all=info --log-file=…` next to the app's debug log: `<log dir>/<timestamp>-mpv.log`
+for audio, `<timestamp>-mpv-video.log` for the video window. Without it mpv only prints errors, and since mpv's terminal input is off (`--no-input-terminal`, `stdin` closed) a failure can read
 "exit code N" with an empty stderr when the cause is a warning-level condition such as a missing audio device. The real-app CI job
 (`scripts/e2e-local.py --debug-log`) prints the app log when a step fails.

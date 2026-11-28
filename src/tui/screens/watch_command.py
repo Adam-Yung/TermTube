@@ -29,6 +29,7 @@ def build_command(
         "--msg-level=all=no",
         "--cache=yes",
         "--demuxer-max-bytes=150M",
+        *player_mod.log_args(player_mod.debug_log_path("mpv-video")),
         *player_mod.start_args(start),
     ]
     if title:

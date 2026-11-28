@@ -5,11 +5,12 @@ from __future__ import annotations
 import atexit
 import sys
 import threading
+from functools import partial
 from pathlib import Path
 
 from textual.app import App
 
-from src import logger, store
+from src import logger, stall_dump, store
 from src.cache import Cache
 from src.config import Config
 from src.tui import keymap
@@ -35,6 +36,7 @@ class TermTubeApp(App):
         self.cache = Cache(config.get("cache_ttl", {}))
         self._housekeeping_done = threading.Event()
         self.audio = AudioController(self)
+        self._stall_file = None
         atexit.register(self._atexit_cleanup)
 
     def notify(self, message, *, title="", severity="information", timeout=None, markup=True) -> None:
@@ -57,12 +59,20 @@ class TermTubeApp(App):
             self.add_class(f"theme-{theme}")
 
         store.set_failure_hook(self._store_save_failed)
+        self._watch_for_stalls()
         threading.Thread(target=self._warmup_ytdlp, daemon=True).start()
         self.set_timer(_HOUSEKEEPING_DELAY_S, self._launch_housekeeping)
 
         from src.tui.screens.main_screen import MainScreen
 
         self.push_screen(MainScreen())
+
+    def _watch_for_stalls(self) -> None:
+        """--debug only: the UI timer keeps pushing the dump back, so it fires only when the UI stops running."""
+        self._stall_file = stall_dump.open_dump_file()
+        if self._stall_file:
+            stall_dump.arm(self._stall_file)
+            self.set_interval(stall_dump.TICK_S, partial(stall_dump.arm, self._stall_file))
 
     def _store_save_failed(self, message: str) -> None:
         """Tell the user from whichever thread the failing save ran on."""
@@ -87,6 +97,8 @@ class TermTubeApp(App):
 
     def on_unmount(self) -> None:
         store.set_failure_hook(None)
+        if self._stall_file:
+            stall_dump.disarm(self._stall_file)
         self._atexit_cleanup()
         if not self._housekeeping_done.is_set():
             self._run_housekeeping()

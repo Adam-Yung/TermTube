@@ -11,12 +11,11 @@ from functools import partial
 from src import logger, player, streams
 from src.entries import Entry
 from src.errors import SourceError
-from src.local_files import is_local_id
 from src.plat import IS_WINDOWS, get_audio_ipc_path, install_hint
 from src.progress import start_offset
 from src.strings import text
 from src.tui.fmt import escape_markup, fmt_clock
-from src.tui.urls import watch_url
+from src.tui.urls import playback_target
 
 _DEFAULT_AUDIO_FORMAT = "ba/b"
 
@@ -33,12 +32,6 @@ def _socket_for(session: int) -> str:
         return base
     stem, ext = os.path.splitext(base)
     return f"{stem}-{session}{ext}"
-
-
-def _mpv_log_path() -> str | None:
-    """Beside the app's --debug log, so a failed mpv can explain itself. None unless --debug is on."""
-    log = logger.log_file() if logger.is_debug() else None
-    return str(log.with_name(f"{log.stem}-mpv.log")) if log else None
 
 
 @dataclass
@@ -67,10 +60,10 @@ class _AudioCommand:
             socket_path=self.socket_path,
             title=self.entry.get("title", ""),
             stream_url=self.url,
-            page_url=local or watch_url(vid),
+            page_url=playback_target(self.entry),
             ytdl_format=self.ytdl_format,
             cookie_args=self.config.browser_cookie_args(),
-            mpv_log=_mpv_log_path(),
+            mpv_log=player.debug_log_path("mpv"),
             start=self.start,
         )
         logger.debug("audio mpv cmd: %s", " ".join(cmd))
@@ -100,7 +93,7 @@ class AudioLaunchMixin:
             return
         vid = entry.get("id", "")
         local = entry.get("_local_path")
-        if is_local_id(vid) and not local:  # mpv's yt-dlp hook would look the id up on YouTube
+        if playback_target(entry) is None:
             self._launch_failed(session, text("local_files.missing"))
             return
         if vid:

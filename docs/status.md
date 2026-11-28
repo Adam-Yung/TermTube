@@ -26,7 +26,7 @@ Next: the owner's live checks ([todo.md](todo.md)).
 - Data source ladder: cache, then InnerTube (search, channels, playlists, details), then yt-dlp; account cookies only for Home, the subscription list, YouTube history and Watch Later (the last two read-only)
   ([features/sources.md](features/sources.md), [features/accounts-and-cookies.md](features/accounts-and-cookies.md)). RSS was tried and removed.
 - Installers for macOS, Linux and Windows that fetch Deno, ffmpeg and mpv; `--update`, `--refresh`, uninstall scripts ([guides/setup.md](guides/setup.md)).
-- Quality gate `scripts/verify.sh` (ruff, about 1300 tests, dead-code check); ratchet gates in `scripts/gate/` (structure, duplication, dead code, mirror freshness, feature ownership, doc size, expiry, growth) and the doc gate (brief, mirrors, links, page freshness); pipeline and weekly canary ([guides/ci.md](guides/ci.md)).
+- Quality gate `scripts/verify.sh` (ruff, about 1400 tests run in parallel, dead-code check); ratchet gates in `scripts/gate/` (structure, duplication, dead code, mirror freshness, feature ownership, doc size, expiry, growth) and the doc gate (brief, mirrors, links, page freshness); pipeline and weekly canary ([guides/ci.md](guides/ci.md)).
 
 ## What has been verified
 
@@ -48,6 +48,7 @@ Next: the owner's live checks ([todo.md](todo.md)).
 
 - Apart from the first page of a search, InnerTube failures read as empty results and the caller falls back to yt-dlp.
 - A signed-out browser that YouTube answers with an empty list (no error) shows the empty-feed dialog on Home or Subscriptions; a reported sign-in error shows the sign-in message.
+- Starting TermTube stops every other TermTube mpv on the machine (meant for orphans of a crash), so a second window ends the first one's playback.
 - History stores slim records, including for rows played from the Library. The Library index (`library.json`) is slim too.
 
 Next work: [todo.md](todo.md). Open plans: [plans/](plans/).

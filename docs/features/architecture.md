@@ -1,8 +1,8 @@
 # Architecture: the wiring map
 
-> Verified: 2026-11-28 · Sources: `src/tui/app.py`, `src/main.py`, `src/tui/screens/main_screen.py`, `src/tui/messages.py`
+> Verified: 2026-11-28 09:15 · Sources: `src/tui/app.py`, `src/main.py`, `src/tui/screens/main_screen.py`, `src/tui/messages.py`
 > Serves: `ui`, `quality`
-> Owns: `src/__init__.py`, `src/main.py`, `src/entries.py`, `src/store.py`, `src/strings.py`, `src/strings.json`, `src/tui/__init__.py`, `src/tui/app.py`, `src/tui/messages.py`, `src/ui/__init__.py`
+> Owns: `src/__init__.py`, `src/main.py`, `src/entries.py`, `src/store.py`, `src/strings.py`, `src/strings.json`, `src/stall_dump.py`, `src/tui/__init__.py`, `src/tui/app.py`, `src/tui/messages.py`, `src/ui/__init__.py`
 
 ## What it does
 
@@ -13,13 +13,13 @@ How the pieces connect. For why a file is written the way it is, read its mirror
 | Layer | File | Role |
 |---|---|---|
 | Entry | `src/main.py` (dependency check in `src/deps.py`) | CLI args, logger, imports `textual_image` before Textual, launches the app |
-| App | `src/tui/app.py` | `TermTubeApp`: config and cache, screen push, housekeeping, warm-ups |
+| App | `src/tui/app.py` | `TermTubeApp`: config and cache, screen push, housekeeping, warm-ups; with `--debug`, the freeze dump (`src/stall_dump.py`) |
 | Screens | `src/tui/screens/main_screen.py`, `channel_screen.py`, `queue_screen.py` | Compose widgets and mixins; dialogs are the other files in `src/tui/screens/` |
 | Mixins | `src/tui/screens/mixins/` | list navigation and tools, playlist tools and rows, Library rail, detail focus, item actions, feed loading, paging and list sources, search tab, subscription rows, feed dialogs, channel header, content and playlist, Help/Settings pages, audio bar, debug log |
 | Audio | `src/tui/audio_controller.py` (state, polling, completion), `audio_launch.py` (launch thread), `audio_queue.py` (queue), `segment_skip.py` | `app.audio`: mpv process, queue, polling, SponsorBlock skip |
 | Widgets | `src/tui/widgets/` | list (`video_list.py` with `list_cursor.py`, `list_filter.py`, `list_footer.py`, `video_rows.py`, `row_markup.py`), detail panel, action bar, segment bar, thumbnail, page indicator, header, channel info, Library rail |
 | Keys | `src/tui/keymap.py` | The keymap of the main, channel and queue pages (`docs/features/keybindings.md`) |
-| Views and URLs | `src/tui/views.py`, `src/tui/urls.py`, `src/tui/screens/channel_tabs.py` | view ids and their tabs; YouTube page URLs; channel tab ids |
+| Views and URLs | `src/tui/pages.py`, `src/tui/views.py`, `src/tui/urls.py`, `src/tui/screens/channel_tabs.py` | the page list; view ids and their tabs; YouTube page URLs and what a player may open; channel tab ids |
 | Messages | `src/tui/messages.py` | `PlayerStateUpdated`, `AudioTrackChanged`, `AudioQueueChanged`, `AudioSegmentsLoaded`: the audio controller broadcasts them to every screen on the stack |
 | Thumbnails | `src/tui/thumb_loader.py`, `src/ui/thumbnail.py`, `src/thumbnail_http.py` | worker-side loading; validate and half-block render; the HTTP fetch and its TLS contexts |
 | yt-dlp | `src/ytdlp.py` (opts, feeds, search, channels), `src/flat_entries.py` (flat rows), `src/feed_cache.py` (cached id lists), `src/feed_cursor.py`, `src/cookies.py`, `src/downloads.py`, `src/streams.py` | all extraction; `streams.py` resolves and caches playback URLs |

@@ -1,6 +1,6 @@
 # Playback: audio and video
 
-> Verified: 2026-11-28 · Sources: `src/tui/audio_controller.py`, `src/tui/audio_launch.py`, `src/tui/audio_queue.py`, `src/player.py`, `src/streams.py`, `src/tui/screens/watch_modal.py`, `src/progress.py`, `src/tui/screens/mixins/playlist_rows.py`
+> Verified: 2026-11-28 09:38 · Sources: `src/tui/audio_controller.py`, `src/tui/audio_launch.py`, `src/tui/audio_queue.py`, `src/player.py`, `src/streams.py`, `src/tui/screens/watch_modal.py`, `src/progress.py`, `src/tui/screens/mixins/playlist_rows.py`
 > Serves: `playback`
 > Owns: `src/tui/audio_*.py`, `src/player.py`, `src/mpv_ipc.py`, `src/streams.py`, `src/sponsorblock.py`, `src/progress.py`, `src/playlist_fetch.py`, `src/tui/segment_skip.py`, `src/tui/screens/watch_*.py`, `src/tui/screens/queue_screen.py`, `src/tui/screens/quality_modal.py`, `src/tui/screens/mixins/audio_bar.py`, `src/tui/screens/mixins/playlist_rows.py`, `src/tui/widgets/segment_bar.py`
 
@@ -58,7 +58,7 @@ Both go through **mpv**, driven by TermTube. Audio runs headless in the backgrou
 | Notice | Meaning |
 |---|---|
 | `No headless mpv found` | mpv is not in the managed folder; run setup (`termtube --update`) |
-| `✗ Audio failed: <title> (<reason>)` | three launches failed; `termtube --debug` writes mpv's own log beside the app log |
+| `✗ Audio failed: <title> (<reason>)` | three launches failed; `termtube --debug` writes mpv's own log beside the app log (audio and video each) |
 | `Resolving stream…` then nothing | yt-dlp could not resolve the video (age gate, removed, blocked); the debug log has the error |
 
 ## Where it lives

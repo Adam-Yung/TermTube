@@ -8,3 +8,5 @@ The text is Rich markup. Literal brackets in key names (`[ / ]`) are safe only b
 
 The box is `#help-outer` in `theme.tcss` (90% high, 80% wide up to 100); the text scrolls inside `#help-scroll`.
 Theme colours are duplicated from the action bar's table; `ActionBar.THEME_COLORS` is the source if it needs unifying.
+
+The jump line's `F1–Fn` range is computed from `tui/pages.py`.

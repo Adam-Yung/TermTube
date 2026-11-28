@@ -3,8 +3,9 @@
 import re
 
 from src.tui import keymap
+from src.tui.pages import PAGES
 from src.tui.screens.help_screen import _SECTIONS
-from src.tui.screens.main_screen import _TABS, MainScreen
+from src.tui.screens.main_screen import MainScreen
 
 
 def _help_tokens() -> set[str]:
@@ -26,5 +27,5 @@ def test_the_footer_keys_are_in_the_help_screen():
 
 def test_f_keys_match_the_tabs():
     bound = {b.key for b in MainScreen.BINDINGS if b.key.startswith("f") and b.key[1:].isdigit()}
-    assert bound == {f"f{n}" for n in range(1, len(_TABS) + 1)}
-    assert any(f"F1–F{len(_TABS)}" in key for _, rows in _SECTIONS for key, _ in rows)
+    assert bound == {f"f{n}" for n in range(1, len(PAGES) + 1)}
+    assert any(f"F1–F{len(PAGES)}" in key for _, rows in _SECTIONS for key, _ in rows)

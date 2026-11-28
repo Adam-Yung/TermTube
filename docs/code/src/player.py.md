@@ -32,6 +32,11 @@ one, mpv resolves `page_url` through its own yt-dlp hook, with `--ytdl-format` a
 (only `--key value` pairs convert; bare flags are dropped). `--msg-level=all=error` keeps stderr small enough to capture and summarise via
 `friendly_mpv_error`, which maps known error text to a toast and truncates unknown text to 100 characters.
 
+## Logs
+
+`debug_log_path(name)` and `log_args(path)` are shared by both players: with `--debug` each mpv writes its own log beside the app's, because
+the video command otherwise silences mpv completely (`--msg-level=all=no`) and the later flag overrides it.
+
 ## Known limits
 
 - `send_ipc_command` returns the first parsed line, which can be an event rather than the reply if mpv emitted one just before.

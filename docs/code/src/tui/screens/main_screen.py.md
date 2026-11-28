@@ -2,7 +2,7 @@
 
 The root screen: header, tab bar, `VideoListPanel`, `DetailPanel`, debug log. It is thin; behaviour lives in the mixins, in MRO order `PlaylistToolsMixin`, `LibraryRailMixin`, `ListToolsMixin`, `ListNavMixin`, `DetailFocusMixin`, `ItemActionsMixin`, `AudioBarMixin`, `FeedLoaderMixin`, `DebugLogMixin` (wiring map: `docs/features/architecture.md`). The screen itself owns tabs, the per-view tools and removals, the header spinner counter, and quit. Search and the history sort are `SearchTabMixin`, channel rows `SubscriptionRowsMixin`, the feed and startup dialogs `FeedPromptsMixin`, Help/Settings `AppPagesMixin`.
 
-`_VIEW_TOOLS` lists the tools a view has regardless of focus. View ids and their tabs are in `tui/views.py`.
+`_VIEW_TOOLS` lists the tools a view has regardless of focus. View ids and their tabs are in `tui/views.py`; the pages, their order and keys are in `tui/pages.py`.
 
 ## Tabs
 

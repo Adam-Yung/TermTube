@@ -7,16 +7,7 @@ from textual.screen import ModalScreen
 from textual.widgets import Static
 
 from src.strings import text
-
-_PAGES = [
-    ("1", "home", "nav_modal.page_home"),
-    ("2", "subscriptions", "nav_modal.page_subscriptions"),
-    ("3", "search", "nav_modal.page_search"),
-    ("4", "history", "nav_modal.page_history"),
-    ("5", "library", "nav_modal.page_library"),
-    ("6", "local", "nav_modal.page_local"),
-    ("7", "help", "nav_modal.page_help"),
-]
+from src.tui import pages
 
 
 class NavModal(ModalScreen[str | None]):
@@ -25,15 +16,15 @@ class NavModal(ModalScreen[str | None]):
     BINDINGS = [
         Binding("escape", "cancel", "Cancel", show=False),
         Binding("q", "cancel", "Cancel", show=False),
-        *[Binding(num, f"pick('{page}')", show=False) for num, page, _ in _PAGES],
+        *[Binding(str(number), f"pick('{page}')", show=False) for number, page in pages.numbered()],
     ]
 
     def compose(self) -> ComposeResult:
         with Vertical(id="nav-dialog", classes="dialog"):
             yield Static(text("nav_modal.title"), id="nav-title", markup=True)
-            for num, _page, label in _PAGES:
+            for number, page in pages.numbered():
                 yield Static(
-                    f"[#ff4444]{num}[/#ff4444]  {text(label)}",
+                    f"[#ff4444]{number}[/#ff4444]  {pages.picker_label(page)}",
                     classes="nav-row",
                     markup=True,
                 )

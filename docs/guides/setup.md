@@ -135,7 +135,8 @@ what each file is for: `docs/code/<path>.md`.
 | What | Command | Time | Needs |
 |---|---|---|---|
 | **The gate** (run before every commit) | `scripts/verify.sh` | ~45 s | the venv; prints `GATE-OK` only if everything passed |
-| Unit / integration / headless UI tests | `.venv/bin/python -m pytest src/tests/unit` (also `integration`, `tui`) | seconds | nothing external |
+| Unit and headless UI tests | `.venv/bin/python -m pytest -n auto src/tests/unit src/tests/tui` | about a minute | nothing external |
+| Integration tests (real mpv, one at a time) | `.venv/bin/python -m pytest src/tests/integration` | seconds | nothing external |
 | The real app in a real terminal | `.venv/bin/python scripts/e2e-local.py` | ~10 s | mpv; silent; no network; isolated config, cache and sockets |
 | Real mpv over its control channel | `.venv/bin/python scripts/smoke-ipc.py` | ~3 s | mpv |
 | Live YouTube still parses | `.venv/bin/python scripts/canary-live.py` | ~5 s | network |
@@ -167,6 +168,8 @@ data in the cache folder; a log per `--debug` run in the temp folder.
 | Symptom | Cause and fix |
 |---|---|
 | `Required tools missing from <dir>` | The check accepts only the managed folder. Re-run setup. On Linux the installer links your system mpv into it; install mpv first. |
+| The whole app stops responding | Run with `termtube --debug`; after 8 s of freeze every thread's stack is in `<temp>/TermTube/<timestamp>-stall.log`. Keep it with the main log. |
+| `v` opens no video window | `termtube --debug`, press `v` again, read `<temp>/TermTube/<timestamp>-mpv-video.log` and the main log. |
 | `✗ Audio failed … (exit code N)` | `termtube --debug`, play again, read `<temp>/TermTube/<timestamp>-mpv.log` (mpv's own log) and the main log. A missing audio device on a server is a common cause. |
 | Audio or the UI freezes only with `--debug` | Fixed 2026-11-16 (a lock deadlock in the log panel); update to the latest code. |
 | Home feed empty | Settings → Browser must name a browser that is signed in to YouTube, or `auto`. `browser: none` gives a generic or empty feed by design. |

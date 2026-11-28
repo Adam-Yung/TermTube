@@ -39,3 +39,27 @@ def test_mpv_log_is_only_added_when_asked_and_stays_before_the_target():
     cmd = audio(stream_url="x", mpv_log="/tmp/mpv.log")
     assert "--log-file=/tmp/mpv.log" in cmd and "--msg-level=all=info" in cmd
     assert cmd.index("--log-file=/tmp/mpv.log") < cmd.index("--")
+
+
+def test_debug_keeps_an_mpv_log_for_the_video_player_too(monkeypatch, tmp_path):
+    from src import logger
+    from src.tui.screens.watch_command import build_command
+
+    monkeypatch.setattr(logger, "is_debug", lambda: True)
+    monkeypatch.setattr(logger, "log_file", lambda: tmp_path / "run.log")
+    for urls in (["/videos/a.mp4"], None):
+        cmd = build_command("mpv", input_conf="i", socket_path="s", title="t", urls=urls, page_url="p", fmt="f",
+                            cookie_args=[])
+        log_at = cmd.index(f"--log-file={tmp_path / 'run-mpv-video.log'}")
+        assert log_at > cmd.index("--msg-level=all=no") and cmd[log_at - 1] == "--msg-level=all=info"
+        assert log_at < cmd.index("--")
+
+
+def test_without_debug_mpv_writes_no_log(monkeypatch):
+    from src import logger
+    from src.tui.screens.watch_command import build_command
+
+    monkeypatch.setattr(logger, "is_debug", lambda: False)
+    cmd = build_command("mpv", input_conf="i", socket_path="s", title="t", urls=["/a.mp4"], page_url="", fmt="f",
+                        cookie_args=[])
+    assert not [a for a in cmd if a.startswith("--log-file")]

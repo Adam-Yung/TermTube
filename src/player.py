@@ -193,6 +193,17 @@ def friendly_mpv_error(raw: str) -> str:
     return raw[:100]
 
 
+def debug_log_path(name: str) -> str | None:
+    """Beside the app's --debug log, so a failed mpv can explain itself. None unless --debug is on."""
+    log = logger.log_file() if logger.is_debug() else None
+    return str(log.with_name(f"{log.stem}-{name}.log")) if log else None
+
+
+def log_args(path: str | None) -> list[str]:
+    """mpv flags that write its own log to ``path``; the one place both players add them."""
+    return ["--msg-level=all=info", f"--log-file={path}"] if path else []
+
+
 def start_args(start: float | None) -> list[str]:
     """mpv flag that starts playback ``start`` seconds in; the one place both players add it."""
     return [f"--start={int(start)}"] if start else []
@@ -235,9 +246,7 @@ def audio_command(
     ]
     if title:
         cmd += [f"--title={title}", f"--force-media-title={title}"]
-    if mpv_log:
-        cmd += ["--msg-level=all=info", f"--log-file={mpv_log}"]
-    cmd += start_args(start)
+    cmd += log_args(mpv_log) + start_args(start)
     if stream_url:
         return cmd + ["--no-ytdl", *source_args(stream_url), "--", stream_url]
     cmd.append(f"--ytdl-format={ytdl_format or 'ba/b'}")

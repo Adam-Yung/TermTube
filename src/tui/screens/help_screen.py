@@ -9,6 +9,7 @@ from textual.screen import ModalScreen
 from textual.widgets import Static
 
 from src.strings import text
+from src.tui import pages
 
 _RULE = "[bold #888888]" + "─" * 70 + "[/bold #888888]"
 
@@ -22,7 +23,7 @@ _SECTIONS: list[tuple[str, list[tuple[str, str]]]] = [
         ("H / L", "tab"),
         ("Enter", "menu"),
         ("Backspace / Esc", "back"),
-        ("F1–F7  `", "jump"),
+        (f"F1–F{len(pages.PAGES)}  `", "jump"),
     ]),
     ("play", [
         ("v / V", "watch"),

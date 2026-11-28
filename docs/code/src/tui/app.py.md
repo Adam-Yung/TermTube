@@ -32,3 +32,5 @@ path gets there first. Housekeeping pins playlist videos before pruning; failure
 `_store_save_failed` is the `store.set_failure_hook` callback: an error notice when a JSON store cannot write (direct on the UI thread, `call_from_thread` otherwise); cleared in `on_unmount`.
 
 `call_ui` is `call_from_thread` for worker threads that may outlive the app (loaders, the SponsorBlock fetch, channel workers): once the app is closing the call is dropped instead of raising `RuntimeError` on a closed loop.
+
+`_watch_for_stalls` (`--debug` only) arms `src/stall_dump.py` from a 1 s timer and disarms it on unmount.

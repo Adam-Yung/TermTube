@@ -16,7 +16,6 @@ from textual.widgets import Static
 from src import history
 from src import player as player_mod
 from src.entries import Entry
-from src.local_files import is_local_id
 from src.plat import (
     ProcessRegistry,
     cleanup_ipc,
@@ -30,7 +29,7 @@ from src.strings import text
 from src.tui.fmt import escape_markup, fmt_clock
 from src.tui.screens.watch_command import VideoCommand, build_command
 from src.tui.segment_skip import SegmentSkipper
-from src.tui.urls import watch_url
+from src.tui.urls import playback_target
 from src.tui.widgets.segment_bar import EMPTY_COLOR, SegmentBar
 
 _DEFAULT_FORMAT = "bv+ba/b"
@@ -112,7 +111,8 @@ class WatchModal(ModalScreen[str]):
         title = self._entry.get("title", "")
         config = getattr(self.app, "config", None)
         fmt = self._ytdl_format or _DEFAULT_FORMAT
-        if is_local_id(vid) and not local_path:  # mpv's yt-dlp hook would look the id up on YouTube
+        target = playback_target(self._entry)
+        if target is None:
             self._fail_launch(text("local_files.missing"))
             return
 
@@ -140,7 +140,6 @@ class WatchModal(ModalScreen[str]):
             return
 
         input_conf = player_mod.write_input_conf(sequence=self._position is not None)
-        page_url = local_path or watch_url(vid)
         cookie_args = config.browser_cookie_args() if config else []
         start = start_offset(self._entry, config) if config else None
         if start:
@@ -148,7 +147,7 @@ class WatchModal(ModalScreen[str]):
 
         build = partial(
             self._build_command, mpv_exe, input_conf, title,
-            page_url=page_url, fmt=fmt, cookie_args=cookie_args, start=start,
+            page_url=target, fmt=fmt, cookie_args=cookie_args, start=start,
         )
         refresh = None
         if not local_path and vid and config:

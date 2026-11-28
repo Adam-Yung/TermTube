@@ -24,8 +24,9 @@ The **Local** tab (`F6`) lists the folder TermTube was started in (the home fold
 ## Privacy
 
 Nothing about a local file leaves the machine: its id (`local-…`, a hash) is refused by stream resolution, InnerTube, SponsorBlock and
-the thumbnail download, and a local row without a path fails instead of reaching mpv's yt-dlp hook. Tests:
-`src/tests/unit/test_local_privacy.py`, `src/tests/tui/test_local_tab.py`.
+the thumbnail download, a local row without a path fails instead of reaching mpv's yt-dlp hook, and no YouTube URL can be built from the id. A new outbound call
+that takes a video id joins the list in `src/tests/unit/test_local_never_online.py`. Tests:
+`src/tests/unit/test_local_never_online.py`, `src/tests/unit/test_local_privacy.py`, `src/tests/tui/test_local_tab.py`.
 
 ## Rules that must hold
 

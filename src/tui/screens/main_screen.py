@@ -14,7 +14,7 @@ from src import history, logger
 from src.entries import Entry
 from src.plat import ProcessRegistry
 from src.strings import text
-from src.tui import keymap, library_delete
+from src.tui import keymap, library_delete, pages
 from src.tui.screens.mixins.app_pages import AppPagesMixin
 from src.tui.screens.mixins.audio_bar import AudioBarMixin
 from src.tui.screens.mixins.debug_log import DebugLogMixin
@@ -35,16 +35,6 @@ from src.tui.widgets.detail_panel import DetailPanel
 from src.tui.widgets.library_rail import LibraryRail
 from src.tui.widgets.video_list import VideoListPanel
 
-_TABS = (
-    ("home", text("main_screen.tab_home")),
-    ("subscriptions", text("main_screen.tab_subscriptions")),
-    ("search", text("main_screen.tab_search")),
-    ("history", text("main_screen.tab_history")),
-    ("library", text("main_screen.tab_library")),
-    (LOCAL_TAB, text("main_screen.tab_local")),
-    ("help", text("main_screen.tab_help")),
-)
-_LOADABLE_TABS = ("home", "subscriptions", "history", "library", LOCAL_TAB)
 _VIEW_TOOLS = {
     "home": {"show_played"},
     "search": {"search_sort", "search_type"},
@@ -98,13 +88,7 @@ class MainScreen(
         *keymap.HISTORY_KEYS,
         Binding("backspace,escape", "nav_back", show=False),
         Binding("grave_accent", "nav_picker", show=False),
-        Binding("f1", "goto_tab('home')", show=False),
-        Binding("f2", "goto_tab('subscriptions')", show=False),
-        Binding("f3", "goto_tab('search')", show=False),
-        Binding("f4", "goto_tab('history')", show=False),
-        Binding("f5", "goto_tab('library')", show=False),
-        Binding("f6", f"goto_tab('{LOCAL_TAB}')", show=False),
-        Binding("f7", "goto_tab('help')", show=False),
+        *[Binding(f"f{number}", f"goto_tab('{page}')", show=False) for number, page in pages.numbered()],
         Binding("ctrl+d", "toggle_log", "Debug", show=False),
         keymap.SEARCH,
         *keymap.SEARCH_FILTERS,
@@ -190,7 +174,7 @@ class MainScreen(
 
     def compose(self) -> ComposeResult:
         yield AppHeader()
-        yield Tabs(*[Tab(label, id=tab_id) for tab_id, label in _TABS], id="nav-tabs")
+        yield Tabs(*[Tab(pages.tab_label(page), id=page) for page in pages.PAGES], id="nav-tabs")
         with Horizontal(id="main-content"):
             yield LibraryRail(id="library-rail")
             yield VideoListPanel(id="video-list-panel")
@@ -282,9 +266,7 @@ class MainScreen(
 
     def _cycle_tab(self, step: int) -> None:
         current = tab_of(self._current_tab)
-        order = list(_LOADABLE_TABS)
-        if self._search.query:
-            order.insert(2, "search")
+        order = pages.cycle_order(has_results=bool(self._search.query))
         if current not in order:
             return
         target = order[(order.index(current) + step) % len(order)]
@@ -315,8 +297,7 @@ class MainScreen(
 
     def _crumbs(self) -> list[str]:
         tab = tab_of(self._current_tab)
-        labels = dict(_TABS)
-        return [labels.get(tab, tab).split(" ", 1)[-1]]
+        return [pages.tab_label(tab).split(" ", 1)[-1]]
 
     def action_show_played(self) -> None:
         """Home: show or hide the videos already played (the footer counts the hidden ones)."""
