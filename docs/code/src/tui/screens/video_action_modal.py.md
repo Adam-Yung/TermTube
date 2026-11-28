@@ -7,3 +7,5 @@ the Actions panel (`ActionBar` reads the same list). `ItemActionsMixin._hidden_m
 
 `labels` (optional) overrides a row's text by action name; `ItemActionsMixin._menu_labels` uses it to relabel the enqueue entry when nothing plays.
 The list sits in a `dialog` and grows to at most half the screen, then scrolls (`docs/decisions/ui.md`, 2026-11-18).
+
+- `ListView.append` on a mounted, empty list highlights nothing and Enter is then ignored, so `on_mount` sets `index = 0`.

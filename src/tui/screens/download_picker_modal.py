@@ -78,6 +78,7 @@ class DownloadPickerModal(ModalScreen):
         for key, label_key in _TYPE_CHOICES:
             label = text(label_key)
             lv.append(_SelectItem(key, f"[bold {c}]{label}[/bold {c}]"))
+        lv.index = 0
         lv.focus()
 
     def _render_step2(self) -> None:
@@ -88,6 +89,7 @@ class DownloadPickerModal(ModalScreen):
         self.query_one("#dlpick-sub", Static).update(text(f"download_picker_modal.{sub_key}"))
         for label, fmt in choices:
             lv.append(_SelectItem(fmt, text(label) if label.startswith("download_picker_modal.") else label))
+        lv.index = 0
         lv.focus()
 
     def on_list_view_selected(self, event: ListView.Selected) -> None:

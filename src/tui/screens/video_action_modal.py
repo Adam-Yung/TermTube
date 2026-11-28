@@ -71,6 +71,7 @@ class VideoActionModal(ModalScreen[str | None]):
             if row.action not in self._hide:
                 label = self._labels.get(row.action, row.label)
                 lv.append(_ActionItem(row.action, row.icon, f"{label}  [dim]({key_of(row.action)})[/dim]"))
+        lv.index = 0
         lv.focus()
 
     def on_list_view_selected(self, event: ListView.Selected) -> None:
