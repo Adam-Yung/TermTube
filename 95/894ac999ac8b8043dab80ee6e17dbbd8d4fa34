@@ -1,0 +1,27 @@
+src/tui/screens/video_action_modal.py
+  s_856376552aead6::t_b09cfbebbadb5b 74
+src/tests/tui/test_modal_enter.py
+  s_856376552aead6::t_b09cfbebbadb5b 1-29
+docs/code/src/tui/screens/download_picker_modal.py.md
+  s_856376552aead6::t_cba6e95e566cab 6-7
+docs/code/src/tui/screens/video_action_modal.py.md
+  s_856376552aead6::t_cba6e95e566cab 10-11
+src/tui/screens/download_picker_modal.py
+  s_856376552aead6::t_b09cfbebbadb5b 81,92
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "95894ac999ac8b8043dab80ee6e17dbbd8d4fa34",
+  "prompts": {},
+  "sessions": {
+    "s_856376552aead6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bae150dd-b94b-4856-8f1f-1339dddc03e4",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Adam Yung <adyung@paloaltonetworks.com>"
+    }
+  }
+}
