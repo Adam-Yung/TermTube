@@ -120,6 +120,8 @@ No AI slop:
 
 - **Every feature gets automated tests before it is done.** Manual verification alone does not count.
 - Test behavior, not source text: no `inspect.getsource` assertions.
+- Unit and TUI tests run in parallel (`-n auto`): a test shares no file, socket or process with another. Wait for a state
+  (`src/tests/tui/waits.py`), not for a time. Integration tests run serially: they drive a real mpv.
 - **Every commit is gated on `scripts/verify.sh`** (unit and TUI tests, dead-code check, gates, ruff, byte-compile), green, run
   immediately before the commit. If it fails, fix or revert; do not commit past it.
 - Tests never touch the network, the real browser profile, the keychain, or the real `~/.config` / `~/.cache`. Use the fixtures in

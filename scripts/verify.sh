@@ -15,7 +15,9 @@ ruff_bin="${RUFF:-.venv/bin/ruff}"
 [[ -x $ruff_bin ]] || ruff_bin="$(command -v ruff || true)"
 [[ -n $ruff_bin ]] || { echo "ruff not found: install it (pip install -r requirements-dev.txt)" >&2; exit 1; }
 "$ruff_bin" check .
-"$py" -m pytest -q src/tests/unit src/tests/integration src/tests/tui
+"$py" -m pytest -q -n auto src/tests/unit src/tests/tui
+# Real mpv runs one at a time: the app under test stops every other TermTube mpv when it starts.
+"$py" -m pytest -q src/tests/integration
 "$py" scripts/check-dead-code.py
 # The gates judge text, not platform behaviour: the pipeline runs them on Linux only (DESLOP_GATES=0 elsewhere).
 if [[ ${DESLOP_GATES:-1} == 1 ]]; then PYTHON="$py" scripts/gate/run.sh; else echo "gates: skipped (DESLOP_GATES=0)"; fi

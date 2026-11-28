@@ -7,7 +7,7 @@
 | Code | `~/.local/share/TermTube/` (a **copy** made by `scripts/setup.sh`: `src`, `scripts`, `assets`, a few files) | the git working tree |
 | Python | `~/.local/share/TermTube/.venv` | `<repo>/.venv` |
 | Run with | `termtube` (`~/.local/bin/termtube` is a symlink to `~/.local/share/TermTube/termtube`) | `./termtube` from the repo (it prefers the venv next to it), or `.venv/bin/python src/main.py` |
-| Packages | `requirements.txt`, changed by `termtube --update` and `setup.sh` | `requirements-dev.txt` (adds pytest, pytest-asyncio, ruff) |
+| Packages | `requirements.txt`, changed by `termtube --update` and `setup.sh` | `requirements-dev.txt` (adds pytest, pytest-asyncio, pytest-xdist, ruff) |
 | Bundled tools | `~/.local/termtube-deps/bin/` (deno, ffmpeg, mpv) | the same directory: one set, shared on purpose |
 
 They are separate directories with separate `site-packages`; nothing is symlinked between them. The only shared things are the bundled tools and

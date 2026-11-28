@@ -94,6 +94,13 @@ def isolated_launch_dir(tmp_path_factory, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def no_orphan_reaping(monkeypatch):
+    """App startup SIGTERMs every TermTube mpv on the machine: a test run must not stop the user's player."""
+    monkeypatch.setattr("src.plat._terminate_orphan_mpv", lambda: None)
+    monkeypatch.setattr("src.plat._remove_stale_sockets", lambda: None)
+
+
+@pytest.fixture(autouse=True)
 def no_keychain_reads(monkeypatch):
     """TLS contexts must not shell out to the real macOS keychain during tests."""
     monkeypatch.setattr("src.thumbnail_http._macos_keychain_pem", lambda: "")

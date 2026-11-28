@@ -1,6 +1,6 @@
 # Tests, gates, pipeline and developer tools
 
-> Verified: 2026-11-28 · Sources: `scripts/verify.sh`, `scripts/check-dead-code.py`, `scripts/dev-setup.sh`, `scripts/e2e-local.py`, `scripts/gate/run.sh`, `.github/workflows/test.yml`, `.deslop.json`, `.framework.json`
+> Verified: 2026-11-28 09:38 · Sources: `scripts/verify.sh`, `scripts/check-dead-code.py`, `scripts/dev-setup.sh`, `scripts/e2e-local.py`, `scripts/gate/run.sh`, `.github/workflows/test.yml`, `.deslop.json`, `.framework.json`
 > Serves: `quality`
 > Owns: `scripts/verify.sh`, `scripts/check-dead-code.py`, `scripts/dev-setup.sh`, `scripts/e2e-local.py`, `scripts/smoke-ipc.py`, `scripts/canary-live.py`, `scripts/bench-sources.py`, `scripts/owner/*.py`
 
@@ -11,7 +11,7 @@ developer tools.
 
 ## How it works
 
-`scripts/verify.sh` byte-compiles, runs ruff and the tests, then `scripts/check-dead-code.py` and `scripts/gate/run.sh`. The gate holds
+`scripts/verify.sh` byte-compiles, runs ruff, the unit and TUI tests in parallel and the integration tests serially, then `scripts/check-dead-code.py` and `scripts/gate/run.sh`. The gate holds
 ratchets that only shrink (`.deslop.json`: structure, duplication, dead code, mirror freshness, feature ownership, doc size, expiry, growth)
 and the doc gate (`.framework.json`: mirrors, links, page freshness). Pipeline layers and the canary: [../guides/ci.md](../guides/ci.md).
 `scripts/dev-setup.sh` manages the checkout's venv; `scripts/bench-sources.py` times the source ladder; `scripts/owner/` holds probes only
