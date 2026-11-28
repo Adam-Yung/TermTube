@@ -44,6 +44,12 @@ Next: the owner's live checks ([todo.md](todo.md)).
 - A real user's Windows machine (antivirus, proxies, other terminals).
 - The Home feed with a real signed-in browser is not automated (it needs the owner's cookies by design).
 
+## Open problems
+
+- Reported on a second Mac (2026-11-28), not reproduced here: the first local mp4 that neither TermTube nor mpv had played opens no window,
+  while the "Now playing" box shows and its progress advances; mpv plays only after TermTube quits. A new, quarantined file played with a
+  window on the development Mac. Needed from the failing machine: `termtube --debug`, then `<temp>/TermTube/<timestamp>-mpv-video.log`.
+
 ## Known limits
 
 - Apart from the first page of a search, InnerTube failures read as empty results and the caller falls back to yt-dlp.
