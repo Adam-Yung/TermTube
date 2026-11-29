@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 # Managed tools win over system copies.
 from src.plat import ProcessRegistry, get_deps_bin
+from src.shutdown import ExitRequest
 from src.strings import text as ui
 
 _deps_bin = get_deps_bin()
@@ -319,17 +320,21 @@ def _emergency_cleanup() -> None:
         pass
 
 
-def _signal_handler(signum: int, frame) -> None:
+def _final_cleanup() -> None:
+    """For a forced exit, which skips ``atexit``: kill the children, then write what the stores still hold."""
     _emergency_cleanup()
-    sys.exit(128 + signum)
+    from src import store
+    store.flush_all()
 
 
-def _install_exit_handlers() -> None:
+def _install_exit_handlers(app) -> ExitRequest:
     atexit.register(_emergency_cleanup)
+    exits = ExitRequest(lambda: app.call_later(app.action_quit), _final_cleanup)
 
     if sys.platform != "win32":
-        signal.signal(signal.SIGTERM, _signal_handler)
-        signal.signal(signal.SIGHUP, _signal_handler)
+        signal.signal(signal.SIGTERM, exits.on_signal)
+        signal.signal(signal.SIGHUP, exits.on_signal)
+    return exits
 
 
 def main() -> None:
@@ -362,7 +367,7 @@ def main() -> None:
         sys.exit(0)
 
     app = _create_app(config)
-    _install_exit_handlers()
+    app.exits = _install_exit_handlers(app)
 
     try:
         app.run()
@@ -373,6 +378,8 @@ def main() -> None:
         log_path = logger.log_file()
         if log_path:
             print(ui("main.logs_saved", path=log_path))
+    if app.exits.code is not None:
+        sys.exit(app.exits.code)
 
 
 if __name__ == "__main__":

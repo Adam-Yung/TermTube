@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import atexit
 import sys
 import threading
@@ -37,6 +38,7 @@ class TermTubeApp(App):
         self._housekeeping_done = threading.Event()
         self.audio = AudioController(self)
         self._stall_file = None
+        self.exits = None  # set by main(): how signals and a lost terminal end the app
         atexit.register(self._atexit_cleanup)
 
     def notify(self, message, *, title="", severity="information", timeout=None, markup=True) -> None:
@@ -59,6 +61,8 @@ class TermTubeApp(App):
             self.add_class(f"theme-{theme}")
 
         store.set_failure_hook(self._store_save_failed)
+        if self.exits:
+            self.exits.attach(asyncio.get_running_loop())
         self._watch_for_stalls()
         threading.Thread(target=self._warmup_ytdlp, daemon=True).start()
         self.set_timer(_HOUSEKEEPING_DELAY_S, self._launch_housekeeping)

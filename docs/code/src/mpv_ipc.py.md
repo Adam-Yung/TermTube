@@ -20,7 +20,7 @@ client.
 
 ## Threading rules for the socket pool
 
-IPC runs from worker threads (`audio_poll` group polls every 0.5 s, seek and pause commands come from the UI thread) and the same mpv
+IPC runs from worker threads (`audio_poll` group polls once a second, seek and pause commands come from the UI thread) and the same mpv
 socket is shared by all of them.
 
 - `_persistent_lock` guards the `_persistent_sockets` dict only. It is never held across `send` or `recv`.

@@ -1,6 +1,6 @@
 # Playback: audio and video
 
-> Verified: 2026-11-28 09:38 · Sources: `src/tui/audio_controller.py`, `src/tui/audio_launch.py`, `src/tui/audio_queue.py`, `src/player.py`, `src/streams.py`, `src/tui/screens/watch_modal.py`, `src/progress.py`, `src/tui/screens/mixins/playlist_rows.py`
+> Verified: 2026-11-28 22:09 · Sources: `src/tui/audio_controller.py`, `src/tui/audio_launch.py`, `src/tui/audio_queue.py`, `src/player.py`, `src/streams.py`, `src/tui/screens/watch_modal.py`, `src/progress.py`, `src/tui/screens/mixins/playlist_rows.py`
 > Serves: `playback`
 > Owns: `src/tui/audio_*.py`, `src/player.py`, `src/mpv_ipc.py`, `src/streams.py`, `src/sponsorblock.py`, `src/progress.py`, `src/playlist_fetch.py`, `src/tui/segment_skip.py`, `src/tui/screens/watch_*.py`, `src/tui/screens/queue_screen.py`, `src/tui/screens/quality_modal.py`, `src/tui/screens/mixins/audio_bar.py`, `src/tui/screens/mixins/playlist_rows.py`, `src/tui/widgets/segment_bar.py`
 
@@ -25,12 +25,12 @@ Both go through **mpv**, driven by TermTube. Audio runs headless in the backgrou
   queue, say so too.
 - **Where the audio comes from.** A YouTube video: the stream URL is resolved by yt-dlp (about 2 s; usually already cached because the row was
   prefetched when you paused on it), warmed against the CDN, and handed to mpv as a direct URL. A **local file** (Library, downloads, the Local tab): handed to mpv as a plain file; a Local tab file gets no SponsorBlock lookup.
-- mpv is started with its own control channel (a Unix socket, or a named pipe on Windows) and polled every 0.5 s for position, length and pause
+- mpv is started with its own control channel (a Unix socket, or a named pipe on Windows) and polled once a second for position, length and pause
   state. Seeks and pause are commands on that channel. A second per-track channel name keeps a dying mpv from answering for the next track.
 - **Failure handling.** If mpv exits abnormally it is relaunched up to three times, re-resolving the stream URL each time (the usual cause is an expired
   URL). After the third failure a notice says why (first line of mpv's stderr, translated for common cases) and the queue moves on.
 - **SponsorBlock.** When enabled, skip segments for the video are fetched in the background (3 s timeout, cached a day) and the player seeks past
-  a segment automatically (`auto_skip`). The progress bar marks the segments.
+  a segment automatically (`auto_skip`), timing an extra poll for a segment's start. The progress bar marks the segments.
 - **History.** A track enters History when mpv first reports a position, so a failed launch never leaves a row.
 - **Resume.** The position is saved while you play (every 5 s of watching, and when you stop, switch tracks, close the player or quit). Playing the
   same video again, audio or video, from History or anywhere else, starts there and says "Resuming at 12:34". Nothing is resumed below 10 s, from
@@ -42,6 +42,8 @@ Both go through **mpv**, driven by TermTube. Audio runs headless in the backgrou
 - Audio is refused with a hint for channel rows.
 
 ## Video (`v`, `V`)
+
+- The window decodes in hardware where the machine can (`--hwdec=auto-safe`), which saves most of the CPU video playback would use.
 
 - `v` opens an mpv window with the video and a small modal in the terminal showing progress and the same transport keys (`Space`, `h l`/arrows and
   `[ ]` seek 5 s, `H L` and `{ }` 10 s, `0`-`9`, `q`/`Esc` stop).

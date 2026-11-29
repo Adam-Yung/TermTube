@@ -15,8 +15,7 @@ owns startup warmup and shutdown cleanup. It sets `HORIZONTAL_BREAKPOINTS` from 
 `action_quit` (`Ctrl+Q`) overrides Textual's, which would exit without saving: it runs `MainScreen.action_quit_app` on the main screen in the stack, whatever covers it.
 
 `_atexit_cleanup` (kill every `ProcessRegistry` process, `ytdlp.cancel_all()`, only if `src.ytdlp` was ever imported) runs from both `on_unmount` and `atexit`. It is idempotent,
-because a normal quit hits both. `main.py` adds signal handlers and `close_all_sockets`, described in
-`docs/decisions/concurrency.md#2026-06-17--unified-process-registry-and-structured-shutdown`.
+because a normal quit hits both. `main.py` adds `close_all_sockets` and, through `self.exits` (`shutdown.py.md`), the signal handlers; `on_mount` attaches the running loop to it. Exit paths: `docs/decisions/concurrency.md`.
 
 `on_unmount` then runs housekeeping synchronously if the timer never fired. `_housekeeping_done` makes it run once per process, whichever
 path gets there first. Housekeeping pins playlist videos before pruning; failures are logged, never raised. It prunes thumbnails (7 days, 300), video metadata (3 days, 400), search feeds (14 days, 50), rendered ANSI thumbnails (7 days, 600) and SponsorBlock segment files (past the 24 h TTL, 300).

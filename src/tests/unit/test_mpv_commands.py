@@ -63,3 +63,11 @@ def test_without_debug_mpv_writes_no_log(monkeypatch):
     cmd = build_command("mpv", input_conf="i", socket_path="s", title="t", urls=["/a.mp4"], page_url="", fmt="f",
                         cookie_args=[])
     assert not [a for a in cmd if a.startswith("--log-file")]
+
+
+def test_the_video_player_asks_for_hardware_decoding():
+    from src.tui.screens.watch_command import build_command
+
+    cmd = build_command("mpv", input_conf="i", socket_path="s", title="t", urls=["/a.mp4"], page_url="", fmt="f",
+                        cookie_args=[])
+    assert "--hwdec=auto-safe" in cmd[:cmd.index("--")]
