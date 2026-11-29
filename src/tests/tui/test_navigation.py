@@ -2,6 +2,9 @@
 
 import pytest
 
+from src.tests.tui.waits import until
+from src.tui.screens.queue_screen import QueueScreen
+
 
 async def test_app_boots_without_crash(app):
     """The app should start and compose without errors."""
@@ -29,6 +32,15 @@ async def test_ctrl_q_quits_through_the_cleanup_from_anywhere(app, monkeypatch, 
         await pilot.press(*opens, "ctrl+q")
         await pilot.pause(0.2)
     assert stopped == [1] and not app.is_running
+
+
+async def test_a_list_redrawn_while_the_app_quits_does_not_crash(app):
+    async with app.run_test(size=(100, 30)) as pilot:
+        await pilot.press("q")
+        await until(pilot, lambda: isinstance(app.screen, QueueScreen))
+        page = app.screen
+        app.exit()
+        page._rebuild(focus_id="gone")  # a redraw that was still waiting when the quit began
 
 
 async def test_quit_flushes_the_deferred_history_write(app, monkeypatch):

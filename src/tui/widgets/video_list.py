@@ -210,7 +210,8 @@ class VideoListPanel(ListCursorMixin, ListFilterMixin, ListFooterMixin, Widget):
                 self._items_by_id[vid] = item
             rows.append(len(items))
             items.append(item)
-        self._lv.extend(items)
+        if self._lv.is_attached:  # False once quitting has begun, when mounting raises
+            self._lv.extend(items)
         return rows
 
     def can_go_next(self) -> bool:

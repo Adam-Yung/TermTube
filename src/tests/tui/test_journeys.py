@@ -80,6 +80,13 @@ async def test_home_journey_load_page_extend_toggle_played_refresh(app, monkeypa
         assert len(fetches) == before + 1 and shown(app)[0] == rows("home", 1)[0]["id"] and panel.current_page == 1
 
 
+def _cursor(app):
+    """The id under the queue page's cursor, or None while the page has not placed it."""
+    if not isinstance(app.screen, QueueScreen):
+        return None
+    return (app.screen._selected_entry() or {}).get("id")
+
+
 async def test_queue_journey_enqueue_three_then_reorder_remove_jump_and_close(app, monkeypatch):
     monkeypatch.setattr("src.ytdlp.fetch_page_batch", lambda *a, **k: rows("q", 6))
     async with app.run_test(size=(100, 30)) as pilot:
@@ -90,20 +97,21 @@ async def test_queue_journey_enqueue_three_then_reorder_remove_jump_and_close(ap
         assert controller.entry["id"] == rows("q", 1)[0]["id"]
         assert [e["id"] for e in controller.queue] == [rows("q", 3)[i]["id"] for i in (1, 2)]
         await pilot.press("q")
-        await pilot.pause(0.3)
+        # the page draws a refresh after it opens, and places its cursor a refresh after each redraw
+        await until(pilot, lambda: _cursor(app) == rows("q", 1)[0]["id"])
         page = app.screen
         assert isinstance(page, QueueScreen) and len(page._ids) == 3
         await pilot.press("down")
-        await pilot.pause(0.2)
+        await until(pilot, lambda: _cursor(app) == rows("q", 2)[1]["id"])
         await pilot.press("J")  # the first upcoming track moves below the second
         assert [e["id"] for e in controller.queue] == [rows("q", 3)[i]["id"] for i in (2, 1)]
-        await pilot.pause(0.2)
+        await until(pilot, lambda: _cursor(app) == rows("q", 2)[1]["id"])
         await pilot.press("D")
         assert [e["id"] for e in controller.queue] == [rows("q", 3)[2]["id"]]
-        await pilot.pause(0.2)
+        await until(pilot, lambda: _cursor(app) == rows("q", 3)[2]["id"])
         await pilot.press("u")
         assert len(controller.queue) == 2
-        await pilot.pause(0.2)
+        await until(pilot, lambda: _cursor(app) == rows("q", 2)[1]["id"])
         await pilot.press("enter")  # jumps to the highlighted upcoming track
         assert controller.entry["id"] in {rows("q", 3)[1]["id"], rows("q", 3)[2]["id"]} and len(controller.queue) == 1
         await pilot.press("escape")
