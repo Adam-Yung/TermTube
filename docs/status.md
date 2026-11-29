@@ -1,6 +1,6 @@
 # Status
 
-**Last updated:** 2026-11-28. `main` holds the de-slopped code (behaviour unchanged, [decisions/quality.md](decisions/quality.md)). The six pipeline jobs, the real-terminal run and the canary against live YouTube (8 of 8) passed on 2026-11-28.
+**Last updated:** 2026-11-29. Incognito is on branch `feat/incognito`, not merged. `main` holds the de-slopped code (behaviour unchanged, [decisions/quality.md](decisions/quality.md)). The six pipeline jobs, the real-terminal run and the canary against live YouTube (8 of 8) passed on 2026-11-28.
 
 Next: the owner's live checks ([todo.md](todo.md)).
 
@@ -25,6 +25,7 @@ Next: the owner's live checks ([todo.md](todo.md)).
 - Playlist and Mix rows (and Library rail playlists) play in place: `v` video run, `a` audio, `e` queue; `>` `<` step; `<` also returns to the previous audio track. The mpv-window keys are tested against a headless mpv; a real video window is not checked yet.
 - Data source ladder: cache, then InnerTube (search, channels, playlists, details), then yt-dlp; account cookies only for Home, the subscription list, YouTube history and Watch Later (the last two read-only)
   ([features/sources.md](features/sources.md), [features/accounts-and-cookies.md](features/accounts-and-cookies.md)). RSS was tried and removed.
+- Incognito (`Ctrl+N`, off at every start): no history, resume points, search history, suggestions or disk traces of what was watched; mpv gets no browser cookies in any session ([features/accounts-and-cookies.md](features/accounts-and-cookies.md)). Not tried in a real terminal.
 - Installers for macOS, Linux and Windows that fetch Deno, ffmpeg and mpv; `--update`, `--refresh`, uninstall scripts ([guides/setup.md](guides/setup.md)).
 - Quality gate `scripts/verify.sh` (ruff, about 1400 tests run in parallel, dead-code check); ratchet gates in `scripts/gate/` (structure, duplication, dead code, mirror freshness, feature ownership, doc size, expiry, growth) and the doc gate (brief, mirrors, links, page freshness); pipeline and weekly canary ([guides/ci.md](guides/ci.md)).
 
