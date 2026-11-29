@@ -1,8 +1,8 @@
 # Architecture: the wiring map
 
-> Verified: 2026-11-28 09:15 · Sources: `src/tui/app.py`, `src/main.py`, `src/tui/screens/main_screen.py`, `src/tui/messages.py`
+> Verified: 2026-11-28 22:06 · Sources: `src/tui/app.py`, `src/main.py`, `src/tui/screens/main_screen.py`, `src/tui/messages.py`
 > Serves: `ui`, `quality`
-> Owns: `src/__init__.py`, `src/main.py`, `src/entries.py`, `src/store.py`, `src/strings.py`, `src/strings.json`, `src/stall_dump.py`, `src/tui/__init__.py`, `src/tui/app.py`, `src/tui/messages.py`, `src/ui/__init__.py`
+> Owns: `src/__init__.py`, `src/main.py`, `src/entries.py`, `src/store.py`, `src/strings.py`, `src/strings.json`, `src/stall_dump.py`, `src/shutdown.py`, `src/tui/__init__.py`, `src/tui/app.py`, `src/tui/messages.py`, `src/ui/__init__.py`
 
 ## What it does
 
@@ -13,6 +13,7 @@ How the pieces connect. For why a file is written the way it is, read its mirror
 | Layer | File | Role |
 |---|---|---|
 | Entry | `src/main.py` (dependency check in `src/deps.py`) | CLI args, logger, imports `textual_image` before Textual, launches the app |
+| Exit | `src/shutdown.py` | SIGHUP, SIGTERM and a lost terminal quit the app, forced after a few seconds |
 | App | `src/tui/app.py` | `TermTubeApp`: config and cache, screen push, housekeeping, warm-ups; with `--debug`, the freeze dump (`src/stall_dump.py`) |
 | Screens | `src/tui/screens/main_screen.py`, `channel_screen.py`, `queue_screen.py` | Compose widgets and mixins; dialogs are the other files in `src/tui/screens/` |
 | Mixins | `src/tui/screens/mixins/` | list navigation and tools, playlist tools and rows, Library rail, detail focus, item actions, feed loading, paging and list sources, search tab, subscription rows, feed dialogs, channel header, content and playlist, Help/Settings pages, audio bar, debug log |
