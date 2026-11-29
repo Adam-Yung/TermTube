@@ -9,3 +9,5 @@ The `audio-launch` thread of `AudioController`: resolve the stream (or use `_loc
 
 - A local file id without `_local_path` (a History or playlist record whose path was lost) fails at once: `urls.playback_target` returns None for it (`urls.py.md`).
 - With `--debug`, mpv writes `<log>-mpv.log` (`player.debug_log_path`).
+
+A private track is not added to the played-video suppression list.

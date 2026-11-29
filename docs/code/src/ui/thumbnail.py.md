@@ -38,4 +38,5 @@ A Library entry's `_thumb_path` (from the index) is the first local source in `_
 - Local file rows (`local_files.is_local_id`): after an image of the same name, `_resolve_local_thumb` asks `local_media.thumbnail` (cover art, then a frame) to write the cached JPEG; `download` refuses local ids, so no thumbnail host is ever asked about a local file.
 
 `set_private(True)` (incognito) sends new thumbnails and rendered art to a throwaway temp directory; images already cached are still read.
-`set_private(False)` removes it, from the toggle and from the app's exit cleanup. A killed process leaves it in the temp dir.
+Turning it off keeps the files, because the image widget re-reads its path on redraw; `discard_private()` in the app's exit cleanup removes
+them. A killed process leaves them in the temp dir.

@@ -73,7 +73,7 @@ class AudioLaunchMixin:
     """Everything ``AudioController`` runs on the ``audio-launch`` thread.
 
     Needs ``_app``, ``_session``, ``_proc``, ``log``, ``_stale``, ``_clear_pending``, ``_start_sponsorblock``,
-    ``_stop_if_current``, ``_on_finished`` and ``_on_failed`` from the controller.
+    ``_private``, ``_stop_if_current``, ``_on_finished`` and ``_on_failed`` from the controller.
     """
 
     def _launch_worker(self, entry: Entry, session: int, ytdl_format: str) -> None:
@@ -95,7 +95,7 @@ class AudioLaunchMixin:
         if playback_target(entry) is None:
             self._launch_failed(session, text("local_files.missing"))
             return
-        if vid:
+        if vid and not self._private:
             self._app.cache.suppress_video(vid)
 
         sponsorblock = self._start_sponsorblock(vid, session)

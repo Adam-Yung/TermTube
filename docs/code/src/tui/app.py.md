@@ -38,3 +38,5 @@ path gets there first. Housekeeping pins playlist videos before pruning; failure
 every `AppHeader` on the stack and says so in a notice. The channel and queue pages have no header, so there the tint is the only lasting sign.
 
 The toggle also switches `logger` and `thumbnail` to private; `Cache` reads the flag through its `private` callable.
+
+Exit cleanup calls `thumbnail.discard_private()`.

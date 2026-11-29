@@ -49,6 +49,7 @@ class AudioController(AudioQueueMixin, AudioLaunchMixin):
         self._poll_timer: Timer | None = None
         self._poll_busy = False
         self._history_session = 0
+        self._private = False  # the current track was started incognito: nothing about it is recorded
         self._tracker: ProgressTracker | None = None
         self._skipper = SegmentSkipper()
         self._progress: tuple[float, float, bool] | None = None
@@ -146,6 +147,7 @@ class AudioController(AudioQueueMixin, AudioLaunchMixin):
         # A track is never both playing and queued: the queue page tells rows apart by id.
         self._queue = [e for e in self._queue if e.get("id") != entry.get("id")]
         self._stopped = False
+        self._private = self._app.config.incognito
         self._session += 1
         self._skipper = SegmentSkipper()
         self._progress = None
@@ -189,7 +191,7 @@ class AudioController(AudioQueueMixin, AudioLaunchMixin):
             vid,
             config.sponsorblock_categories,
             lambda segments: self._app.call_ui(self._apply_segments, session, segments),
-            store=not config.incognito,
+            store=not (self._private or config.incognito),
         )
 
     def _apply_segments(self, session: int, segments: list[Segment]) -> None:
@@ -250,7 +252,7 @@ class AudioController(AudioQueueMixin, AudioLaunchMixin):
     def _publish_progress(self, session: int, pos: float, dur: float, paused: bool) -> None:
         if session != self._session:
             return
-        if self._entry and self._history_session != session:
+        if self._entry and not self._private and self._history_session != session:
             self._history_session = session
             history.add(self._entry, self._app.config)
             self._tracker = ProgressTracker(self._entry, self._app.config)

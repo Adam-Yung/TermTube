@@ -126,7 +126,7 @@ def test_skip_segments_are_not_stored_for_a_video_played_incognito(tmp_path, mon
     assert (tmp_path / "segments").exists()
 
 
-def test_new_thumbnails_go_to_a_directory_that_is_removed_afterwards(tmp_path, monkeypatch):
+def test_new_thumbnails_go_to_a_directory_that_is_removed_on_exit(tmp_path, monkeypatch):
     from src.ui import thumbnail
 
     monkeypatch.setattr(thumbnail, "THUMB_DIR", tmp_path / "thumbs")
@@ -141,7 +141,10 @@ def test_new_thumbnails_go_to_a_directory_that_is_removed_afterwards(tmp_path, m
         new.write_bytes(b"x")
     finally:
         thumbnail.set_private(False)
-    assert not new.parent.exists() and thumbnail._thumb_path("new") == tmp_path / "thumbs" / "new.jpg"
+    assert thumbnail._thumb_path("new") == tmp_path / "thumbs" / "new.jpg"
+    assert new.exists()  # the image on screen re-reads its file when it redraws
+    thumbnail.discard_private()
+    assert not new.parent.exists()
 
 
 def test_nothing_is_logged_while_incognito(tmp_path, monkeypatch):

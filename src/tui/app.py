@@ -169,7 +169,7 @@ class TermTubeApp(App):
     @staticmethod
     def _atexit_cleanup() -> None:
         """Kill tracked subprocesses and cancel yt-dlp work. Idempotent; shared by `on_unmount` and `atexit`."""
-        thumbnail.set_private(False)  # removes the thumbnails of an incognito session
+        thumbnail.discard_private()
         try:
             from src.plat import ProcessRegistry
             ProcessRegistry.get().kill_all(timeout=1.5)

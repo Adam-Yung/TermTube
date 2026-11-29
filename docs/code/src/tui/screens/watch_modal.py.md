@@ -47,3 +47,5 @@ The mpv command line and the per-attempt retry rule are in `watch_command.py`. T
 Both `history.add` and the tracker get the app config, which keeps an incognito play out of history.
 
 SponsorBlock segments are not cached for an incognito play.
+
+Whether a play is private is latched when it starts (`_private`), so leaving incognito while it buffers records nothing.

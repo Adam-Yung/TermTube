@@ -68,3 +68,5 @@ This file holds playback state, start/stop, polling, SponsorBlock and completion
 The `ProgressTracker` gets the config, so an incognito play writes no watch time or resume point (`progress.py.md`).
 
 SponsorBlock segments are not cached for an incognito play.
+
+Whether a play is private is latched when it starts (`_private`), so leaving incognito while it buffers records nothing.
