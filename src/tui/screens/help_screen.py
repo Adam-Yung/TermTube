@@ -96,6 +96,7 @@ _SECTIONS: list[tuple[str, list[tuple[str, str]]]] = [
         (",", "settings"),
         ("?", "help"),
         ("Ctrl+D", "debug"),
+        ("Ctrl+N", "incognito"),
         ("Ctrl+Q", "quit"),
     ]),
     ("channel", [

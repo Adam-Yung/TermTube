@@ -33,3 +33,6 @@ path gets there first. Housekeeping pins playlist videos before pruning; failure
 `call_ui` is `call_from_thread` for worker threads that may outlive the app (loaders, the SponsorBlock fetch, channel workers): once the app is closing the call is dropped instead of raising `RuntimeError` on a closed loop.
 
 `_watch_for_stalls` (`--debug` only) arms `src/stall_dump.py` from a 1 s timer and disarms it on unmount.
+
+`action_toggle_incognito` (`Ctrl+N`) flips `config.incognito`, sets the `incognito` class (header and footer tint in `theme.tcss`), retitles
+every `AppHeader` on the stack and says so in a notice. The channel and queue pages have no header, so there the tint is the only lasting sign.

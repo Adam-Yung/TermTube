@@ -8,6 +8,7 @@ Topic files:
 - [concurrency.md](concurrency.md): `@work` threads, HomeScreen worker topology, process registry and shutdown.
 - [feeds-and-paging.md](feeds-and-paging.md): feed caching, LRU suppression, paged system, single fetch, performance hardening.
 - [cookies-and-auth.md](cookies-and-auth.md): browser cookies, shared cookie jar, which calls get auth, stream URL pre-resolution, option sets.
+- [incognito.md](incognito.md): the Ctrl+N mode that stops recording.
 - [thumbnails.md](thumbnails.md): textual-image, chafa settings and cache, DetailPanel thumbnail interface.
 - [logging.md](logging.md): `--debug`, `--level`, stderr policy, TUI log handler.
 - [ui.md](ui.md): notifications and other look-and-feel calls.
