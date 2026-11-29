@@ -252,7 +252,7 @@ class AudioController(AudioQueueMixin, AudioLaunchMixin):
         if self._entry and self._history_session != session:
             self._history_session = session
             history.add(self._entry, self._app.config)
-            self._tracker = ProgressTracker(self._entry)
+            self._tracker = ProgressTracker(self._entry, self._app.config)
         self._progress = (pos, dur, paused)
         if self._tracker:
             self._tracker.tick(pos, dur)

@@ -11,6 +11,7 @@ class Cfg:
         self.resume_playback_enabled = resume
         self.history_enabled = True
         self.history_max = 500
+        self.incognito = False
 
 
 @pytest.fixture

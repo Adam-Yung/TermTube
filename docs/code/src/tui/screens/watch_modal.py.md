@@ -43,3 +43,5 @@ The progress bar needs mpv's IPC to answer; until it does the modal shows "Buffe
 The mpv command line and the per-attempt retry rule are in `watch_command.py`. The progress bar (`widgets/segment_bar.py`) and the SponsorBlock pointer (`segment_skip.py`) are shared with the audio side. A poll that skips a segment does not redraw.
 
 - A local file id without `_local_path` fails at once: `urls.playback_target` returns None for it (`urls.py.md`).
+
+Both `history.add` and the tracker get the app config, which keeps an incognito play out of history.

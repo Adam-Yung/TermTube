@@ -183,7 +183,7 @@ class WatchModal(ModalScreen[str]):
         self._proc = proc
         if attempt == 1:
             history.add(self._entry, getattr(self.app, "config", None))
-            self._tracker = ProgressTracker(self._entry)
+            self._tracker = ProgressTracker(self._entry, getattr(self.app, "config", None))
 
     def _finish(self, outcome: player_mod.MpvOutcome, input_conf: str, title: str) -> None:
         """After mpv: save progress, clean up and dismiss with what happened."""

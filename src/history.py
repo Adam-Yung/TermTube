@@ -47,9 +47,10 @@ _store = JsonStore(lambda: HISTORY_PATH, version=2, default=list, migrate=_migra
 def add(entry: Entry, config=None) -> None:
     """Record a video as watched: slim record, most recent first, deduplicated by id with `plays` counted.
 
-    Nothing is recorded when `config.history_enabled` is false. The disk write is deferred off the calling thread.
+    Nothing is recorded when `config.history_enabled` is false or the session is incognito. The disk write is
+    deferred off the calling thread.
     """
-    if config is not None and not config.history_enabled:
+    if config is not None and (config.incognito or not config.history_enabled):
         return
     vid = entry.get("id") or entry.get("webpage_url_basename")
     if not vid:

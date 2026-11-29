@@ -102,7 +102,8 @@ class SearchModal(ModalScreen[str | None]):
         if self._debounce is not None:
             self._debounce.stop()
             self._debounce = None
-        if not self.app.config.search_suggestions_enabled or len(typed) < _MIN_SUGGEST_CHARS:
+        config = self.app.config
+        if config.incognito or not config.search_suggestions_enabled or len(typed) < _MIN_SUGGEST_CHARS:
             self._remote = []
             return
         seq = self._seq

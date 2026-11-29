@@ -18,6 +18,9 @@ The user's settings file, `~/.config/TermTube/config.yaml` (path from `plat.get_
 - Callers change a setting with `config.set(key, value)` (memory only) and persist with `save()`, which returns False when nothing was written; nothing outside this module touches `_data`. `set`, `get` and `reset` take dotted keys for the two nested sections (`sponsorblock.enabled`, `cache_ttl.home`). The settings modal and the thumbnail warning dialog do this.
 - `reload()` re-reads the file: it returns None and replaces every setting (defaults overlaid by the file, so a key deleted from the file reads as its default), or returns a one-line reason and leaves memory alone (unreadable file, YAML error, a file that is not a mapping, a missing file). `cache_ttl` and `sponsorblock` are updated in place, never rebound: `Cache` holds the same `cache_ttl` dict.
 
+`incognito` is a plain attribute, off at start and kept outside `_data`, so no save can write it. The settings properties do not fold it in:
+the settings modal reads them and would show, then save, them as off. Each write site checks `incognito` itself.
+
 ## Keys
 
 `thumbnail_format` values: `auto` and `symbols`. `auto` uses textual-image when it is installed and usable; `symbols` forces PIL half-block art (`docs/code/src/tui/widgets/thumbnail_widget.py.md`). Old configs with `sixel` or `ascii` read back as `auto`. `prefetch_video` is read through `prefetch_video_enabled` in

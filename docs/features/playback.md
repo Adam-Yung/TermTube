@@ -1,6 +1,6 @@
 # Playback: audio and video
 
-> Verified: 2026-11-29 15:03 · Sources: `src/tui/audio_controller.py`, `src/tui/audio_launch.py`, `src/tui/audio_queue.py`, `src/player.py`, `src/streams.py`, `src/tui/screens/watch_modal.py`, `src/progress.py`, `src/tui/screens/mixins/playlist_rows.py`
+> Verified: 2026-11-29 15:11 · Sources: `src/tui/audio_controller.py`, `src/tui/audio_launch.py`, `src/tui/audio_queue.py`, `src/player.py`, `src/streams.py`, `src/tui/screens/watch_modal.py`, `src/progress.py`, `src/tui/screens/mixins/playlist_rows.py`
 > Serves: `playback`
 > Owns: `src/tui/audio_*.py`, `src/player.py`, `src/mpv_ipc.py`, `src/streams.py`, `src/sponsorblock.py`, `src/progress.py`, `src/playlist_fetch.py`, `src/tui/segment_skip.py`, `src/tui/screens/watch_*.py`, `src/tui/screens/queue_screen.py`, `src/tui/screens/quality_modal.py`, `src/tui/screens/mixins/audio_bar.py`, `src/tui/screens/mixins/playlist_rows.py`, `src/tui/widgets/segment_bar.py`
 
@@ -35,7 +35,7 @@ Both go through **mpv**, driven by TermTube. Audio runs headless in the backgrou
 - **Resume.** The position is saved while you play (every 5 s of watching, and when you stop, switch tracks, close the player or quit). Playing the
   same video again, audio or video, from History or anywhere else, starts there and says "Resuming at 12:34". Nothing is resumed below 10 s, from
   95 % of the length (that counts as finished and clears the point), for live streams, or with `resume_playback: false`. To start over press `0`.
-  History rows show `▶ 2:05 / 10:00`. It needs History on: no record, no resume.
+  History rows show `▶ 2:05 / 10:00`. It needs History on: no record, no resume. In incognito (`Ctrl+N`) saved points are used but never changed.
 - **Watch time.** `seconds` on the history record counts time actually played: pauses and seeks add nothing, and a step between two polls over 3 s
   is treated as a seek. `plays` counts starts. `s` on the local History tab sorts by recent (day headers), most watched (plays, then time) or longest
   watched; the sort lasts for the session and the other two orders have no day headers.

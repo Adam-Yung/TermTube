@@ -59,6 +59,8 @@ class Config:
     def __init__(self, path: str | None = None) -> None:
         self._data: dict = {section: {} for section in _SECTIONS}
         self.path = Path(path) if path else _DEFAULT_CONFIG_PATH
+        # Outside ``_data`` so that no save can write it: incognito ends with the process.
+        self.incognito = False
 
         self._apply(self._read())
         if not self.path.exists():
