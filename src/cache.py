@@ -7,6 +7,7 @@ import shutil
 import threading
 import time
 from collections import OrderedDict
+from collections.abc import Callable
 from pathlib import Path
 
 from src import logger
@@ -50,8 +51,10 @@ def _atomic_write(path: Path, text: str) -> None:
 class Cache:
     _RAM_CACHE_MAX = 64
 
-    def __init__(self, ttl_map: dict[str, int]) -> None:
+    def __init__(self, ttl_map: dict[str, int], *, private: Callable[[], bool] = lambda: False) -> None:
+        """While ``private()`` is true, what was searched or watched is not written to disk (incognito)."""
         self._ttl = ttl_map
+        self._private = private
         self._suppressed: OrderedDict[str, None] = OrderedDict()
         self._focus_counts: dict[str, int] = {}
         self._suppression_loaded = False
@@ -111,9 +114,9 @@ class Cache:
             return
         slim = self._without_fat(entry)
         slim["_cached_at"] = time.time()
-        path = VIDEO_DIR / f"{vid}.json"
-        with _write_lock:
-            _atomic_write(path, json.dumps(slim, ensure_ascii=False))
+        if not self._private():
+            with _write_lock:
+                _atomic_write(VIDEO_DIR / f"{vid}.json", json.dumps(slim, ensure_ascii=False))
         self._ram_put(vid, slim)
         logger.debug("cache.put_video %s (%d keys)", vid, len(slim))
 
@@ -162,6 +165,8 @@ class Cache:
         return self.get_feed(key) is not None
 
     def put_feed(self, key: str, ids: list[str]) -> None:
+        if key.startswith("search_") and self._private():
+            return
         path = CACHE_DIR / f"feed_{key}.json"
         with _write_lock:
             _atomic_write(path, json.dumps({"_cached_at": time.time(), "format": FEED_FORMAT, "ids": ids}))
@@ -197,6 +202,8 @@ class Cache:
 
     def register_focus(self, video_id: str) -> None:
         """Count a focus; the third suppresses the video. Counts stay in memory until a suppression flushes."""
+        if self._private():
+            return
         self._load_suppressed()
         with self._suppression_lock:
             if video_id in self._suppressed:
@@ -225,7 +232,7 @@ class Cache:
 
     def suppress_video(self, video_id: str) -> None:
         """Suppress a video now. Past 2000 suppressed ids the oldest are evicted down to 1500. Local files never are."""
-        if is_local_id(video_id):
+        if is_local_id(video_id) or self._private():
             return
         self._load_suppressed()
         with self._suppression_lock:

@@ -189,6 +189,7 @@ class AudioController(AudioQueueMixin, AudioLaunchMixin):
             vid,
             config.sponsorblock_categories,
             lambda segments: self._app.call_ui(self._apply_segments, session, segments),
+            store=not config.incognito,
         )
 
     def _apply_segments(self, session: int, segments: list[Segment]) -> None:

@@ -56,3 +56,5 @@ the video command otherwise silences mpv completely (`--msg-level=all=no`) and t
 `start_args(start)` is the one place the `--start=<s>` flag is built (resume position); `audio_command(start=)` and `WatchModal._build_command` both use it. It goes before the `--` that separates options from the URL.
 
 - `source_args`: a file on disk gets `--access-references=no` (audio and video). mpv otherwise follows references inside a local file: a "song.mp3" holding `#EXTM3U` and a URL made it fetch that URL. Stream URLs (`http`, `https`) are unchanged.
+
+`debug_log_path` returns None while the session is incognito.

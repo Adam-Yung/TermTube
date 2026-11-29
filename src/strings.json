@@ -346,6 +346,7 @@
     "tab_playlists": "Playlists"
   },
   "download_modal": {
+    "incognito": "Downloads are saved to disk even in incognito",
     "title_video": "⬇  Downloading video",
     "title_audio": "⬇  Downloading audio",
     "status_title": "[dim]{title}[/dim]",

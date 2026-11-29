@@ -23,3 +23,6 @@ Process-wide logger named `termtube`. Decisions: [docs/decisions/logging.md](../
 - A failure to open the log file (`OSError`) is swallowed: the TUI sink still works, the file is silently missing.
 - `redact` and `_RedactFilter` (on both handlers) strip URL query strings (signed stream URLs), cookie/token/SAPISID/Authorization values and anything past 2000 characters from every message and traceback; yt-dlp errors embed URLs. Call sites need no care.
 - `setup` is safe to call again (tests): it removes existing handlers first.
+
+`set_private(True)` (incognito) drops every record, because messages carry queries, ids and titles; `player.debug_log_path` then also
+withholds the mpv log file.

@@ -66,3 +66,5 @@ A `ProgressTracker` is created on the first poll of a session, next to `history.
 This file holds playback state, start/stop, polling, SponsorBlock and completion. The queue operations are `AudioQueueMixin` (`audio_queue.py`) and the launch thread is `AudioLaunchMixin` (`audio_launch.py`). `fetch_segments_async` and `cleanup_ipc` stay here because tests replace them by this module's name.
 
 The `ProgressTracker` gets the config, so an incognito play writes no watch time or resume point (`progress.py.md`).
+
+SponsorBlock segments are not cached for an incognito play.

@@ -45,3 +45,5 @@ The mpv command line and the per-attempt retry rule are in `watch_command.py`. T
 - A local file id without `_local_path` fails at once: `urls.playback_target` returns None for it (`urls.py.md`).
 
 Both `history.add` and the tracker get the app config, which keeps an incognito play out of history.
+
+SponsorBlock segments are not cached for an incognito play.

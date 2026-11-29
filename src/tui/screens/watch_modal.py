@@ -122,7 +122,7 @@ class WatchModal(ModalScreen[str]):
         sb_thread = None
         if config and config.sponsorblock_enabled and vid:
             sb_thread = fetch_segments_async(
-                vid, config.sponsorblock_categories, self._set_segments
+                vid, config.sponsorblock_categories, self._set_segments, store=not config.incognito
             )
 
         urls: list[str] | None = [local_path] if local_path else None  # a local file is played directly, no ytdl

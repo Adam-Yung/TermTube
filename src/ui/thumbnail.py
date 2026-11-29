@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import shutil
+import tempfile
 from pathlib import Path
 
 from src import logger
@@ -15,6 +16,24 @@ from src.plat import prune_dir
 RENDERED_DIR = CACHE_DIR / "rendered"
 
 
+_private_dir: Path | None = None
+
+
+def set_private(on: bool) -> None:
+    """Incognito: new images go to a throwaway directory, removed when switched off. Cached ones are still read."""
+    global _private_dir
+    if on:
+        _private_dir = _private_dir or Path(tempfile.mkdtemp(prefix="termtube-incognito-"))
+    elif _private_dir:
+        shutil.rmtree(_private_dir, ignore_errors=True)
+        _private_dir = None
+
+
+def _placed(cached: Path) -> Path:
+    """Where to read or write the image whose normal cache file is ``cached``."""
+    return cached if _private_dir is None or cached.exists() else _private_dir / cached.name
+
+
 def _ensure_rendered_dir() -> None:
     try:
         RENDERED_DIR.mkdir(parents=True, exist_ok=True)
@@ -23,11 +42,11 @@ def _ensure_rendered_dir() -> None:
 
 
 def _rendered_cache_path(video_id: str, cols: int, rows: int, fmt: str) -> Path:
-    return RENDERED_DIR / f"{video_id}_{cols}x{rows}_{fmt}.ansi"
+    return _placed(RENDERED_DIR / f"{video_id}_{cols}x{rows}_{fmt}.ansi")
 
 
 def _thumb_path(video_id: str) -> Path:
-    return THUMB_DIR / f"{video_id}.jpg"
+    return _placed(THUMB_DIR / f"{video_id}.jpg")
 
 
 def _into_cache(video_id: str, source: Path) -> Path:

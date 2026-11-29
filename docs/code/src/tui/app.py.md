@@ -36,3 +36,5 @@ path gets there first. Housekeeping pins playlist videos before pruning; failure
 
 `action_toggle_incognito` (`Ctrl+N`) flips `config.incognito`, sets the `incognito` class (header and footer tint in `theme.tcss`), retitles
 every `AppHeader` on the stack and says so in a notice. The channel and queue pages have no header, so there the tint is the only lasting sign.
+
+The toggle also switches `logger` and `thumbnail` to private; `Cache` reads the flag through its `private` callable.

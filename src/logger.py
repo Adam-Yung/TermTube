@@ -30,6 +30,7 @@ _LOG_DIR = get_log_dir()
 _log = logging.getLogger("termtube")
 _log.propagate = False
 _debug_enabled = False
+_private = False
 _log_file: Path | None = None
 _t_import = time.monotonic()
 _t_last = _t_import
@@ -64,6 +65,8 @@ class _RedactFilter(logging.Filter):
     """Redacts the message and any traceback of a record before a handler writes it (yt-dlp errors embed URLs)."""
 
     def filter(self, record: logging.LogRecord) -> bool:
+        if _private:
+            return False
         record.msg, record.args = redact(record.getMessage()), None
         if record.exc_info:
             record.exc_text = redact("".join(logging.Formatter().formatException(record.exc_info)))
@@ -135,6 +138,16 @@ def setup(debug: bool = False, level: str = DEFAULT_LEVEL) -> None:
         logging.getLevelName(log_level),
         _log_file,
     )
+
+
+def set_private(on: bool) -> None:
+    """Incognito: drop every record, because messages carry queries, ids and titles."""
+    global _private
+    _private = on
+
+
+def is_private() -> bool:
+    return _private
 
 
 def is_debug() -> bool:

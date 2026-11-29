@@ -17,3 +17,5 @@ The context is chosen once per process: the preference saved in `<cache>/ssl_pre
 There is no unverified fallback: if neither context builds, `_cached_ssl_context` raises `OSError`, the fetch logs it at debug level and returns no segments (a stale `unverified` preference file is ignored). Sharp edge: the probe only checks that a context builds, not that it verifies this host. A `certifi` context that fails verification re-probes into the same order and builds `certifi` again, so the retry fails and the fetch returns `[]`.
 
 `fetch_segments` returns no segments for a local file id (`local_files.is_local_id`) without asking the API.
+
+`store=False` (incognito) fetches without writing the per-video cache file. The request still goes out, as a hash prefix.

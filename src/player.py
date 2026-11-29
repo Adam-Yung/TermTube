@@ -179,7 +179,7 @@ def friendly_mpv_error(raw: str) -> str:
 
 def debug_log_path(name: str) -> str | None:
     """Beside the app's --debug log, so a failed mpv can explain itself. None unless --debug is on."""
-    log = logger.log_file() if logger.is_debug() else None
+    log = logger.log_file() if logger.is_debug() and not logger.is_private() else None
     return str(log.with_name(f"{log.stem}-{name}.log")) if log else None
 
 
