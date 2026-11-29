@@ -44,6 +44,8 @@ async def open_local(app, pilot):
 
 
 async def goto(app, pilot, title):
+    # A rebuilt list places its cursor a refresh later, which would undo a "g" pressed before that.
+    await until(pilot, lambda: highlighted(app) is not None)
     await pilot.press("g")
     for _ in range(len(titles(app))):
         await pilot.pause(0.05)
@@ -64,7 +66,7 @@ async def test_f6_lists_the_launch_folder_and_folders_open_and_close_in_place(ap
         await until(pilot, lambda: titles(app) == ["..", "track.mp3"])
         await pilot.press("backspace")
         await until(pilot, lambda: "clip.mp4" in titles(app))
-        await until(pilot, lambda: highlighted(app)["title"] == "Albums")
+        await until(pilot, lambda: (highlighted(app) or {}).get("title") == "Albums")
         await goto(app, pilot, "..")
         await pilot.press("enter")
         await until(pilot, lambda: "start" in titles(app))
