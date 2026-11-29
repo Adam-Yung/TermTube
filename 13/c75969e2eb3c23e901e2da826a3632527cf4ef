@@ -1,0 +1,28 @@
+src/tui/widgets/video_list.py
+  s_856376552aead6::t_e8d6a391e9e387 213-214
+src/tests/tui/test_navigation.py
+  s_856376552aead6::t_1696fc42b34a48 5-7,37-43
+  s_856376552aead6::t_e9bf99b1624014 44-45
+docs/code/src/tui/widgets/video_list.py.md
+  s_856376552aead6::t_e8d6a391e9e387 13
+src/tests/tui/test_journeys.py
+  s_856376552aead6::t_e8d6a391e9e387 83-89,100-101,105,108,111,114
+docs/features/ui.md
+  s_856376552aead6::t_34ddee95f0151b 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "13c75969e2eb3c23e901e2da826a3632527cf4ef",
+  "prompts": {},
+  "sessions": {
+    "s_856376552aead6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bae150dd-b94b-4856-8f1f-1339dddc03e4",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Adam Yung <adyung@paloaltonetworks.com>"
+    }
+  }
+}
