@@ -48,8 +48,7 @@ def test_debug_keeps_an_mpv_log_for_the_video_player_too(monkeypatch, tmp_path):
     monkeypatch.setattr(logger, "is_debug", lambda: True)
     monkeypatch.setattr(logger, "log_file", lambda: tmp_path / "run.log")
     for urls in (["/videos/a.mp4"], None):
-        cmd = build_command("mpv", input_conf="i", socket_path="s", title="t", urls=urls, page_url="p", fmt="f",
-                            cookie_args=[])
+        cmd = build_command("mpv", input_conf="i", socket_path="s", title="t", urls=urls, page_url="p", fmt="f")
         log_at = cmd.index(f"--log-file={tmp_path / 'run-mpv-video.log'}")
         assert log_at > cmd.index("--msg-level=all=no") and cmd[log_at - 1] == "--msg-level=all=info"
         assert log_at < cmd.index("--")
@@ -60,14 +59,28 @@ def test_without_debug_mpv_writes_no_log(monkeypatch):
     from src.tui.screens.watch_command import build_command
 
     monkeypatch.setattr(logger, "is_debug", lambda: False)
-    cmd = build_command("mpv", input_conf="i", socket_path="s", title="t", urls=["/a.mp4"], page_url="", fmt="f",
-                        cookie_args=[])
+    cmd = build_command("mpv", input_conf="i", socket_path="s", title="t", urls=["/a.mp4"], page_url="", fmt="f")
     assert not [a for a in cmd if a.startswith("--log-file")]
 
 
 def test_the_video_player_asks_for_hardware_decoding():
     from src.tui.screens.watch_command import build_command
 
-    cmd = build_command("mpv", input_conf="i", socket_path="s", title="t", urls=["/a.mp4"], page_url="", fmt="f",
-                        cookie_args=[])
+    cmd = build_command("mpv", input_conf="i", socket_path="s", title="t", urls=["/a.mp4"], page_url="", fmt="f")
     assert "--hwdec=auto-safe" in cmd[:cmd.index("--")]
+
+
+def test_mpv_is_never_handed_browser_cookies(tmp_path):
+    from src import player
+    from src.config import Config
+    from src.tui.audio_launch import _AudioCommand
+    from src.tui.screens.watch_command import build_command
+
+    cfg = Config(path=str(tmp_path / "config.yaml"))
+    cfg.set("browser", "chrome")
+    audio = _AudioCommand(exe="mpv", input_conf="i", socket_path="s", entry={"id": "dQw4w9WgXcQ"}, config=cfg,
+                         ytdl_format="ba", url=None, start=None)(1)
+    video = build_command("mpv", input_conf="i", socket_path="s", title="t", urls=None, page_url="p", fmt="f")
+    for cmd in (audio, video):
+        assert not [a for a in cmd if "cookies" in a or a.startswith("--ytdl-raw-options")]
+    assert not hasattr(player, "cookie_args_to_ytdl_raw")

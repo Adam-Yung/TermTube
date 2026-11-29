@@ -25,8 +25,7 @@ The user's settings file, `~/.config/TermTube/config.yaml` (path from `plat.get_
 
 `resolved_browser()` names the browser whose cookies are used (`auto` = first detected, None for `none` or nothing found); the rule itself is `cookies.resolve_browser`. `rows_per_page` is an int clamped to 10..50 (anything else reads as 20); `VideoListPanel` latches it in `clear_and_set_loading`, so a change applies from the next list load. `prefetch_video_enabled` is true only for a literal `true`. `resume_playback_enabled` is on unless a literal `false`. `cookie_prewarm` (default true) is off only for a literal `false`.
 
-`browser_cookie_args()` turns `resolved_browser()` into `--cookies-from-browser <name>` for mpv's yt-dlp hook. `auto` picks the first detected
-browser. `none` returns no flags.
+`auto` picks the first detected browser. `none` reads no cookies. mpv is never given the browser.
 
 ## Known limits
 

@@ -28,8 +28,8 @@ where mpv owns the keyboard. These are mpv's keys, separate from the TUI keymap 
 ## Audio command
 
 `audio_command` builds the headless command. With a pre-resolved `stream_url` it passes `--no-ytdl` and plays the URL directly. Without
-one, mpv resolves `page_url` through its own yt-dlp hook, with `--ytdl-format` and cookie flags converted by `cookie_args_to_ytdl_raw`
-(only `--key value` pairs convert; bare flags are dropped). `--msg-level=all=error` keeps stderr small enough to capture and summarise via
+one, mpv resolves `page_url` through its own yt-dlp hook, with `--ytdl-format` and no browser cookies: playing a video needs no account
+(see `docs/decisions/cookies-and-auth.md`). `--msg-level=all=error` keeps stderr small enough to capture and summarise via
 `friendly_mpv_error`, which maps known error text to a toast and truncates unknown text to 100 characters.
 
 ## Logs

@@ -109,11 +109,6 @@ class Config:
         from src.cookies import resolve_browser
         return resolve_browser(self)
 
-    def browser_cookie_args(self) -> list[str]:
-        """Return yt-dlp cookie flags for mpv passthrough (empty when no browser resolves)."""
-        browser = self.resolved_browser()
-        return ["--cookies-from-browser", browser] if browser else []
-
     @property
     def browser(self) -> str:
         return self._data.get("browser", "auto")

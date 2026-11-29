@@ -140,14 +140,13 @@ class WatchModal(ModalScreen[str]):
             return
 
         input_conf = player_mod.write_input_conf(sequence=self._position is not None)
-        cookie_args = config.browser_cookie_args() if config else []
         start = start_offset(self._entry, config) if config else None
         if start:
             self.app.call_from_thread(self.app.notify, text("watch_modal.resuming", time=fmt_clock(start)), timeout=3)
 
         build = partial(
             self._build_command, mpv_exe, input_conf, title,
-            page_url=target, fmt=fmt, cookie_args=cookie_args, start=start,
+            page_url=target, fmt=fmt, start=start,
         )
         refresh = None
         if not local_path and vid and config:
@@ -225,12 +224,11 @@ class WatchModal(ModalScreen[str]):
         urls: list[str] | None,
         page_url: str,
         fmt: str,
-        cookie_args: list[str],
         start: float | None = None,
     ) -> list[str]:
         return build_command(
             exe, input_conf=input_conf, socket_path=self._socket, title=title, urls=urls,
-            page_url=page_url, fmt=fmt, cookie_args=cookie_args, start=start,
+            page_url=page_url, fmt=fmt, start=start,
         )
 
     def _fail_launch(self, message: str) -> None:

@@ -16,7 +16,6 @@ def build_command(
     urls: list[str] | None,
     page_url: str,
     fmt: str,
-    cookie_args: list[str],
     start: float | None = None,
 ) -> list[str]:
     """Play the resolved ``urls`` (video, or video and audio) directly; without them mpv resolves ``page_url``."""
@@ -41,9 +40,6 @@ def build_command(
             cmd.append(f"--audio-file={urls[1]}")
         return cmd + ["--", urls[0]]
     cmd.append(f"--ytdl-format={fmt}")
-    raw = player_mod.cookie_args_to_ytdl_raw(cookie_args)
-    if raw:
-        cmd.append(f"--ytdl-raw-options={raw}")
     return cmd + ["--", page_url]
 
 

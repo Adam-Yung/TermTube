@@ -1,6 +1,6 @@
 # Accounts, cookies and privacy
 
-> Verified: 2026-11-28 · Sources: `src/cookies.py`, `src/browsers.py`, `src/ytdlp.py`, `src/logger.py`
+> Verified: 2026-11-29 15:03 · Sources: `src/cookies.py`, `src/browsers.py`, `src/ytdlp.py`, `src/logger.py`
 > Serves: `privacy`
 > Owns: `src/cookies.py`, `src/browsers.py`, `src/logger.py`
 
@@ -43,7 +43,7 @@ You must be signed in to YouTube in that browser. `termtube --browser-help` prin
   error or a restart.
 - Legacy `cookies_file` settings are ignored (dropped from memory on load); there is no cookies.txt mode.
 
-mpv gets the browser setting separately (`--ytdl-raw-options=cookies-from-browser=...`) only for the rare fallback where mpv itself resolves a page URL.
+mpv never gets cookies, including the fallback where mpv itself resolves a page URL.
 
 ## Troubleshooting
 

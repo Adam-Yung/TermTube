@@ -7,7 +7,7 @@
 - `on_mount` starts the `video_player` worker (`_launch_video`) and a `POLL_INTERVAL_S` timer that polls mpv (`mpv_poll` worker group), with an extra poll when a SponsorBlock segment starts sooner (`segment_skip.py.md`).
 - URL resolution goes through `streams.resolve_for_playback` (cache, in-flight prefetch, fresh resolve plus CDN probe). Local files (`_local_path`) skip it and mpv opens the path.
 - A local file is played directly (`urls = [local_path]`, so `--no-ytdl -- <path>`); the ytdl options are only for page URLs.
-- If no stream URL resolves, mpv gets the page URL with `--ytdl-format` and the cookie options and resolves it itself.
+- If no stream URL resolves, mpv gets the page URL with `--ytdl-format`, no browser cookies, and resolves it itself.
 - Launching and retrying is `player.run_mpv_with_retries` (3 attempts); the modal supplies the command builder. From the second attempt, `streams.re_resolve` drops the cached URL (it may have expired) and the command is rebuilt. History is added when the first attempt spawns.
 - `_finish` dismisses with a result string: `ended` (exit 0), `next` / `prev` (exit 10 / 11 from the mpv window of a run), `failed`, else `stopped`; `stale` (the user stopped or stepped) dismisses nothing, `_end` already did.
 - The poll timer never dismisses: it cannot know the exit code, and setting `_stopped` from it made the launcher read a finished mpv as stale.

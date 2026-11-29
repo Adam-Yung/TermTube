@@ -14,5 +14,5 @@ Extracts the browser's cookies once and shares the resulting `CookieJar`. Decisi
 
 ## Limits
 
-- The jar is attached only by `ytdlp._make_ydl`. mpv gets cookies through `Config.browser_cookie_args()`, which is separate.
+- The jar is attached only by `ytdlp._make_ydl`. mpv gets no cookies.
 - A mid-session account switch in the browser is not noticed until an auth failure or a restart.

@@ -62,7 +62,6 @@ class _AudioCommand:
             stream_url=self.url,
             page_url=playback_target(self.entry),
             ytdl_format=self.ytdl_format,
-            cookie_args=self.config.browser_cookie_args(),
             mpv_log=player.debug_log_path("mpv"),
             start=self.start,
         )
