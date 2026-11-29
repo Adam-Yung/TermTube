@@ -46,7 +46,7 @@ Next: the owner's live checks ([todo.md](todo.md)).
 
 ## Open problems
 
-- Not checked by the owner yet (2026-11-28): the installed app in a real kitty and tmux window after the lost-terminal fix.
+- Not checked by the owner yet (2026-11-28): the installed app in a real kitty and tmux window after the lost-terminal fix, and a real video window with hardware decoding.
 - Reported on a second Mac (2026-11-28), not reproduced here: the first local mp4 that neither TermTube nor mpv had played opens no window,
   while the "Now playing" box shows and its progress advances; mpv plays only after TermTube quits. A new, quarantined file played with a
   window on the development Mac. Needed from the failing machine: `termtube --debug`, then `<temp>/TermTube/<timestamp>-mpv-video.log`.

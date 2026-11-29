@@ -1,6 +1,6 @@
 # Playback: audio and video
 
-> Verified: 2026-11-28 22:07 · Sources: `src/tui/audio_controller.py`, `src/tui/audio_launch.py`, `src/tui/audio_queue.py`, `src/player.py`, `src/streams.py`, `src/tui/screens/watch_modal.py`, `src/progress.py`, `src/tui/screens/mixins/playlist_rows.py`
+> Verified: 2026-11-28 22:09 · Sources: `src/tui/audio_controller.py`, `src/tui/audio_launch.py`, `src/tui/audio_queue.py`, `src/player.py`, `src/streams.py`, `src/tui/screens/watch_modal.py`, `src/progress.py`, `src/tui/screens/mixins/playlist_rows.py`
 > Serves: `playback`
 > Owns: `src/tui/audio_*.py`, `src/player.py`, `src/mpv_ipc.py`, `src/streams.py`, `src/sponsorblock.py`, `src/progress.py`, `src/playlist_fetch.py`, `src/tui/segment_skip.py`, `src/tui/screens/watch_*.py`, `src/tui/screens/queue_screen.py`, `src/tui/screens/quality_modal.py`, `src/tui/screens/mixins/audio_bar.py`, `src/tui/screens/mixins/playlist_rows.py`, `src/tui/widgets/segment_bar.py`
 
@@ -42,6 +42,8 @@ Both go through **mpv**, driven by TermTube. Audio runs headless in the backgrou
 - Audio is refused with a hint for channel rows.
 
 ## Video (`v`, `V`)
+
+- The window decodes in hardware where the machine can (`--hwdec=auto-safe`), which saves most of the CPU video playback would use.
 
 - `v` opens an mpv window with the video and a small modal in the terminal showing progress and the same transport keys (`Space`, `h l`/arrows and
   `[ ]` seek 5 s, `H L` and `{ }` 10 s, `0`-`9`, `q`/`Esc` stop).
