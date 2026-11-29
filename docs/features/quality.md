@@ -11,7 +11,7 @@ developer tools.
 
 ## How it works
 
-`scripts/verify.sh` byte-compiles, runs ruff, the unit and TUI tests in parallel and the integration tests serially, then `scripts/check-dead-code.py` and `scripts/gate/run.sh`. The gate holds
+`scripts/verify.sh` byte-compiles, runs ruff, the unit and TUI tests in parallel, the timed and integration tests serially, then `scripts/check-dead-code.py` and `scripts/gate/run.sh`. The gate holds
 ratchets that only shrink (`.deslop.json`: structure, duplication, dead code, mirror freshness, feature ownership, doc size, expiry, growth)
 and the doc gate (`.framework.json`: mirrors, links, page freshness). Pipeline layers and the canary: [../guides/ci.md](../guides/ci.md).
 `scripts/dev-setup.sh` manages the checkout's venv; `scripts/bench-sources.py` times the source ladder; `scripts/owner/` holds probes only

@@ -1,5 +1,7 @@
 import time
 
+import pytest
+
 from src import fuzzy
 
 
@@ -55,6 +57,7 @@ def test_missing_fields_do_not_crash():
     assert fuzzy.rank([{"id": "1"}, {"title": None, "uploader": None}], "x") == []
 
 
+@pytest.mark.timing
 def test_ten_thousand_rows_rank_quickly():
     entries = [_e(f"Video number {i} about topic {i % 97}", f"Channel {i % 50}") for i in range(10_000)]
     timings = []
@@ -62,5 +65,5 @@ def test_ten_thousand_rows_rank_quickly():
         start = time.perf_counter()
         result = fuzzy.rank(entries, "topic 42 chan")
         timings.append(time.perf_counter() - start)
-    # The best run is the ranking's own cost; slower ones are the other test workers.
+    # The best run is the ranking's own cost; slower ones are whatever else the machine was doing.
     assert result and min(timings) < 0.05
