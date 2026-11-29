@@ -1,0 +1,22 @@
+src/tests/tui/test_journeys.py
+  s_856376552aead6::t_cd394030ba406a 347
+  s_856376552aead6::t_80c86b0756e961 310-313,346,359,362
+src/tests/tui/test_playlist_page.py
+  s_856376552aead6::t_80c86b0756e961 8,12,53-56,110,115,117
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "2fb56b4f6c6df01a03e81619ae16d46e04a92ac8",
+  "prompts": {},
+  "sessions": {
+    "s_856376552aead6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bae150dd-b94b-4856-8f1f-1339dddc03e4",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Adam Yung <adyung@paloaltonetworks.com>"
+    }
+  }
+}
