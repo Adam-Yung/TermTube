@@ -5,9 +5,11 @@ from unittest.mock import MagicMock
 
 import pytest
 from textual.widgets import Static
+from textual.worker import WorkerCancelled
 
 from src import innertube
 from src.tests.fakes import silence_detail_workers, silence_empty_feed_modal
+from src.tests.tui.waits import until
 from src.tui.screens.channel_screen import ChannelScreen
 from src.tui.widgets.video_list import VideoListPanel
 
@@ -48,7 +50,10 @@ def serve(monkeypatch, page):
 
 async def settle(app, pilot):
     for _ in range(3):
-        await app.workers.wait_for_complete()
+        try:
+            await app.workers.wait_for_complete()
+        except WorkerCancelled:  # superseded by a newer one, which the next round waits for
+            pass
         await pilot.pause(0.1)
 
 
@@ -102,14 +107,14 @@ async def test_o_opens_the_owner_channel_and_c_the_channel_of_the_row(app, monke
     async with app.run_test(size=(120, 36)) as pilot:
         screen = await open_page(app, pilot)
         await pilot.press("o")
-        await pilot.pause()
+        await until(pilot, lambda: app.screen is not screen)
         owner = app.screen
         assert owner is not screen and owner._channel_url.endswith("UCnFrtWHPWzuvzMwwJLv9dnA")
         assert owner._trail == ["Search", "Playlist: Lofi Hits"]
         await pilot.press("escape")
-        await pilot.pause()
+        await until(pilot, lambda: app.screen is screen)
         await pilot.press("c")
-        await pilot.pause()
+        await until(pilot, lambda: app.screen is not screen)
         assert app.screen is not screen and app.screen._channel_url.endswith("UCother0000000000000000")
 
 

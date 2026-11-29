@@ -307,6 +307,10 @@ async def _name_it(app, pilot, name):
     await settle(app, pilot)
 
 
+def _row(screen):
+    return (screen._selected_entry() or {}).get("id")
+
+
 async def test_library_journey_rail_playlist_reorder_remove_undo_rename_delete(app, monkeypatch, tmp_path):
     from src.tui.widgets.action_bar import ActionBar
 
@@ -339,7 +343,8 @@ async def test_library_journey_rail_playlist_reorder_remove_undo_rename_delete(a
         assert screen._current_tab == pview and shown(app) == []
         screen._select_collection("library:video", focus_list=True)
         await settle(app, pilot)
-        for _ in range(2):  # add each row through the picker (Enter flips the highlighted playlist on)
+        for row in range(2):  # add each row through the picker (Enter flips the highlighted playlist on)
+            await until(pilot, lambda: app.screen is screen and _row(screen) == shown(app)[row])  # cursor lands late
             await pilot.press("p")
             await pilot.pause()
             await pilot.press("enter")
@@ -351,8 +356,10 @@ async def test_library_journey_rail_playlist_reorder_remove_undo_rename_delete(a
         screen._select_collection(pview, focus_list=True)
         await settle(app, pilot)
         assert shown(app) == order
+        await until(pilot, lambda: _row(screen) == order[0])
         await pilot.press("J")
         assert [i["id"] for i in playlist.get(record["id"])["items"]] == order[::-1]
+        await until(pilot, lambda: _row(screen) == order[0])  # the moved row keeps the cursor once redrawn
         asked = len(questions)
         await pilot.press("D")
         await until(pilot, lambda: len(questions) > asked)
