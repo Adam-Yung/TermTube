@@ -19,9 +19,7 @@ from src.tui.audio_launch import AudioLaunchMixin, _socket_for
 from src.tui.audio_queue import AudioQueueMixin
 from src.tui.fmt import escape_markup
 from src.tui.messages import AudioSegmentsLoaded, AudioTrackChanged, PlayerStateUpdated
-from src.tui.segment_skip import SegmentSkipper
-
-_POLL_INTERVAL_S = 0.5
+from src.tui.segment_skip import POLL_INTERVAL_S, SegmentSkipper
 
 
 def _no_log(_markup: str) -> None:
@@ -113,7 +111,9 @@ class AudioController(AudioQueueMixin, AudioLaunchMixin):
     def _broadcast(self, make_message: Callable[[], Message]) -> None:
         """Post a fresh message to every screen on the stack, so a covered screen's bar stays current."""
         for screen in list(self._app.screen_stack):
-            screen.post_message(make_message())
+            # Textual's blank base screen shows nothing, and a message to it repaints the whole screen above.
+            if screen.id != "_default":
+                screen.post_message(make_message())
 
     def _ipc(self, cmd: dict) -> None:
         if self.is_playing:
@@ -155,7 +155,7 @@ class AudioController(AudioQueueMixin, AudioLaunchMixin):
         threading.Thread(
             target=self._launch_worker, args=(entry, self._session, ytdl_format), daemon=True, name="audio-launch"
         ).start()
-        self._poll_timer = self._app.set_interval(_POLL_INTERVAL_S, self._poll_tick)
+        self._poll_timer = self._app.set_interval(POLL_INTERVAL_S, self._poll_tick)
 
     def _stop(self, *, keep_player_mode: bool = False) -> None:
         """Stop mpv and clean up its socket. Runs before the session counter moves, so it addresses the right socket."""
@@ -244,7 +244,7 @@ class AudioController(AudioQueueMixin, AudioLaunchMixin):
         if pos is None or dur is None or session != self._session:
             return
         self._app.call_from_thread(self._publish_progress, session, pos, dur, paused)
-        self._skip_sponsor_segment(pos, session)
+        self._skip_sponsor_segment(pos, paused, session)
 
     def _publish_progress(self, session: int, pos: float, dur: float, paused: bool) -> None:
         if session != self._session:
@@ -258,12 +258,15 @@ class AudioController(AudioQueueMixin, AudioLaunchMixin):
             self._tracker.tick(pos, dur)
         self._broadcast(lambda: PlayerStateUpdated(pos, dur, paused, playing=True))
 
-    def _skip_sponsor_segment(self, pos: float, session: int) -> None:
+    def _skip_sponsor_segment(self, pos: float, paused: bool, session: int) -> None:
         """Seek past the SponsorBlock segment containing ``pos``."""
         if not self._app.config.sponsorblock_auto_skip:
             return
         segment = self._skipper.take(pos)
         if segment is None:
+            wait = self._skipper.early_poll_s(pos, paused=paused)
+            if wait is not None:
+                self._app.call_from_thread(self._app.set_timer, wait, self._poll_tick)
             return
         player.send_ipc_command({"command": ["seek", segment.end, "absolute"]}, socket_path=_socket_for(session))
         self._app.call_from_thread(

@@ -106,3 +106,7 @@ When neither the certifi nor the system context builds, `sponsorblock` returns n
 ## 2026-11-27 — The queue is a page on `q`; `Ctrl+Q` quits
 
 The `Q` popup was easy to miss and showed no details. `q` now opens `QueueScreen`, a list-and-detail page like a playlist's, and quit moved to `Ctrl+Q` (Textual's own binding, overridden to keep our cleanup). Rejected: keeping the popup and only moving it to `q`. `c` clears the upcoming tracks only, so it needs no confirmation: `u` brings them back and `x` already stops everything. `c` means "channel" elsewhere; the queue page has no channel key. Starting a queued track now removes it from the queue, because the page identifies rows by video id.
+
+## 2026-11-28 — Less power while playing
+
+Measured on an M1 Pro. **Repaints:** the broadcast to Textual's blank base screen repainted the whole visible screen on every poll, paused too (about 34,000 characters a second to the terminal; about 500 without). **Polling:** 1 s instead of 0.5 s, with one extra poll timed for a SponsorBlock segment's start so skips are not late. Rejected for now: mpv `observe_property` push, which needs a persistent reader in `mpv_ipc`.

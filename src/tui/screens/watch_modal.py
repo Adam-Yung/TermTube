@@ -28,7 +28,7 @@ from src.sponsorblock import Segment, fetch_segments_async
 from src.strings import text
 from src.tui.fmt import escape_markup, fmt_clock
 from src.tui.screens.watch_command import VideoCommand, build_command
-from src.tui.segment_skip import SegmentSkipper
+from src.tui.segment_skip import POLL_INTERVAL_S, SegmentSkipper
 from src.tui.urls import playback_target
 from src.tui.widgets.segment_bar import EMPTY_COLOR, SegmentBar
 
@@ -102,7 +102,7 @@ class WatchModal(ModalScreen[str]):
     def on_mount(self) -> None:
         self._buffering_since = time.monotonic()
         self._launch_video()
-        self._poll_timer = self.set_interval(0.5, self._poll_mpv)
+        self._poll_timer = self.set_interval(POLL_INTERVAL_S, self._poll_mpv)
 
     @work(thread=True, exclusive=True, group="video_player")
     def _launch_video(self) -> None:
@@ -272,15 +272,18 @@ class WatchModal(ModalScreen[str]):
         self._dur = dur
         if self._tracker:
             self._tracker.tick(pos, dur)
-        if not self._skip_sponsor_segment(pos):
+        if not self._skip_sponsor_segment(pos, paused):
             self.app.call_from_thread(self._show_position, pos, dur, paused)
 
-    def _skip_sponsor_segment(self, pos: float) -> bool:
+    def _skip_sponsor_segment(self, pos: float, paused: bool) -> bool:
         config = getattr(self.app, "config", None)
         if not (config and config.sponsorblock_auto_skip):
             return False
         segment = self._skipper.take(pos)
         if segment is None:
+            wait = self._skipper.early_poll_s(pos, paused=paused)
+            if wait is not None:
+                self.app.call_from_thread(self.set_timer, wait, self._poll_mpv)
             return False
         self._ipc(["seek", segment.end, "absolute"])
         self.app.call_from_thread(

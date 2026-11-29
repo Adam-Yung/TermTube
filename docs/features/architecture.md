@@ -1,6 +1,6 @@
 # Architecture: the wiring map
 
-> Verified: 2026-11-28 22:06 · Sources: `src/tui/app.py`, `src/main.py`, `src/tui/screens/main_screen.py`, `src/tui/messages.py`
+> Verified: 2026-11-28 22:07 · Sources: `src/tui/app.py`, `src/main.py`, `src/tui/screens/main_screen.py`, `src/tui/messages.py`
 > Serves: `ui`, `quality`
 > Owns: `src/__init__.py`, `src/main.py`, `src/entries.py`, `src/store.py`, `src/strings.py`, `src/strings.json`, `src/stall_dump.py`, `src/shutdown.py`, `src/tui/__init__.py`, `src/tui/app.py`, `src/tui/messages.py`, `src/ui/__init__.py`
 
@@ -76,7 +76,7 @@ All are `@work(thread=True, exclusive=True)` unless noted. `exclusive` cancels t
 | `ch_extend` | Channel | `_extend_content` | continuation pages |
 | `ch_gather` | Channel | `docs/code/src/tui/screens/mixins/channel_playlist.py.md` | playlist play all, queue, save |
 | thread `audio-launch` | AudioController | `_launch_worker` | resolve URL, run mpv, retry (plain thread, one per start) |
-| thread `audio-poll` | AudioController | `_poll_worker` | read position/duration/pause over IPC every 0.5 s; skipped while the previous poll runs |
+| thread `audio-poll` | AudioController | `_poll_worker` | read position/duration/pause over IPC every second; skipped while the previous poll runs |
 | default (not exclusive) | Main | `_run_ytdlp_update` | yt-dlp self-update |
 | `video_player`, `mpv_poll` | WatchModal | | foreground mpv (`docs/code/src/tui/screens/watch_modal.py.md`) |
 | `download` | DownloadModal | | one download |
@@ -139,7 +139,7 @@ Channel avatars pass `url=` directly (no entry lookup). `ThumbnailWidget` discar
 
 ## Audio pipeline
 
-`a` -> `ItemActionsMixin._play_audio` -> `app.audio.play_audio` -> `_start` (sets `_play_pending`, broadcasts `AudioTrackChanged` so every bar shows "Buffering", starts the 0.5 s poll timer) -> `_launch_worker` (resolve URL without cookies or play `_local_path`; SponsorBlock fetch; headless mpv with a per-session IPC socket; up to 3 attempts with URL re-resolve) -> on exit 0/4 `_on_finished` advances the queue, otherwise `_on_failed`. Every 0.5 s `_poll_worker` reads properties; on the first success the track enters history; each success is broadcast as `PlayerStateUpdated`. Details and stale rules: `docs/code/src/tui/audio_controller.py.md`.
+`a` -> `ItemActionsMixin._play_audio` -> `app.audio.play_audio` -> `_start` (sets `_play_pending`, broadcasts `AudioTrackChanged` so every bar shows "Buffering", starts the 1 s poll timer) -> `_launch_worker` (resolve URL without cookies or play `_local_path`; SponsorBlock fetch; headless mpv with a per-session IPC socket; up to 3 attempts with URL re-resolve) -> on exit 0/4 `_on_finished` advances the queue, otherwise `_on_failed`. Every second `_poll_worker` reads properties; on the first success the track enters history; each success is broadcast as `PlayerStateUpdated`. Details and stale rules: `docs/code/src/tui/audio_controller.py.md`.
 
 ## Common bug locations
 

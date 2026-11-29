@@ -6,7 +6,9 @@ from unittest.mock import MagicMock, patch
 import pytest
 from textual.screen import Screen
 
+from src.sponsorblock import Segment
 from src.tui.audio_controller import AudioController, _socket_for
+from src.tui.segment_skip import SegmentSkipper
 
 ENTRY = {"id": "AAAAAAAAAAA", "title": "First"}
 OTHER = {"id": "BBBBBBBBBBB", "title": "Second"}
@@ -176,3 +178,34 @@ async def test_the_less_than_key_plays_the_previous_track(audio):
         controller._proc = fake_proc()
         await pilot.press("<")
         assert controller.entry is ENTRY
+
+
+async def test_an_unchanged_poll_does_not_repaint_the_screen(audio):
+    async with audio.run_test(size=(100, 30)) as pilot:
+        controller = audio.audio
+        controller.play_audio(ENTRY)
+        controller._proc = fake_proc()
+        await asyncio.to_thread(controller.poll_once, controller._session)
+        await pilot.pause(0.3)
+        main = audio.screen
+        with patch.object(main, "refresh", wraps=main.refresh) as repaint:
+            for _ in range(3):
+                await asyncio.to_thread(controller.poll_once, controller._session)
+                await pilot.pause(0.1)
+        assert repaint.call_count == 0
+
+
+async def test_a_segment_just_ahead_is_skipped_before_the_next_poll_is_due(audio, mock_mpv_ipc, monkeypatch):
+    send, poll = mock_mpv_ipc
+    monkeypatch.setattr("src.tui.audio_controller.POLL_INTERVAL_S", 60.0)
+    monkeypatch.setattr("src.tui.segment_skip.POLL_INTERVAL_S", 60.0)
+    monkeypatch.setattr(type(audio.config), "sponsorblock_auto_skip", property(lambda self: True))
+    async with audio.run_test(size=(100, 30)) as pilot:
+        controller = audio.audio
+        controller.play_audio(ENTRY)
+        controller._proc = fake_proc()
+        controller._skipper = SegmentSkipper([Segment(start=10.2, end=20.0, category="sponsor")])
+        poll.side_effect = [(10.0, 300.0, False), (10.3, 300.0, False)]
+        await asyncio.to_thread(controller.poll_once, controller._session)
+        await pilot.pause(0.6)
+        assert [c for c in send.call_args_list if c.args[0] == {"command": ["seek", 20.0, "absolute"]}]

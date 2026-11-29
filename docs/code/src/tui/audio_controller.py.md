@@ -19,9 +19,9 @@ Background audio: a headless mpv controlled over an IPC socket, with a queue, Sp
 
 `_launch_worker` is a thin wrapper that logs (with traceback) and reports any exception from the launch body (`_launch`) through `_launch_failed` (a `SourceError` shows its own message; every notice and log line is escaped); a raw thread would swallow it and the bar would stay on "Buffering…".
 
-Threads are plain daemon threads (the controller is not a DOM node, so no `@work`): `audio-launch` (one per start) and `audio-poll` (one per 0.5 s timer tick, skipped while the previous poll is still waiting on mpv, which is what `exclusive` used to do). The timer is `app.set_interval`.
+Threads are plain daemon threads (the controller is not a DOM node, so no `@work`): `audio-launch` (one per start) and `audio-poll` (one per `POLL_INTERVAL_S` timer tick, skipped while the previous poll is still waiting on mpv, which is what `exclusive` used to do). The timer is `app.set_interval`.
 
-State changes reach screens as messages broadcast to every screen on `app.screen_stack` (`_broadcast` builds a fresh message per screen), not only the active one. A covered screen therefore stays current and a modal on top cannot swallow an update. `PlayerStateUpdated` (progress, and `playing=False` on stop, finish or failure), `AudioTrackChanged`, `AudioQueueChanged`, `AudioSegmentsLoaded`: `src/tui/messages.py`. A replaced track posts `AudioTrackChanged` only; no stop message is sent between the two tracks.
+State changes reach screens as messages broadcast to every screen on `app.screen_stack` (`_broadcast` builds a fresh message per screen), not only the active one. Textual's blank base screen (`id == "_default"`) is left out: a message to it made the screen above repaint in full, twice a second, even while paused. A covered screen therefore stays current and a modal on top cannot swallow an update. `PlayerStateUpdated` (progress, and `playing=False` on stop, finish or failure), `AudioTrackChanged`, `AudioQueueChanged`, `AudioSegmentsLoaded`: `src/tui/messages.py`. A replaced track posts `AudioTrackChanged` only; no stop message is sent between the two tracks.
 
 `log` is a hook (`MainScreen` sets it to its debug-log writer in `on_mount`); the default discards. `MainScreen.on_unmount` calls `detach_log` so a dead screen is not kept referenced (it only resets when the hook is still that screen's).
 
@@ -44,7 +44,7 @@ A missing or GUI-only mpv (mpv.net on Windows) is a launch failure, not a retry.
 - stores `progress`, which a screen created mid-playback reads in `_sync_player_bar` so its bar does not restart at "Buffering";
 - broadcasts `PlayerStateUpdated`.
 
-SponsorBlock auto-skip runs in the poll thread: a `SegmentSkipper` walks the sorted segments and a seek command jumps past the segment containing the current position.
+SponsorBlock auto-skip runs in the poll thread: a `SegmentSkipper` walks the sorted segments and a seek command jumps past the segment containing the current position. When the next segment starts before the next tick, one extra poll is timed for its start (`early_poll_s`).
 
 ## Stop
 
