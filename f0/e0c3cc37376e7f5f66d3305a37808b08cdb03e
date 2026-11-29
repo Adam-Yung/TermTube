@@ -1,0 +1,20 @@
+src/tests/tui/test_local_tab.py
+  s_856376552aead6::t_75e904574ee7ac 47-48
+  s_856376552aead6::t_0a93f30c7d1565 69
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "f0e0c3cc37376e7f5f66d3305a37808b08cdb03e",
+  "prompts": {},
+  "sessions": {
+    "s_856376552aead6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bae150dd-b94b-4856-8f1f-1339dddc03e4",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Adam Yung <adyung@paloaltonetworks.com>"
+    }
+  }
+}
