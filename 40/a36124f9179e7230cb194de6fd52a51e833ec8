@@ -1,0 +1,21 @@
+src/tests/unit/test_fuzzy.py
+  s_856376552aead6::t_d01c41330a7ea2 60-66
+docs/code/src/fuzzy.py.md
+  s_856376552aead6::t_d01c41330a7ea2 8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "40a36124f9179e7230cb194de6fd52a51e833ec8",
+  "prompts": {},
+  "sessions": {
+    "s_856376552aead6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bae150dd-b94b-4856-8f1f-1339dddc03e4",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Adam Yung <adyung@paloaltonetworks.com>"
+    }
+  }
+}
