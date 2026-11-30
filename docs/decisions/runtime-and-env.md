@@ -129,3 +129,7 @@ Rejected: **building from source** (asked for by the owner as the first choice):
 ## 2026-11-30 — The clipboard program gets no output pipes
 
 `clipboard_copy` ran `xclip` with captured output. `xclip` leaves a child holding the selection and the pipes, so the call, made on the UI thread, did not return until something else took the clipboard; it also hung the test suite on a Linux desktop (the pipeline has no display, so it never showed there). Output now goes to `DEVNULL`, with a 5 s limit. Tests no longer reach any real clipboard program.
+
+## 2026-11-30 — macOS mpv: keep the whole app bundle
+
+The installer copied only `mpv` and its `lib/` out of `mpv.app`, dropping MoltenVK and the Vulkan driver manifest. mpv's native renderer then failed on every launch and it fell back to the deprecated `cocoa-cb`, where the video sometimes played with no window (`mpv_render_context_render() not being called or stuck`): 8 of 43 launches of local clips, against 0 of 33 with the whole bundle. `bin/mpv` is now a shell script that execs the binary inside `bin/mpv.app`; through a symlink mpv does not find its bundle. The bundle's `mpv.conf` is deleted: it sets `pseudo-gui` and logs every play to `~/Library/Logs/mpv.log`, against incognito. Editing the bundle breaks its ad-hoc seal, which did not stop it running. Rejected: forcing options on the old layout (macOS has no other working renderer without MoltenVK).

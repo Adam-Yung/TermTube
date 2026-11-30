@@ -1,8 +1,8 @@
 # Install, update, uninstall
 
-> Verified: 2026-11-30 02:59 · Sources: `scripts/setup.sh`, `scripts/setup.ps1`, `src/bootstrap.py`, `src/linux_mpv.py`, `src/release_download.py`, `src/updater.py`, `src/plat.py`, `src/deps.py`, `termtube`
+> Verified: 2026-11-30 03:14 · Sources: `scripts/setup.sh`, `scripts/setup.ps1`, `src/bootstrap.py`, `src/linux_mpv.py`, `src/mac_mpv.py`, `src/release_download.py`, `src/updater.py`, `src/plat.py`, `src/deps.py`, `termtube`
 > Serves: `install`
-> Owns: `src/bootstrap.py`, `src/linux_mpv.py`, `src/release_download.py`, `src/updater.py`, `src/deps.py`, `src/plat.py`, `src/terminals.py`, `scripts/setup*.sh`, `scripts/setup.ps1`, `scripts/uninstall.*`, `scripts/launch-macos.sh`, `termtube`, `termtube.cmd`
+> Owns: `src/bootstrap.py`, `src/linux_mpv.py`, `src/mac_mpv.py`, `src/release_download.py`, `src/updater.py`, `src/deps.py`, `src/plat.py`, `src/terminals.py`, `scripts/setup*.sh`, `scripts/setup.ps1`, `scripts/uninstall.*`, `scripts/launch-macos.sh`, `termtube`, `termtube.cmd`
 
 ## What it does
 
@@ -14,6 +14,9 @@ follows are in [../guides/setup.md](../guides/setup.md).
 `scripts/setup.sh` or `scripts/setup.ps1` copies the code, builds the venv and runs `python -m src.bootstrap`, which downloads the tools into
 `termtube-deps/bin`.
 
+**mpv on macOS** is the official app, kept whole in `termtube-deps/bin/mpv.app` (`src/mac_mpv.py`); `bin/mpv` is a script that starts it.
+Setup and `termtube --update` replace an older install that has only the binary.
+
 **mpv on Linux** has no download. `src/linux_mpv.py` links an installed one: the distribution's `/usr/bin/mpv` first, then `PATH`,
 taking the first that can decode video on the graphics card (NVDEC, VA-API or VDPAU; Homebrew's Linux mpv cannot). When none can, an
 interactive `setup.sh`, or `python -m src.bootstrap` run by hand at a terminal, asks whether to run the package manager with `sudo`;
@@ -23,7 +26,7 @@ tools (`src/deps.py`). A desktop shortcut or macOS app opens TermTube through `s
 
 ## Code
 
-`src/terminals.py`, `src/bootstrap.py`, `src/linux_mpv.py`, `src/release_download.py`, `src/updater.py`, `src/deps.py`, `src/plat.py`, `scripts/setup.sh`, `scripts/setup-shortcut.sh`,
+`src/terminals.py`, `src/bootstrap.py`, `src/linux_mpv.py`, `src/mac_mpv.py`, `src/release_download.py`, `src/updater.py`, `src/deps.py`, `src/plat.py`, `scripts/setup.sh`, `scripts/setup-shortcut.sh`,
 `scripts/setup.ps1`, `scripts/uninstall.sh`, `scripts/uninstall.ps1`, `scripts/launch-macos.sh`, `termtube`, `termtube.cmd`.
 
 ## Rules that must hold

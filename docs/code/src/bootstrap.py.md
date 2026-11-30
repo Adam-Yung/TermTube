@@ -11,7 +11,7 @@ Downloads and installs the three bundled tools (deno, ffmpeg, mpv) into `~/.loca
 
 ## Platform quirks
 
-- **mpv on macOS** is an `.app` bundle inside `mpv.tar.gz`. `Contents/MacOS/mpv` links `@executable_path/lib/`, so `bin/mpv` and `bin/lib/` must stay side by side. Copying only the binary gives a dyld error at launch.
+- **mpv on macOS** is an `.app` bundle inside `mpv.tar.gz`. The whole bundle is kept; how, and why `bin/mpv` is a script, is in `mac_mpv.py.md`. An install without `bin/mpv.app` counts as not installed, so setup replaces it.
 - **mpv asset name** embeds the macOS major version (`macos-15-arm`). A release without that exact asset fails the download. When the GitHub API is rate-limited, `v0.39.0` is used.
 - The mpv fallback tag `v0.39.0` has no macOS asset (404), which is how a rate-limited first CI run failed.
 - **mpv on Linux** has no download. An installed `mpv` is **linked** into the managed bin dir (`bin/mpv` symlink; version recorded as `system`), because the dependency check and `player.mpv_exe` look only there. Which one, and when sudo may be asked for, is `src/linux_mpv.py` (`linux_mpv.py.md`).
@@ -27,4 +27,4 @@ Downloads and installs the three bundled tools (deno, ffmpeg, mpv) into `~/.loca
 
 - No checksum or signature verification of downloaded archives; trust rests on HTTPS and the upstream release.
 
-Reviewed: 1a5ddb29
+Reviewed: d4d96019
