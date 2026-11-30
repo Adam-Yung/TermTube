@@ -46,7 +46,6 @@ DEFAULT_CONFIG: dict = {
         "categories": list(_DEFAULT_SB_CATEGORIES),
     },
     "cookie_prewarm": True,
-    "prefetch_video": False,
     "resume_playback": True,
     "rows_per_page": DEFAULT_ROWS_PER_PAGE,
     "history": True,
@@ -190,11 +189,6 @@ class Config:
     def cookie_prewarm(self) -> bool:
         """Read the browser cookies in the background after first paint; only a literal ``false`` turns it off."""
         return self._data.get("cookie_prewarm") is not False
-
-    @property
-    def prefetch_video_enabled(self) -> bool:
-        """True only for a literal ``true``; it costs a second stream resolve per focused row."""
-        return self._data.get("prefetch_video") is True
 
     @property
     def resume_playback_enabled(self) -> bool:

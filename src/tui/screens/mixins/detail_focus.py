@@ -15,6 +15,7 @@ from src.ui.thumbnail import _thumb_path
 
 FOCUS_DWELL_S = 0.10
 THUMB_DWELL_S = 0.15
+PREFETCH_DWELL_S = 0.35  # longer than a key repeat, so a held `j` queues no resolve
 RERENDER_DEBOUNCE_S = 0.3
 
 
@@ -27,6 +28,11 @@ def _needs_playlist_header(entry: Entry) -> bool:
     if not entry.get("_is_playlist") or pid.startswith("RD") or entry.get("_header_read"):
         return False
     return not entry.get("thumbnail")
+
+
+def is_video_row(entry: Entry | None) -> bool:
+    """True for a row that is a playable video, not a playlist, channel or folder placeholder."""
+    return bool(entry) and not any(entry.get(k) for k in ("_is_playlist", "_is_channel", "_is_folder"))
 
 
 class DetailFocusMixin:
@@ -47,6 +53,7 @@ class DetailFocusMixin:
     def _init_detail_focus(self) -> None:
         self._focus_dwell_timer: Timer | None = None
         self._thumb_dwell_timer: Timer | None = None
+        self._prefetch_dwell_timer: Timer | None = None
         self._focus_session = 0
         self._thumb_session = 0
 
@@ -67,6 +74,7 @@ class DetailFocusMixin:
         if not vid:
             return
         detail.set_thumbnail_video_id(vid)
+        self._schedule_prefetch(vid, entry)
         is_video = not vid.startswith("__")
         if not is_video:  # nothing will fill it: a folder or local playlist placeholder
             detail.set_thumbnail_placeholder()
@@ -85,12 +93,26 @@ class DetailFocusMixin:
                 FOCUS_DWELL_S, lambda: self._kick_playlist(vid, entry)
             )
 
+    def _schedule_prefetch(self, vid: str, entry: Entry) -> None:
+        """Resolve a focused video's stream ahead of play. Apart from the details, which a cached row already has."""
+        if vid.startswith("__") or is_local_id(vid) or not is_video_row(entry):
+            return
+        self._prefetch_dwell_timer = self.set_timer(PREFETCH_DWELL_S, lambda: self._kick_prefetch(vid))
+
+    def _kick_prefetch(self, vid: str) -> None:
+        from src import streams
+
+        self._prefetch_dwell_timer = None
+        if self._detail().current_id == vid:
+            streams.request_prefetch(vid, self.app.config)
+
     def _cancel_pending_focus_and_thumb(self) -> None:
-        for timer in (self._focus_dwell_timer, self._thumb_dwell_timer):
+        for timer in (self._focus_dwell_timer, self._thumb_dwell_timer, self._prefetch_dwell_timer):
             if timer is not None:
                 timer.stop()
         self._focus_dwell_timer = None
         self._thumb_dwell_timer = None
+        self._prefetch_dwell_timer = None
         self._focus_session += 1
         self._thumb_session += 1
 
@@ -133,7 +155,6 @@ class DetailFocusMixin:
         from src import innertube
 
         self._worker_start()
-        self._prefetch_stream_worker(vid)
         try:
             meta = innertube.fetch_video_details(vid)
             if meta is None or session != self._focus_session:
@@ -189,18 +210,6 @@ class DetailFocusMixin:
             logger.debug("playlist header %s: %s", vid, exc)
         finally:
             self._worker_end()
-
-    @work(thread=True, exclusive=True, group="stream_prefetch")
-    def _prefetch_stream_worker(self, vid: str) -> None:
-        from src import streams
-
-        try:  # everything inside: a worker that outlives its app (quit, screen popped) must end quietly
-            config = self.app.config
-            streams.prefetch_stream_url(vid, config)
-            if config.prefetch_video_enabled:
-                streams.prefetch_stream_url(vid, config, format_spec="bv+ba/b")
-        except Exception as exc:
-            logger.debug("stream prefetch %s: %s", vid, exc)
 
     @work(thread=True, exclusive=True, group="thumb")
     def _thumb_worker(self, vid: str, entry: Entry, session: int) -> None:

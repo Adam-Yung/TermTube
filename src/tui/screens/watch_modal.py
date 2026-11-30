@@ -32,7 +32,6 @@ from src.tui.segment_skip import POLL_INTERVAL_S, SegmentSkipper
 from src.tui.urls import playback_target
 from src.tui.widgets.segment_bar import EMPTY_COLOR, SegmentBar
 
-_DEFAULT_FORMAT = "bv+ba/b"
 _run_sockets = itertools.count(1)
 
 
@@ -113,7 +112,9 @@ class WatchModal(ModalScreen[str]):
         local_path = self._entry.get("_local_path")
         title = self._entry.get("title", "")
         config = getattr(self.app, "config", None)
-        fmt = self._ytdl_format or _DEFAULT_FORMAT
+        from src import streams
+
+        fmt = self._ytdl_format or streams.VIDEO_FORMAT
         target = playback_target(self._entry)
         if target is None:
             self._fail_launch(text("local_files.missing"))
@@ -165,7 +166,7 @@ class WatchModal(ModalScreen[str]):
     def _resolve_urls(self, vid: str, config, fmt: str) -> list[str] | None:
         from src import streams
 
-        urls, _ = streams.resolve_for_playback(
+        urls = streams.resolve_for_playback(
             vid,
             config,
             fmt,

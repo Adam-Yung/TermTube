@@ -154,7 +154,6 @@ FIELDS: list[Field] = [
     _field("sponsorblock.categories", "text", PLAYBACK, lambda c: c.sponsorblock_categories,
           parse=parse_categories, note=True),
     _field("sponsorblock.auto_skip", "bool", PLAYBACK, lambda c: c.sponsorblock_auto_skip),
-    _field("prefetch_video", "bool", PLAYBACK, lambda c: c.prefetch_video_enabled),
     _field("resume_playback", "bool", PLAYBACK, lambda c: c.resume_playback_enabled,
           note=True),
 

@@ -57,7 +57,7 @@ def run_in_threads(target, count: int) -> None:
 
 def silence_detail_workers(monkeypatch) -> None:
     """Stop the detail panel from starting its focus and thumbnail workers."""
-    for name in ("_kick_focus", "_kick_thumb"):
+    for name in ("_kick_focus", "_kick_thumb", "_kick_prefetch"):
         monkeypatch.setattr(f"src.tui.screens.mixins.detail_focus.DetailFocusMixin.{name}", lambda *a: None)
 
 

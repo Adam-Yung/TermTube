@@ -13,6 +13,7 @@ from src.progress import is_live
 from src.strings import text
 from src.tui import keymap
 from src.tui.fmt import escape_markup
+from src.tui.screens.mixins.detail_focus import is_video_row
 from src.tui.screens.mixins.playlist_rows import PlaylistRowsMixin
 from src.tui.urls import watch_url
 from src.tui.widgets.video_list import VideoListPanel
@@ -21,11 +22,6 @@ _HINT_REPEAT_S = 2.0
 _PLAYABLE_ACTIONS = {"watch", "watch_quality", "audio", "audio_quality", "audio_enqueue"}
 _YOUTUBE_ACTIONS = {"download", "channel", "copy_url", "browser", "watch_quality", "audio_quality"}
 """Row actions that need YouTube (a quality is a yt-dlp format): a local file row hides them."""
-
-
-def _is_video(entry: Entry | None) -> bool:
-    """True for a row that is a playable video, not a playlist, channel or folder placeholder."""
-    return bool(entry) and not any(entry.get(k) for k in ("_is_playlist", "_is_channel", "_is_folder"))
 
 
 def _page_url(entry: Entry | None) -> str:
@@ -142,7 +138,7 @@ class ItemActionsMixin(PlaylistRowsMixin):
 
     def _playable_entry(self) -> Entry | None:
         entry = self._selected_entry()
-        if entry and not _is_video(entry):
+        if entry and not is_video_row(entry):
             self._hint(text("item_actions.not_a_video"), "information")
             return None
         if entry and entry.get("_missing_file"):

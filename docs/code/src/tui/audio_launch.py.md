@@ -11,3 +11,5 @@ The `audio-launch` thread of `AudioController`: resolve the stream (or use `_loc
 - With `--debug`, mpv writes `<log>-mpv.log` (`player.debug_log_path`).
 
 A private track is not added to the played-video suppression list.
+
+Reviewed: 518b17b7

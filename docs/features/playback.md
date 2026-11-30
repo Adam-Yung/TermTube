@@ -1,6 +1,6 @@
 # Playback: audio and video
 
-> Verified: 2026-11-29 15:33 · Sources: `src/tui/audio_controller.py`, `src/tui/audio_launch.py`, `src/tui/audio_queue.py`, `src/player.py`, `src/streams.py`, `src/tui/screens/watch_modal.py`, `src/progress.py`, `src/tui/screens/mixins/playlist_rows.py`
+> Verified: 2026-11-29 23:13 · Sources: `src/tui/audio_controller.py`, `src/tui/audio_launch.py`, `src/tui/audio_queue.py`, `src/player.py`, `src/streams.py`, `src/tui/screens/watch_modal.py`, `src/progress.py`, `src/tui/screens/mixins/playlist_rows.py`
 > Serves: `playback`
 > Owns: `src/tui/audio_*.py`, `src/player.py`, `src/mpv_ipc.py`, `src/streams.py`, `src/sponsorblock.py`, `src/progress.py`, `src/playlist_fetch.py`, `src/tui/segment_skip.py`, `src/tui/screens/watch_*.py`, `src/tui/screens/queue_screen.py`, `src/tui/screens/quality_modal.py`, `src/tui/screens/mixins/audio_bar.py`, `src/tui/screens/mixins/playlist_rows.py`, `src/tui/widgets/segment_bar.py`
 
@@ -23,8 +23,8 @@ Both go through **mpv**, driven by TermTube. Audio runs headless in the backgrou
 - A track is never both playing and queued: starting a queued track takes it out of the upcoming list.
 - Pressing `a` on the track that is already playing says so instead of restarting it. `Space`, `x`, `>` with nothing playing, and `>` with an empty
   queue, say so too.
-- **Where the audio comes from.** A YouTube video: the stream URL is resolved by yt-dlp (about 2 s; usually already cached because the row was
-  prefetched when you paused on it), warmed against the CDN, and handed to mpv as a direct URL. A **local file** (Library, downloads, the Local tab): handed to mpv as a plain file; a Local tab file gets no SponsorBlock lookup.
+- **Where the audio comes from.** A YouTube video: the stream URL is resolved by yt-dlp (about 4 s on a slow machine; usually already cached because the row was
+  prefetched when you paused on it, and one resolve covers both `a` and `v`. Pressing play while it still runs waits for it), warmed against the CDN, and handed to mpv as a direct URL. A **local file** (Library, downloads, the Local tab): handed to mpv as a plain file; a Local tab file gets no SponsorBlock lookup.
 - mpv is started with its own control channel (a Unix socket, or a named pipe on Windows) and polled once a second for position, length and pause
   state. Seeks and pause are commands on that channel. A second per-track channel name keeps a dying mpv from answering for the next track.
 - **Failure handling.** If mpv exits abnormally it is relaunched up to three times, re-resolving the stream URL each time (the usual cause is an expired

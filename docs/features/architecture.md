@@ -66,7 +66,6 @@ All are `@work(thread=True, exclusive=True)` unless noted. `exclusive` cancels t
 | `feed_loader` | Main | `_stream_view` | tab load |
 | `feed_extend` | Main | `_extend_feed` | next-batch fetch; dropped when `_feed_session` moved on |
 | `focus` | Main, Channel | `_detail_worker` | InnerTube metadata for the highlighted row |
-| `stream_prefetch` | Main, Channel | `_prefetch_stream_worker` | resolve stream URL ahead of play |
 | `thumb` | Main, Channel | `_thumb_worker` | video thumbnail |
 | `ch_thumb` | Main | `_avatar_worker` | subscription avatar into the detail panel |
 | `ch_focus` | Main | `_channel_info_worker` | channel info for a subscription row |

@@ -278,9 +278,9 @@ async def test_a_change_that_cannot_be_written_says_so(app, monkeypatch):
     monkeypatch.setattr(type(app.config), "save", lambda self: False)
     async with app.run_test(size=(110, 50)) as pilot:
         modal = await open_settings(app, pilot)
-        goto(modal, "prefetch_video")
+        goto(modal, "resume_playback")
         await pilot.press("enter")
-        assert app.config.prefetch_video_enabled is True
+        assert app.config.resume_playback_enabled is False
         assert "Could not write the config file" in status(modal)
 
 

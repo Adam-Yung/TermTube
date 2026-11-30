@@ -1,6 +1,6 @@
 # Where the data comes from
 
-> Verified: 2026-11-29 19:03 · Sources: `src/ytdlp.py`, `src/innertube.py`, `src/feed_cursor.py`, `src/feed_cache.py`, `src/cache.py`, `src/errors.py`, `src/tui/screens/mixins/feed_loader.py`
+> Verified: 2026-11-29 23:13 · Sources: `src/ytdlp.py`, `src/innertube.py`, `src/feed_cursor.py`, `src/feed_cache.py`, `src/cache.py`, `src/errors.py`, `src/tui/screens/mixins/feed_loader.py`
 > Serves: `browse`
 > Owns: `src/ytdlp.py`, `src/innertube*.py`, `src/flat_entries.py`, `src/feed_cache.py`, `src/feed_cursor.py`, `src/cache.py`, `src/errors.py`
 
@@ -37,7 +37,7 @@ yt-dlp variant), it returns every field the UI reads, and the slower one stays w
 | **Channel playlists** | InnerTube `/browse` playlists tab, following continuations up to 80 | no | yt-dlp | no |
 | **Channel info** (name, subscribers, avatar) | InnerTube `/navigation/resolve_url` + `/browse` | no | yt-dlp | metadata cache, 24 h |
 | **Video details** (description, views, likes) | InnerTube `/player`, metadata only, when you pause on a row | no | none (the row keeps its basic fields) | per video, 24 h |
-| **Stream URLs** (audio, video) | yt-dlp (needs Deno to solve YouTube's JavaScript challenge) | **no, on purpose** | retry, re-resolve | in memory, about 5 h, prefetched on focus |
+| **Stream URLs** (audio, video) | yt-dlp (needs Deno to solve YouTube's JavaScript challenge) | **no, on purpose** | retry, re-resolve | in memory, about 5 h; one resolve gives audio and video, prefetched on focus, one at a time |
 | **Downloads** | yt-dlp, then ffmpeg | no | none | files on disk |
 | **Skip segments** | the SponsorBlock API (`sponsor.ajay.app`), 3 s timeout, sends only the first 4 hex chars of the video id's SHA-256 | no | none (no skipping) | 24 h |
 | **Thumbnails** | `i.ytimg.com`, derived from the video id when a row has none | no | placeholder | JPEGs on disk |
