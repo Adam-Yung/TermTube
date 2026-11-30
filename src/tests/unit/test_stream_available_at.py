@@ -3,8 +3,11 @@
 Runs yt-dlp's real format selection on made-up formats; nothing is fetched.
 """
 
+import io
 import threading
 import time
+import urllib.error
+import urllib.request
 from functools import partial, partialmethod
 
 import pytest
@@ -29,8 +32,32 @@ def _extract_info(ydl, held, url, download=True, **_):
     return ydl.process_ie_result(info, download=False)
 
 
+class _Server:
+    """The media host: answers 403 until ``serves_at``, which may be well before yt-dlp's ``available_at``."""
+
+    def __init__(self):
+        self.serves_at = None  # None: not before the hold ends
+        self.error = 403
+        self.asked = 0
+
+    def urlopen(self, req, timeout=None):
+        self.asked += 1
+        if self.serves_at is not None and time.time() >= self.serves_at:
+            return io.BytesIO(b"x")
+        if self.error == 403:
+            raise urllib.error.HTTPError(req.full_url, 403, "Forbidden", {}, None)
+        raise urllib.error.URLError("unreachable")
+
+
 @pytest.fixture
-def held(monkeypatch):
+def server(monkeypatch):
+    fake = _Server()
+    monkeypatch.setattr(urllib.request, "urlopen", fake.urlopen)
+    return fake
+
+
+@pytest.fixture
+def held(monkeypatch, server):
     """Seconds the fake YouTube holds new URLs back; empty the list for a stream playable at once."""
     seconds = [_HOLD_S]
     monkeypatch.setattr(yt_dlp.YoutubeDL, "extract_info", partialmethod(_extract_info, seconds))
@@ -67,6 +94,32 @@ def test_nothing_waits_for_a_url_that_is_served_already(held):
     told: list[int] = []
     _, took = _timed(streams.resolve_for_playback, "vid1", None, "ba/b", on_hold=told.append)
     assert took < 0.4 and told == []
+
+
+def test_no_wait_when_the_server_serves_before_the_hold_ends(held, server):
+    held[0] = 30
+    server.serves_at = 0
+    told: list[int] = []
+    urls, took = _timed(streams.resolve_for_playback, "vid1", None, "ba/b", on_hold=told.append)
+    assert urls == ["https://cdn/audio"] and took < 0.4 and told == []
+
+
+def test_the_wait_ends_as_soon_as_the_server_serves(held, server):
+    held[0] = 30
+    server.serves_at = time.time() + 0.5
+    told: list[int] = []
+    urls, took = _timed(streams.resolve_for_playback, "vid1", None, "ba/b", on_hold=told.append)
+    assert urls == ["https://cdn/audio"] and took < 3 and told == [30]
+    server.asked = 0
+    streams.resolve_for_playback("vid1", None, "ba/b")
+    assert server.asked == 0  # a URL seen served is not asked about again
+
+
+def test_only_a_refusal_is_waited_out(held, server):
+    held[0] = 30
+    server.error = None
+    _, took = _timed(streams.resolve_for_playback, "vid1", None, "ba/b")
+    assert took < 0.4  # mpv reports any other problem itself
 
 
 def test_stopping_ends_the_wait(held):

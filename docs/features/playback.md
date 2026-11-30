@@ -1,6 +1,6 @@
 # Playback: audio and video
 
-> Verified: 2026-11-30 00:32 · Sources: `src/tui/audio_controller.py`, `src/tui/audio_launch.py`, `src/tui/audio_queue.py`, `src/player.py`, `src/streams.py`, `src/tui/screens/watch_modal.py`, `src/progress.py`, `src/tui/screens/mixins/playlist_rows.py`, `src/tui/screens/watch_decoding.py`
+> Verified: 2026-11-30 03:14 · Sources: `src/tui/audio_controller.py`, `src/tui/audio_launch.py`, `src/tui/audio_queue.py`, `src/player.py`, `src/streams.py`, `src/tui/screens/watch_modal.py`, `src/progress.py`, `src/tui/screens/mixins/playlist_rows.py`, `src/tui/screens/watch_decoding.py`
 > Serves: `playback`
 > Owns: `src/tui/audio_*.py`, `src/player.py`, `src/mpv_ipc.py`, `src/streams.py`, `src/sponsorblock.py`, `src/progress.py`, `src/playlist_fetch.py`, `src/tui/segment_skip.py`, `src/tui/screens/watch_*.py`, `src/tui/screens/queue_screen.py`, `src/tui/screens/quality_modal.py`, `src/tui/screens/mixins/audio_bar.py`, `src/tui/screens/mixins/playlist_rows.py`, `src/tui/widgets/segment_bar.py`
 
@@ -25,9 +25,9 @@ Both go through **mpv**, driven by TermTube. Audio runs headless in the backgrou
   queue, say so too.
 - **Where the audio comes from.** A YouTube video: the stream URL is resolved by yt-dlp (about 4 s on a slow machine; usually already cached because the row was
   prefetched when you paused on it, and one resolve covers both `a` and `v`. Pressing play while it still runs waits for it), warmed against the CDN, and handed to mpv as a direct URL. A **local file** (Library, downloads, the Local tab): handed to mpv as a plain file; a Local tab file gets no SponsorBlock lookup.
-- **YouTube's wait.** Some videos can only be streamed a few seconds after their address is fetched (about as long as the skippable ad a
-  browser would show). TermTube waits that out and says how long; started any earlier, YouTube refuses the stream. A row you paused on has
-  usually used up the wait already.
+- **YouTube's wait.** Some new stream addresses carry a time, usually a few seconds away (the skippable part of an ad a browser would show),
+  before which YouTube may refuse them. TermTube asks for one byte and plays at once if it is served. Only while it is refused does TermTube
+  wait, saying the longest that can take, and it starts as soon as the address is served.
 - mpv is started with its own control channel (a Unix socket, or a named pipe on Windows) and polled once a second for position, length and pause
   state. Seeks and pause are commands on that channel. A second per-track channel name keeps a dying mpv from answering for the next track.
 - **Failure handling.** If mpv exits abnormally it is relaunched up to three times, re-resolving the stream URL each time (the usual cause is an expired
