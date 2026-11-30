@@ -2,13 +2,15 @@
 
 import gzip
 import io
+import os
+import subprocess
 import tarfile
 import urllib.error
 import zipfile
 
 import pytest
 
-from src import bootstrap, release_download
+from src import bootstrap, mac_mpv, release_download
 
 
 class Reply(io.BytesIO):
@@ -168,19 +170,54 @@ def test_download_failures_are_explained(tmp_path, monkeypatch, serve, capsys, e
     assert "apt install Deno v9" in captured.err
 
 
-def test_mpv_on_macos_keeps_lib_next_to_the_binary(tmp_path, monkeypatch, serve):
-    target(monkeypatch, "macos", "aarch64")
-    monkeypatch.setattr("platform.mac_ver", lambda: ("15.1", ("", "", ""), ""))
-    inner = tarred("w:gz", "mpv.app/Contents/MacOS/mpv", "mpv.app/Contents/MacOS/lib/a.dylib")
+def _mac_release():
+    inner = tarred(
+        "w:gz", "mpv.app/Contents/MacOS/mpv", "mpv.app/Contents/MacOS/lib/a.dylib",
+        "mpv.app/Contents/Frameworks/libMoltenVK.dylib", "mpv.app/Contents/Resources/vulkan/icd.d/MoltenVK_icd.json",
+        "mpv.app/Contents/Resources/mpv.conf",
+    )
     out = io.BytesIO()
     with zipfile.ZipFile(out, "w") as zf:
         zf.writestr("mpv.tar.gz", inner)
-    asked = serve({"mpv-player": out.getvalue()})
-    (tmp_path / "lib").mkdir()
+    return out.getvalue()
+
+
+def test_mpv_on_macos_keeps_the_whole_app_but_not_its_config(tmp_path, monkeypatch, serve):
+    target(monkeypatch, "macos", "aarch64")
+    monkeypatch.setattr("platform.mac_ver", lambda: ("15.1", ("", "", ""), ""))
+    asked = serve({"mpv-player": _mac_release()})
+    (tmp_path / "lib").mkdir()  # the layout before the whole app was kept
     (tmp_path / "lib" / "stale").write_text("x", encoding="utf-8")
+    (tmp_path / "mpv").write_text("old binary", encoding="utf-8")
     assert bootstrap.TOOLS["mpv"](tmp_path) == "v9"
     assert asked[0].endswith("/v9/mpv-v9-macos-15-arm.zip")
-    assert names(tmp_path) == ["lib/a.dylib", "mpv"]
+    assert names(tmp_path) == [
+        "mpv",
+        "mpv.app/Contents/Frameworks/libMoltenVK.dylib",
+        "mpv.app/Contents/MacOS/lib/a.dylib",
+        "mpv.app/Contents/MacOS/mpv",
+        "mpv.app/Contents/Resources/vulkan/icd.d/MoltenVK_icd.json",
+    ]
+
+
+@pytest.mark.skipif(os.name == "nt", reason="the launcher is a POSIX shell script")
+def test_the_macos_launcher_runs_the_binary_inside_the_app(tmp_path):
+    bin_dir = tmp_path / "dir with spaces"
+    app = tmp_path / "unpacked" / "mpv.app"
+    (app / "Contents" / "MacOS").mkdir(parents=True)
+    (app / "Contents" / "MacOS" / "mpv").write_text('#!/bin/sh\necho "$0|$1"\n', encoding="utf-8")
+    bin_dir.mkdir()
+    assert mac_mpv.install_app(tmp_path / "unpacked", bin_dir)
+    ran = subprocess.run([str(bin_dir / "mpv"), "a b"], capture_output=True, text=True, check=True)
+    assert ran.stdout.strip() == f"{bin_dir}/mpv.app/Contents/MacOS/mpv|a b"
+
+
+def test_a_macos_install_without_the_app_is_replaced(tmp_path, monkeypatch):
+    target(monkeypatch, "macos")
+    monkeypatch.setattr(bootstrap, "is_tool_installed", lambda name: True)
+    assert not bootstrap._already_installed("mpv", tmp_path)
+    (tmp_path / "mpv.app").mkdir()
+    assert bootstrap._already_installed("mpv", tmp_path)
 
 
 def test_a_macos_mpv_archive_without_the_binary_fails(tmp_path, monkeypatch, serve, capsys):

@@ -36,7 +36,7 @@ How the pieces connect. For why a file is written the way it is, read its mirror
 | Progress | `src/progress.py` | turns mpv's polled position into history `resume_s` and `seconds` |
 | Settings | `src/tui/settings_fields.py` | the Settings rows: names, parsing, validation (`SettingsModal` renders them) |
 | Platform | `src/plat.py` | paths, clipboard, process registry, IPC paths |
-| Install | `src/bootstrap.py`, `src/linux_mpv.py`, `src/release_download.py`, `src/updater.py` | managed tools and updates ([install.md](install.md)) |
+| Install | `src/bootstrap.py`, `src/linux_mpv.py`, `src/mac_mpv.py`, `src/release_download.py`, `src/updater.py` | managed tools and updates ([install.md](install.md)) |
 
 ## Screens and mixins
 

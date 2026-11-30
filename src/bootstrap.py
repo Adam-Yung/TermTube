@@ -14,7 +14,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from src import linux_mpv
+from src import linux_mpv, mac_mpv
 from src.plat import get_deps_bin, get_deps_dir, is_tool_installed
 from src.release_download import download, github_latest_tag
 
@@ -236,24 +236,10 @@ def _mpv_asset(tag: str) -> str:
 
 
 def _place_mpv_macos(tmp: str, bin_dir: Path) -> bool:
-    """Copy mpv out of the unpacked .app. It links @executable_path/lib/, so bin/mpv and bin/lib stay together."""
     inner_tar = Path(tmp) / "mpv.tar.gz"
     if inner_tar.exists():
         _extract_tar(inner_tar, "r:gz", tmp)
-    macos_dir = next((p for p in Path(tmp).rglob("MacOS") if p.is_dir() and (p / "mpv").exists()), None)
-    if macos_dir is None:
-        print("    [!] mpv binary not found in .app bundle", flush=True)
-        return False
-    dest = bin_dir / "mpv"
-    shutil.copy2(str(macos_dir / "mpv"), str(dest))
-    _make_executable(dest)
-    src_lib = macos_dir / "lib"
-    if src_lib.is_dir():
-        dest_lib = bin_dir / "lib"
-        if dest_lib.exists():
-            shutil.rmtree(str(dest_lib))
-        shutil.copytree(str(src_lib), str(dest_lib))
-    return True
+    return mac_mpv.install_app(Path(tmp), bin_dir)
 
 
 def _place_mpv_windows(tmp: str, bin_dir: Path) -> bool:
@@ -324,7 +310,11 @@ def install_tool(name: str, *, force: bool = False) -> bool:
 def _already_installed(name: str, bin_dir: Path) -> bool:
     if not is_tool_installed(name):
         return False
-    return not (name == "mpv" and OS_NAME == "linux" and linux_mpv.needs_relink(bin_dir))
+    if name != "mpv":
+        return True
+    if OS_NAME == "macos":
+        return not mac_mpv.needs_reinstall(bin_dir)
+    return not (OS_NAME == "linux" and linux_mpv.needs_relink(bin_dir))
 
 
 def install_all(*, force: bool = False, offer_system: bool = False) -> bool:

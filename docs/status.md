@@ -30,7 +30,8 @@ Next: the owner's live checks ([todo.md](todo.md)).
 - Settings → Terminal chooses what the desktop shortcut or macOS app opens (installed terminals listed, or a full path); `src/terminals.py` launches it on all three systems. Not run in a real desktop on Linux or Windows.
 - Installers for macOS, Linux and Windows that fetch Deno, ffmpeg and mpv; `--update`, uninstall scripts ([guides/setup.md](guides/setup.md)).
   Linux has no mpv download: an installed mpv that decodes on the graphics card is linked (the distribution's first), and `sudo` is run only after a yes.
-- One yt-dlp resolve per video serves audio and video, prefetches run one at a time, VP9 or H.264 is preferred over AV1 (`prefer_av1` reverses it), and the video player warns when the processor decodes. nvdec was confirmed on a GeForce GT 1030 with local test clips; playback now also waits out YouTube's `available_at` hold, which caused refused streams (403); the owner has tried audio once in a real terminal, not video.
+- One yt-dlp resolve per video serves audio and video, prefetches run one at a time, VP9 or H.264 is preferred over AV1 (`prefer_av1` reverses it), and the video player warns when the processor decodes. nvdec was confirmed on a GeForce GT 1030 with local test clips; playback waits out YouTube's `available_at` hold only while the stream is refused (403). The current wait has not been tried against live YouTube.
+- macOS installs keep the whole `mpv.app`, which stopped video sometimes playing with no window on local clips (0 of 10 fresh files with the new installer code). An existing install changes with `termtube --update` or setup.
 - Quality gate `scripts/verify.sh` (ruff, about 1400 tests run in parallel, dead-code check); ratchet gates in `scripts/gate/` (structure, duplication, dead code, mirror freshness, feature ownership, doc size, expiry, growth) and the doc gate (brief, mirrors, links, page freshness); pipeline and weekly canary ([guides/ci.md](guides/ci.md)).
 
 ## What has been verified
@@ -52,9 +53,8 @@ Next: the owner's live checks ([todo.md](todo.md)).
 ## Open problems
 
 - Not checked by the owner yet (2026-11-28): the installed app in a real kitty and tmux window after the lost-terminal fix, and a real video window with hardware decoding.
-- Reported on a second Mac (2026-11-28), not reproduced here: the first local mp4 that neither TermTube nor mpv had played opens no window,
-  while the "Now playing" box shows and its progress advances; mpv plays only after TermTube quits. A new, quarantined file played with a
-  window on the development Mac. Needed from the failing machine: `termtube --debug`, then `<temp>/TermTube/<timestamp>-mpv-video.log`.
+- The missing video window (also reported on a second Mac, and for videos new to mpv) is fixed for the cause found here, the bare-binary install.
+  The owner has not confirmed it on YouTube or on the second Mac. If it recurs: `termtube --debug`, then `<temp>/TermTube/<timestamp>-mpv-video.log`.
 
 ## Known limits
 

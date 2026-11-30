@@ -21,6 +21,7 @@ _STREAM_CACHE_MAX = 80  # two entries per video: audio and video
 _EVENTS_MAX = 25
 _STREAM_URL_WARMUP_MAX = 1.5
 _WAIT_SLICE_S = 0.1  # how often a waiting playback notices that it was cancelled
+_REFUSAL_RECHECK_S = 1.0
 # Older graphics cards decode VP9 and H.264 but not AV1, which then plays on the processor.
 _DECODABLE_SORT = ["res", "fps", "vcodec:vp9"]
 
@@ -28,7 +29,7 @@ _stream_cache: dict[str, tuple[float, list[str]]] = {}
 _stream_cache_lock = threading.Lock()
 _flights: dict[str, threading.Event] = {}  # one per extraction running now, set when it ends
 _flights_lock = threading.Lock()
-# URL -> the time YouTube starts serving it, for URLs that were resolved before then.
+# URL -> the latest time YouTube should start serving it, for URLs not yet seen to be served.
 _not_before: dict[str, float] = {}
 _not_before_lock = threading.Lock()
 _cdn_ready_events: dict[str, threading.Event] = {}
@@ -83,7 +84,7 @@ def resolve_stream_url(
 
 
 def _hold(urls: list[str], ready_at: float) -> None:
-    """Remember when ``urls`` start working: asked for earlier, the server answers 403."""
+    """Remember until when the server may answer 403 to ``urls``."""
     now = time.time()
     with _not_before_lock:
         for url in [u for u, at in _not_before.items() if at <= now]:
@@ -98,12 +99,50 @@ def _seconds_held(urls: list[str]) -> float:
     return max(0.0, ready_at - time.time())
 
 
-def _wait_until_served(urls: list[str], cancelled: Callable[[], bool]) -> bool:
-    """Sleep until YouTube serves ``urls``. False if cancelled first."""
-    while (left := _seconds_held(urls)) > 0:
-        if cancelled():
-            return False
+def _first_byte(url: str) -> None:
+    """Ask the media host for one byte of ``url``; raises what ``urlopen`` raises."""
+    req = urllib.request.Request(url, method="GET")
+    req.add_header("Range", "bytes=0-0")
+    resp = urllib.request.urlopen(req, timeout=2)
+    resp.read()
+    resp.close()
+
+
+def _refused(url: str) -> bool:
+    try:
+        _first_byte(url)
+    except urllib.error.HTTPError as exc:
+        return exc.code == 403
+    except OSError:
+        return False
+    return False
+
+
+def _sleep(seconds: float, cancelled: Callable[[], bool]) -> None:
+    deadline = time.monotonic() + seconds
+    while (left := deadline - time.monotonic()) > 0 and not cancelled():
         time.sleep(min(left, _WAIT_SLICE_S))
+
+
+def _wait_until_served(
+    urls: list[str], cancelled: Callable[[], bool], on_hold: Callable[[int], None] | None = None
+) -> bool:
+    """Block while the server refuses held ``urls``, at most until their hold ends. False if cancelled.
+
+    The server often serves a URL before its hold ends, so it is asked instead of slept out.
+    """
+    while (left := _seconds_held(urls)) > 0 and not cancelled():
+        if not any(_refused(url) for url in urls):
+            break
+        if on_hold:
+            on_hold(math.ceil(left))
+            on_hold = None
+        _sleep(min(left, _REFUSAL_RECHECK_S), cancelled)
+    if cancelled():
+        return False
+    with _not_before_lock:
+        for url in urls:
+            _not_before.pop(url, None)
     return True
 
 
@@ -138,14 +177,9 @@ def invalidate_cached_stream_url(video_id: str, format_spec: str) -> None:
 
 def _probe_cdn_ready(url: str, key: str) -> None:
     """Range-GET the CDN until it answers (3 tries), then signal readiness either way."""
-    req = urllib.request.Request(url, method="GET")
-    req.add_header("Range", "bytes=0-0")
-
     for _ in range(3):
         try:
-            resp = urllib.request.urlopen(req, timeout=2)
-            resp.read()
-            resp.close()
+            _first_byte(url)
             break
         except (urllib.error.HTTPError, urllib.error.URLError, OSError):
             time.sleep(0.5)
@@ -294,17 +328,15 @@ def resolve_for_playback(
     on_resolving: Callable[[], None] | None = None,
     on_hold: Callable[[int], None] | None = None,
 ) -> list[str] | None:
-    """Stream URLs mpv can open now, or None. Blocks while YouTube is not yet serving them.
+    """Stream URLs mpv can open now, or None. Blocks while YouTube refuses them.
 
-    ``on_hold`` gets the whole seconds of that wait. A new URL is also held until the CDN answers a probe.
+    ``on_hold`` gets the longest that wait can be, in whole seconds, only if there is one. A new URL is also held
+    until the CDN answers a probe.
     """
     urls, new = _urls_for(video_id, config, format_spec, cancelled, on_resolving)
     if not urls:
         return None
-    held = _seconds_held(urls)
-    if held and on_hold:
-        on_hold(math.ceil(held))
-    if not _wait_until_served(urls, cancelled):
+    if not _wait_until_served(urls, cancelled, on_hold):
         return None
     if new:
         wait_for_stream_url_ready(video_id, format_spec)
