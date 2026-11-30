@@ -16,3 +16,5 @@ Extracts the browser's cookies once and shares the resulting `CookieJar`. Decisi
 
 - The jar is attached only by `ytdlp._make_ydl`. mpv gets no cookies.
 - A mid-session account switch in the browser is not noticed until an auth failure or a restart.
+- The browser name goes through `browsers.cookie_source` before yt-dlp sees it (`zen` is not one of its names).
+- No `container` is passed, so Firefox and Zen cookies of all containers land in one jar and later rows win. Choosing one would change which account is read; not done.

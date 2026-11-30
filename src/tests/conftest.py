@@ -101,6 +101,22 @@ def no_orphan_reaping(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def no_real_zen_profile(monkeypatch):
+    """Browser detection looks for Zen's profile in the home folder: no test may look at the real one."""
+    monkeypatch.setattr("src.browsers._zen_dirs", lambda: [])
+
+
+def _refuse_real_cookies(*args, **kwargs):
+    raise AssertionError("a test tried to read a real browser's cookies")
+
+
+@pytest.fixture(autouse=True)
+def no_real_browser_cookies(monkeypatch):
+    """A test that reaches the cookie reader without faking it must not open the developer's browser profile."""
+    monkeypatch.setattr("yt_dlp.cookies.extract_cookies_from_browser", _refuse_real_cookies)
+
+
+@pytest.fixture(autouse=True)
 def no_keychain_reads(monkeypatch):
     """TLS contexts must not shell out to the real macOS keychain during tests."""
     monkeypatch.setattr("src.thumbnail_http._macos_keychain_pem", lambda: "")

@@ -133,7 +133,7 @@ optional:
 
 ```yaml
 cookie_prewarm: true     # read the browser's cookies in the background after the first paint (false: only when needed)
-browser: auto            # cookie source for Home and Subscriptions: auto | none | firefox | chrome | brave | edge | ...
+browser: auto            # cookie source for Home and Subscriptions: auto | none | firefox | zen | chrome | brave | edge | ...
 video_dir: ~/Documents/TermTube/Video
 audio_dir: ~/Documents/TermTube/Audio
 video_format: "%(title)s_%(uploader)s.%(ext)s"   # yt-dlp output template

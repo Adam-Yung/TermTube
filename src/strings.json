@@ -529,7 +529,7 @@
     "channel_playlist_bulk": "Open playlist: play all / add all to the queue / save as a local playlist.",
     "channel_global": "Search, settings, help, queue (as on the main page).",
     "channel_back": "Back to the previous page.",
-    "config_browser": "auto / none / firefox / chrome / … (cookie source for your account feeds)",
+    "config_browser": "auto / none / firefox / zen / chrome / … (cookie source for your account feeds)",
     "config_quality": "best / 1080 / 720 / 480 / 360",
     "config_video_dir": "Download directory for videos.",
     "config_audio_dir": "Download directory for audio.",
@@ -746,7 +746,7 @@
   },
   "deps": {
     "cookies_title": "Browser authentication",
-    "cookies_body": "  TermTube reads cookies directly from your browser.\n  Set the browser in your config file or in Settings > Browser:\n\n    Config: {config}\n\n    browser: auto       # detect automatically (default)\n    browser: firefox    # use Firefox\n    browser: chrome     # use Chrome (may ask for keychain access)\n    browser: none       # no authentication\n\n  You must be signed in to YouTube in that browser.\n  On macOS, Firefox is recommended (it needs no keychain prompt).",
+    "cookies_body": "  TermTube reads cookies directly from your browser.\n  Set the browser in your config file or in Settings > Browser:\n\n    Config: {config}\n\n    browser: auto       # detect automatically (default)\n    browser: firefox    # use Firefox\n    browser: zen        # use Zen\n    browser: chrome     # use Chrome (may ask for keychain access)\n    browser: none       # no authentication\n\n  You must be signed in to YouTube in that browser.\n  On macOS, Firefox is recommended (it needs no keychain prompt).",
     "missing": "✗ Required tools are missing from {path}:",
     "offer": "  TermTube can download these from GitHub into:\n    {path}",
     "prompt": "  Install the missing tools now? [Y/n] ",

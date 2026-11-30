@@ -1,6 +1,6 @@
 # Accounts, cookies and privacy
 
-> Verified: 2026-11-29 19:03 · Sources: `src/cookies.py`, `src/browsers.py`, `src/ytdlp.py`, `src/logger.py`
+> Verified: 2026-11-30 01:50 · Sources: `src/cookies.py`, `src/browsers.py`, `src/ytdlp.py`, `src/logger.py`
 > Serves: `privacy`
 > Owns: `src/cookies.py`, `src/browsers.py`, `src/logger.py`
 
@@ -23,9 +23,10 @@ TermTube has no login of its own and no telemetry. It can borrow the YouTube ses
 
 `browser` in `config.yaml` (also Settings `,` → Browser) says where the session comes from:
 
-- `auto` (default): the first installed browser found. On macOS the order starts with **Firefox**, because Chrome and Brave protect their cookies with
+- `zen`: Zen Browser, found by its profile folder however it was installed, and read with yt-dlp's Firefox reader.
+- `auto` (default): the first installed browser found. Zen comes right after Firefox, or first when Firefox is not installed. On macOS the order starts with **Firefox**, because Chrome and Brave protect their cookies with
   the keychain and prompt for access, and Safari's store is sandboxed.
-- a browser name (`firefox`, `chrome`, `brave`, `edge`, and the others yt-dlp can read cookies from): use that one.
+- another browser name (`firefox`, `chrome`, `brave`, `edge`, and the others yt-dlp can read cookies from): use that one.
 - `none` (or empty): anonymous mode; nothing is ever read from a browser. Home and Subscriptions then show generic or no content, and the YouTube and Watch Later sources say they need a signed-in browser.
 
 The Settings picker lists detected browsers first, then supported but missing ones labelled "(not found)", and shows whether cookies will be used (the Account section has a read-only "In use" line naming the browser `auto` resolved to, or saying there are no cookies). The picker also offers `none`.
@@ -81,6 +82,7 @@ Design record: `docs/decisions/cookies-and-auth.md`; code: `docs/code/src/cookie
 ## Limits
 
 - Switching accounts in the browser takes effect after an authentication error or a restart.
+- Firefox and Zen containers are not told apart: signed in to different YouTube accounts in two containers, their cookies mix and the account feeds may fail.
 
 ## How to check it
 

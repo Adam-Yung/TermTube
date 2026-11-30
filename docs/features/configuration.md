@@ -1,6 +1,6 @@
 # Configuration
 
-> Verified: 2026-11-29 23:23 · Sources: `src/config.py`, `src/tui/settings_fields.py`, `src/tui/screens/settings_modal.py`
+> Verified: 2026-11-30 01:47 · Sources: `src/config.py`, `src/tui/settings_fields.py`, `src/tui/screens/settings_modal.py`
 > Serves: `ui`, `privacy`
 > Owns: `src/config.py`, `src/tui/settings_fields.py`, `src/tui/screens/settings_modal.py`
 
@@ -20,7 +20,7 @@ History (`history.json`) and local playlists (`playlists.json`) sit next to it. 
 
 | Key | Default | Meaning |
 |---|---|---|
-| `browser` | `auto` | cookie source for Home and Subscriptions: `auto`, `none`, or a browser name. See [accounts-and-cookies.md](accounts-and-cookies.md) |
+| `browser` | `auto` | cookie source for Home and Subscriptions: `auto`, `none`, or a browser name (`firefox`, `zen`, `chrome`, ...). See [accounts-and-cookies.md](accounts-and-cookies.md) |
 | `video_dir` | `~/Documents/TermTube/Video` | where video downloads go; also scanned by the Library tab |
 | `audio_dir` | `~/Documents/TermTube/Audio` | where audio downloads go; also scanned by the Library tab |
 | `video_format` | `%(title)s_%(uploader)s.%(ext)s` | yt-dlp output template for videos, relative to `video_dir`. Subfolders are fine; an absolute path or a `..` part is refused with an error in the download dialog |

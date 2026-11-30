@@ -73,7 +73,9 @@ def get_cookiejar(config):
         try:
             from yt_dlp.cookies import extract_cookies_from_browser
 
-            jar = extract_cookies_from_browser(browser)
+            from src.browsers import cookie_source
+
+            jar = extract_cookies_from_browser(*cookie_source(browser))
             _narrow(jar)
             _jar = jar
             logger.stage("cookie jar ready")

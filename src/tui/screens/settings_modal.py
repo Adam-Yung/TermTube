@@ -11,7 +11,7 @@ from textual.screen import ModalScreen
 from textual.widgets import Input, ListItem, ListView, Static
 
 from src import history, search_history
-from src.browsers import YTDLP_SUPPORTED_BROWSERS, detect_installed_browsers, get_browser_label
+from src.browsers import SUPPORTED_BROWSERS, detect_installed_browsers, get_browser_label
 from src.strings import text as tr
 from src.tui.fmt import escape_markup
 from src.tui.screens.quality_modal import QualityModal
@@ -198,7 +198,7 @@ class SettingsModal(ModalScreen[None]):
         options += [(b["name"], b["label"]) for b in detected]
         return options + [
             (name, tr("settings_modal.browser_not_found", name=get_browser_label(name)))
-            for name in YTDLP_SUPPORTED_BROWSERS
+            for name in SUPPORTED_BROWSERS
             if name not in found
         ]
 

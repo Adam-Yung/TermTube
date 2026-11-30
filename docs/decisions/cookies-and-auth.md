@@ -158,3 +158,7 @@ Refresh account: the empty-feed dialog has a "Refresh account (re-read browser s
 rule of cookies on every call: the later decisions took cookies out of stream resolution but missed the fallback where mpv resolves a page URL
 itself, so that path still read the browser profile and could tie a play to the account. Every play is now anonymous. Age-gated videos have no
 cookie path, as before.
+
+## 2026-11-30 — Zen Browser is read through yt-dlp's Firefox reader
+
+The owner uses only Zen. yt-dlp has no `zen`, but Zen is a Firefox with the same `cookies.sqlite`, and the Firefox reader accepts a folder, so `zen` passes Zen's profiles folder to it. Detection looks for a profile with cookies, not a program name. Rejected: a general `firefox:<folder>` setting (the user would have to find the folder, and `auto` would not find it).
