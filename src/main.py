@@ -302,7 +302,7 @@ def _create_app(config):
 
 
 def _emergency_cleanup() -> None:
-    """Kill children, close mpv sockets and cancel yt-dlp work; each step runs even if another fails."""
+    """Kill children, close mpv sockets, drop incognito files, cancel yt-dlp work; each step runs if another fails."""
     try:
         ProcessRegistry.get().kill_all(timeout=1.5)
     except Exception:
@@ -310,6 +310,12 @@ def _emergency_cleanup() -> None:
     try:
         from src.player import close_all_sockets
         close_all_sockets()
+    except Exception:
+        pass
+    try:
+        thumbnail = sys.modules.get("src.ui.thumbnail")
+        if thumbnail:
+            thumbnail.discard_private()
     except Exception:
         pass
     try:

@@ -103,8 +103,9 @@ class ListSourcesMixin:
             self._ui(panel.set_empty_message, text("feed_loader.search_prompt"))
             return
         shown: list[Entry] = []
+        cache = self.app.cache.private_view() if self._search.private else self.app.cache
         entries = ytdlp.fetch_search_batch(
-            self._search.query, self.app.config, self.app.cache,
+            self._search.query, self.app.config, cache,
             count=SEARCH_FETCH_COUNT, on_first_batch=partial(self._show_first_results, panel, shown),
             sort=self._search.sort, kind=self._search.kind,
         )

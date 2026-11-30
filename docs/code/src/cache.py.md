@@ -29,6 +29,6 @@ Disk cache under the platform cache dir: video metadata JSON, feed id lists, sup
 
 - `suppress_video` ignores local file ids: they would push real ids out of the 2000-entry list.
 
-`private` is a callable the app wires to `config.incognito`. While true, `put_video` keeps the entry in memory only, `put_feed` skips search
-listings (going back to an earlier search fetches it again), and `register_focus` and `suppress_video` do nothing: the suppression file is a
-list of what was watched. Account feeds are still cached.
+`private` is a callable the app wires to `config.incognito`. While true, `put_video` keeps the entry in memory only, `put_feed` writes nothing (an id
+list without its entries on disk could not be shown), `private_view` gives a copy that stays that way for a search submitted incognito, and `register_focus` and `suppress_video` do nothing: the suppression file is a
+list of what was watched. Account feeds loaded incognito are therefore refetched later.

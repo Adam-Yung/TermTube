@@ -225,3 +225,17 @@ def _resolve_local_only(resolve, host, *args, **kwargs):
 def no_network(monkeypatch):
     """Tests never reach the network: only this machine's names resolve."""
     monkeypatch.setattr(socket, "getaddrinfo", partial(_resolve_local_only, socket.getaddrinfo))
+
+
+@pytest.fixture(autouse=True)
+def isolated_incognito(tmp_path_factory, monkeypatch):
+    """The logger and thumbnail switches are process-wide: no test may leave one on, or touch the real cache."""
+    from src import logger
+    from src.ui import thumbnail
+
+    monkeypatch.setattr(thumbnail, "_PRIVATE_ROOT", tmp_path_factory.mktemp("private") / "incognito")
+    yield
+    logger.set_private(False)
+    thumbnail.set_private(False)
+    thumbnail.discard_private()
+

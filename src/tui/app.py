@@ -58,6 +58,8 @@ class TermTubeApp(App):
         except Exception:
             pass
 
+        thumbnail.sweep_private()
+
         theme = self.config.theme
         logger.debug("App mounting (theme=%s)", theme)
         if theme != "crimson":

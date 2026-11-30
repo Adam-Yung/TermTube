@@ -1,6 +1,6 @@
 # Accounts, cookies and privacy
 
-> Verified: 2026-11-29 15:27 · Sources: `src/cookies.py`, `src/browsers.py`, `src/ytdlp.py`, `src/logger.py`
+> Verified: 2026-11-29 19:03 · Sources: `src/cookies.py`, `src/browsers.py`, `src/ytdlp.py`, `src/logger.py`
 > Serves: `privacy`
 > Owns: `src/cookies.py`, `src/browsers.py`, `src/logger.py`
 
@@ -50,7 +50,7 @@ mpv never gets cookies, including the fallback where mpv itself resolves a page 
 `Ctrl+N` turns it on and off; it is off at every start. The header reads "Incognito" and the header and footer are tinted.
 
 - **Not recorded:** watch history, resume points, watch time, search history, the list of played videos that Home hides.
-- **Not written to disk:** search and video caches, SponsorBlock files, new thumbnails (a throwaway directory), debug logs.
+- **Not written to disk:** search, feed and video caches, SponsorBlock files, new thumbnails (a throwaway directory), debug logs.
 - **No search suggestions**, so partial text is not sent to Google while typing.
 - **Still works:** Home and the other account feeds (reading them records nothing), saved resume points, local history of earlier searches.
 - **Still saved, because you ask for it:** downloads (with a warning), playlists and bookmarks.

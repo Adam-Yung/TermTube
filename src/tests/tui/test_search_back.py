@@ -146,7 +146,7 @@ def test_search_extension_asks_for_what_is_left_below_the_200_cap(monkeypatch):
     for seen, expected in ((50, [50]), (180, [20]), (200, [])):
         asked.clear()
         host = SimpleNamespace(
-            app=app, _current_tab="search", _search=SimpleNamespace(query="q", sort="date", kind="all")
+            app=app, _current_tab="search", _search=SimpleNamespace(query="q", sort="date", kind="all", private=False)
         )
         rows = FeedLoaderMixin._fetch_next_batch(host, SimpleNamespace(seen_ids={f"s{i}" for i in range(seen)}))
         assert asked == expected and bool(rows) == bool(expected)

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 import pytest
 
 from src import history, search_history
@@ -111,8 +113,8 @@ def test_the_cache_keeps_searches_and_played_videos_off_the_disk_while_incognito
         cache.register_focus(_ENTRY["id"])
     assert _files(disk) == [] and not cache.is_suppressed(_ENTRY["id"])
     assert cache.get_video(_ENTRY["id"])["title"] == "T"  # still cached in memory
-    cache.put_feed("home", [_ENTRY["id"]])  # an account feed says nothing about what was watched
-    assert _files(disk) == ["feed_home.json"]
+    cache.put_feed("home", [_ENTRY["id"]])  # without its entries on disk the list could not be shown anyway
+    assert _files(disk) == []
 
 
 def test_skip_segments_are_not_stored_for_a_video_played_incognito(tmp_path, monkeypatch):
@@ -163,3 +165,48 @@ def test_nothing_is_logged_while_incognito(tmp_path, monkeypatch):
     finally:
         logger.set_private(False)
         logger.setup(debug=False)
+
+
+def test_a_search_begun_incognito_writes_nothing_even_after_the_mode_is_left(config, disk):
+    from src.cache import Cache
+    from src.search_stack import SearchStack
+
+    cache = Cache({}, private=lambda: config.incognito)
+    view = cache.private_view()  # what a search submitted while incognito is given
+    view.put_video(_ENTRY)
+    view.put_feed("search_abc", [_ENTRY["id"]])
+    assert _files(disk) == [] and cache.get_video(_ENTRY["id"])
+    cache.put_video(_ENTRY)
+    assert _files(disk) == [f"{_ENTRY['id']}.json"]
+    stack = SearchStack()
+    assert stack.push("q", private=True).private
+    assert not stack.push("q").private  # searching again out of incognito is an ordinary search
+
+
+@pytest.mark.parametrize("leave", ["forced_quit", "emergency"])
+def test_a_forced_exit_removes_the_incognito_thumbnails(leave, monkeypatch):
+    from src import main
+    from src.tui.screens import main_screen
+    from src.ui import thumbnail
+
+    monkeypatch.setattr(main_screen.os, "_exit", lambda code: None)
+    thumbnail.set_private(True)
+    made = thumbnail._thumb_path("new")
+    made.write_bytes(b"x")
+    main_screen._force_exit() if leave == "forced_quit" else main._emergency_cleanup()
+    assert not made.parent.exists()
+    late = thumbnail._thumb_path("late")  # a worker that finishes during shutdown cannot bring it back
+    with pytest.raises(OSError):
+        late.parent.mkdir(parents=True, exist_ok=True)
+        late.write_bytes(b"x")
+    assert not made.parent.exists()
+
+
+def test_startup_removes_what_a_killed_session_left(monkeypatch):
+    from src.ui import thumbnail
+
+    dead, live = thumbnail._PRIVATE_ROOT / "999999999", thumbnail._PRIVATE_ROOT / str(os.getppid())
+    for directory in (dead, live):
+        directory.mkdir(parents=True)
+    thumbnail.sweep_private()
+    assert not dead.exists() and live.exists() == (os.name != "nt")

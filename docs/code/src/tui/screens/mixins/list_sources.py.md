@@ -7,3 +7,5 @@ The non-feed views: subscriptions, following, search, local history, Library col
 - `matcher_for` gives Library views the `key:value` filter.
 
 - `local` (the Local tab) is loaded by `LocalTabMixin._load_local` ([local_tab.py.md](local_tab.py.md)); it is not a Library view, so its filter is plain text.
+
+A private search frame is loaded through `Cache.private_view()`.

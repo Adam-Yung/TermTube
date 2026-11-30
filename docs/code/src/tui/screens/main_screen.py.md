@@ -52,3 +52,5 @@ The avatar renders into the shared detail panel, so a cursor move must cancel it
 
 
 - The Local tab (`F6`, Help is `F7`) comes from `LocalTabMixin` ([mixins/local_tab.py.md](mixins/local_tab.py.md)); folder rows open through `_activate_entry`, Backspace goes up through `action_nav_back`, and `_removals()` maps `local` to its permanent removal.
+
+`_force_exit` discards incognito thumbnails itself: `os._exit` skips every other cleanup.

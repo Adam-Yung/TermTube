@@ -46,3 +46,5 @@ it returns nothing. A yt-dlp fallback is logged at debug level. Channel info for
 `fetch_search_batch(query, ..., sort, kind)` keys the cache on `query|sort|kind` (`feed_cache.search_cache_key`), so each sort and type has its own list. A hit reads up to `MAX_SEARCH_RESULTS` (200) cached ids minus `skip_ids`; `count` only limits a live fetch. An extension fetch (non-empty `skip_ids`) appends its ids to the cached list (`feed_cache.remember_search`), so restoring a page beyond the first batch (search stack pop) finds them; with no cached list to append to nothing is stored. yt-dlp `ytsearchN:` is the fallback only for relevance/all, since it cannot apply a filter. Extension re-reads the earlier result pages (InnerTube has no cursor kept between calls) and skips them, trading some requests for no state.
 
 How a flat entry becomes a row is in `src/flat_entries.py`.
+
+The empty-search fallback does not log the query.

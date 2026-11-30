@@ -232,7 +232,7 @@ def fetch_search_batch(
     if results:
         logger.debug("source: innertube (%d search results)", len(results))
     if not results and plain:
-        logger.debug("InnerTube search empty for %r; falling back to yt-dlp", query)
+        logger.debug("InnerTube search empty; falling back to yt-dlp")
         results, all_ids = _extract_videos(
             f"ytsearch{count + len(skip_ids)}:{query}", config, cache, count=count, skip_ids=skip_ids,
             on_first_batch=on_first_batch,

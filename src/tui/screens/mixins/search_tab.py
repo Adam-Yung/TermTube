@@ -58,7 +58,7 @@ class SearchTabMixin:
         if self._current_tab in FEED_TABS:
             self._save_feed_stash(self._current_tab)
         self._save_search_position()
-        self._search.push(query)
+        self._search.push(query, private=self.app.config.incognito)
         self._current_tab = "search"
         self._show_rail(False)
         self._opening_search_tab = True

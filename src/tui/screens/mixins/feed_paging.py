@@ -87,6 +87,8 @@ class FeedPagingMixin:
             count = min(SEARCH_FETCH_COUNT, ytdlp.MAX_SEARCH_RESULTS - len(skip))
             if count <= 0:
                 return []
+            if self._search.private:
+                cache = cache.private_view()
             return ytdlp.fetch_search_batch(
                 self._search.query, config, cache, skip_ids=skip, count=count,
                 sort=self._search.sort, kind=self._search.kind,

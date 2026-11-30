@@ -42,6 +42,8 @@ async def test_a_download_started_while_incognito_says_it_is_saved_anyway(quiet_
         await pilot.press("ctrl+n")
         quiet_app.push_screen(DownloadModal("AAAAAAAAAAA", {"id": "AAAAAAAAAAA", "title": "t"}))
         await pilot.pause(0.3)
+        quiet_app.pop_screen()
+        await pilot.press("ctrl+n")
     assert any("incognito" in n.lower() for n in notices)
 
 
@@ -59,3 +61,15 @@ async def test_a_play_begun_incognito_is_not_recorded_when_the_mode_is_left_whil
         video._on_spawn(None, 1)
         app.audio.stop_audio()
     assert history.get("AAAAAAAAAAA") is None and history.get("BBBBBBBBBBB") is None
+
+
+async def test_a_search_submitted_incognito_is_fetched_with_a_cache_that_never_writes(quiet_app, monkeypatch):
+    given = []
+    monkeypatch.setattr("src.ytdlp.fetch_search_batch", lambda query, config, cache, **_: given.append(cache) or [])
+    async with quiet_app.run_test(size=(100, 30)) as pilot:
+        await pilot.pause(0.3)
+        await pilot.press("ctrl+n")
+        quiet_app.screen._on_search_query("secret")
+        await pilot.pause(0.3)
+        await pilot.press("ctrl+n")
+    assert given and given[0] is not quiet_app.cache and given[0]._private()

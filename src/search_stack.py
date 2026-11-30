@@ -17,6 +17,7 @@ class SearchFrame:
     focus_id: str | None = None
     sort: str = SORTS[0]
     kind: str = KINDS[0]
+    private: bool = False  # submitted incognito: its results are never written to disk
 
 
 class SearchStack:
@@ -37,11 +38,16 @@ class SearchStack:
     def kind(self) -> str:
         return self._frames[-1].kind if self._frames else KINDS[0]
 
-    def push(self, query: str) -> SearchFrame:
+    @property
+    def private(self) -> bool:
+        return bool(self._frames) and self._frames[-1].private
+
+    def push(self, query: str, *, private: bool = False) -> SearchFrame:
         """Make ``query`` the current search. The same query as the current one pushes nothing."""
         if self._frames and self._frames[-1].query == query:
+            self._frames[-1].private = private
             return self._frames[-1]
-        self._frames.append(SearchFrame(query))
+        self._frames.append(SearchFrame(query, private=private))
         del self._frames[:-MAX_DEPTH]
         return self._frames[-1]
 

@@ -2,43 +2,76 @@
 
 from __future__ import annotations
 
+import os
 import re
 import shutil
-import tempfile
 from pathlib import Path
 
 from src import logger
 from src.cache import CACHE_DIR, THUMB_DIR
 from src.entries import Entry
 from src.local_files import is_local_id
-from src.plat import prune_dir
+from src.plat import IS_WINDOWS, prune_dir
 
 RENDERED_DIR = CACHE_DIR / "rendered"
 
 
+# One directory per process under a fixed root, so that a later start can find what a killed session left.
+_PRIVATE_ROOT = CACHE_DIR / "incognito"
 _private = False
 _private_dir: Path | None = None
+_discarded = False
 
 
 def set_private(on: bool) -> None:
     """Incognito: new images go to a throwaway directory. Cached ones are still read."""
-    global _private, _private_dir
+    global _private, _private_dir, _discarded
     _private = on
-    if on and _private_dir is None:
-        _private_dir = Path(tempfile.mkdtemp(prefix="termtube-incognito-"))
+    if not on:
+        return
+    _private_dir, _discarded = _PRIVATE_ROOT / str(os.getpid()), False
+    try:
+        _private_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+    except OSError:
+        _discarded = True  # nowhere to put them: store none rather than use the normal cache
 
 
 def discard_private() -> None:
-    """Remove the throwaway directory. Only on exit: an image on screen re-reads its file when it redraws."""
-    global _private_dir
+    """Remove the throwaway directory and accept no more. Only on exit: an image on screen re-reads its file."""
+    global _discarded
     if _private_dir:
+        _discarded = True
         shutil.rmtree(_private_dir, ignore_errors=True)
-        _private_dir = None
+
+
+def _running(name: str) -> bool:
+    """Whether ``name`` is the pid of a live process. Always False on Windows, where signal 0 is not a probe."""
+    if IS_WINDOWS or not name.isdigit():
+        return False
+    try:
+        os.kill(int(name), 0)
+    except PermissionError:
+        return True
+    except (OSError, OverflowError):
+        return False
+    return True
+
+
+def sweep_private() -> None:
+    """Startup: remove the directories of sessions that were killed before they could."""
+    if not _PRIVATE_ROOT.is_dir():
+        return
+    for directory in _PRIVATE_ROOT.iterdir():
+        if not _running(directory.name):
+            shutil.rmtree(directory, ignore_errors=True)
 
 
 def _placed(cached: Path) -> Path:
     """Where to read or write the image whose normal cache file is ``cached``."""
-    return _private_dir / cached.name if _private and _private_dir and not cached.exists() else cached
+    if not _private or cached.exists():
+        return cached
+    # Under the null device nothing can be created, so a late worker cannot bring the directory back.
+    return (Path(os.devnull) if _discarded else _private_dir) / cached.name
 
 
 def _ensure_rendered_dir() -> None:

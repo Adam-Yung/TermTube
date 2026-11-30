@@ -26,3 +26,5 @@ SIGTERM and SIGHUP go to `shutdown.ExitRequest` (`shutdown.py.md`), which quits 
 - `_migrate_legacy_windows_paths` moves `history.json` and `playlists.json` from `~/.config/TermTube` to `%APPDATA%\TermTube`; older Windows builds wrote to the wrong place. Safe to delete once no such installs remain.
 
 - `main()` calls `local_files.capture_launch_dir()` before anything else, so the Local tab opens in the folder TermTube was started from.
+
+`_emergency_cleanup` also discards incognito thumbnails.

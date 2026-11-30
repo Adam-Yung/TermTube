@@ -8,3 +8,5 @@ The Search tab's history of searches within a session (not persisted; the persis
 - Popping is instant because `fetch_search_batch` is cache-first; the page restore only works for pages the cache holds.
 
 Each frame also holds `sort` (`relevance`/`date`/`views`) and `kind` (`all`/`video`/`channel`/`playlist`), so going back restores the filters too; `set_filter` changes one and drops the saved page and row (the results start again). A new query starts at relevance/all. `breadcrumb()` names an active sort or type before the back hint.
+
+`SearchFrame.private` records that a search was submitted incognito; both fetch sites then use `Cache.private_view()`.

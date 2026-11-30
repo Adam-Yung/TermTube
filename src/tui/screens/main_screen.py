@@ -34,6 +34,7 @@ from src.tui.widgets.app_header import AppHeader
 from src.tui.widgets.detail_panel import DetailPanel
 from src.tui.widgets.library_rail import LibraryRail
 from src.tui.widgets.video_list import VideoListPanel
+from src.ui import thumbnail
 
 _VIEW_TOOLS = {
     "home": {"show_played"},
@@ -52,6 +53,7 @@ def _force_exit() -> None:
         ProcessRegistry.get().kill_all(timeout=_KILL_TIMEOUT_S)
     except Exception:
         pass
+    thumbnail.discard_private()  # ``os._exit`` runs neither ``atexit`` nor the app's unmount
     os._exit(0)
 
 

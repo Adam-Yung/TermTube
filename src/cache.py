@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 import shutil
 import threading
@@ -52,7 +53,7 @@ class Cache:
     _RAM_CACHE_MAX = 64
 
     def __init__(self, ttl_map: dict[str, int], *, private: Callable[[], bool] = lambda: False) -> None:
-        """While ``private()`` is true, what was searched or watched is not written to disk (incognito)."""
+        """While ``private()`` is true, no video, feed or suppression data is written to disk (incognito)."""
         self._ttl = ttl_map
         self._private = private
         self._suppressed: OrderedDict[str, None] = OrderedDict()
@@ -61,6 +62,12 @@ class Cache:
         self._suppression_lock = threading.Lock()
         self._ram_cache: OrderedDict[str, dict] = OrderedDict()
         self._ram_lock = threading.Lock()
+
+    def private_view(self) -> Cache:
+        """This cache with disk writes off for good, for work begun incognito that may finish after leaving."""
+        view = copy.copy(self)  # shares the memory caches and their locks
+        view._private = lambda: True
+        return view
 
     def _ram_put(self, video_id: str, data: dict) -> None:
         with self._ram_lock:
@@ -165,7 +172,7 @@ class Cache:
         return self.get_feed(key) is not None
 
     def put_feed(self, key: str, ids: list[str]) -> None:
-        if key.startswith("search_") and self._private():
+        if self._private():
             return
         path = CACHE_DIR / f"feed_{key}.json"
         with _write_lock:

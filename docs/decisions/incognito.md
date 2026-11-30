@@ -16,3 +16,9 @@ account feeds stay: reading them records nothing.
 - A play that was incognito at any point stays unrecorded after the mode is turned off.
 - Rejected: a module-global switch (hidden state in tests); making `JsonStore` read-only (it would block bookmarks and playlists too);
   folding the flag into the settings properties (the settings modal would save them as off).
+
+- A search is private if it was submitted incognito, so leaving the mode before its results arrive writes nothing for it. Browsing those
+  results afterwards, including the row selected when they arrive, is recorded like any browsing.
+- No feed list is cached while incognito: without the entries on disk it could not be shown.
+- The logger and thumbnail switches are module-level although a global switch was rejected above: both are process-wide sinks with no
+  `Config` in reach. An autouse test fixture resets them.
