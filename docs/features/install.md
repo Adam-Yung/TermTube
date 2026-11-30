@@ -1,8 +1,8 @@
 # Install, update, uninstall
 
-> Verified: 2026-11-29 20:11 · Sources: `scripts/setup.sh`, `scripts/setup.ps1`, `src/bootstrap.py`, `src/release_download.py`, `src/updater.py`, `src/plat.py`, `src/deps.py`, `termtube`
+> Verified: 2026-11-30 00:18 · Sources: `scripts/setup.sh`, `scripts/setup.ps1`, `src/bootstrap.py`, `src/linux_mpv.py`, `src/release_download.py`, `src/updater.py`, `src/plat.py`, `src/deps.py`, `termtube`
 > Serves: `install`
-> Owns: `src/bootstrap.py`, `src/release_download.py`, `src/updater.py`, `src/deps.py`, `src/plat.py`, `src/terminals.py`, `scripts/setup*.sh`, `scripts/setup.ps1`, `scripts/uninstall.*`, `scripts/launch-macos.sh`, `termtube`, `termtube.cmd`
+> Owns: `src/bootstrap.py`, `src/linux_mpv.py`, `src/release_download.py`, `src/updater.py`, `src/deps.py`, `src/plat.py`, `src/terminals.py`, `scripts/setup*.sh`, `scripts/setup.ps1`, `scripts/uninstall.*`, `scripts/launch-macos.sh`, `termtube`, `termtube.cmd`
 
 ## What it does
 
@@ -12,18 +12,24 @@ follows are in [../guides/setup.md](../guides/setup.md).
 ## How it works
 
 `scripts/setup.sh` or `scripts/setup.ps1` copies the code, builds the venv and runs `python -m src.bootstrap`, which downloads the tools into
-`termtube-deps/bin` (Linux links the distribution's mpv). `termtube` / `termtube.cmd` find the venv and start `src/main.py`, which checks the
+`termtube-deps/bin`.
+
+**mpv on Linux** has no download. `src/linux_mpv.py` links an installed one: the distribution's `/usr/bin/mpv` first, then `PATH`,
+taking the first that can decode video on the graphics card (NVDEC, VA-API or VDPAU; Homebrew's Linux mpv cannot). When none can, an
+interactive `setup.sh`, or `python -m src.bootstrap` run by hand at a terminal, asks whether to run the package manager with `sudo`;
+`termtube --update` and the in-app dependency check only print the command. Every later install repeats the warning. `termtube` / `termtube.cmd` find the venv and start `src/main.py`, which checks the
 tools (`src/deps.py`). A desktop shortcut or macOS app opens TermTube through `src/terminals.py`, in the terminal the `terminal` setting names
 ([configuration.md](configuration.md)). `termtube --update` runs `src/updater.py`: tools, yt-dlp, app code. `src/plat.py` holds every per-OS path and call.
 
 ## Code
 
-`src/terminals.py`, `src/bootstrap.py`, `src/release_download.py`, `src/updater.py`, `src/deps.py`, `src/plat.py`, `scripts/setup.sh`, `scripts/setup-shortcut.sh`,
+`src/terminals.py`, `src/bootstrap.py`, `src/linux_mpv.py`, `src/release_download.py`, `src/updater.py`, `src/deps.py`, `src/plat.py`, `scripts/setup.sh`, `scripts/setup-shortcut.sh`,
 `scripts/setup.ps1`, `scripts/uninstall.sh`, `scripts/uninstall.ps1`, `scripts/launch-macos.sh`, `termtube`, `termtube.cmd`.
 
 ## Rules that must hold
 
 - Only the managed bin folder satisfies the dependency check; system copies never do.
+- The installer never runs `sudo` without a yes at a terminal.
 - A `dev` install is never overwritten by the updater. Nothing updates in the background.
 - An interrupted download never replaces a working binary.
 - Uninstall keeps config, history, cache and downloads unless asked to purge; downloads are never removed.
@@ -35,5 +41,5 @@ tools (`src/deps.py`). A desktop shortcut or macOS app opens TermTube through `s
 
 ## How to check it
 
-`src/tests/unit/test_bootstrap_install.py`, `src/tests/unit/test_updater.py`, and the `real app`
+`src/tests/unit/test_bootstrap_install.py`, `src/tests/unit/test_bootstrap_linux_mpv.py`, `src/tests/unit/test_updater.py`, and the `real app`
 pipeline jobs ([../guides/ci.md](../guides/ci.md)).

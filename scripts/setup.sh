@@ -3,7 +3,7 @@
 # from GitHub releases.
 #
 # Prerequisites: python3.11+, curl
-# deno, ffmpeg and mpv are downloaded automatically into ~/.local/termtube-deps/bin/
+# deno, ffmpeg and mpv go into ~/.local/termtube-deps/bin/ (Linux: mpv is linked from the distribution's package)
 # by src/bootstrap.py; yt-dlp comes from pip (requirements.txt).
 
 set -euo pipefail
@@ -237,7 +237,7 @@ install_binary() {
 
 bootstrap_deps() {
     header "Binary Dependencies"
-    info "Downloading deno, ffmpeg, mpv from GitHub releases..."
+    info "Installing deno, ffmpeg and mpv..."
     info "Install path: ~/.local/termtube-deps/bin/"
     echo ""
 
@@ -247,7 +247,9 @@ bootstrap_deps() {
         return 1
     fi
 
-    "$venv_python" -m src.bootstrap
+    local args=()
+    [[ "$INTERACTIVE" == true ]] || args+=(--no-prompt)
+    "$venv_python" -m src.bootstrap ${args[@]+"${args[@]}"}
     local rc=$?
 
     if [[ $rc -eq 0 ]]; then

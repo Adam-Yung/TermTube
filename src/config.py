@@ -46,7 +46,7 @@ DEFAULT_CONFIG: dict = {
         "categories": list(_DEFAULT_SB_CATEGORIES),
     },
     "cookie_prewarm": True,
-    "prefetch_video": False,
+    "prefer_av1": False,
     "resume_playback": True,
     "rows_per_page": DEFAULT_ROWS_PER_PAGE,
     "history": True,
@@ -192,9 +192,9 @@ class Config:
         return self._data.get("cookie_prewarm") is not False
 
     @property
-    def prefetch_video_enabled(self) -> bool:
-        """True only for a literal ``true``; it costs a second stream resolve per focused row."""
-        return self._data.get("prefetch_video") is True
+    def prefer_av1(self) -> bool:
+        """True only for a literal ``true``: yt-dlp's own codec order, for machines that decode AV1 in hardware."""
+        return self._data.get("prefer_av1") is True
 
     @property
     def resume_playback_enabled(self) -> bool:

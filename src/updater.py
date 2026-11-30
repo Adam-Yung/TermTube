@@ -179,7 +179,7 @@ def run_all_updates(verbose: bool = False) -> bool:
     install_dir = Path(__file__).parent.parent
     say = _safe_print if verbose else _silent
 
-    say("  Re-downloading all tools from GitHub releases...")
+    say("  Reinstalling all tools...")
     success = install_all(force=True)
 
     say("  Updating yt-dlp via pip...")

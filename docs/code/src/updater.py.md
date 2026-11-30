@@ -24,3 +24,5 @@ Update paths for `termtube --update` and for the in-app yt-dlp refresh. Policy: 
 
 - Release zips are not signature-checked. Release-lookup failures (rate limit, offline) are reported as "could not reach GitHub" and make `run_all_updates` return False.
 - The previous version's "yt-dlp updated old -> new" toast was removed; nothing displayed it.
+
+Reviewed: 7408a3ca

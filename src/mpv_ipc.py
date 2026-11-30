@@ -27,8 +27,6 @@ _POLL_TIMEOUT = 1.0
 
 PollResult = tuple[float | None, float | None, bool]  # time_pos, duration, is_paused
 
-_NOTHING_POLLED: PollResult = (None, None, False)
-
 
 def _get_ipc_lock(socket_path: str) -> threading.Lock:
     """Return the lock that serializes send/recv on one socket path."""
@@ -202,10 +200,10 @@ def send_recv(data: bytes, *, socket_path: str, timeout: float) -> bytes:
 _POLL_PROPS = ("time-pos", "duration", "pause")
 
 
-def _poll_payload() -> bytes:
+def _payload(names: tuple[str, ...], first_id: int) -> bytes:
     return b"".join(
-        (json.dumps({"command": ["get_property", prop], "request_id": i}) + "\n").encode()
-        for i, prop in enumerate(_POLL_PROPS)
+        (json.dumps({"command": ["get_property", name], "request_id": i}) + "\n").encode()
+        for i, name in enumerate(names, first_id)
     )
 
 
@@ -238,50 +236,67 @@ def _extract_poll_results(results: dict[int, dict]) -> PollResult:
     )
 
 
-def _exchange_poll(s: socket.socket, socket_path: str) -> PollResult:
-    s.sendall(_poll_payload())
+def _exchange(s: socket.socket, socket_path: str, names: tuple[str, ...], first_id: int) -> dict[int, dict]:
+    s.sendall(_payload(names, first_id))
+    wanted = set(range(first_id, first_id + len(names)))
     buf = b""
     results: dict[int, dict] = {}
     try:
-        while len(results) < len(_POLL_PROPS):
+        while not wanted <= results.keys():
             buf = _collect_replies(buf + _recv(s), results)
     except TimeoutError:
-        # Late replies would answer the next poll, which reuses the request ids.
+        # Late replies would answer the next request, which reuses the request ids.
         drop_socket(socket_path)
-    return _extract_poll_results(results)
+    return results
 
 
-def _poll_audio_properties_batched(*, socket_path: str) -> PollResult:
-    """Unix: batch all three requests on the persistent socket connection."""
-    return _on_socket(socket_path, _POLL_TIMEOUT, partial(_exchange_poll, socket_path=socket_path)) or _NOTHING_POLLED
+def _fetch_socket(socket_path: str, names: tuple[str, ...], first_id: int) -> dict[int, dict]:
+    """Unix: batch the requests on the persistent socket connection."""
+    talk = partial(_exchange, socket_path=socket_path, names=names, first_id=first_id)
+    return _on_socket(socket_path, _POLL_TIMEOUT, talk) or {}
 
 
-def _poll_results_from(handle) -> PollResult:
+def _results_from(handle, names: tuple[str, ...], first_id: int) -> dict[int, dict]:
+    wanted = set(range(first_id, first_id + len(names)))
     buf = b""
     results: dict[int, dict] = {}
     for chunk in _pipe_chunks(handle):
         buf = _collect_replies(buf + chunk, results)
-        if len(results) >= len(_POLL_PROPS):
+        if wanted <= results.keys():
             break
-    return _extract_poll_results(results)
+    return results
 
 
-def _poll_audio_properties_batched_pipe(*, socket_path: str) -> PollResult:
-    """Windows: batch all three requests in one named-pipe session."""
+def _fetch_pipe(socket_path: str, names: tuple[str, ...], first_id: int) -> dict[int, dict]:
+    """Windows: batch the requests in one named-pipe session."""
     try:
         with _pipe(socket_path, 1.0) as handle:
             if handle is None:
-                return _NOTHING_POLLED
+                return {}
             import win32file
 
-            win32file.WriteFile(handle, _poll_payload())
-            return _poll_results_from(handle)
+            win32file.WriteFile(handle, _payload(names, first_id))
+            return _results_from(handle, names, first_id)
     except Exception:
-        return _NOTHING_POLLED
+        return {}
+
+
+def get_properties(names: tuple[str, ...], *, socket_path: str, first_id: int) -> list[Any]:
+    """The values of ``names`` from one batched round trip; None for each one mpv did not give.
+
+    ``first_id`` must keep the request ids apart from the poll's 0 to 2, which command replies also carry (0).
+    """
+    fetch = _fetch_pipe if IS_WINDOWS else _fetch_socket
+    results = fetch(socket_path, names, first_id)
+    return [_reply_value(results, i) for i in range(first_id, first_id + len(names))]
+
+
+def _poll_audio_properties_batched(*, socket_path: str) -> PollResult:
+    return _extract_poll_results(_fetch_socket(socket_path, _POLL_PROPS, 0))
 
 
 def poll(*, socket_path: str) -> PollResult:
     """(time_pos, duration, is_paused) from one batched round trip."""
     if IS_WINDOWS:
-        return _poll_audio_properties_batched_pipe(socket_path=socket_path)
+        return _extract_poll_results(_fetch_pipe(socket_path, _POLL_PROPS, 0))
     return _poll_audio_properties_batched(socket_path=socket_path)

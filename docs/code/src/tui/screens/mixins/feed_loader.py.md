@@ -41,7 +41,7 @@ Two exclusive groups, both `thread=True`: `feed_loader` for `_stream_view` (tab 
 ## Limits
 
 - Library, history and playlist views are one unpaged list; large histories render as one big page.
-- `_eager_prefetch` uses a bare daemon thread (not a worker) because it must not be cancelled by tab switches or exclusive groups.
+- `_eager_prefetch` queues the first row on `streams.request_prefetch`, which tab switches and worker groups cannot cancel.
 
 ## Search loads progressively
 

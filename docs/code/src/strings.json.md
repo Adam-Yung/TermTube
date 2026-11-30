@@ -5,7 +5,7 @@ All UI wording, grouped by area (one top-level object per source module). Edit t
 Wording rules: neutral and professional, sentence case, notices end with a period, "Delete" for files leaving the disk and "Remove" for
 entries leaving a list.
 
-Reviewed: 06fcc606
+
 
 `app.incognito_*` and `app_header.incognito` are the notices and header title of incognito.
 
@@ -13,3 +13,5 @@ Reviewed: 06fcc606
 
 `settings_fields.field_terminal` and `terminal_*` belong to the Settings terminal row; `terminals.unusable` is printed by `src/terminals.py`, outside the UI.
 `terminals.none_found` is printed the same way when no terminal is installed or usable.
+
+Reviewed: 729f93e0

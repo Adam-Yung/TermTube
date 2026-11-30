@@ -147,6 +147,11 @@ def send_ipc_command(cmd: dict, *, socket_path: str = IPC_SOCKET, timeout: float
     return None
 
 
+def video_decoding(*, socket_path: str) -> list:
+    """``[hwdec-current, video-format]``: the hardware decoder in use ("no" for software) and the codec."""
+    return mpv_ipc.get_properties(("hwdec-current", "video-format"), socket_path=socket_path, first_id=100)
+
+
 def poll_audio_properties(*, socket_path: str = IPC_SOCKET) -> mpv_ipc.PollResult:
     """Return (time_pos, duration, is_paused) from one batched IPC round trip."""
     return mpv_ipc.poll(socket_path=socket_path)

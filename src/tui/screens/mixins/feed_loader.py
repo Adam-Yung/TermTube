@@ -297,21 +297,12 @@ class FeedLoaderMixin(ListSourcesMixin, FeedPagingMixin):
 
     def _eager_prefetch(self, entry: Entry) -> None:
         """Resolve the first row's stream URL now so the first play starts fast."""
+        from src import streams
+
         vid = entry.get("id", "")
         if not vid or vid.startswith("__"):
             return
-        threading.Thread(
-            target=self._prefetch_first_row, args=(vid, self.app.config), daemon=True, name="eager-prefetch"
-        ).start()
-
-    @staticmethod
-    def _prefetch_first_row(vid: str, config) -> None:
-        from src import streams
-
-        try:
-            streams.prefetch_stream_url(vid, config)
-        except Exception as exc:
-            logger.debug("eager prefetch %s: %s", vid, exc)
+        streams.request_prefetch(vid, self.app.config)
 
     def _save_feed_stash(self, feed_key: str) -> None:
         """Keep one page of unseen entries for the next launch, topped up from visited pages."""

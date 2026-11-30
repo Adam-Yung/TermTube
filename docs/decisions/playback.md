@@ -110,3 +110,13 @@ The `Q` popup was easy to miss and showed no details. `q` now opens `QueueScreen
 ## 2026-11-28 — Less power while playing
 
 Measured on an M1 Pro. **Repaints:** the broadcast to Textual's blank base screen repainted the whole visible screen on every poll, paused too (about 34,000 characters a second to the terminal; about 500 without). **Video:** `--hwdec=auto-safe` (H.264 and VP9 1080p from about 35% of a core to 4%). Rejected for now: preferring non-AV1 formats, which would also save on this chip but changes which quality is offered. **Polling:** 1 s instead of 0.5 s, with one extra poll timed for a SponsorBlock segment's start so skips are not late. Rejected for now: mpv `observe_property` push, which needs a persistent reader in `mpv_ipc`.
+
+## 2026-11-29 — One resolve per video; prefetches queue
+
+Playback was slow and often failed on a 4-core i5-6500. A debug log showed up to six yt-dlp resolves at once (9 to 11 s each, 4 s alone): the exclusive `stream_prefetch` worker could not stop the threads it replaced. Pressing `a` during a prefetch waited 2 s and then started a second resolve of the same video; a prefetch landing during playback did the same. Rows with a cached description were never prefetched.
+
+Now one extraction per video is shared by every caller, prefetch runs one at a time with the newest request waiting, and one `bv+ba/b` extraction caches both the audio and the video URL, so `v` is as ready as `a`. `prefetch_video` is removed: it was off only to keep the old behaviour, and video prefetch now costs nothing. Rejected: running yt-dlp in a subprocess that a cursor move could kill (more moving parts, and a killed resolve is work thrown away that playback may want).
+
+## 2026-11-29 — VP9 or H.264 over AV1 by default
+
+Reverses the 2026-11-28 choice not to prefer non-AV1 formats. On the owner's Linux machine (GeForce GT 1030, Intel HD 530) neither graphics card decodes AV1, YouTube's best video usually is AV1, and the 4-core CPU cannot decode it smoothly. Every resolve now sorts by resolution, then frame rate, then codec with VP9 as the ceiling, so quality is unchanged and only the codec differs; AV1 remains when it is the only format at that quality. The cost is more bandwidth, and machines that decode AV1 in hardware use `prefer_av1`. Downloads keep yt-dlp's order (AV1 files are smaller). Rejected: probing mpv for decodable codecs (nothing reports that reliably without playing a sample).

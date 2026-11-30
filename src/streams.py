@@ -12,16 +12,21 @@ from src import logger
 from src.local_files import is_local_id
 from src.ytdlp import base_opts, new_cancel_event, release_cancel_event
 
+AUDIO_FORMAT = "ba/b"
+VIDEO_FORMAT = "bv+ba/b"
+
 _STREAM_URL_TTL = 3600 * 5  # YouTube CDN URLs expire after about 6 hours
-_STREAM_CACHE_MAX = 40
+_STREAM_CACHE_MAX = 80  # two entries per video: audio and video
 _EVENTS_MAX = 25
 _STREAM_URL_WARMUP_MAX = 1.5
-_PREFETCH_WAIT_S = 2.0
+_WAIT_SLICE_S = 0.1  # how often a waiting playback notices that it was cancelled
+# Older graphics cards decode VP9 and H.264 but not AV1, which then plays on the processor.
+_DECODABLE_SORT = ["res", "fps", "vcodec:vp9"]
 
 _stream_cache: dict[str, tuple[float, list[str]]] = {}
 _stream_cache_lock = threading.Lock()
-_prefetch_events: dict[str, threading.Event] = {}
-_prefetch_events_lock = threading.Lock()
+_flights: dict[str, threading.Event] = {}  # one per extraction running now, set when it ends
+_flights_lock = threading.Lock()
 _cdn_ready_events: dict[str, threading.Event] = {}
 _cdn_ready_lock = threading.Lock()
 
@@ -30,10 +35,15 @@ def _key(video_id: str, format_spec: str) -> str:
     return f"{video_id}:{format_spec}"
 
 
+def codec_sort(config) -> list[str]:
+    """yt-dlp ``format_sort``: resolution and frame rate first, then a codec hardware can decode. Empty to keep AV1."""
+    return [] if config is not None and config.prefer_av1 else list(_DECODABLE_SORT)
+
+
 def resolve_stream_url(
     video_id: str,
     config,
-    format_spec: str = "ba/b",
+    format_spec: str = AUDIO_FORMAT,
     cancel_event: threading.Event | None = None,
 ) -> list[str] | None:
     """Resolve a video ID to direct stream URL(s): one for audio, two (video, audio) for merged formats.
@@ -45,6 +55,7 @@ def resolve_stream_url(
     cancel = cancel_event or new_cancel_event()
     opts = base_opts(skip_manifests=False)
     opts['format'] = format_spec
+    opts['format_sort'] = codec_sort(config)
 
     logger.debug("resolve_stream_url: video_id=%s format=%s", video_id, format_spec)
     try:
@@ -93,19 +104,6 @@ def put_cached_stream_url(video_id: str, format_spec: str, urls: list[str]) -> N
 def invalidate_cached_stream_url(video_id: str, format_spec: str) -> None:
     with _stream_cache_lock:
         _stream_cache.pop(_key(video_id, format_spec), None)
-
-
-def wait_for_prefetch(video_id: str, format_spec: str, timeout: float = 2.0) -> list[str] | None:
-    """Cached URLs, waiting up to ``timeout`` s for an in-flight prefetch. None if none started or it timed out."""
-    cached = get_cached_stream_url(video_id, format_spec)
-    if cached:
-        return cached
-    with _prefetch_events_lock:
-        ev = _prefetch_events.get(_key(video_id, format_spec))
-    if ev is None:
-        return None
-    ev.wait(timeout=timeout)
-    return get_cached_stream_url(video_id, format_spec)
 
 
 def _probe_cdn_ready(url: str, key: str) -> None:
@@ -160,34 +158,86 @@ def wait_for_stream_url_ready(video_id: str, format_spec: str) -> None:
     ev.wait(timeout=_STREAM_URL_WARMUP_MAX)
 
 
-def prefetch_stream_url(video_id: str, config, format_spec: str = "ba/b") -> None:
-    """Resolve and cache a stream URL in the background; no-op if already cached.
+def _extraction_spec(format_spec: str) -> str:
+    """The default audio and video specs share one extraction: the video one returns both URLs."""
+    return VIDEO_FORMAT if format_spec == AUDIO_FORMAT else format_spec
 
-    Sets a per-key event on completion so ``wait_for_prefetch`` wakes without polling.
-    """
-    if get_cached_stream_url(video_id, format_spec) is not None:
-        return
 
-    ev = threading.Event()
-    with _prefetch_events_lock:
-        _prefetch_events[_key(video_id, format_spec)] = ev
-        if len(_prefetch_events) > _EVENTS_MAX:
-            del _prefetch_events[next(iter(_prefetch_events))]
+def _store(video_id: str, format_spec: str, urls: list[str]) -> None:
+    put_cached_stream_url(video_id, format_spec, urls)
+    if format_spec == VIDEO_FORMAT:  # [video, audio], or one muxed URL that serves both
+        put_cached_stream_url(video_id, AUDIO_FORMAT, urls[-1:])
+
+
+def _join_or_resolve(video_id: str, config, wanted: str, cancelled: Callable[[], bool]) -> bool:
+    """Get ``wanted`` into the cache, never beside another extraction of it. True if it waited for another thread's."""
+    spec = _extraction_spec(wanted)
+    key = _key(video_id, spec)
+    with _flights_lock:
+        if get_cached_stream_url(video_id, wanted):
+            return False
+        running = _flights.get(key)
+        if running is None:
+            landed = _flights[key] = threading.Event()
+    if running is not None:
+        while not running.wait(_WAIT_SLICE_S) and not cancelled():
+            pass
+        return True
     try:
-        urls = resolve_stream_url(video_id, config, format_spec=format_spec)
+        urls = resolve_stream_url(video_id, config, format_spec=spec)
         if urls:
-            put_cached_stream_url(video_id, format_spec, urls)
-            logger.debug("prefetch_stream_url: cached %d URL(s) for %s", len(urls), video_id)
+            _store(video_id, spec, urls)
     finally:
-        ev.set()
+        with _flights_lock:
+            del _flights[key]
+        landed.set()
+    return False
 
 
-def _resolve_and_cache(video_id: str, config, format_spec: str) -> list[str] | None:
-    urls = resolve_stream_url(video_id, config, format_spec=format_spec)
-    if urls:
-        put_cached_stream_url(video_id, format_spec, urls)
-        wait_for_stream_url_ready(video_id, format_spec)
-    return urls
+def prefetch_stream_url(video_id: str, config) -> None:
+    """Resolve and cache the audio and video URLs ahead of play; no-op if cached or already being resolved."""
+    _join_or_resolve(video_id, config, VIDEO_FORMAT, lambda: False)
+
+
+class _LatestPrefetch:
+    """At most one prefetch resolve at a time, and a newer request replaces the one still waiting.
+
+    A thread cannot be stopped, so one per focused row piled up yt-dlp runs while scrolling, each slowing the rest.
+    """
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._next: tuple | None = None
+        self.busy = False
+
+    def request(self, video_id: str, config) -> None:
+        with self._lock:
+            self._next = (video_id, config)
+            if self.busy:
+                return
+            self.busy = True
+        threading.Thread(target=self._drain, daemon=True, name="stream-prefetch").start()
+
+    def _take(self) -> tuple | None:
+        with self._lock:
+            item, self._next = self._next, None
+            self.busy = item is not None
+            return item
+
+    def _drain(self) -> None:
+        while item := self._take():
+            try:
+                prefetch_stream_url(*item)
+            except Exception as exc:  # the thread must survive to serve the next row
+                logger.debug("stream prefetch %s: %s", item[0], exc)
+
+
+_prefetcher = _LatestPrefetch()
+
+
+def request_prefetch(video_id: str, config) -> None:
+    """Queue ``prefetch_stream_url`` on the one background prefetch thread; returns at once."""
+    _prefetcher.request(video_id, config)
 
 
 def resolve_for_playback(
@@ -197,25 +247,32 @@ def resolve_for_playback(
     *,
     cancelled: Callable[[], bool] = lambda: False,
     on_resolving: Callable[[], None] | None = None,
-) -> tuple[list[str] | None, bool]:
-    """Stream URLs to play now, and whether they came from the cache.
+) -> list[str] | None:
+    """Stream URLs to play now: from the cache, from the resolve already running, or from a fresh one.
 
-    Order: the URL cache, a prefetch already in flight, then a fresh resolve. A freshly
-    resolved URL is held until the CDN answers a probe, so mpv does not open it early.
+    A freshly resolved URL is held until the CDN answers a probe, so mpv does not open it early.
     """
-    urls = get_cached_stream_url(video_id, format_spec) or wait_for_prefetch(
-        video_id, format_spec, timeout=_PREFETCH_WAIT_S
-    )
+    urls = get_cached_stream_url(video_id, format_spec)
     if urls:
-        return urls, True
+        return urls
     if cancelled():
-        return None, False
+        return None
     if on_resolving:
         on_resolving()
-    return _resolve_and_cache(video_id, config, format_spec), False
+    waited = _join_or_resolve(video_id, config, format_spec, cancelled)
+    if waited and not cancelled():
+        _join_or_resolve(video_id, config, format_spec, cancelled)  # a no-op unless the one we waited for failed
+    urls = get_cached_stream_url(video_id, format_spec)
+    if urls:
+        wait_for_stream_url_ready(video_id, format_spec)
+    return urls
 
 
 def re_resolve(video_id: str, config, format_spec: str) -> list[str] | None:
     """Drop the cached URL and resolve again, after playback of a cached URL failed."""
     invalidate_cached_stream_url(video_id, format_spec)
-    return _resolve_and_cache(video_id, config, format_spec)
+    _join_or_resolve(video_id, config, format_spec, lambda: False)
+    urls = get_cached_stream_url(video_id, format_spec)
+    if urls:
+        wait_for_stream_url_ready(video_id, format_spec)
+    return urls

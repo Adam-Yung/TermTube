@@ -180,17 +180,6 @@ class TestRowsPerPage:
             assert cfg.rows_per_page == want
 
 
-class TestPrefetchVideo:
-    def test_only_a_literal_true_enables_it(self, tmp_path):
-        from src.config import Config
-
-        cfg = Config(path=str(tmp_path / "config.yaml"))
-        assert cfg.prefetch_video_enabled is False
-        for raw, want in ((True, True), ("true", False), (1, False), (False, False)):
-            cfg.set("prefetch_video", raw)
-            assert cfg.prefetch_video_enabled is want
-
-
 class TestResolvedBrowser:
     def test_none_and_named_and_auto(self, tmp_path, monkeypatch):
         from src.config import Config

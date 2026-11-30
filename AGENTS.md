@@ -15,6 +15,10 @@
 This file is the source of truth for how code and docs are written in this repo, for humans and AI agents alike.
 `CLAUDE.md` and `.cursor/rules/coding-etiquette.mdc` only point here.
 
+> **INSTALLS (amended 2026-11-29 by the owner): on the owner's Linux machine, installing software needs no asking.** Distro packages,
+> Homebrew, PyPI, npm and the tools `src/bootstrap.py` fetches may be installed freely. This narrows "nothing else may" and "never code or
+> archives" above for installs only. Unchanged: nothing flagged or unverifiable, data and models still need asking, tests never touch the network.
+
 ## Start here each session
 
 1. **This file.**

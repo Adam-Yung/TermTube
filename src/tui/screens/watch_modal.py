@@ -28,11 +28,11 @@ from src.sponsorblock import Segment, fetch_segments_async
 from src.strings import text
 from src.tui.fmt import escape_markup, fmt_clock
 from src.tui.screens.watch_command import VideoCommand, build_command
+from src.tui.screens.watch_decoding import DecodingCheck, software_notice
 from src.tui.segment_skip import POLL_INTERVAL_S, SegmentSkipper
 from src.tui.urls import playback_target
 from src.tui.widgets.segment_bar import EMPTY_COLOR, SegmentBar
 
-_DEFAULT_FORMAT = "bv+ba/b"
 _run_sockets = itertools.count(1)
 
 
@@ -80,6 +80,7 @@ class WatchModal(ModalScreen[str]):
         self._socket = _run_socket() if position else get_video_ipc_path()
         self._tracker: ProgressTracker | None = None
         self._private = False
+        self._decoding = DecodingCheck()
 
     def compose(self) -> ComposeResult:
         title = self._entry.get("title") or text("watch_modal.unknown_title")
@@ -113,7 +114,9 @@ class WatchModal(ModalScreen[str]):
         local_path = self._entry.get("_local_path")
         title = self._entry.get("title", "")
         config = getattr(self.app, "config", None)
-        fmt = self._ytdl_format or _DEFAULT_FORMAT
+        from src import streams
+
+        fmt = self._ytdl_format or streams.VIDEO_FORMAT
         target = playback_target(self._entry)
         if target is None:
             self._fail_launch(text("local_files.missing"))
@@ -149,7 +152,7 @@ class WatchModal(ModalScreen[str]):
 
         build = partial(
             self._build_command, mpv_exe, input_conf, title,
-            page_url=target, fmt=fmt, start=start,
+            page_url=target, fmt=fmt, start=start, format_sort=streams.codec_sort(config),
         )
         refresh = None
         if not local_path and vid and config:
@@ -165,7 +168,7 @@ class WatchModal(ModalScreen[str]):
     def _resolve_urls(self, vid: str, config, fmt: str) -> list[str] | None:
         from src import streams
 
-        urls, _ = streams.resolve_for_playback(
+        urls = streams.resolve_for_playback(
             vid,
             config,
             fmt,
@@ -228,10 +231,11 @@ class WatchModal(ModalScreen[str]):
         page_url: str,
         fmt: str,
         start: float | None = None,
+        format_sort: list[str] | None = None,
     ) -> list[str]:
         return build_command(
             exe, input_conf=input_conf, socket_path=self._socket, title=title, urls=urls,
-            page_url=page_url, fmt=fmt, start=start,
+            page_url=page_url, fmt=fmt, start=start, format_sort=format_sort,
         )
 
     def _fail_launch(self, message: str) -> None:
@@ -273,8 +277,17 @@ class WatchModal(ModalScreen[str]):
         self._dur = dur
         if self._tracker:
             self._tracker.tick(pos, dur)
+        self._report_software_decoding()
         if not self._skip_sponsor_segment(pos, paused):
             self.app.call_from_thread(self._show_position, pos, dur, paused)
+
+    def _report_software_decoding(self) -> None:
+        """Poll thread: one notice if the graphics card is not decoding."""
+        codec = self._decoding.software_codec(self._socket)
+        if codec:
+            config = getattr(self.app, "config", None)
+            notice = software_notice(codec, prefer_av1=bool(config and config.prefer_av1))
+            self.app.call_from_thread(self.app.notify, notice, severity="warning", timeout=10)
 
     def _skip_sponsor_segment(self, pos: float, paused: bool) -> bool:
         config = getattr(self.app, "config", None)

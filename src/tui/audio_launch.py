@@ -17,8 +17,6 @@ from src.strings import text
 from src.tui.fmt import escape_markup, fmt_clock
 from src.tui.urls import playback_target
 
-_DEFAULT_AUDIO_FORMAT = "ba/b"
-
 
 @functools.cache
 def _socket_base() -> str:
@@ -51,7 +49,7 @@ class _AudioCommand:
         vid = self.entry.get("id", "")
         local = self.entry.get("_local_path")
         if attempt > 1 and vid and not local:
-            fresh = streams.re_resolve(vid, self.config, self.ytdl_format or _DEFAULT_AUDIO_FORMAT)
+            fresh = streams.re_resolve(vid, self.config, self.ytdl_format or streams.AUDIO_FORMAT)
             if fresh:
                 self.url = fresh[0]
         cmd = player.audio_command(
@@ -101,7 +99,7 @@ class AudioLaunchMixin:
         sponsorblock = self._start_sponsorblock(vid, session)
         stream_url = local or None  # a file on disk is played directly; ytdl options mean nothing to it
         if vid and not local:
-            stream_url = self._resolve_stream(vid, session, ytdl_format or _DEFAULT_AUDIO_FORMAT)
+            stream_url = self._resolve_stream(vid, session, ytdl_format or streams.AUDIO_FORMAT)
             if self._stale(session):
                 self._clear_pending(session)
                 return
@@ -124,7 +122,7 @@ class AudioLaunchMixin:
                 pass
 
     def _resolve_stream(self, vid: str, session: int, fmt: str) -> str | None:
-        urls, _ = streams.resolve_for_playback(
+        urls = streams.resolve_for_playback(
             vid,
             self._app.config,
             fmt,

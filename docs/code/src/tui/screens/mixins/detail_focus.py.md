@@ -6,8 +6,11 @@ Fills the detail panel for the row under the cursor, without a request per row w
 
 `_focus_video(entry)`:
 1. `DetailPanel.update_basic` paints title/channel/stats from the cached entry at once.
-2. `_cancel_pending_focus_and_thumb` stops both dwell timers and bumps the session counters.
+2. `_cancel_pending_focus_and_thumb` stops the dwell timers and bumps the session counters.
 3. The thumbnail timer fires after 150 ms (`THUMB_DWELL_S`), the metadata timer after 100 ms (`FOCUS_DWELL_S`). Each re-checks `detail.current_id == vid` and starts its worker with a fresh session number.
+4. A YouTube video row also takes the prefetch timer, 350 ms (`PREFETCH_DWELL_S`, longer than a key repeat), which hands the id to `streams.request_prefetch`. It is separate from the metadata timer because that one is skipped for a row that already has a description, and such rows were never prefetched.
+
+`is_video_row` (no playlist, channel or folder marker) is shared with the play keys in `item_actions`.
 
 Placeholder ids (`__playlist__...`) get no timers and no workers.
 
@@ -30,8 +33,7 @@ The counters are bumped twice per row on purpose: once on cursor move (cancel ev
 
 | Group | Worker | Notes |
 |---|---|---|
-| `focus` | `_detail_worker` | InnerTube metadata (`innertube.fetch_video_details`), merged into the entry, written to the cache, pushed to the list row and the panel. Skipped when the entry already has a description. Also starts the stream prefetch. |
-| `stream_prefetch` | `_prefetch_stream_worker` | Resolves the stream URL (`streams.prefetch_stream_url`; it called a removed `ytdlp` name and failed silently until 2026-11-18) (and the `bv+ba/b` URL if `prefetch_video`) so the first play is fast. A newer prefetch replaces an older one. |
+| `focus` | `_detail_worker` | InnerTube metadata (`innertube.fetch_video_details`), merged into the entry, written to the cache, pushed to the list row and the panel. Skipped when the entry already has a description. |
 | `thumb` | `_thumb_worker` | `thumb_loader.load_thumbnail`, entry-based (local sidecar, cache, then network). |
 
 `_worker_start`/`_worker_end` are hooks; `MainScreen` implements them to drive the header spinner. `ChannelScreen` does not show a spinner.
@@ -40,6 +42,6 @@ The counters are bumped twice per row on purpose: once on cursor move (cancel ev
 
 `DetailPanel.RerenderRequested` (resize, screen resume) is handled here: the thumbnail restarts after a 300 ms debounce, sharing `_thumb_dwell_timer` with the cursor path so a resize drag and a cursor move cancel each other.
 
-- A local file id gets `_local_detail_worker` (ffprobe through `local_media.details`) instead of the InnerTube worker and starts no stream prefetch. Same `focus` group and session, so it is cancelled the same way.
+- A local file id gets `_local_detail_worker` (ffprobe through `local_media.details`) instead of the InnerTube worker and takes no prefetch timer. Same `focus` group and session, so it is cancelled the same way.
 
 - A placeholder id (`__…`: folder rows, local playlist rows) shows the thumbnail placeholder at once; no worker would ever replace a "Loading" state there.

@@ -127,7 +127,6 @@ def plain_text(markup: str) -> str:
 @pytest.mark.parametrize("exc, shown", ERRORS, ids=lambda v: type(v).__name__ if isinstance(v, Exception) else None)
 async def test_a_failing_detail_fetch_clears_the_spinner_and_keeps_the_list(app, monkeypatch, exc, shown):
     monkeypatch.setattr("src.ytdlp.fetch_page_batch", lambda *a, **k: list(ENTRIES))
-    monkeypatch.setattr("src.streams.prefetch_stream_url", raiser(exc))
     monkeypatch.setattr("src.innertube.fetch_video_details", raiser(exc))
     async with app.run_test(size=(100, 30)) as pilot:
         await settle(app, pilot)
@@ -192,13 +191,3 @@ async def test_a_failing_suggestion_fetch_leaves_the_search_box_usable(app, monk
         await pilot.press("enter")
         await pilot.pause()
     assert results == ["cats"]
-
-
-async def test_the_stream_prefetch_calls_a_function_that_exists(app, monkeypatch):
-    calls = []
-    monkeypatch.setattr("src.streams.prefetch_stream_url", lambda vid, config, **kw: calls.append(vid))
-    async with app.run_test(size=(100, 30)) as pilot:
-        await settle(app, pilot)
-        app.screen._prefetch_stream_worker("AAAAAAAAAAA")
-        await settle(app, pilot)
-    assert calls and set(calls) == {"AAAAAAAAAAA"}

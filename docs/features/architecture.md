@@ -1,6 +1,6 @@
 # Architecture: the wiring map
 
-> Verified: 2026-11-29 19:03 · Sources: `src/tui/app.py`, `src/main.py`, `src/tui/screens/main_screen.py`, `src/tui/messages.py`
+> Verified: 2026-11-30 00:06 · Sources: `src/tui/app.py`, `src/main.py`, `src/tui/screens/main_screen.py`, `src/tui/messages.py`
 > Serves: `ui`, `quality`
 > Owns: `src/__init__.py`, `src/main.py`, `src/entries.py`, `src/store.py`, `src/strings.py`, `src/strings.json`, `src/stall_dump.py`, `src/shutdown.py`, `src/tui/__init__.py`, `src/tui/app.py`, `src/tui/messages.py`, `src/ui/__init__.py`
 
@@ -36,7 +36,7 @@ How the pieces connect. For why a file is written the way it is, read its mirror
 | Progress | `src/progress.py` | turns mpv's polled position into history `resume_s` and `seconds` |
 | Settings | `src/tui/settings_fields.py` | the Settings rows: names, parsing, validation (`SettingsModal` renders them) |
 | Platform | `src/plat.py` | paths, clipboard, process registry, IPC paths |
-| Install | `src/bootstrap.py`, `src/release_download.py`, `src/updater.py` | managed tools and updates ([install.md](install.md)) |
+| Install | `src/bootstrap.py`, `src/linux_mpv.py`, `src/release_download.py`, `src/updater.py` | managed tools and updates ([install.md](install.md)) |
 
 ## Screens and mixins
 
@@ -66,7 +66,6 @@ All are `@work(thread=True, exclusive=True)` unless noted. `exclusive` cancels t
 | `feed_loader` | Main | `_stream_view` | tab load |
 | `feed_extend` | Main | `_extend_feed` | next-batch fetch; dropped when `_feed_session` moved on |
 | `focus` | Main, Channel | `_detail_worker` | InnerTube metadata for the highlighted row |
-| `stream_prefetch` | Main, Channel | `_prefetch_stream_worker` | resolve stream URL ahead of play |
 | `thumb` | Main, Channel | `_thumb_worker` | video thumbnail |
 | `ch_thumb` | Main | `_avatar_worker` | subscription avatar into the detail panel |
 | `ch_focus` | Main | `_channel_info_worker` | channel info for a subscription row |

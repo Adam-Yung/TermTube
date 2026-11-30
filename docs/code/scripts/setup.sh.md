@@ -8,7 +8,7 @@ The shortcut step lives in [setup-shortcut.sh](setup-shortcut.sh.md), which this
 
 - A full run is idempotent but heavy: `install_files` does `rm -rf` on the whole app dir, `.venv` included, so the venv is recreated and `requirements.txt` reinstalled every time (the hash cache only helps when the venv survives).
 - `pip install` is skipped when `requirements.txt` matches the SHA256 stored in `<venv>/.requirements.sha256`; pip's resolver takes 30 to 60 s even when nothing changed. Nothing is stored outside the venv.
-- `--no-prompt` (used by the `termtube` launcher's first-run auto-setup) accepts defaults and skips the desktop shortcut.
+- `--no-prompt` (used by the `termtube` launcher's first-run auto-setup) accepts defaults, skips the desktop shortcut and is passed on to `src.bootstrap`, which then never asks to install mpv with sudo.
 - The banner reads the checkout's `VERSION` file and stays blank if it is missing; that must not stop the install.
 - `VERSION` is written from `git describe --tags --exact-match`, else `dev`. `dev` marks an install the updater never overwrites ([src/updater.py](../src/updater.py.md)).
 - Dependency download failure is not fatal; the user is told to run `termtube --update`.

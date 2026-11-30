@@ -40,7 +40,8 @@ socket is shared by all of them.
 
 ## Batched polling
 
-`poll` asks for `time-pos`, `duration` and `pause` in one round trip, tagged with `request_id` 0 to 2. mpv also emits
+`get_properties` asks for several properties in one round trip, each tagged with a `request_id` from `first_id` up; the player's decoding check uses 100 so it cannot collide with the poll or with command replies (0).
+`poll` asks for `time-pos`, `duration` and `pause` this way, tagged with `request_id` 0 to 2. mpv also emits
 unsolicited event lines on the same socket, so replies are matched by `request_id`, never by order. Unix reads until all three arrive or the
 1 s socket timeout hits. A poll that times out drops the pooled socket: its late replies would otherwise answer the next poll, which
 reuses the ids. Missing values come back as `None` (`paused` is `False`). Without `pywin32` the Windows path returns nothing.
