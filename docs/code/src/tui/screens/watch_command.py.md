@@ -7,4 +7,5 @@ Builds the foreground player's mpv command. Resolved URLs are passed directly wi
 - A local file played directly gets `player.source_args` (`--access-references=no`), see `player.py.md`.
 
 - With `--debug` the command ends with `player.log_args`, which overrides the `--msg-level=all=no` above it, so a window that never opens leaves a reason in a file.
-- `--hwdec=auto-safe`: mpv decodes in software by default. Measured on an M1 Pro, hardware decoding took 1080p H.264 and VP9 from about 35% of a core to 4%, and 4K VP9 from 75% to 6%. It overrides a user's `mpv.conf`; a codec the chip cannot decode (AV1 here) still falls back to software.
+- `--hwdec=auto-safe`: mpv decodes in software by default. Measured on an M1 Pro, hardware decoding took 1080p H.264 and VP9 from about 35% of a core to 4%, and 4K VP9 from 75% to 6%. It overrides a user's `mpv.conf`; a codec the chip cannot decode still falls back to software, which is why `streams.codec_sort` avoids AV1.
+- `format_sort` repeats that order for mpv's own yt-dlp hook, used when no URL was resolved. It goes through `--ytdl-raw-options-append` because the list option itself splits at commas.

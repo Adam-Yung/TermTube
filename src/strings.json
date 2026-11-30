@@ -646,6 +646,7 @@
     "field_sponsorblock_enabled": "SponsorBlock",
     "field_sponsorblock_categories": "Skip categories",
     "field_sponsorblock_auto_skip": "Auto-skip segments",
+    "field_prefer_av1": "Prefer AV1 video",
     "field_resume_playback": "Resume where you stopped",
     "field_video_dir": "Video folder",
     "field_audio_dir": "Audio folder",

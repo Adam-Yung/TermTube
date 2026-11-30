@@ -4,6 +4,7 @@ Resolves a video id to direct stream URLs with yt-dlp, caches them, and hides CD
 
 ## Invariants
 
+- `codec_sort` is the `format_sort` of every resolve: `res`, `fps`, then `vcodec:vp9` (yt-dlp's limit syntax: VP9 first, then HEVC and H.264, then what is above VP9, which is AV1 and 10-bit VP9). Resolution and frame rate are listed first so the codec preference never lowers quality. `prefer_av1` empties it.
 - No cookies, ever. Authenticated requests got YouTube's degraded "tv downgraded player" response (HLS only). Options come from `base_opts(skip_manifests=False)`: DASH/HLS data is required for format selection. Audio ids resolve in about 1.9 s, video in 2.4 s.
 - The URL cache is in memory only: CDN URLs are session-bound and expire in about 6 h (TTL 5 h), 40 entries, oldest evicted. Key is `"<video_id>:<format_spec>"`. All access holds `_stream_cache_lock`.
 - One extraction serves both players. `AUDIO_FORMAT` and `VIDEO_FORMAT` resolve as `VIDEO_FORMAT`, and `_store` caches the result under both: the second URL is the audio one (`bv+ba` order), a single muxed URL serves both. A quality chosen in the picker resolves and caches only itself.

@@ -17,6 +17,7 @@ def build_command(
     page_url: str,
     fmt: str,
     start: float | None = None,
+    format_sort: list[str] | None = None,
 ) -> list[str]:
     """Play the resolved ``urls`` (video, or video and audio) directly; without them mpv resolves ``page_url``."""
     cmd = [
@@ -40,6 +41,8 @@ def build_command(
             cmd.append(f"--audio-file={urls[1]}")
         return cmd + ["--", urls[0]]
     cmd.append(f"--ytdl-format={fmt}")
+    if format_sort:  # -append takes one value whole; the plain option would split it at the commas
+        cmd.append(f"--ytdl-raw-options-append=format-sort={','.join(format_sort)}")
     return cmd + ["--", page_url]
 
 

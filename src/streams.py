@@ -20,6 +20,8 @@ _STREAM_CACHE_MAX = 80  # two entries per video: audio and video
 _EVENTS_MAX = 25
 _STREAM_URL_WARMUP_MAX = 1.5
 _WAIT_SLICE_S = 0.1  # how often a waiting playback notices that it was cancelled
+# Older graphics cards decode VP9 and H.264 but not AV1, which then plays on the processor.
+_DECODABLE_SORT = ["res", "fps", "vcodec:vp9"]
 
 _stream_cache: dict[str, tuple[float, list[str]]] = {}
 _stream_cache_lock = threading.Lock()
@@ -31,6 +33,11 @@ _cdn_ready_lock = threading.Lock()
 
 def _key(video_id: str, format_spec: str) -> str:
     return f"{video_id}:{format_spec}"
+
+
+def codec_sort(config) -> list[str]:
+    """yt-dlp ``format_sort``: resolution and frame rate first, then a codec hardware can decode. Empty to keep AV1."""
+    return [] if config is not None and config.prefer_av1 else list(_DECODABLE_SORT)
 
 
 def resolve_stream_url(
@@ -48,6 +55,7 @@ def resolve_stream_url(
     cancel = cancel_event or new_cancel_event()
     opts = base_opts(skip_manifests=False)
     opts['format'] = format_spec
+    opts['format_sort'] = codec_sort(config)
 
     logger.debug("resolve_stream_url: video_id=%s format=%s", video_id, format_spec)
     try:

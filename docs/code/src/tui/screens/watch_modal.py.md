@@ -49,3 +49,5 @@ Both `history.add` and the tracker get the app config, which keeps an incognito 
 SponsorBlock segments are not cached for an incognito play.
 
 Whether a play is private is latched when it starts (`_private`), so leaving incognito while it buffers records nothing.
+
+Reviewed: 5e40aa9e

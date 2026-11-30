@@ -150,7 +150,7 @@ class WatchModal(ModalScreen[str]):
 
         build = partial(
             self._build_command, mpv_exe, input_conf, title,
-            page_url=target, fmt=fmt, start=start,
+            page_url=target, fmt=fmt, start=start, format_sort=streams.codec_sort(config),
         )
         refresh = None
         if not local_path and vid and config:
@@ -229,10 +229,11 @@ class WatchModal(ModalScreen[str]):
         page_url: str,
         fmt: str,
         start: float | None = None,
+        format_sort: list[str] | None = None,
     ) -> list[str]:
         return build_command(
             exe, input_conf=input_conf, socket_path=self._socket, title=title, urls=urls,
-            page_url=page_url, fmt=fmt, start=start,
+            page_url=page_url, fmt=fmt, start=start, format_sort=format_sort,
         )
 
     def _fail_launch(self, message: str) -> None:
