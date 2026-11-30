@@ -673,7 +673,12 @@
     "note_search_suggestions": "The text you type is sent to Google.",
     "note_cookie_prewarm": "Warms the Home feed. Not used when the browser is none.",
     "note_rows_per_page": "Applies at the next list load.",
-    "note_reload": "Re-reads config.yaml after you edit it by hand."
+    "note_reload": "Re-reads config.yaml after you edit it by hand.",
+    "field_terminal": "Terminal",
+    "note_terminal": "Used by the desktop shortcut or app, from the next launch.",
+    "terminal_auto": "Auto \u2014 best installed terminal (default)",
+    "terminal_custom": "Custom path\u2026",
+    "terminal_unusable": "Give the full path of a terminal program that exists."
   },
   "settings_modal": {
     "title": "⚙  Settings",
@@ -716,6 +721,10 @@
     "error_age": "This video is age-restricted. Browser authentication is required.",
     "mpv_missing": "mpv was not found. Install it with: {hint}",
     "launch_failed": "Could not start mpv: {error}"
+  },
+  "terminals": {
+    "unusable": "The terminal setting {value} cannot be used; picking one automatically.",
+    "none_found": "No terminal found. Set the terminal setting to the full path of one."
   },
   "plat": {
     "install_manually": "Install {tool} manually.",

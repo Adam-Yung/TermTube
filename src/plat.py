@@ -189,6 +189,13 @@ def get_popen_kwargs(*, headless: bool = False) -> dict:
     return {"creationflags": flags}
 
 
+def get_terminal_popen_kwargs() -> dict:
+    """Popen kwargs for a terminal that must outlive its launcher; a console program gets its own window on Windows."""
+    if IS_WINDOWS:
+        return {"creationflags": subprocess.CREATE_NEW_CONSOLE | subprocess.CREATE_NEW_PROCESS_GROUP}
+    return {"start_new_session": True}
+
+
 def terminate_process(proc, *, timeout: float = 3.0) -> None:
     """terminate(), wait up to timeout, then kill(). Accepts None."""
     if proc is None or proc.poll() is not None:

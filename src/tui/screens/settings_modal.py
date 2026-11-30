@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from functools import partial
 
 from textual import work
@@ -14,7 +15,14 @@ from src.browsers import YTDLP_SUPPORTED_BROWSERS, detect_installed_browsers, ge
 from src.strings import text as tr
 from src.tui.fmt import escape_markup
 from src.tui.screens.quality_modal import QualityModal
-from src.tui.settings_fields import FIELDS, SECTIONS, Field, Refused
+from src.tui.settings_fields import (
+    CUSTOM_TERMINAL,
+    FIELDS,
+    SECTIONS,
+    Field,
+    Refused,
+    terminal_options,
+)
 from src.tui.widgets.action_bar import ActionBar
 from src.tui.widgets.video_list import VideoListItem
 
@@ -157,8 +165,14 @@ class SettingsModal(ModalScreen[None]):
         for row in self._list.query(_Row):
             row.set_text(self._text(row.fld))
 
+    def _options(self, fld: Field) -> list[tuple[str, str]]:
+        """A choice row's values; the browser and terminal rows list what this machine has."""
+        if fld.key == "browser":
+            return self._browser_options()
+        return terminal_options() if fld.key == "terminal" else fld.options
+
     def _pick(self, fld: Field) -> None:
-        options = self._browser_options() if fld.key == "browser" else fld.options
+        options = self._options(fld)
         self.app.push_screen(
             QualityModal(
                 choices=[(label, value) for value, label in options],
@@ -169,7 +183,11 @@ class SettingsModal(ModalScreen[None]):
         )
 
     def _on_choice(self, fld: Field, value: str | None) -> None:
-        if value is not None:
+        row = self._list.highlighted_child
+        if value == CUSTOM_TERMINAL and isinstance(row, _Row):
+            current = str(fld.read(self.app.config))
+            self._begin_edit(row, current if os.path.isabs(current) else "")
+        elif value is not None:
             self._commit(fld, value)
 
     @staticmethod
@@ -184,10 +202,11 @@ class SettingsModal(ModalScreen[None]):
             if name not in found
         ]
 
-    def _begin_edit(self, row: _Row) -> None:
+    def _begin_edit(self, row: _Row, value: str | None = None) -> None:
+        """Open the inline field on ``row``, holding ``value`` or what the setting shows now."""
         self._editing = row
         field_input = self.query_one("#settings-input", Input)
-        field_input.value = row.fld.show(self.app.config)
+        field_input.value = row.fld.show(self.app.config) if value is None else value
         field_input.display = True
         field_input.focus()
         self._say(f"{row.fld.note + ' ' if row.fld.note else ''}{tr('settings_modal.edit_hint')}")

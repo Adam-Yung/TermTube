@@ -12,6 +12,7 @@ from src.tui.settings_fields import (
     parse_dir,
     parse_int,
     parse_template,
+    parse_terminal,
 )
 
 
@@ -71,3 +72,22 @@ def test_every_field_belongs_to_a_section_and_shows_a_value(tmp_path):
         if fld.kind not in ("action", "info"):
             assert fld.show(config) != "" or fld.key == "browser"
             config.reset(fld.key)
+
+
+def test_terminal_path_must_be_an_existing_program(tmp_path):
+    program = tmp_path / "st"
+    program.write_text("", encoding="utf-8")
+    program.chmod(0o755)
+    assert parse_terminal(f"  {program}  ") == str(program)
+    for text in ("", "st", str(tmp_path / "missing")):
+        with pytest.raises(Refused, match="full path"):
+            parse_terminal(text)
+
+
+def test_terminal_defaults_to_auto_and_ignores_a_non_string(tmp_path):
+    config = Config(path=str(tmp_path / "config.yaml"))
+    assert config.terminal == "auto"
+    config.set("terminal", 7)
+    assert config.terminal == "auto"
+    config.set("terminal", " kitty ")
+    assert config.terminal == "kitty"

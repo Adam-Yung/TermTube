@@ -21,3 +21,6 @@ All OS branching lives here: config/cache/log directories, mpv IPC endpoints, cl
 ## Known limits
 
 - `_INSTALL_HINTS["yt-dlp"]` is the same pip command on every OS (yt-dlp is a library in TermTube's venv). Only `mpv` hints are shown in practice.
+
+`get_terminal_popen_kwargs` starts the desktop shortcut's terminal detached; on Windows `CREATE_NEW_CONSOLE` gives `cmd` a window, since the launcher runs under `pythonw` with none.
+Only `cmd` needs that flag; GUI terminals ignore it.

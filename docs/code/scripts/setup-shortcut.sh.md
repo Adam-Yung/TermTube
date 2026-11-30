@@ -8,7 +8,10 @@ The last, optional step of [setup.sh](setup.sh.md): `install_shortcut` asks, the
 - It ships with `scripts/`, which a full install copies whole, so the installed `setup.sh` finds it too.
 - `--no-prompt` returns without writing anything.
 - The macOS bundle's executable only hands off to [launch-macos.sh](launch-macos.sh.md); the Linux entry and the bundle use absolute paths, because a desktop session's `PATH` often lacks `~/.local/bin`.
+- The Linux entry runs [src/terminals.py](../src/terminals.py.md) with `Terminal=false`, so the `terminal` setting, not the desktop environment, picks the window.
 
 ## Limits
 
 - No test reaches it: CI installs with `--no-prompt`.
+
+`_desktop_quote` applies the Desktop Entry quoting rules to each `Exec` argument.

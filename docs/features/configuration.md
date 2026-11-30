@@ -1,6 +1,6 @@
 # Configuration
 
-> Verified: 2026-11-29 15:11 · Sources: `src/config.py`, `src/tui/settings_fields.py`, `src/tui/screens/settings_modal.py`
+> Verified: 2026-11-29 20:11 · Sources: `src/config.py`, `src/tui/settings_fields.py`, `src/tui/screens/settings_modal.py`
 > Serves: `ui`, `privacy`
 > Owns: `src/config.py`, `src/tui/settings_fields.py`, `src/tui/screens/settings_modal.py`
 
@@ -27,6 +27,7 @@ History (`history.json`) and local playlists (`playlists.json`) sit next to it. 
 | `audio_format` | `%(title)s_%(uploader)s.%(ext)s` | yt-dlp output template for audio, relative to `audio_dir`, same rules |
 | `preferred_quality` | `best` | default video download quality: `best`, `1080`, `720`, `480`, `360` |
 | `theme` | `crimson` | `crimson`, `amber`, `ocean` or `midnight` (anything else falls back to `crimson`) |
+| `terminal` | `auto` | terminal the desktop shortcut or macOS app opens: `auto` (the best installed one), a name Settings lists (`kitty`, `wezterm`, `gnome-terminal`, `wt`, …), or the full path of a terminal program. A path to a terminal TermTube does not know is run as `<path> -e <command>`; add `{cmd}` where it needs another form. One that cannot be started falls back to `auto`. Running `termtube` in a terminal ignores it |
 | `thumbnail_format` | `auto` | `auto`: real image where the terminal supports it; `symbols`: always half-block art. Anything else reads as `auto` |
 | `insecure_thumbnails` | `false` | `true` lets a thumbnail download retry without certificate verification after a TLS error (TLS-inspecting proxies). Only a literal `true` counts |
 | `thumbnail_warning_dismissed` | `false` | set by the "no image support" dialog's "Never show again" |

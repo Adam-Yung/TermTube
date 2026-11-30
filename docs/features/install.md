@@ -1,8 +1,8 @@
 # Install, update, uninstall
 
-> Verified: 2026-11-29 18:32 · Sources: `scripts/setup.sh`, `scripts/setup.ps1`, `src/bootstrap.py`, `src/release_download.py`, `src/updater.py`, `src/plat.py`, `src/deps.py`, `termtube`
+> Verified: 2026-11-29 20:11 · Sources: `scripts/setup.sh`, `scripts/setup.ps1`, `src/bootstrap.py`, `src/release_download.py`, `src/updater.py`, `src/plat.py`, `src/deps.py`, `termtube`
 > Serves: `install`
-> Owns: `src/bootstrap.py`, `src/release_download.py`, `src/updater.py`, `src/deps.py`, `src/plat.py`, `scripts/setup*.sh`, `scripts/setup.ps1`, `scripts/uninstall.*`, `scripts/launch-macos.sh`, `termtube`, `termtube.cmd`
+> Owns: `src/bootstrap.py`, `src/release_download.py`, `src/updater.py`, `src/deps.py`, `src/plat.py`, `src/terminals.py`, `scripts/setup*.sh`, `scripts/setup.ps1`, `scripts/uninstall.*`, `scripts/launch-macos.sh`, `termtube`, `termtube.cmd`
 
 ## What it does
 
@@ -13,11 +13,12 @@ follows are in [../guides/setup.md](../guides/setup.md).
 
 `scripts/setup.sh` or `scripts/setup.ps1` copies the code, builds the venv and runs `python -m src.bootstrap`, which downloads the tools into
 `termtube-deps/bin` (Linux links the distribution's mpv). `termtube` / `termtube.cmd` find the venv and start `src/main.py`, which checks the
-tools (`src/deps.py`). `termtube --update` runs `src/updater.py`: tools, yt-dlp, app code. `src/plat.py` holds every per-OS path and call.
+tools (`src/deps.py`). A desktop shortcut or macOS app opens TermTube through `src/terminals.py`, in the terminal the `terminal` setting names
+([configuration.md](configuration.md)). `termtube --update` runs `src/updater.py`: tools, yt-dlp, app code. `src/plat.py` holds every per-OS path and call.
 
 ## Code
 
-`src/bootstrap.py`, `src/release_download.py`, `src/updater.py`, `src/deps.py`, `src/plat.py`, `scripts/setup.sh`, `scripts/setup-shortcut.sh`,
+`src/terminals.py`, `src/bootstrap.py`, `src/release_download.py`, `src/updater.py`, `src/deps.py`, `src/plat.py`, `scripts/setup.sh`, `scripts/setup-shortcut.sh`,
 `scripts/setup.ps1`, `scripts/uninstall.sh`, `scripts/uninstall.ps1`, `scripts/launch-macos.sh`, `termtube`, `termtube.cmd`.
 
 ## Rules that must hold

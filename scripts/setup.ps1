@@ -444,20 +444,14 @@ function Install-Shortcut {
         Write-Warn "Icon file not found at $icoPath — shortcut will use default icon."
         $icoPath = ""
     }
-    $venvPython = Join-Path $AppDir ".venv\Scripts\python.exe"
     try {
         $wsh = New-Object -ComObject WScript.Shell
         $sc  = $wsh.CreateShortcut("$HOME\Desktop\TermTube.lnk")
-        $wt  = Get-Command wt.exe -ErrorAction SilentlyContinue
         $batPath = Join-Path $AppDir "termtube.cmd"
-        if ($wt) {
-            $sc.TargetPath = "wt.exe"
-            $sc.Arguments  = "-- `"$batPath`""
-        } else {
-            $sc.TargetPath = "cmd.exe"
-            # /d skips the user's AutoRun registry command, which could otherwise hijack the window
-            $sc.Arguments  = "/d /k `"$batPath`""
-        }
+        # pythonw has no console of its own; src\terminals.py opens the terminal the Settings screen names.
+        $sc.TargetPath = Join-Path $AppDir ".venv\Scripts\pythonw.exe"
+        $sc.Arguments  = "`"$(Join-Path $AppDir 'src\terminals.py')`" `"$batPath`""
+        $sc.WorkingDirectory = $AppDir
         if ($icoPath) { $sc.IconLocation = "$icoPath,0" }
         $sc.Save()
         Write-Success "Desktop shortcut created: $HOME\Desktop\TermTube.lnk"

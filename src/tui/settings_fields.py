@@ -11,6 +11,7 @@ from pathlib import Path
 from src.config import MAX_ROWS_PER_PAGE, MIN_ROWS_PER_PAGE, Config
 from src.downloads import check_template
 from src.strings import text as t
+from src.terminals import AUTO, detect_installed, usable
 
 SB_CATEGORIES = (
     "sponsor", "selfpromo", "interaction", "intro", "outro", "preview", "filler", "music_offtopic", "poi_highlight",
@@ -95,6 +96,22 @@ def parse_categories(text: str) -> list[str]:
     return list(dict.fromkeys(cats))
 
 
+CUSTOM_TERMINAL = "custom"
+
+
+def terminal_options() -> list[tuple[str, str]]:
+    """The picker's rows: auto, the installed terminals, then typing a path."""
+    found = [(term.name, term.label) for term in detect_installed()]
+    return [(AUTO, t("settings_fields.terminal_auto")), *found, (CUSTOM_TERMINAL, t("settings_fields.terminal_custom"))]
+
+
+def parse_terminal(text: str) -> str:
+    text = text.strip()
+    if not usable(text):
+        raise Refused(t("settings_fields.terminal_unusable"))
+    return text
+
+
 def browser_status(config: Config) -> str:
     browser = config.resolved_browser()
     if browser:
@@ -171,6 +188,7 @@ FIELDS: list[Field] = [
           options=THUMB_OPTS),
     _field("rows_per_page", "int", DISPLAY, lambda c: c.rows_per_page,
           parse=parse_int(MIN_ROWS_PER_PAGE, MAX_ROWS_PER_PAGE), note=True),
+    _field("terminal", "choice", DISPLAY, lambda c: c.terminal, parse=parse_terminal, note=True),
 
     _field("reload", "action", CONFIG_FILE, note=True),
 ]

@@ -21,3 +21,5 @@ Builds before 2026-05 put code directly in `%LOCALAPPDATA%\TermTube`, which is a
 ## Limits
 
 - The test suite does not run it; the Windows CI job installs with `-NoPrompt` (`.github/workflows/test.yml`). Interactive prompts need a manual run on Windows.
+
+The Desktop shortcut runs `src\terminals.py` ([mirror](../src/terminals.py.md)) under `pythonw.exe`, so no console flashes before the terminal chosen in Settings opens.

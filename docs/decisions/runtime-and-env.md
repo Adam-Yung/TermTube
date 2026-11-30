@@ -110,3 +110,12 @@ Owner decision: what is installed does not depend on a repository. `setup.sh --r
 removed; the older `--sync` link mode was already gone. The install changes through `termtube --update` or a full setup run; development runs
 from the checkout with its own venv. The junction and symlink guards in the uninstall and setup scripts stay: an old linked install may still
 exist, and removing it must not delete the repository behind it.
+
+## 2026-11-29 — One Python launcher picks the terminal; the shortcuts stay thin
+
+The `terminal` setting applies to the desktop shortcut or app on all three systems: each runs `src/terminals.py`, which reads the
+config and spawns the terminal. Rejected: shell and PowerShell reading `config.yaml` themselves (the terminal list three times, untestable,
+broken by quoted YAML), and the app rewriting the shortcut files on a change (a stale shortcut fails silently). `auto` prefers terminals that
+draw images, so on Linux an installed kitty, WezTerm, Ghostty or foot wins over the desktop's default terminal. Terminal.app stays with
+`launch-macos.sh`, which owns its shell workarounds. A shortcut made before this change keeps its old behaviour until setup is run again;
+the macOS bundle picks the change up from `--update`, because it only calls the script.

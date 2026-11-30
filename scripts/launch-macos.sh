@@ -1,5 +1,5 @@
 #!/bin/bash
-# Opens a terminal window and runs TermTube in it (kitty, WezTerm, Ghostty or iTerm2 if installed, else Terminal.app), whatever the user's shell startup files do.
+# Opens a terminal window and runs TermTube in it (the one in Settings, else Terminal.app), whatever the user's shell startup files do.
 # Usage: launch-macos.sh /path/to/termtube
 #
 # Terminal.app always starts the user's login shell, so rc files run first and may block (tmux
@@ -16,42 +16,12 @@ BIN="${1:?usage: launch-macos.sh /path/to/termtube}"
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
 TIMEOUT_TICKS="${TERMTUBE_LAUNCH_TICKS:-60}"   # x0.5 s
 
-# Preferred: terminals with real image support that run a command directly, with no login shell and so no rc files.
-# TERMTUBE_TERMINAL=terminal forces Terminal.app.
-find_app() {
-    local a
-    for a in "/Applications/$1.app" "$HOME/Applications/$1.app"; do
-        [[ -d "$a" ]] && { echo "$a"; return 0; }
-    done
-    return 1
-}
-
-launch_graphics_terminal() {
-    local app
-    if app=$(find_app kitty); then
-        open -n "$app" --args "$BIN" && return 0
-    fi
-    if app=$(find_app WezTerm); then
-        open -n "$app" --args start -- "$BIN" && return 0
-    fi
-    if app=$(find_app Ghostty); then
-        open -n "$app" --args -e "$BIN" && return 0
-    fi
-    if app=$(find_app iTerm); then
-        /usr/bin/osascript - "$BIN" <<'OSA' && return 0
-on run argv
-    tell application "iTerm"
-        activate
-        create window with default profile command (item 1 of argv)
-    end tell
-end run
-OSA
-    fi
-    return 1
-}
+# src/terminals.py opens the terminal the `terminal` setting names. It exits non-zero when Terminal.app is the one
+# to use (or nothing could start): the rest of this script drives that. TERMTUBE_TERMINAL=terminal forces it.
+APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 if [[ "${TERMTUBE_LAUNCH_NOOPEN:-}" != 1 && "${TERMTUBE_TERMINAL:-}" != terminal ]]; then
-    launch_graphics_terminal && exit 0
+    "$APP_DIR/.venv/bin/python3" "$APP_DIR/src/terminals.py" "$BIN" && exit 0
 fi
 
 if [[ "${TERMTUBE_LAUNCH_NOOPEN:-}" == 1 ]]; then

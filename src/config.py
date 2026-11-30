@@ -38,6 +38,7 @@ DEFAULT_CONFIG: dict = {
     "thumbnail_format": "auto",
     "insecure_thumbnails": False,
     "theme": "crimson",
+    "terminal": "auto",
     "thumbnail_warning_dismissed": False,
     "sponsorblock": {
         "enabled": True,
@@ -149,6 +150,12 @@ class Config:
     def theme(self) -> str:
         t = self._data.get("theme", "crimson")
         return t if t in _THEMES else "crimson"
+
+    @property
+    def terminal(self) -> str:
+        """What the desktop shortcut opens: ``auto``, a terminal's name, or a path (``terminals.commands``)."""
+        value = self._data.get("terminal")
+        return value.strip() if isinstance(value, str) and value.strip() else "auto"
 
     @property
     def history_enabled(self) -> bool:
