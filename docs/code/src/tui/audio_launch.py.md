@@ -1,6 +1,6 @@
 # src/tui/audio_launch.py
 
-The `audio-launch` thread of `AudioController`: resolve the stream (or use `_local_path`), wait up to 2 s for SponsorBlock, run a headless mpv with retries, report the outcome. Session rules: `audio_controller.py.md`.
+The `audio-launch` thread of `AudioController`: resolve the stream (or use `_local_path`), start the SponsorBlock fetch without waiting for it, run a headless mpv with retries, report the outcome. Session rules: `audio_controller.py.md`.
 
 - `_socket_for(session)` lives here so the launch thread and the controller share one rule; the base path is cached once per process.
 - Neither player ever hands mpv the browser cookies.
@@ -10,7 +10,8 @@ The `audio-launch` thread of `AudioController`: resolve the stream (or use `_loc
 - A local file id without `_local_path` (a History or playlist record whose path was lost) fails at once: `urls.playback_target` returns None for it (`urls.py.md`).
 - With `--debug`, mpv writes `<log>-mpv.log` (`player.debug_log_path`).
 
+No notice is raised while the stream resolves or is held: the audio bar's animation shows the wait.
+
 A private track is not added to the played-video suppression list.
 
-Reviewed: 518b17b7
-- `on_hold` shows how long YouTube asks to wait before the stream can play (`streams.py.md`); `x` or another track ends the wait.
+Reviewed: 9c7bf2e4

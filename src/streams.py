@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import math
 import threading
 import time
 import urllib.error
@@ -124,9 +123,7 @@ def _sleep(seconds: float, cancelled: Callable[[], bool]) -> None:
         time.sleep(min(left, _WAIT_SLICE_S))
 
 
-def _wait_until_served(
-    urls: list[str], cancelled: Callable[[], bool], on_hold: Callable[[int], None] | None = None
-) -> bool:
+def _wait_until_served(urls: list[str], cancelled: Callable[[], bool]) -> bool:
     """Block while the server refuses held ``urls``, at most until their hold ends. False if cancelled.
 
     The server often serves a URL before its hold ends, so it is asked instead of slept out.
@@ -134,9 +131,6 @@ def _wait_until_served(
     while (left := _seconds_held(urls)) > 0 and not cancelled():
         if not any(_refused(url) for url in urls):
             break
-        if on_hold:
-            on_hold(math.ceil(left))
-            on_hold = None
         _sleep(min(left, _REFUSAL_RECHECK_S), cancelled)
     if cancelled():
         return False
@@ -304,15 +298,13 @@ def request_prefetch(video_id: str, config) -> None:
     _prefetcher.request(video_id, config)
 
 
-def _urls_for(video_id: str, config, format_spec: str, cancelled, on_resolving) -> tuple[list[str] | None, bool]:
+def _urls_for(video_id: str, config, format_spec: str, cancelled) -> tuple[list[str] | None, bool]:
     """URLs from the cache, the resolve already running or a fresh one, and whether they are new."""
     urls = get_cached_stream_url(video_id, format_spec)
     if urls:
         return urls, False
     if cancelled():
         return None, False
-    if on_resolving:
-        on_resolving()
     waited = _join_or_resolve(video_id, config, format_spec, cancelled)
     if waited and not cancelled():
         _join_or_resolve(video_id, config, format_spec, cancelled)  # a no-op unless the one we waited for failed
@@ -325,18 +317,15 @@ def resolve_for_playback(
     format_spec: str,
     *,
     cancelled: Callable[[], bool] = lambda: False,
-    on_resolving: Callable[[], None] | None = None,
-    on_hold: Callable[[int], None] | None = None,
 ) -> list[str] | None:
     """Stream URLs mpv can open now, or None. Blocks while YouTube refuses them.
 
-    ``on_hold`` gets the longest that wait can be, in whole seconds, only if there is one. A new URL is also held
-    until the CDN answers a probe.
+    A new URL is also held until the CDN answers a probe.
     """
-    urls, new = _urls_for(video_id, config, format_spec, cancelled, on_resolving)
+    urls, new = _urls_for(video_id, config, format_spec, cancelled)
     if not urls:
         return None
-    if not _wait_until_served(urls, cancelled, on_hold):
+    if not _wait_until_served(urls, cancelled):
         return None
     if new:
         wait_for_stream_url_ready(video_id, format_spec)

@@ -11,7 +11,7 @@
 - Launching and retrying is `player.run_mpv_with_retries` (3 attempts); the modal supplies the command builder. From the second attempt, `streams.re_resolve` drops the cached URL (it may have expired) and the command is rebuilt. History is added when the first attempt spawns.
 - `_finish` dismisses with a result string: `ended` (exit 0), `next` / `prev` (exit 10 / 11 from the mpv window of a run), `failed`, else `stopped`; `stale` (the user stopped or stepped) dismisses nothing, `_end` already did.
 - The poll timer never dismisses: it cannot know the exit code, and setting `_stopped` from it made the launcher read a finished mpv as stale.
-- SponsorBlock segments load on a daemon thread alongside resolution; the launcher waits at most 2 s for them. `_set_segments` resets the pointer and the progress-bar column cache.
+- SponsorBlock segments load on a daemon thread alongside resolution; mpv does not wait for them, and they are applied whenever they arrive. `_set_segments` resets the pointer and the progress-bar column cache.
 
 ## Invariants
 
@@ -50,6 +50,8 @@ SponsorBlock segments are not cached for an incognito play.
 
 Whether a play is private is latched when it starts (`_private`), so leaving incognito while it buffers records nothing.
 
-Reviewed: 5e40aa9e
+
 - The poll also runs `watch_decoding.DecodingCheck`, which warns once when mpv decodes on the processor (`watch_decoding.py.md`).
-- `on_hold` shows YouTube's wait before a stream can play; closing the player ends it.
+- No notice is raised while the stream resolves or is held: the dialog's "Buffering…" count shows the wait, and closing the player ends it.
+
+Reviewed: 777a51f7

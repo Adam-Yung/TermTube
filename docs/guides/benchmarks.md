@@ -1,6 +1,6 @@
 # Source benchmarks
 
-> Verified: 2026-11-30 03:14 · Sources: `scripts/bench-sources.py`, `src/innertube.py`, `src/streams.py`, `src/thumbnail_http.py`
+> Verified: 2026-11-30 09:29 · Sources: `scripts/bench-sources.py`, `src/innertube.py`, `src/streams.py`, `src/thumbnail_http.py`
 
 `scripts/bench-sources.py [runs]` times each rung of the source ladder (`docs/features/sources.md`) with anonymous
 requests: no cookies, no browser profile, no media download. Run it from the network you care about; results depend on it.
@@ -45,3 +45,17 @@ and the JS challenge, not in object setup. `tv`, `ios` and most `web_safari` res
 is 2x slower. Nothing was wired. The baseline resolved in 1.2 s in this run against 3.0 s in the first benchmark, so the network or
 YouTube's response moved more than any variant does; re-run before drawing conclusions on another network. The sample id `jNQXAC9IJRE`
 was replaced by `kJQP7kiw5Fk` because it now reports "unavailable".
+
+## 2026-11-30, where a stream resolve spends its time (macOS, 2 public videos, 1 run each, requests spaced)
+
+Times exclude the spacing, so they are close to what the app pays on an uncached video.
+
+| Clients | total s | JS challenge and parsing s |
+|---|---|---|
+| default (`tv_samsung`, `visionos`) | 2.3, 2.7 | 0.9, 0.8 |
+| `visionos` only | 1.8, 1.3 | 0.2, 0.2 |
+| `tv_samsung` only | 2.4, 1.8 | 0.8, 0.8 |
+
+The watch page took 0.4 to 1.3 s, each player request 0.15 to 0.5 s, the HLS manifest about 0.2 s, and the one-byte check of the stream about
+0.05 s. `player_skip=webpage` was not measured to a conclusion: its second video was answered with "Sign in to confirm you're not a bot".
+Two videos and one run each are too few to rank clients by speed. The player client choice stays yt-dlp's (`docs/decisions/playback.md`).

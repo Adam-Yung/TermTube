@@ -128,3 +128,7 @@ The first real test after the rework still lost an attempt: mpv exit 2, then a r
 ## 2026-11-30 — Ask the media host instead of sleeping until `available_at`
 
 Replaces the wait above, which slept to `available_at` every time. Measured on one video: `tv_samsung` reported a 5 s ad and the host served its URL (206) with 1.5 s of that left, so the sleep was not always needed; the 403 seen earlier shows it sometimes is. Playback now asks for one byte, plays if served, and rechecks each second only while refused, never past `available_at`. This accepts a few requests known to be possibly refused, which the earlier entry rejected: at most one per URL per second, for a few seconds. Rejected: preferring the `visionos` client, which reported no ad on the videos measured and would avoid the hold altogether. It matched the default quality on three of four, but on a made-for-kids video it fell back to another client with H.264 instead of VP9, and the client choice stays yt-dlp's.
+
+## 2026-11-30 — Nothing delays mpv for SponsorBlock, and resolving raises no toast
+
+Both players joined the SponsorBlock thread for up to 2 s before starting mpv, although segments reach the skipper through a callback; the join is gone. A segment already under way when the answer lands is still skipped on the next poll. The "Resolving stream" and hold toasts are removed at the owner's request: the buffering indicator is enough.

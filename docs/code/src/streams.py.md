@@ -23,4 +23,4 @@ Every function blocks and belongs in a worker thread. `resolve_stream_url` regis
 
 `resolve_stream_url` (and so prefetch, playback and re-resolve) returns None for a local file id (`local_files.is_local_id`).
 
-Reviewed: 41518b20
+Reviewed: 8e2412af

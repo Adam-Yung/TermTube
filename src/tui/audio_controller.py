@@ -183,11 +183,11 @@ class AudioController(AudioQueueMixin, AudioLaunchMixin):
             self._stop()
 
     def _start_sponsorblock(self, vid: str, session: int):
-        """Fetch the track's segments in the background; the thread to join, or None when there is nothing to ask."""
+        """Fetch the track's segments in the background and apply them to ``session`` when they arrive."""
         config = self._app.config
         if not vid or not config.sponsorblock_enabled:
-            return None
-        return fetch_segments_async(
+            return
+        fetch_segments_async(
             vid,
             config.sponsorblock_categories,
             lambda segments: self._app.call_ui(self._apply_segments, session, segments),

@@ -96,16 +96,13 @@ class AudioLaunchMixin:
         if vid and not self._private:
             self._app.cache.suppress_video(vid)
 
-        sponsorblock = self._start_sponsorblock(vid, session)
+        self._start_sponsorblock(vid, session)  # not waited for: the segments are applied when they arrive
         stream_url = local or None  # a file on disk is played directly; ytdl options mean nothing to it
         if vid and not local:
             stream_url = self._resolve_stream(vid, session, ytdl_format or streams.AUDIO_FORMAT)
             if self._stale(session):
                 self._clear_pending(session)
                 return
-        if sponsorblock:
-            sponsorblock.join(timeout=2.0)
-
         exe = player.mpv_exe(headless=True)
         if not exe:
             hint = text("audio_controller.windows_mpv_hint") if IS_WINDOWS else install_hint("mpv")
@@ -127,12 +124,6 @@ class AudioLaunchMixin:
             self._app.config,
             fmt,
             cancelled=lambda: self._stale(session),
-            on_resolving=lambda: self._app.call_from_thread(
-                self._app.notify, text("audio_controller.resolving"), timeout=5
-            ),
-            on_hold=lambda seconds: self._app.call_from_thread(
-                self._app.notify, text("audio_controller.held", seconds=seconds), timeout=seconds
-            ),
         )
         return urls[0] if urls else None
 

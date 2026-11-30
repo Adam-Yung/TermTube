@@ -1,0 +1,69 @@
+"""Pressing play: mpv starts without waiting for SponsorBlock, and resolving the stream raises no toast."""
+
+import asyncio
+import time
+from functools import partial
+
+import pytest
+
+from src import player, streams
+from src.tests.tui.waits import until
+from src.tui.screens.watch_modal import WatchModal
+
+ENTRY = {"id": "AAAAAAAAAAA", "title": "t", "duration": 60}
+
+
+class _SlowSponsorBlock:
+    """The fetch thread of a SponsorBlock that has not answered: joining it is a wait."""
+
+    def __init__(self):
+        self.joins = []
+
+    def join(self, timeout=None):
+        self.joins.append(timeout)
+
+
+def _run_mpv(seen, *args, **kwargs):
+    seen["launches"] += 1
+    return player.MpvOutcome("stale")
+
+
+def _resolved(video_id, config, wanted, cancelled):
+    streams._stream_cache[f"{video_id}:{wanted}"] = (time.time(), ["https://cdn/x"])
+    return False
+
+
+@pytest.fixture
+def launch(app, monkeypatch, temp_history):
+    """Record mpv launches, toasts and waits for SponsorBlock."""
+    sponsorblock, seen = _SlowSponsorBlock(), {"toasts": [], "launches": 0}
+    seen["waits"] = sponsorblock.joins
+
+    monkeypatch.setattr("src.tui.audio_controller.fetch_segments_async", lambda *a, **k: sponsorblock)
+    monkeypatch.setattr("src.tui.screens.watch_modal.fetch_segments_async", lambda *a, **k: sponsorblock)
+    monkeypatch.setattr(player, "run_mpv_with_retries", partial(_run_mpv, seen))
+    monkeypatch.setattr(player, "mpv_exe", lambda **_: "mpv")
+    monkeypatch.setattr(streams, "_join_or_resolve", _resolved)
+    monkeypatch.setattr(streams, "wait_for_stream_url_ready", lambda *a: None)
+    monkeypatch.setattr(app, "notify", lambda message, **_: seen["toasts"].append(message))
+    streams._stream_cache.clear()
+    yield seen
+    streams._stream_cache.clear()
+
+
+async def test_audio(app, launch):
+    async with app.run_test(size=(100, 30)):
+        app.config._data["sponsorblock"] = {"enabled": True}
+        app.audio._session = 1
+        await asyncio.to_thread(app.audio._launch_worker, ENTRY, 1, "")
+    assert launch["launches"] == 1 and launch["waits"] == []
+    assert launch["toasts"] == []
+
+
+async def test_video(app, launch):
+    async with app.run_test(size=(100, 30)) as pilot:
+        app.config._data["sponsorblock"] = {"enabled": True}
+        app.push_screen(WatchModal(ENTRY))
+        await until(pilot, lambda: launch["launches"])
+    assert launch["launches"] == 1 and launch["waits"] == []
+    assert launch["toasts"] == []

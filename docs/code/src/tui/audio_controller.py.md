@@ -70,3 +70,5 @@ The `ProgressTracker` gets the config, so an incognito play writes no watch time
 SponsorBlock segments are not cached for an incognito play.
 
 Whether a play is private is latched when it starts (`_private`), so leaving incognito while it buffers records nothing.
+
+Reviewed: 8e4a3e69

@@ -125,9 +125,8 @@ class WatchModal(ModalScreen[str]):
         if vid and not self._private and hasattr(self.app, "cache") and hasattr(self.app.cache, "suppress_video"):
             self.app.cache.suppress_video(vid)
 
-        sb_thread = None
-        if config and config.sponsorblock_enabled and vid:
-            sb_thread = fetch_segments_async(
+        if config and config.sponsorblock_enabled and vid:  # not waited for: the segments are applied when they arrive
+            fetch_segments_async(
                 vid, config.sponsorblock_categories, self._set_segments, store=not (self._private or config.incognito)
             )
 
@@ -136,9 +135,6 @@ class WatchModal(ModalScreen[str]):
             urls = self._resolve_urls(vid, config, fmt)
             if self._stopped:
                 return
-
-        if sb_thread:
-            sb_thread.join(timeout=2.0)
 
         mpv_exe = player_mod.mpv_exe()
         if not mpv_exe:
@@ -173,12 +169,6 @@ class WatchModal(ModalScreen[str]):
             config,
             fmt,
             cancelled=lambda: self._stopped,
-            on_resolving=lambda: self.app.call_from_thread(
-                self.app.notify, text("watch_modal.resolving"), timeout=5
-            ),
-            on_hold=lambda seconds: self.app.call_from_thread(
-                self.app.notify, text("watch_modal.held", seconds=seconds), timeout=seconds
-            ),
         )
         return urls
 

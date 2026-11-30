@@ -78,10 +78,9 @@ def _timed(fn, *args, **kwargs):
 def test_playback_waits_until_the_url_is_served(held, prefetched):
     if prefetched:
         streams.prefetch_stream_url("vid1", None)
-    told: list[int] = []
-    urls, took = _timed(streams.resolve_for_playback, "vid1", None, "ba/b", on_hold=told.append)
+    urls, took = _timed(streams.resolve_for_playback, "vid1", None, "ba/b")
     assert urls == ["https://cdn/audio"]
-    assert took >= _HOLD_S - 0.15 and told == [1]
+    assert took >= _HOLD_S - 0.15
 
 
 def test_a_retry_waits_for_its_new_url_too(held):
@@ -91,25 +90,22 @@ def test_a_retry_waits_for_its_new_url_too(held):
 
 def test_nothing_waits_for_a_url_that_is_served_already(held):
     held.clear()
-    told: list[int] = []
-    _, took = _timed(streams.resolve_for_playback, "vid1", None, "ba/b", on_hold=told.append)
-    assert took < 0.4 and told == []
+    _, took = _timed(streams.resolve_for_playback, "vid1", None, "ba/b")
+    assert took < 0.4
 
 
 def test_no_wait_when_the_server_serves_before_the_hold_ends(held, server):
     held[0] = 30
     server.serves_at = 0
-    told: list[int] = []
-    urls, took = _timed(streams.resolve_for_playback, "vid1", None, "ba/b", on_hold=told.append)
-    assert urls == ["https://cdn/audio"] and took < 0.4 and told == []
+    urls, took = _timed(streams.resolve_for_playback, "vid1", None, "ba/b")
+    assert urls == ["https://cdn/audio"] and took < 0.4
 
 
 def test_the_wait_ends_as_soon_as_the_server_serves(held, server):
     held[0] = 30
     server.serves_at = time.time() + 0.5
-    told: list[int] = []
-    urls, took = _timed(streams.resolve_for_playback, "vid1", None, "ba/b", on_hold=told.append)
-    assert urls == ["https://cdn/audio"] and took < 3 and told == [30]
+    urls, took = _timed(streams.resolve_for_playback, "vid1", None, "ba/b")
+    assert urls == ["https://cdn/audio"] and took < 3
     server.asked = 0
     streams.resolve_for_playback("vid1", None, "ba/b")
     assert server.asked == 0  # a URL seen served is not asked about again
