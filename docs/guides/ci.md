@@ -1,6 +1,6 @@
 # Continuous integration: what a green run proves
 
-> Verified: 2026-11-28 09:38 · Sources: `.github/workflows/test.yml`, `.github/workflows/canary.yml`, `scripts/verify.sh`, `scripts/e2e-local.py`, `scripts/smoke-ipc.py`, `scripts/canary-live.py`
+> Verified: 2026-11-30 03:39 · Sources: `.github/workflows/test.yml`, `.github/workflows/canary.yml`, `scripts/verify.sh`, `scripts/e2e-local.py`, `scripts/smoke-ipc.py`, `scripts/canary-live.py`
 
 The pipeline (`.github/workflows/test.yml`) exists so that **green on a platform means TermTube works there**, not just that tests passed. It has
 three layers, each catching what the one before cannot.
@@ -25,6 +25,10 @@ cannot fail because YouTube is slow, blocks datacenter addresses or changes a pa
 
 `gh workflow run test.yml --ref <branch> -f repeat=10` runs the end-to-end check ten times per platform after a single install (about 8 minutes
 per platform). A branch can only be dispatched once the workflow file exists on the default branch; the `repeat` input is read from the ref.
+
+A red `gate` on one system that passes on a rerun is usually a test that sleeps a fixed time and then asserts. Find all of them at once
+with `PAUSE_SCALE=0.1 .venv/bin/python -m pytest -p src.tests.slow_machine -n 3 src/tests/tui`, which makes every pause a tenth as long,
+and wait for the state instead (`until` in `src/tests/tui/waits.py`). A failure that stays after a state wait is a fault in the app.
 
 ## Reading a run from the terminal
 

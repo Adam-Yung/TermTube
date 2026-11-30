@@ -1,6 +1,11 @@
 """Waiting for the app under test, shared by the headless TUI modules."""
 
+import time
+
+from textual.css.query import NoMatches
 from textual.worker import WorkerCancelled
+
+_TIMEOUT_S = 20
 
 
 async def settle(app, pilot):
@@ -14,8 +19,13 @@ async def settle(app, pilot):
 
 
 async def until(pilot, check):
-    for _ in range(200):
-        if check():
-            return
-        await pilot.pause()
-    raise AssertionError("condition never became true")
+    """Wait for a state, never for a fixed time that a slow machine overruns. A row not there yet is not an error."""
+    deadline = time.monotonic() + _TIMEOUT_S
+    while True:
+        try:
+            if check():
+                return
+        except (KeyError, IndexError, TypeError, NoMatches):
+            pass
+        assert time.monotonic() < deadline, "condition never became true"
+        await pilot.pause(0.02)

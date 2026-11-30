@@ -3,6 +3,7 @@
 from textual.widgets import Tabs
 
 from src import playlist
+from src.tests.tui.waits import settle, until
 
 
 def keys(screen):
@@ -11,12 +12,13 @@ def keys(screen):
 
 async def open_tab(app, pilot, tab):
     app.screen.query_one("#nav-tabs", Tabs).active = tab
-    await pilot.pause(0.6)
+    await pilot.pause()
+    await settle(app, pilot)
 
 
 async def test_home_lists_row_actions_and_the_played_toggle_only(main_app):
     async with main_app.run_test(size=(120, 40)) as pilot:
-        await pilot.pause(0.6)
+        await until(pilot, lambda: {"⏎", "v", "a", "d", "c", "y", "p", "b", "f", "Z"} <= keys(main_app.screen))
         got = keys(main_app.screen)
         assert {"⏎", "v", "a", "d", "c", "y", "p", "b", "f", "Z"} <= got
         assert not got & {"m", "D", "u", "Y", "s", "t", "n", "R", "J K", "P", "S", "E"}
@@ -83,5 +85,5 @@ async def test_undo_appears_after_a_removal(main_app):
         screen = main_app.screen
         assert "u" not in keys(screen)
         await pilot.press("D", "y")
-        await pilot.pause(0.5)
+        await until(pilot, lambda: "u" in keys(screen))
         assert "u" in keys(screen)

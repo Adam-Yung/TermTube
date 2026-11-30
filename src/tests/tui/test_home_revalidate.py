@@ -9,6 +9,7 @@ import pytest
 from src import cache as cache_mod
 from src.strings import text
 from src.tests.fakes import silence_detail_workers, silence_empty_feed_modal
+from src.tests.tui.waits import until
 
 
 def _entries(n, prefix):
@@ -55,7 +56,7 @@ async def test_a_stale_cache_shows_at_once_and_announces_new_items(app, monkeypa
     cursor = _Cursor(_entries(5, "new") + _entries(10, "old"))
     _install(monkeypatch, cursor)
     async with app.run_test(size=(100, 30)) as pilot:
-        await pilot.pause(0.6)
+        await until(pilot, lambda: "↑ 5 new" in app.screen._list()._status_note())
         panel = app.screen._list()
         assert cursor.takes == 1
         assert "↑ 5 new · r to refresh" in panel._status_note()
@@ -68,7 +69,7 @@ async def test_the_cursor_row_does_not_move_when_new_items_arrive(app, monkeypat
     cursor = _Cursor(_entries(5, "new"))
     _install(monkeypatch, cursor)
     async with app.run_test(size=(100, 30)) as pilot:
-        await pilot.pause(0.6)
+        await until(pilot, lambda: "new" in app.screen._list()._status_note())
         panel = app.screen._list()
         before = panel.selected_entry["id"], panel.current_page, panel.loaded_count
         await pilot.pause(0.3)
@@ -92,8 +93,7 @@ async def test_a_failed_revalidation_is_silent(app, monkeypatch):
     cursor.take = MagicMock(side_effect=RuntimeError("down"))
     _install(monkeypatch, cursor)
     async with app.run_test(size=(100, 30)) as pilot:
-        await pilot.pause(0.6)
-        assert app.screen._list().loaded_count >= 20
+        await until(pilot, lambda: cursor.take.called and app.screen._list().loaded_count >= 20)
 
 
 def test_revalidate_threshold_setting_is_validated(tmp_path):
@@ -112,16 +112,18 @@ async def test_played_videos_are_counted_and_z_toggles_them(app, monkeypatch):
     for e in cached[:4]:
         app.cache.suppress_video(e["id"])
     async with app.run_test(size=(100, 30)) as pilot:
-        await pilot.pause(0.6)
+        await until(pilot, lambda: app.screen._list().loaded_count == 26)
+        await until(pilot, lambda: "4 hidden" in app.screen._list()._status_note())
         screen, panel = app.screen, app.screen._list()
         assert "4 hidden" in panel._status_note()
         assert panel.loaded_count == 26 and not panel.seen_ids & {e["id"] for e in cached[:4]}
         screen.action_show_played()
-        await pilot.pause(0.6)
+        await until(pilot, lambda: panel.loaded_count == 30)
+        await until(pilot, lambda: text("video_list.status_played_shown") in panel._status_note())
         assert panel.loaded_count == 30 and text("video_list.status_played_shown") in panel._status_note()
         assert "hidden" not in panel._status_note()
         screen.action_show_played()
-        await pilot.pause(0.6)
+        await until(pilot, lambda: panel.loaded_count == 26 and "4 hidden" in panel._status_note())
         assert panel.loaded_count == 26 and "4 hidden" in panel._status_note()
 
 

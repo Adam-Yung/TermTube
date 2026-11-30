@@ -3,6 +3,8 @@
 import pytest
 from textual.widgets._toast import Toast
 
+from src.tests.tui.waits import until
+
 ACCENT = {"crimson": "#ff4444", "amber": "#e8820c", "ocean": "#0ea5e9", "midnight": "#a855f7"}
 
 
@@ -14,7 +16,7 @@ async def shown_toasts(app, pilot, **kwargs):
     app.notify("info text", **kwargs)
     app.notify("warn text", severity="warning", **kwargs)
     app.notify("error text", severity="error", **kwargs)
-    await pilot.pause(0.5)
+    await until(pilot, lambda: len({t._notification.severity for t in app.screen.query(Toast) if t.region.height}) == 3)
     return {t._notification.severity: t for t in app.screen.query(Toast)}
 
 

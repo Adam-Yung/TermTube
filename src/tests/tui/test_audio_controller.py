@@ -7,6 +7,7 @@ import pytest
 from textual.screen import Screen
 
 from src.sponsorblock import Segment
+from src.tests.tui.waits import until
 from src.tui.audio_controller import AudioController, _socket_for
 from src.tui.segment_skip import SegmentSkipper
 
@@ -207,5 +208,5 @@ async def test_a_segment_just_ahead_is_skipped_before_the_next_poll_is_due(audio
         controller._skipper = SegmentSkipper([Segment(start=10.2, end=20.0, category="sponsor")])
         poll.side_effect = [(10.0, 300.0, False), (10.3, 300.0, False)]
         await asyncio.to_thread(controller.poll_once, controller._session)
-        await pilot.pause(0.6)
-        assert [c for c in send.call_args_list if c.args[0] == {"command": ["seek", 20.0, "absolute"]}]
+        skip = {"command": ["seek", 20.0, "absolute"]}
+        await until(pilot, lambda: any(c.args[0] == skip for c in send.call_args_list))

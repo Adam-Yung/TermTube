@@ -19,3 +19,7 @@ been stopping the developer's own player on every run; `conftest.py` now blocks 
 `src/tui/pages.py` replaces three hand-kept page lists. For local files the guards stay at each network boundary, where a forgotten caller
 still hits them; a single gateway would mean routing yt-dlp, InnerTube, SponsorBlock and thumbnails through one layer for no user gain.
 Instead the two players share `playback_target`, `watch_url` raises for a local id, and one test lists every boundary.
+
+## 2026-11-30 — TUI tests wait for states, not for fixed times
+
+The pipeline failed again and again on one test or another, each passing on the developer's machine. Running every pause at a tenth of its length reproduced them all at once: 21 of 550 tests slept and then asserted. They now use `waits.until`, which has a 20 s limit and costs nothing when the state is already there; `src/tests/slow_machine.py` keeps the check repeatable. Pauses that give a thing the chance *not* to happen remain, since a longer wait cannot make them fail. Two failures first taken for slowness were app faults (a crash while a screen closed, the copy key blocking on `xclip`).

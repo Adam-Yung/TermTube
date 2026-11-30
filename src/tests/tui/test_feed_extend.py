@@ -5,6 +5,8 @@ from functools import partial
 
 from textual.worker import WorkerState
 
+from src.tests.tui.waits import until
+
 
 def _entries(n, prefix):
     return [{"id": f"{prefix}{i:06d}"[:11], "title": f"{prefix}{i}"} for i in range(n)]
@@ -76,7 +78,7 @@ async def test_local_lists_are_split_into_pages(app, monkeypatch):
     async with app.run_test(size=(100, 30)) as pilot:
         screen = app.screen
         screen._load_view("history")
-        await pilot.pause(0.5)
+        await until(pilot, lambda: screen._list().total_pages == 3 and screen._list().can_go_next())
         panel = screen._list()
         assert panel.total_pages == 3
         assert panel.can_go_next()
@@ -89,7 +91,7 @@ async def test_a_long_local_list_keeps_every_page(app, monkeypatch):
     async with app.run_test(size=(100, 30)) as pilot:
         screen = app.screen
         screen._load_view("history")
-        await pilot.pause(0.5)
+        await until(pilot, lambda: screen._list().total_pages == 33)
         panel = screen._list()
         assert panel.total_pages == 33
         assert panel.load_page(2)
@@ -110,7 +112,8 @@ async def test_a_slow_home_load_does_not_land_in_the_next_tab(app, monkeypatch):
         await pilot.pause(0.1)
         assert started.wait(2)
         screen.query_one("#nav-tabs", Tabs).active = "history"
-        await pilot.pause(0.4)
+        wanted = [e["id"] for e in _entries(3, "hist")]
+        await until(pilot, lambda: [e["id"] for e in screen._list().visited_entries()] == wanted)
         panel = screen._list()
         assert [e["id"] for e in panel.visited_entries()] == [e["id"] for e in _entries(3, "hist")]
         release.set()

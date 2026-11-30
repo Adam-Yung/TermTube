@@ -6,6 +6,7 @@ import pytest
 from textual.widgets import Tabs
 
 from src.tests.fakes import silence_detail_workers
+from src.tests.tui.waits import settle, until
 
 
 def _numbered_rows(query, config, cache, *, skip_ids=None, count=50, on_first_batch=None, **_):
@@ -24,16 +25,18 @@ async def test_backspace_returns_to_the_previous_query_page_and_row(app):
         screen = app.screen
         panel = screen._list()
         screen._show_search_results("alpha")
-        await pilot.pause(0.5)
+        await until(pilot, lambda: len(panel.visited_entries()) == 50 and panel._pages[2][4])
+        await settle(app, pilot)
         target = panel._pages[2][4]["id"]
         panel.load_page(2, focus_id=target)
-        await pilot.pause(0.2)
+        await until(pilot, lambda: panel.selected_entry["id"] == target)
         screen._show_search_results("beta")
-        await pilot.pause(0.5)
+        await until(pilot, lambda: panel._pages[1][0]["id"].startswith("bet") and "alpha" in panel._breadcrumb.content)
+        await settle(app, pilot)
         assert screen._search.query == "beta"
         assert "alpha" in panel._breadcrumb.content
         await pilot.press("backspace")
-        await pilot.pause(0.6)
+        await until(pilot, lambda: panel.current_page == 2 and panel.selected_entry["id"] == target)
         assert screen._search.query == "alpha"
         assert panel.current_page == 2
         assert panel.selected_entry["id"] == target
@@ -162,14 +165,16 @@ async def test_going_back_restores_a_page_beyond_the_first_fifty(app, monkeypatc
         screen = app.screen
         panel = screen._list()
         screen._show_search_results("alpha")
-        await pilot.pause(0.6)
+        await until(pilot, lambda: len(panel.visited_entries()) == 200)
+        await settle(app, pilot)
         last = max(panel._pages)
         target = panel._pages[last][0]["id"]
         panel.load_page(last, focus_id=target)
-        await pilot.pause(0.2)
+        await until(pilot, lambda: panel.selected_entry["id"] == target)
         screen._show_search_results("beta")
-        await pilot.pause(0.6)
+        await until(pilot, lambda: panel._pages[1][0]["id"].startswith("bet") and len(panel.visited_entries()) == 200)
+        await settle(app, pilot)
         await pilot.press("backspace")
-        await pilot.pause(0.7)
+        await until(pilot, lambda: panel.current_page == last and panel.selected_entry["id"] == target)
         assert panel.current_page == last and panel.selected_entry["id"] == target
         assert int(target[3:]) >= 150

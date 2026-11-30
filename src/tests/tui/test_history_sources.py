@@ -7,6 +7,7 @@ import pytest
 
 from src import history
 from src.tests.fakes import silence_detail_workers, silence_empty_feed_modal
+from src.tests.tui.waits import settle, until
 from src.tui.widgets.video_list import HeaderListItem, VideoListItem, VideoListPanel
 
 ROWS = [
@@ -59,20 +60,18 @@ async def test_the_side_list_picks_the_source_and_the_tab_remembers_it(app, sign
     async with app.run_test(size=(100, 30)) as pilot:
         screen = app.screen
         screen.action_goto_tab("history")
-        await pilot.pause(0.3)
-        assert screen._current_tab == "history"
+        await until(pilot, lambda: screen._current_tab == "history")
+        await settle(app, pilot)
         await pilot.press("tab", "j", "enter")
-        await pilot.pause(0.5)
-        assert screen._current_tab == "history:yt"
+        await until(pilot, lambda: screen._current_tab == "history:yt")
+        await settle(app, pilot)
         screen.action_goto_tab("home")
-        await pilot.pause(0.3)
+        await until(pilot, lambda: screen._current_tab == "home")
+        await settle(app, pilot)
         screen.action_goto_tab("history")
-        await pilot.pause(0.3)
-        assert screen._current_tab == "history:yt"
-        assert screen._rail_view() == "history:yt"
+        await until(pilot, lambda: screen._current_tab == "history:yt" and screen._rail_view() == "history:yt")
         screen._select_collection("history")
-        await pilot.pause(0.3)
-        assert screen._current_tab == "history"
+        await until(pilot, lambda: screen._current_tab == "history")
 
 
 async def test_the_history_tab_opens_on_termtube_history_with_the_side_list_shown(app):
@@ -95,7 +94,7 @@ async def test_youtube_rows_use_the_account_loader_and_carry_a_badge_and_no_day_
         screen = app.screen
         screen._current_tab = "history:yt"
         screen._load_view("history:yt")
-        await pilot.pause(0.5)
+        await until(pilot, lambda: yt_calls(fetched) and len(items(panel_of(app))) == 2)
         url, kwargs = yt_calls(fetched)[0]
         assert url == "https://www.youtube.com/feed/history"
         assert kwargs["auth"] is True and kwargs["feed_key"] == "yt_history"
@@ -113,7 +112,7 @@ async def test_no_browser_says_so_and_fetches_nothing(app, fetched):
         panel = panel_of(app)
         panel.set_empty_message = shown.append
         screen._load_view("history:yt")
-        await pilot.pause(0.5)
+        await until(pilot, lambda: shown)
         assert not yt_calls(fetched)
         assert shown and "signed-in browser" in shown[0]
 
@@ -126,8 +125,8 @@ async def test_empty_result_has_a_specific_message(app, signed_in, monkeypatch):
         screen._current_tab = "history:yt"
         panel_of(app).set_empty_message = shown.append
         screen._load_view("history:yt")
-        await pilot.pause(0.5)
-        assert shown and shown[0].startswith("Nothing here.")
+        await until(pilot, lambda: shown)
+        assert shown[0].startswith("Nothing here.")
 
 
 async def test_sign_in_failure_shows_the_sign_in_message_not_the_update_prompt(app, signed_in, monkeypatch):
@@ -140,7 +139,7 @@ async def test_sign_in_failure_shows_the_sign_in_message_not_the_update_prompt(a
         screen._current_tab = "history:yt"
         panel_of(app).set_error_message = shown.append
         screen._load_view("history:yt")
-        await pilot.pause(0.5)
+        await until(pilot, lambda: shown)
         assert len(shown) == 1 and "sign-in" in shown[0]
 
 
@@ -151,7 +150,7 @@ async def test_d_on_youtube_history_explains_and_removes_nothing(app, signed_in,
         screen._hint = lambda msg, *a: hints.append(msg)
         screen._current_tab = "history:yt"
         screen._load_view("history:yt")
-        await pilot.pause(0.5)
+        await until(pilot, lambda: len(items(panel_of(app))) == 2)
         await pilot.press("D")
         assert hints and "cannot be removed" in hints[0]
         assert len(items(panel_of(app))) == 2
@@ -163,7 +162,7 @@ async def test_i_imports_into_local_history_without_duplicates(app, signed_in, f
         screen = app.screen
         screen._current_tab = "history:yt"
         screen._load_view("history:yt")
-        await pilot.pause(0.5)
+        await until(pilot, lambda: len(items(panel_of(app))) == 2)
         await pilot.press("I")
         rows = {r["id"]: r for r in history.all_entries()}
         assert rows["abcdefghij1"]["title"] == "Local copy" and rows["abcdefghij1"]["source"] == "local"
@@ -195,10 +194,10 @@ async def test_watch_later_is_the_third_source_and_read_only(app, signed_in, fet
         screen = app.screen
         screen._hint = lambda msg, *a: hints.append(msg)
         screen.action_goto_tab("history")
-        await pilot.pause(0.3)
+        await until(pilot, lambda: screen._current_tab == "history")
+        await settle(app, pilot)
         screen._select_collection("history:wl")
-        await pilot.pause(0.5)
-        assert screen._current_tab == "history:wl"
+        await until(pilot, lambda: screen._current_tab == "history:wl" and items(panel_of(app)))
         calls = [c for c in fetched if c[1]["feed_key"] == "yt_watchlater"]
         assert calls and calls[0][0] == "https://www.youtube.com/playlist?list=WL" and calls[0][1]["auth"] is True
         assert all(i.entry["_yt"] for i in items(panel_of(app)))
@@ -206,8 +205,7 @@ async def test_watch_later_is_the_third_source_and_read_only(app, signed_in, fet
         await pilot.press("I")
         assert "Watch Later" in hints[0] and len(hints) == 2 and not history.all_entries()
         screen._select_collection("history")
-        await pilot.pause(0.3)
-        assert screen._current_tab == "history"
+        await until(pilot, lambda: screen._current_tab == "history")
 
 
 async def test_history_off_says_so_when_nothing_is_stored(app, fetched):
@@ -219,5 +217,4 @@ async def test_history_off_says_so_when_nothing_is_stored(app, fetched):
         panel.set_empty_message = shown.append
         screen._current_tab = "history"
         screen._load_view("history")
-        await pilot.pause(0.5)
-        assert shown and "history is off" in shown[-1]
+        await until(pilot, lambda: "history is off" in shown[-1])

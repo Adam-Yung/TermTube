@@ -6,6 +6,7 @@ import pytest
 
 from src.errors import ExtractionFailed, NetworkDown, RateLimited, SignInRequired
 from src.tests.fakes import silence_detail_workers
+from src.tests.tui.waits import until
 from src.tui.widgets.video_list import VideoListPanel
 
 
@@ -29,7 +30,7 @@ async def test_typed_errors_show_their_message(app, monkeypatch, exc, expect):
     monkeypatch.setattr(VideoListPanel, "set_error_message", lambda self, msg: shown.append(msg))
     monkeypatch.setattr("src.tui.screens.main_screen.MainScreen._prompt_ytdlp_update", lambda *a: prompts.append(a))
     async with app.run_test(size=(100, 30)) as pilot:
-        await pilot.pause(0.5)
+        await until(pilot, lambda: shown)
     assert shown and expect in shown[0] and not prompts
 
 
@@ -40,7 +41,7 @@ async def test_extraction_error_opens_the_update_prompt_only(app, monkeypatch):
     monkeypatch.setattr(VideoListPanel, "set_error_message", lambda self, msg: shown.append(msg))
     monkeypatch.setattr("src.tui.screens.main_screen.MainScreen._prompt_ytdlp_update", lambda *a: prompts.append(a))
     async with app.run_test(size=(100, 30)) as pilot:
-        await pilot.pause(0.5)
+        await until(pilot, lambda: prompts)
     assert prompts and not shown
 
 
@@ -52,7 +53,7 @@ async def test_empty_but_ok_feed_still_opens_the_empty_modal(app, monkeypatch):
         "src.tui.screens.main_screen.MainScreen._show_empty_feed_modal", lambda self, key: modals.append(key)
     )
     async with app.run_test(size=(100, 30)) as pilot:
-        await pilot.pause(0.5)
+        await until(pilot, lambda: modals)
     assert modals == ["home"] and not shown
 
 

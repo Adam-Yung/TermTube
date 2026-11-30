@@ -3,7 +3,7 @@
 import pytest
 
 from src.tests.fakes import silence_empty_feed_modal
-from src.tests.tui.waits import settle
+from src.tests.tui.waits import settle, until
 
 pytestmark = pytest.mark.usefixtures("temp_history")
 
@@ -37,7 +37,9 @@ async def test_focusing_a_row_prefetches_only_youtube_videos(app, requested, mon
     monkeypatch.setattr("src.innertube.fetch_video_details", lambda vid: None)
     async with app.run_test(size=(100, 30)) as pilot:
         await settle(app, pilot)
-        await pilot.pause(0.6)
+        await until(pilot, lambda: requested)  # the first Home row, so it cannot arrive after the clear
         requested.clear()
         await _focus(app, pilot, entry)
+        if wanted:
+            await until(pilot, lambda: requested)
     assert requested == wanted
