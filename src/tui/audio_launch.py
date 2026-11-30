@@ -130,6 +130,9 @@ class AudioLaunchMixin:
             on_resolving=lambda: self._app.call_from_thread(
                 self._app.notify, text("audio_controller.resolving"), timeout=5
             ),
+            on_hold=lambda seconds: self._app.call_from_thread(
+                self._app.notify, text("audio_controller.held", seconds=seconds), timeout=seconds
+            ),
         )
         return urls[0] if urls else None
 

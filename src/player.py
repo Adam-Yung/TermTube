@@ -315,7 +315,10 @@ def run_mpv_with_retries(
     for attempt in range(1, max_attempts + 1):
         if is_stale():
             return MpvOutcome("stale")
-        proc = _spawn(build_cmd(attempt), headless=headless, capture_stderr=capture_stderr)
+        cmd = build_cmd(attempt)
+        if is_stale():  # building a retry resolves the stream again, which can take many seconds
+            return MpvOutcome("stale")
+        proc = _spawn(cmd, headless=headless, capture_stderr=capture_stderr)
         if isinstance(proc, MpvOutcome):
             return proc
         ProcessRegistry.get().register(proc)
@@ -333,7 +336,7 @@ def run_mpv_with_retries(
                 max_attempts, proc.returncode, stderr or "(no stderr output)",
             )
             return MpvOutcome("failed", proc.returncode, stderr)
-        logger.debug("mpv retry %d/%d (rc=%s)", attempt, max_attempts, proc.returncode)
+        logger.debug("mpv retry %d/%d (rc=%s): %s", attempt, max_attempts, proc.returncode, stderr)
         if on_retry:
             on_retry(attempt)
         time.sleep(retry_delay)

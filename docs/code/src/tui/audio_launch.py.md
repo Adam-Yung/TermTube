@@ -13,3 +13,4 @@ The `audio-launch` thread of `AudioController`: resolve the stream (or use `_loc
 A private track is not added to the played-video suppression list.
 
 Reviewed: 518b17b7
+- `on_hold` shows how long YouTube asks to wait before the stream can play (`streams.py.md`); `x` or another track ends the wait.

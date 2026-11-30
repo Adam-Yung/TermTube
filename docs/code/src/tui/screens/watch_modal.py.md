@@ -52,3 +52,4 @@ Whether a play is private is latched when it starts (`_private`), so leaving inc
 
 Reviewed: 5e40aa9e
 - The poll also runs `watch_decoding.DecodingCheck`, which warns once when mpv decodes on the processor (`watch_decoding.py.md`).
+- `on_hold` shows YouTube's wait before a stream can play; closing the player ends it.

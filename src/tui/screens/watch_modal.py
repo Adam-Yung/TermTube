@@ -176,6 +176,9 @@ class WatchModal(ModalScreen[str]):
             on_resolving=lambda: self.app.call_from_thread(
                 self.app.notify, text("watch_modal.resolving"), timeout=5
             ),
+            on_hold=lambda seconds: self.app.call_from_thread(
+                self.app.notify, text("watch_modal.held", seconds=seconds), timeout=seconds
+            ),
         )
         return urls
 

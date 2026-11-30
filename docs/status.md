@@ -29,7 +29,7 @@ Next: the owner's live checks ([todo.md](todo.md)).
 - Settings → Terminal chooses what the desktop shortcut or macOS app opens (installed terminals listed, or a full path); `src/terminals.py` launches it on all three systems. Not run in a real desktop on Linux or Windows.
 - Installers for macOS, Linux and Windows that fetch Deno, ffmpeg and mpv; `--update`, uninstall scripts ([guides/setup.md](guides/setup.md)).
   Linux has no mpv download: an installed mpv that decodes on the graphics card is linked (the distribution's first), and `sudo` is run only after a yes.
-- One yt-dlp resolve per video serves audio and video, prefetches run one at a time, VP9 or H.264 is preferred over AV1 (`prefer_av1` reverses it), and the video player warns when the processor decodes. nvdec was confirmed on a GeForce GT 1030 with local test clips; the speed-up has not been tried against live YouTube in a real terminal.
+- One yt-dlp resolve per video serves audio and video, prefetches run one at a time, VP9 or H.264 is preferred over AV1 (`prefer_av1` reverses it), and the video player warns when the processor decodes. nvdec was confirmed on a GeForce GT 1030 with local test clips; playback now also waits out YouTube's `available_at` hold, which caused refused streams (403); the owner has tried audio once in a real terminal, not video.
 - Quality gate `scripts/verify.sh` (ruff, about 1400 tests run in parallel, dead-code check); ratchet gates in `scripts/gate/` (structure, duplication, dead code, mirror freshness, feature ownership, doc size, expiry, growth) and the doc gate (brief, mirrors, links, page freshness); pipeline and weekly canary ([guides/ci.md](guides/ci.md)).
 
 ## What has been verified

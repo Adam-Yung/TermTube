@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 import threading
 import time
 import urllib.error
@@ -27,6 +28,9 @@ _stream_cache: dict[str, tuple[float, list[str]]] = {}
 _stream_cache_lock = threading.Lock()
 _flights: dict[str, threading.Event] = {}  # one per extraction running now, set when it ends
 _flights_lock = threading.Lock()
+# URL -> the time YouTube starts serving it, for URLs that were resolved before then.
+_not_before: dict[str, float] = {}
+_not_before_lock = threading.Lock()
 _cdn_ready_events: dict[str, threading.Event] = {}
 _cdn_ready_lock = threading.Lock()
 
@@ -65,16 +69,42 @@ def resolve_stream_url(
             info = ydl.extract_info(f"https://www.youtube.com/watch?v={video_id}", download=False)
             if cancel.is_set() or not info:
                 return None
-            if info.get('requested_formats'):
-                return [f['url'] for f in info['requested_formats']]
-            if info.get('url'):
-                return [info['url']]
+            formats = info.get('requested_formats') or ([info] if info.get('url') else [])
+            if formats:
+                urls = [f['url'] for f in formats]
+                _hold(urls, max(f.get('available_at') or 0 for f in formats))
+                return urls
     except Exception as exc:
         logger.debug("resolve_stream_url failed: %s", exc)
     finally:
         if cancel_event is None:
             release_cancel_event(cancel)
     return None
+
+
+def _hold(urls: list[str], ready_at: float) -> None:
+    """Remember when ``urls`` start working: asked for earlier, the server answers 403."""
+    now = time.time()
+    with _not_before_lock:
+        for url in [u for u, at in _not_before.items() if at <= now]:
+            del _not_before[url]
+        if ready_at > now:
+            _not_before.update(dict.fromkeys(urls, ready_at))
+
+
+def _seconds_held(urls: list[str]) -> float:
+    with _not_before_lock:
+        ready_at = max((_not_before.get(url, 0) for url in urls), default=0)
+    return max(0.0, ready_at - time.time())
+
+
+def _wait_until_served(urls: list[str], cancelled: Callable[[], bool]) -> bool:
+    """Sleep until YouTube serves ``urls``. False if cancelled first."""
+    while (left := _seconds_held(urls)) > 0:
+        if cancelled():
+            return False
+        time.sleep(min(left, _WAIT_SLICE_S))
+    return True
 
 
 def get_cached_stream_url(video_id: str, format_spec: str) -> list[str] | None:
@@ -240,6 +270,21 @@ def request_prefetch(video_id: str, config) -> None:
     _prefetcher.request(video_id, config)
 
 
+def _urls_for(video_id: str, config, format_spec: str, cancelled, on_resolving) -> tuple[list[str] | None, bool]:
+    """URLs from the cache, the resolve already running or a fresh one, and whether they are new."""
+    urls = get_cached_stream_url(video_id, format_spec)
+    if urls:
+        return urls, False
+    if cancelled():
+        return None, False
+    if on_resolving:
+        on_resolving()
+    waited = _join_or_resolve(video_id, config, format_spec, cancelled)
+    if waited and not cancelled():
+        _join_or_resolve(video_id, config, format_spec, cancelled)  # a no-op unless the one we waited for failed
+    return get_cached_stream_url(video_id, format_spec), True
+
+
 def resolve_for_playback(
     video_id: str,
     config,
@@ -247,23 +292,21 @@ def resolve_for_playback(
     *,
     cancelled: Callable[[], bool] = lambda: False,
     on_resolving: Callable[[], None] | None = None,
+    on_hold: Callable[[int], None] | None = None,
 ) -> list[str] | None:
-    """Stream URLs to play now: from the cache, from the resolve already running, or from a fresh one.
+    """Stream URLs mpv can open now, or None. Blocks while YouTube is not yet serving them.
 
-    A freshly resolved URL is held until the CDN answers a probe, so mpv does not open it early.
+    ``on_hold`` gets the whole seconds of that wait. A new URL is also held until the CDN answers a probe.
     """
-    urls = get_cached_stream_url(video_id, format_spec)
-    if urls:
-        return urls
-    if cancelled():
+    urls, new = _urls_for(video_id, config, format_spec, cancelled, on_resolving)
+    if not urls:
         return None
-    if on_resolving:
-        on_resolving()
-    waited = _join_or_resolve(video_id, config, format_spec, cancelled)
-    if waited and not cancelled():
-        _join_or_resolve(video_id, config, format_spec, cancelled)  # a no-op unless the one we waited for failed
-    urls = get_cached_stream_url(video_id, format_spec)
-    if urls:
+    held = _seconds_held(urls)
+    if held and on_hold:
+        on_hold(math.ceil(held))
+    if not _wait_until_served(urls, cancelled):
+        return None
+    if new:
         wait_for_stream_url_ready(video_id, format_spec)
     return urls
 
@@ -274,5 +317,6 @@ def re_resolve(video_id: str, config, format_spec: str) -> list[str] | None:
     _join_or_resolve(video_id, config, format_spec, lambda: False)
     urls = get_cached_stream_url(video_id, format_spec)
     if urls:
+        _wait_until_served(urls, lambda: False)
         wait_for_stream_url_ready(video_id, format_spec)
     return urls

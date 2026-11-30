@@ -43,6 +43,8 @@ the video command otherwise silences mpv completely (`--msg-level=all=no`) and t
 
 ## Launch loop
 
+`is_stale` is checked again after `build_cmd`: a retry resolves the stream there, which can take many seconds, and playback stopped meanwhile must not start.
+
 `run_mpv_with_retries(build_cmd, ...)` is the only place mpv is spawned and retried; the audio controller (`headless=True`, stderr captured) and `WatchModal` (`headless=False`, stderr discarded) share it and keep their own command builders. It returns an `MpvOutcome` instead of acting on it:
 
 - `ok` (exit 0, 4, or a run code 10, 11, 12) and `killed` (exit 3, the stop key or a signal) are normal exits; the caller decides what each means (audio advances the queue on `ok` and says nothing on `killed`; video dismisses on both).
