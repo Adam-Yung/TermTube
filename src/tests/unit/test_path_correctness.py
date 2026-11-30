@@ -22,7 +22,7 @@ import pytest
 
 
 @pytest.fixture(autouse=True)
-def _restore_modules():
+def _restore_modules(monkeypatch):
     """Reload hot-patched modules after each test to restore clean module state.
 
     importlib.reload() during path tests changes module-level class objects
@@ -31,6 +31,7 @@ def _restore_modules():
     frozen dataclass equality to fail across test files.
     """
     yield
+    monkeypatch.undo()  # else the reload still sees a faked platform and keeps it for later tests
     for name in ("src.plat", "src.history", "src.playlist", "src.deps"):
         if name in sys.modules:
             with contextlib.suppress(Exception):
@@ -87,7 +88,7 @@ class TestHistoryPath:
         monkeypatch.setattr("src.plat.IS_LINUX",   True)
         monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
         importlib.reload(sys.modules["src.plat"])
-        importlib.reload(sys.modules["src.history"])
+        importlib.reload(importlib.import_module("src.history"))
         import src.history as mod
         s = str(mod.HISTORY_PATH)
         assert ".config" in s and "AppData" not in s and s.endswith("history.json")
@@ -114,7 +115,7 @@ class TestPlaylistPath:
         monkeypatch.setattr("src.plat.IS_LINUX",   True)
         monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
         importlib.reload(sys.modules["src.plat"])
-        importlib.reload(sys.modules["src.playlist"])
+        importlib.reload(importlib.import_module("src.playlist"))
         import src.playlist as mod
         s = str(mod._PLAYLISTS_PATH)
         assert ".config" in s and "AppData" not in s and s.endswith("playlists.json")
@@ -145,7 +146,7 @@ class TestSponsorblockCacheDir:
         monkeypatch.setattr("src.plat.IS_LINUX",   True)
         monkeypatch.delenv("XDG_CACHE_HOME", raising=False)
         importlib.reload(sys.modules["src.plat"])
-        importlib.reload(sys.modules["src.sponsorblock"])
+        importlib.reload(importlib.import_module("src.sponsorblock"))
         import src.sponsorblock as mod
         s = str(mod._CACHE_DIR)
         assert ".cache" in s and "AppData" not in s and s.endswith("sb")
