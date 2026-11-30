@@ -7,7 +7,7 @@ Decisions: `docs/decisions/playback.md`, `docs/decisions/concurrency.md`.
 
 ## IPC
 
-`send_ipc_command`, `poll_audio_properties` and `close_persistent_socket` are the API the screens use; the transport is `src/mpv_ipc.py`.
+`send_ipc_command`, `poll_audio_properties`, `video_decoding` and `close_persistent_socket` are the API the screens use; the transport is `src/mpv_ipc.py`.
 `close_all_sockets()` runs at app exit (`src/main.py`): it closes the pooled sockets and deletes the temp input confs.
 
 ## Executable lookup (`mpv_exe`)

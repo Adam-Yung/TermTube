@@ -14,6 +14,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from src import linux_mpv
 from src.plat import get_deps_bin, get_deps_dir, is_tool_installed
 from src.release_download import download, github_latest_tag
 
@@ -225,40 +226,6 @@ def _install_ffmpeg_macos_evermeet(bin_dir: Path) -> str | None:
     return "evermeet-latest"
 
 
-def _link_system_mpv(bin_dir: Path, system_mpv: Path) -> str | None:
-    """Link a distro-installed mpv into the managed bin dir, which is where the rest of the app looks for it.
-
-    There is no static Linux build to download. Returns "system", or None if the link cannot be made.
-    """
-    link = bin_dir / "mpv"
-    target = system_mpv.resolve()
-    if target.parent == bin_dir.resolve():  # PATH already led to our own link
-        return "system" if link.exists() else None
-    if link.is_symlink():
-        link.unlink()
-    elif link.exists():
-        return "system"  # a real file the user placed there
-    try:
-        link.symlink_to(target)
-    except OSError as exc:
-        print(f"    mpv: could not link {target} into {bin_dir}: {exc}", flush=True)
-        return None
-    return "system"
-
-
-def _use_system_mpv(bin_dir: Path) -> str | None:
-    """Linux: link the distro's mpv, or print how to install one."""
-    system = shutil.which("mpv")
-    if system:
-        return _link_system_mpv(bin_dir, Path(system))
-    print("    mpv: no static Linux build available.", flush=True)
-    print("    Install via your package manager:", flush=True)
-    print("      Ubuntu/Debian: sudo apt install mpv", flush=True)
-    print("      Fedora:        sudo dnf install mpv", flush=True)
-    print("      Arch:          sudo pacman -S mpv", flush=True)
-    return None
-
-
 def _mpv_asset(tag: str) -> str:
     """The mpv release archive for this macOS or Windows machine."""
     if OS_NAME != "macos":
@@ -299,9 +266,9 @@ def _place_mpv_windows(tmp: str, bin_dir: Path) -> bool:
 
 
 def _install_mpv(bin_dir: Path) -> str | None:
-    """Install mpv (macOS .app bundle, Windows zip). Linux has no static build: accepts a system mpv."""
+    """Install mpv (macOS .app bundle, Windows zip). Linux has no download: links an installed mpv."""
     if OS_NAME == "linux":
-        return _use_system_mpv(bin_dir)
+        return linux_mpv.use_system_mpv(bin_dir)
 
     tag = github_latest_tag("mpv-player", "mpv")
     if not tag:
@@ -354,8 +321,17 @@ def install_tool(name: str, *, force: bool = False) -> bool:
     return _install_and_record(name, bin_dir) is not None
 
 
-def install_all(*, force: bool = False) -> bool:
-    """Install every tool in TOOLS. True if all succeeded."""
+def _already_installed(name: str, bin_dir: Path) -> bool:
+    if not is_tool_installed(name):
+        return False
+    return not (name == "mpv" and OS_NAME == "linux" and linux_mpv.needs_relink(bin_dir))
+
+
+def install_all(*, force: bool = False, offer_system: bool = False) -> bool:
+    """Install every tool in TOOLS. True if all succeeded.
+
+    ``offer_system`` lets the Linux installer ask to install the distribution's mpv with sudo.
+    """
     print("\n  Installing TermTube dependencies...", flush=True)
     print(f"  Platform: {OS_NAME} ({ARCH})", flush=True)
     print(f"  Install path: {get_deps_bin()}\n", flush=True)
@@ -364,8 +340,11 @@ def install_all(*, force: bool = False) -> bool:
     bin_dir.mkdir(parents=True, exist_ok=True)
 
     all_ok = True
+    if offer_system and OS_NAME == "linux":
+        linux_mpv.offer_distro_mpv(bin_dir)
+
     for name in TOOLS:
-        if not force and is_tool_installed(name):
+        if not force and _already_installed(name, bin_dir):
             print(f"  [ok] {name} already installed", flush=True)
             continue
 
@@ -389,4 +368,4 @@ def install_all(*, force: bool = False) -> bool:
 
 
 if __name__ == "__main__":
-    sys.exit(0 if install_all(force="--force" in sys.argv) else 1)
+    sys.exit(0 if install_all(force="--force" in sys.argv, offer_system="--no-prompt" not in sys.argv) else 1)

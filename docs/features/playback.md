@@ -1,6 +1,6 @@
 # Playback: audio and video
 
-> Verified: 2026-11-29 23:23 · Sources: `src/tui/audio_controller.py`, `src/tui/audio_launch.py`, `src/tui/audio_queue.py`, `src/player.py`, `src/streams.py`, `src/tui/screens/watch_modal.py`, `src/progress.py`, `src/tui/screens/mixins/playlist_rows.py`
+> Verified: 2026-11-30 00:06 · Sources: `src/tui/audio_controller.py`, `src/tui/audio_launch.py`, `src/tui/audio_queue.py`, `src/player.py`, `src/streams.py`, `src/tui/screens/watch_modal.py`, `src/progress.py`, `src/tui/screens/mixins/playlist_rows.py`, `src/tui/screens/watch_decoding.py`
 > Serves: `playback`
 > Owns: `src/tui/audio_*.py`, `src/player.py`, `src/mpv_ipc.py`, `src/streams.py`, `src/sponsorblock.py`, `src/progress.py`, `src/playlist_fetch.py`, `src/tui/segment_skip.py`, `src/tui/screens/watch_*.py`, `src/tui/screens/queue_screen.py`, `src/tui/screens/quality_modal.py`, `src/tui/screens/mixins/audio_bar.py`, `src/tui/screens/mixins/playlist_rows.py`, `src/tui/widgets/segment_bar.py`
 
@@ -47,6 +47,7 @@ Both go through **mpv**, driven by TermTube. Audio runs headless in the backgrou
 - Many graphics cards cannot decode AV1, so at the same resolution and frame rate VP9 or H.264 is chosen over it. AV1 plays only when
   nothing else offers that quality. Settings → "Prefer AV1 video" (`prefer_av1`) restores yt-dlp's own order; it applies to streams
   resolved from then on. Downloads are not affected.
+- If mpv still decodes on the processor, one warning says so with the codec and what to try.
 - `v` opens an mpv window with the video and a small modal in the terminal showing progress and the same transport keys (`Space`, `h l`/arrows and
   `[ ]` seek 5 s, `H L` and `{ }` 10 s, `0`-`9`, `q`/`Esc` stop).
 - Stream resolution, retries, SponsorBlock and resume work as for audio. A local file plays directly.

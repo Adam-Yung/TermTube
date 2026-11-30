@@ -1,6 +1,6 @@
 # Setup guide: install, run, develop, update, move, uninstall
 
-> Verified: 2026-11-29 20:11 · Sources: `scripts/setup.sh`, `scripts/setup.ps1`, `scripts/uninstall.sh`, `scripts/verify.sh`, `scripts/dev-setup.sh`, `src/main.py`, `src/updater.py`, `src/plat.py`
+> Verified: 2026-11-30 00:06 · Sources: `scripts/setup.sh`, `scripts/setup.ps1`, `scripts/uninstall.sh`, `scripts/verify.sh`, `scripts/dev-setup.sh`, `src/main.py`, `src/updater.py`, `src/plat.py`
 
 For people and for agents. The short version is in the [README](../../README.md); this is the complete one. Two environments exist and must not be
 confused: the **installed app** (what a user runs) and the **checkout** (where you develop). [environments.md](environments.md) explains the split.
@@ -18,7 +18,7 @@ Contents: [Requirements](#requirements) · [Install](#install) · [First launch]
 | Python | 3.11 or newer | The installer finds `python3.13`, `3.12`, `3.11`, then `python3`. |
 | git | any | Only to clone. |
 | Network | `github.com`, PyPI, `www.youtube.com` | Setup downloads tools from GitHub releases and packages from PyPI; the app talks to YouTube. |
-| mpv | **Linux only: install it yourself first** | `sudo apt install mpv` / `dnf install mpv` / `pacman -S mpv`. There is no static Linux build to download. |
+| mpv | Linux only: the distribution's package | `setup.sh` offers to run `sudo apt install mpv` (or `dnf`, `pacman`, `zypper`) when no installed mpv decodes video on the graphics card. There is no download for Linux, and Homebrew's mpv decodes on the processor. On Fedora use RPM Fusion's mpv. |
 | A terminal with 24-bit colour | | For half-block thumbnails. Kitty or Sixel support gives real images. |
 
 macOS and Windows need nothing else: Deno, ffmpeg and mpv are downloaded for you (and a headless `mpv.exe` on Windows).
@@ -166,8 +166,9 @@ data in the cache folder; a log per `--debug` run in the temp folder.
 
 | Symptom | Cause and fix |
 |---|---|
-| `Required tools missing from <dir>` | The check accepts only the managed folder. Re-run setup. On Linux the installer links your system mpv into it; install mpv first. |
+| `Required tools missing from <dir>` | The check accepts only the managed folder. Re-run setup. On Linux the installer links an installed mpv into it; install the distribution's mpv, then `termtube --update`. |
 | The whole app stops responding | Run with `termtube --debug`; after 8 s of freeze every thread's stack is in `<temp>/TermTube/<timestamp>-stall.log`. Keep it with the main log. |
+| Video stutters, with a warning that the processor decodes it | Linux: `mpv --hwdec=help` on `~/.local/termtube-deps/bin/mpv` must list `nvdec`, `vaapi` or `vdpau`; if not, install the distribution's mpv and run `termtube --update`. NVIDIA needs the proprietary driver and its `libnvidia-decode` package. |
 | `v` opens no video window | `termtube --debug`, press `v` again, read `<temp>/TermTube/<timestamp>-mpv-video.log` and the main log. |
 | `✗ Audio failed … (exit code N)` | `termtube --debug`, play again, read `<temp>/TermTube/<timestamp>-mpv.log` (mpv's own log) and the main log. A missing audio device on a server is a common cause. |
 | Audio or the UI freezes only with `--debug` | Fixed 2026-11-16 (a lock deadlock in the log panel); update to the latest code. |

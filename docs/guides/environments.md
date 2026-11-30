@@ -1,6 +1,6 @@
 # Two environments: the app and the checkout
 
-> Verified: 2026-11-29 18:32 · Sources: `scripts/dev-setup.sh`, `scripts/setup.sh`, `scripts/verify.sh`, `termtube`, `requirements-dev.txt`
+> Verified: 2026-11-30 00:06 · Sources: `scripts/dev-setup.sh`, `scripts/setup.sh`, `scripts/verify.sh`, `termtube`, `requirements-dev.txt`
 
 | | Installed app | This checkout (development) |
 |---|---|---|
