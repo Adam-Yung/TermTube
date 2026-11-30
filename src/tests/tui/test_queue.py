@@ -9,6 +9,7 @@ from textual.screen import Screen
 from src import history, player
 from src.strings import text
 from src.tests.fakes import silence_detail_workers
+from src.tests.tui.waits import until
 from src.tui.audio_controller import AudioController
 from src.tui.messages import PlayerStateUpdated
 from src.tui.screens.queue_screen import QueueScreen
@@ -198,16 +199,16 @@ async def test_the_page_follows_the_queue_while_open(audio):
         await press(pilot, "j")
         audio.audio._queue.append(C)
         audio.audio._queue_changed()
-        await pilot.pause(0.3)
+        await until(pilot, lambda: len(titles(page)) == 3 and cursor(page) == "Second")
         assert titles(page) == ["Playing", "Second", "Third"] and cursor(page) == "Second"
         audio.audio._queue.pop(0)  # the first upcoming track started elsewhere: the cursor keeps its row
         audio.audio._queue_changed()
-        await pilot.pause(0.3)
+        await until(pilot, lambda: len(titles(page)) == 2 and cursor(page) == "Third")
         assert titles(page) == ["Playing", "Third"] and cursor(page) == "Third"
         audio.audio._entry, audio.audio._play_pending = None, False
         audio.audio._queue.clear()
         audio.audio._broadcast(lambda: PlayerStateUpdated(0.0, 0.0, False, playing=False))
-        await pilot.pause(0.3)
+        await until(pilot, lambda: not titles(page) and page.query_one("#list-message").display)
         assert titles(page) == [] and page.query_one("#list-message").display
 
 

@@ -7,6 +7,7 @@ from textual.widgets import Input
 
 from src import playlist
 from src.tests.fakes import silence_detail_workers
+from src.tests.tui.waits import settle
 from src.tui.screens.name_modal import NameModal
 from src.tui.screens.playlist_modal import PlaylistModal
 from src.tui.widgets.video_list import VideoListPanel
@@ -45,6 +46,7 @@ async def open_playlist(app, pilot):
     await open_tab(app, pilot)
     await pilot.press("enter")
     await pilot.pause(0.4)
+    await settle(app, pilot)  # the cursor is placed a refresh after the rows
 
 
 async def name_it(app, pilot, name):

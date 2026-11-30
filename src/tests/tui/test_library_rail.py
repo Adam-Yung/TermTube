@@ -7,6 +7,7 @@ import pytest
 
 from src import history, playlist
 from src.tests.fakes import silence_detail_workers
+from src.tests.tui.waits import settle
 from src.tui.screens.nav_modal import NavModal
 from src.tui.widgets.video_list import VideoListItem, VideoListPanel
 
@@ -45,6 +46,7 @@ async def open_library(app, pilot):
     await pilot.pause(0.8)
     await pilot.press("f5")
     await pilot.pause(0.6)
+    await settle(app, pilot)  # the cursor is placed a refresh after the rows
 
 
 def rail_labels(app):

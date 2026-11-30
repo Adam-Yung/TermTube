@@ -71,6 +71,7 @@ async def test_the_cursor_row_does_not_move_when_new_items_arrive(app, monkeypat
     async with app.run_test(size=(100, 30)) as pilot:
         await until(pilot, lambda: "new" in app.screen._list()._status_note())
         panel = app.screen._list()
+        await until(pilot, lambda: panel.selected_entry)  # the cursor is placed only after the next refresh
         before = panel.selected_entry["id"], panel.current_page, panel.loaded_count
         await pilot.pause(0.3)
         assert (panel.selected_entry["id"], panel.current_page, panel.loaded_count) == before

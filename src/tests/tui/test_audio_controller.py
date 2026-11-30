@@ -54,9 +54,9 @@ async def test_every_screen_receives_progress_while_screens_are_pushed(audio):
         covering = Recorder()
         await audio.push_screen(covering)
         await asyncio.to_thread(controller.poll_once, controller._session)
-        await pilot.pause(0.2)
-        assert ("progress", 10.0, True) in covering.seen
         main = audio.screen_stack[1]
+        await until(pilot, lambda: ("progress", 10.0, True) in covering.seen)
+        await until(pilot, lambda: main.query_one("#detail-panel").action_bar._pos == 10.0)
         assert main.query_one("#detail-panel").action_bar._pos == 10.0
         audio.pop_screen()
         await pilot.pause(0.1)
