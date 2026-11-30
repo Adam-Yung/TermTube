@@ -20,10 +20,10 @@ def test_local_audio_does_not_follow_playlist_references_but_streams_are_unchang
 
 def test_local_video_does_not_follow_playlist_references():
     cmd = build_command("mpv", input_conf="c", socket_path="s", title="t", urls=["C:\\v\\hls.mp4"], page_url="",
-                        fmt="", cookie_args=[])
+                        fmt="")
     assert _REFS in cmd
     remote = build_command("mpv", input_conf="c", socket_path="s", title="t", urls=["https://x/v", "https://x/a"],
-                           page_url="", fmt="", cookie_args=[])
+                           page_url="", fmt="")
     assert _REFS not in remote
 
 

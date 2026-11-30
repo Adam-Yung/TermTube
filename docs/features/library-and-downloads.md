@@ -1,6 +1,6 @@
 # Downloads and the Library
 
-> Verified: 2026-11-28 · Sources: `src/downloads.py`, `src/library.py`, `src/library_scan.py`, `src/playlist.py`, `src/history.py`, `src/tui/library_delete.py`, `src/tui/screens/mixins/playlist_tools.py`
+> Verified: 2026-11-29 15:11 · Sources: `src/downloads.py`, `src/library.py`, `src/library_scan.py`, `src/playlist.py`, `src/history.py`, `src/tui/library_delete.py`, `src/tui/screens/mixins/playlist_tools.py`
 > Serves: `library`
 > Owns: `src/downloads.py`, `src/library*.py`, `src/playlist.py`, `src/history.py`, `src/tui/library_delete.py`, `src/tui/screens/download_*.py`, `src/tui/screens/playlist_modal.py`, `src/tui/screens/name_modal.py`, `src/tui/screens/mixins/library_rail.py`, `src/tui/screens/mixins/list_tools.py`, `src/tui/screens/mixins/playlist_tools.py`, `src/tui/widgets/library_rail.py`
 
@@ -69,7 +69,7 @@ plain text only. A search across History, Library and playlists together is not 
 
 ## History
 
-The local watch history (`history.json`, slim records, `history_max`) holds what was played here. `D` removes, `u` undoes, `s` sorts, `I` on
+The local watch history (`history.json`, slim records, `history_max`) holds what was played here. Nothing is added in incognito (`Ctrl+N`). `D` removes, `u` undoes, `s` sorts, `I` on
 the YouTube source imports its rows. A record of a file from the Local tab keeps its path, as does a playlist item of one ([local-files.md](local-files.md)).
 
 ## Rules that must hold

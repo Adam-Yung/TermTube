@@ -200,9 +200,8 @@ class TestResolvedBrowser:
         assert cfg.resolved_browser() == "firefox"
         cfg.set("browser", "chrome")
         assert cfg.resolved_browser() == "chrome"
-        assert cfg.browser_cookie_args() == ["--cookies-from-browser", "chrome"]
         cfg.set("browser", "none")
-        assert cfg.resolved_browser() is None and cfg.browser_cookie_args() == []
+        assert cfg.resolved_browser() is None
 
     def test_auto_with_nothing_installed(self, tmp_path, monkeypatch):
         from src.config import Config

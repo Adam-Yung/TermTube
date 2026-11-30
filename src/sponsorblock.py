@@ -183,10 +183,11 @@ def _parse_segments(data: object, video_id: str) -> list[Segment]:
     return [segment for segment in map(_parse_segment, items) if segment]
 
 
-def fetch_segments(video_id: str, categories: list[str] | None = None) -> list[Segment]:
+def fetch_segments(video_id: str, categories: list[str] | None = None, *, store: bool = True) -> list[Segment]:
     """Segments for a video, sorted by start; empty on any failure. Safe in a worker thread.
 
-    Failures are cached as empty for the TTL so a bad video is not re-requested.
+    Failures are cached as empty for the TTL so a bad video is not re-requested. ``store=False`` leaves no file
+    named after the video (incognito).
     """
     if not video_id or is_local_id(video_id):
         return []
@@ -195,6 +196,7 @@ def fetch_segments(video_id: str, categories: list[str] | None = None) -> list[S
     if cached is not None:
         return cached
 
+    remember = _write_cache if store else (lambda *_: None)
     cats_param = json.dumps(categories or ["sponsor", "selfpromo"], separators=(",", ":"))
     query = urllib.parse.urlencode({"categories": cats_param})
     url = f"{_API_BASE}/{_hash_prefix(video_id)}?{query}"
@@ -204,33 +206,37 @@ def fetch_segments(video_id: str, categories: list[str] | None = None) -> list[S
         raw = _request(url)
     except OSError as exc:
         logger.debug("SponsorBlock fetch failed for %s: %s", video_id, exc)
-        _write_cache(video_id, [])
+        remember(video_id, [])
         return []
 
     try:
         data = json.loads(raw.decode())
     except (json.JSONDecodeError, UnicodeDecodeError):
-        _write_cache(video_id, [])
+        remember(video_id, [])
         return []
 
     segments = _parse_segments(data, video_id)
     segments.sort(key=lambda s: s.start)
-    _write_cache(video_id, segments)
+    remember(video_id, segments)
     return segments
 
 
-def _fetch_and_report(video_id: str, categories: list[str], on_done: Callable[[list[Segment]], None]) -> None:
-    on_done(fetch_segments(video_id, categories))
+def _fetch_and_report(
+    video_id: str, categories: list[str], on_done: Callable[[list[Segment]], None], store: bool
+) -> None:
+    on_done(fetch_segments(video_id, categories, store=store))
 
 
 def fetch_segments_async(
     video_id: str,
     categories: list[str],
     on_done: Callable[[list[Segment]], None],
+    *,
+    store: bool = True,
 ) -> threading.Thread:
     """Fetch segments on a daemon thread and pass them, sorted by start, to ``on_done``."""
     thread = threading.Thread(
-        target=_fetch_and_report, args=(video_id, categories, on_done), daemon=True, name="sponsorblock"
+        target=_fetch_and_report, args=(video_id, categories, on_done, store), daemon=True, name="sponsorblock"
     )
     thread.start()
     return thread

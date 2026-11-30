@@ -35,6 +35,10 @@ AppHeader #header-status {
     content-align: right middle;
 }
 
+App.incognito AppHeader, App.incognito Footer {
+    background: #2d1b4e;
+}
+
 Tabs {
     background: #141414;
     height: 2;

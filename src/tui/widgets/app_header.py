@@ -44,6 +44,9 @@ class AppHeader(Widget):
         self._frame += 1
         self.query_one("#header-status", Static).update(_SPINNER[self._frame % len(_SPINNER)])
 
+    def set_incognito(self, on: bool) -> None:
+        self.query_one("#header-title", Static).update(text("app_header.incognito" if on else "app_header.title"))
+
     def set_status_loading(self) -> None:
         if self._spinner_timer:
             return

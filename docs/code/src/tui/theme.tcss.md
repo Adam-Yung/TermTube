@@ -13,3 +13,5 @@ The app stylesheet (`App.CSS_PATH`). Crimson is the base; amber, ocean and midni
 - Every id and class here must appear in `src/**/*.py`, and every type selector must name a real widget (`Scrollbar` is not one: Textual styles scrollbars through `scrollbar-color`); remove a rule with the widget that owned it. `src/tests/unit/test_theme_wiring.py` checks this.
 
 `QueueScreen` (`q`) uses `#queue-main`, `#queue-center`, `#queue-video-list`, `#queue-hint` and `#queue-detail-panel` (`-narrow` shifts width to the detail column). `NameModal` and `YtdlpUpdateModal` take their ids from the playlist and image-warning groups.
+
+`App.incognito` tints the header and footer while incognito is on; it is the only sign on pages without a header.

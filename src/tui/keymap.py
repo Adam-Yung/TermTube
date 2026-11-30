@@ -118,7 +118,10 @@ SEARCH_FILTERS = [
     Binding("s", "search_sort", show=False),
     Binding("t", "search_type", show=False),
 ]
-APP = [Binding("ctrl+q", "quit", "Quit", priority=True)]
+APP = [
+    Binding("ctrl+q", "quit", "Quit", priority=True),
+    Binding("ctrl+n", "toggle_incognito", "Incognito", show=False, priority=True),
+]
 GLOBAL = [
     Binding("comma", "settings", "Settings"),
     Binding("q", "audio_queue", "Queue"),

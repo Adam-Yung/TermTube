@@ -8,7 +8,6 @@ import pytest
 
 from src.mpv_ipc import _poll_audio_properties_batched
 from src.player import (
-    cookie_args_to_ytdl_raw,
     poll_audio_properties,
     send_ipc_command,
 )
@@ -221,30 +220,3 @@ class TestPollAudioProperties:
         assert pos == pytest.approx(22.0)
         assert dur is None
         assert paused is False
-
-
-class TestCookieArgsToYtdlRaw:
-    """Tests for cookie_args_to_ytdl_raw formatting."""
-
-    def test_cookies_file_flag(self):
-        result = cookie_args_to_ytdl_raw(["--cookies", "/path/to/cookies.txt"])
-        assert result == "cookies=/path/to/cookies.txt"
-
-    def test_cookies_from_browser_flag(self):
-        result = cookie_args_to_ytdl_raw(["--cookies-from-browser", "chrome"])
-        assert result == "cookies-from-browser=chrome"
-
-    def test_multiple_flags(self):
-        args = ["--cookies", "/tmp/c.txt", "--cookies-from-browser", "firefox"]
-        result = cookie_args_to_ytdl_raw(args)
-        assert "cookies=/tmp/c.txt" in result
-        assert "cookies-from-browser=firefox" in result
-        assert result == "cookies=/tmp/c.txt,cookies-from-browser=firefox"
-
-    def test_empty_args(self):
-        result = cookie_args_to_ytdl_raw([])
-        assert result == ""
-
-    def test_ignores_standalone_flags(self):
-        result = cookie_args_to_ytdl_raw(["--no-check-certificate"])
-        assert result == ""

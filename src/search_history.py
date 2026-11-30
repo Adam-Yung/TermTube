@@ -16,9 +16,9 @@ _store = JsonStore(lambda: SEARCH_HISTORY_PATH, version=1, default=list)
 
 
 def add(query: str, config=None) -> None:
-    """Record a search at the top. Nothing is written when `config.search_history_enabled` is false."""
+    """Record a search at the top. Nothing is written when search history is off or incognito."""
     query = query.strip()
-    if not query or (config is not None and not config.search_history_enabled):
+    if not query or (config is not None and (config.incognito or not config.search_history_enabled)):
         return
     _store.update(partial(_put_first, query=query), defer=True)
 

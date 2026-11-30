@@ -62,6 +62,8 @@ class DownloadModal(ModalScreen[bool]):
     def on_mount(self) -> None:
         from src.ytdlp import new_cancel_event
 
+        if self.app.config.incognito:
+            self.notify(text("download_modal.incognito"), severity="warning", timeout=6)
         self._cancel_event = new_cancel_event()
         self._start_download()
 

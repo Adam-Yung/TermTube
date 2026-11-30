@@ -28,8 +28,8 @@ where mpv owns the keyboard. These are mpv's keys, separate from the TUI keymap 
 ## Audio command
 
 `audio_command` builds the headless command. With a pre-resolved `stream_url` it passes `--no-ytdl` and plays the URL directly. Without
-one, mpv resolves `page_url` through its own yt-dlp hook, with `--ytdl-format` and cookie flags converted by `cookie_args_to_ytdl_raw`
-(only `--key value` pairs convert; bare flags are dropped). `--msg-level=all=error` keeps stderr small enough to capture and summarise via
+one, mpv resolves `page_url` through its own yt-dlp hook, with `--ytdl-format` and no browser cookies: playing a video needs no account
+(see `docs/decisions/cookies-and-auth.md`). `--msg-level=all=error` keeps stderr small enough to capture and summarise via
 `friendly_mpv_error`, which maps known error text to a toast and truncates unknown text to 100 characters.
 
 ## Logs
@@ -56,3 +56,5 @@ the video command otherwise silences mpv completely (`--msg-level=all=no`) and t
 `start_args(start)` is the one place the `--start=<s>` flag is built (resume position); `audio_command(start=)` and `WatchModal._build_command` both use it. It goes before the `--` that separates options from the URL.
 
 - `source_args`: a file on disk gets `--access-references=no` (audio and video). mpv otherwise follows references inside a local file: a "song.mp3" holding `#EXTM3U` and a URL made it fetch that URL. Stream URLs (`http`, `https`) are unchanged.
+
+`debug_log_path` returns None while the session is incognito.

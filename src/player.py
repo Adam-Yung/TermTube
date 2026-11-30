@@ -152,22 +152,6 @@ def poll_audio_properties(*, socket_path: str = IPC_SOCKET) -> mpv_ipc.PollResul
     return mpv_ipc.poll(socket_path=socket_path)
 
 
-def cookie_args_to_ytdl_raw(cookie_args: list[str]) -> str:
-    """yt-dlp flags to mpv `--ytdl-raw-options`: ['--cookies-from-browser', 'x'] -> 'cookies-from-browser=x'."""
-    opts: list[str] = []
-    i = 0
-    while i < len(cookie_args):
-        arg = cookie_args[i]
-        if arg.startswith("--") and i + 1 < len(cookie_args) and not cookie_args[i + 1].startswith("--"):
-            key = arg[2:]
-            val = cookie_args[i + 1]
-            opts.append(f"{key}={val}")
-            i += 2
-        else:
-            i += 1
-    return ",".join(opts)
-
-
 _MPV_ERROR_HINTS: tuple[tuple[str, str], ...] = (
     ("could not open/read", "player.error_network"),
     ("http error 403", "player.error_denied"),
@@ -195,7 +179,7 @@ def friendly_mpv_error(raw: str) -> str:
 
 def debug_log_path(name: str) -> str | None:
     """Beside the app's --debug log, so a failed mpv can explain itself. None unless --debug is on."""
-    log = logger.log_file() if logger.is_debug() else None
+    log = logger.log_file() if logger.is_debug() and not logger.is_private() else None
     return str(log.with_name(f"{log.stem}-{name}.log")) if log else None
 
 
@@ -223,14 +207,13 @@ def audio_command(
     stream_url: str | None = None,
     page_url: str = "",
     ytdl_format: str = "",
-    cookie_args: list[str] | None = None,
     mpv_log: str | None = None,
     start: float | None = None,
 ) -> list[str]:
     """Build the headless mpv command for background audio. ``mpv_log`` makes mpv write a verbose log file there.
 
     With ``stream_url`` mpv plays it directly. Without one, mpv resolves ``page_url``
-    itself through its yt-dlp hook, using ``ytdl_format`` and the cookie options.
+    itself through its yt-dlp hook, using ``ytdl_format``, without browser cookies.
     """
     cmd = [
         exe,
@@ -250,9 +233,6 @@ def audio_command(
     if stream_url:
         return cmd + ["--no-ytdl", *source_args(stream_url), "--", stream_url]
     cmd.append(f"--ytdl-format={ytdl_format or 'ba/b'}")
-    raw = cookie_args_to_ytdl_raw(cookie_args or [])
-    if raw:
-        cmd.append(f"--ytdl-raw-options={raw}")
     return cmd + ["--", page_url]
 
 

@@ -1,6 +1,6 @@
 # Keybindings
 
-> Verified: 2026-11-28 22:07 · Sources: `src/tui/keymap.py`, `src/tui/screens/help_screen.py`, `src/tui/screens/video_action_modal.py`, `src/tui/screens/watch_modal.py`, `src/tui/screens/queue_screen.py`
+> Verified: 2026-11-29 15:33 · Sources: `src/tui/keymap.py`, `src/tui/screens/help_screen.py`, `src/tui/screens/video_action_modal.py`, `src/tui/screens/watch_modal.py`, `src/tui/screens/queue_screen.py`
 > Serves: `ui`
 > Owns: `src/tui/keymap.py`, `src/tui/screens/help_screen.py`, `src/tui/screens/video_action_modal.py`
 
@@ -52,6 +52,7 @@ Defined in code in `src/tui/keymap.py` (main and channel screens), `src/tui/scre
 | `m` `M` | mark the row and move down / mark the page (`●`; marks survive paging, clear on a view change) | |
 | `D` `u` | remove the row or the marked rows (History, Library, Local and playlists; on the rail, the playlist under the cursor) after `y` / `N` / undo the last removal | |
 | `/` `r` `,` `?` `Ctrl+D` `Ctrl+Q` | search / refresh / settings / help / debug log / quit (from anywhere) | `q` `Esc` stop |
+| `Ctrl+N` | incognito on / off (from anywhere); not `Ctrl+I`, which a terminal sends as `Tab` | same |
 | `F1`–`F7` `` ` `` | jump to a tab (Local is `F6`, Help is `F7`; order in `src/tui/pages.py`) / tab picker | |
 | `Enter` `Backspace` | Local tab: open the folder row (`..` goes up) / go up to the parent folder; `v` `a` `e` on a folder row play or queue the files directly in it; `D` deletes the file (or the marked files) for good after `y` / `N`, never a folder; `d` `c` `y` `b` answer that a local file has no YouTube page | |
 | `Tab` | Library, History, Subscriptions: move focus between the side list and the list (a hint elsewhere) | |

@@ -6,3 +6,7 @@ Wording rules: neutral and professional, sentence case, notices end with a perio
 entries leaving a list.
 
 Reviewed: 06fcc606
+
+`app.incognito_*` and `app_header.incognito` are the notices and header title of incognito.
+
+`download_modal.incognito` warns that a download is saved regardless.

@@ -22,7 +22,7 @@ async def test_a_crash_while_launching_is_reported(app, monkeypatch):
 async def test_sponsorblock_segments_landing_after_the_app_closed_are_dropped(app, monkeypatch):
     captured = []
     monkeypatch.setattr(
-        "src.tui.audio_controller.fetch_segments_async", lambda vid, cats, on_done: captured.append(on_done)
+        "src.tui.audio_controller.fetch_segments_async", lambda vid, cats, on_done, **_: captured.append(on_done)
     )
     async with app.run_test(size=(100, 30)):
         app.config._data["sponsorblock"] = {"enabled": True}

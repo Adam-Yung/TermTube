@@ -11,6 +11,7 @@ class Cfg:
         self.resume_playback_enabled = resume
         self.history_enabled = True
         self.history_max = 500
+        self.incognito = False
 
 
 @pytest.fixture
@@ -162,7 +163,7 @@ def test_the_video_player_builds_start_from_the_same_helper():
     from src.tui.screens.watch_modal import WatchModal
 
     modal = WatchModal({"id": "v", "title": "T"})
-    with_start = modal._build_command("mpv", "in", "T", ["http://u"], "page", "bv+ba/b", [], 754)
-    without = modal._build_command("mpv", "in", "T", ["http://u"], "page", "bv+ba/b", [])
+    with_start = modal._build_command("mpv", "in", "T", ["http://u"], "page", "bv+ba/b", 754)
+    without = modal._build_command("mpv", "in", "T", ["http://u"], "page", "bv+ba/b")
     assert "--start=754" in with_start and with_start.index("--start=754") < with_start.index("--")
     assert not any(a.startswith("--start") for a in without)

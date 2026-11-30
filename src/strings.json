@@ -243,8 +243,13 @@
     "buffering_seconds": "Buffering… ({seconds}s)",
     "paused_tag": "[bold]\\[PAUSED][/bold]"
   },
+  "app": {
+    "incognito_on": "Incognito on: nothing new is recorded",
+    "incognito_off": "Incognito off: recording again"
+  },
   "app_header": {
-    "title": "📺 TermTube"
+    "title": "📺 TermTube",
+    "incognito": "🕶 TermTube · Incognito"
   },
   "channel_info_panel": {
     "no_description": "No description.",
@@ -341,6 +346,7 @@
     "tab_playlists": "Playlists"
   },
   "download_modal": {
+    "incognito": "Downloads are saved to disk even in incognito",
     "title_video": "⬇  Downloading video",
     "title_audio": "⬇  Downloading audio",
     "status_title": "[dim]{title}[/dim]",
@@ -510,6 +516,7 @@
     "app_settings": "Settings.",
     "app_help": "This screen.",
     "app_debug": "Debug log panel.",
+    "app_incognito": "Incognito: record no history or searches, ask for no suggestions.",
     "app_quit": "Quit (the audio queue is not saved).",
     "channel_title": "CHANNEL PAGE",
     "channel_sort": "Sort (date / views).",

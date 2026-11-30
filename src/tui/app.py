@@ -14,10 +14,13 @@ from textual.app import App
 from src import logger, stall_dump, store
 from src.cache import Cache
 from src.config import Config
+from src.strings import text
 from src.tui import keymap
 from src.tui.audio_controller import AudioController
 from src.tui.fmt import escape_markup
 from src.tui.layout import HORIZONTAL_BREAKPOINTS
+from src.tui.widgets.app_header import AppHeader
+from src.ui import thumbnail
 
 _HOUSEKEEPING_DELAY_S = 60.0
 
@@ -34,7 +37,7 @@ class TermTubeApp(App):
     def __init__(self, config: Config) -> None:
         super().__init__()
         self.config = config
-        self.cache = Cache(config.get("cache_ttl", {}))
+        self.cache = Cache(config.get("cache_ttl", {}), private=lambda: config.incognito)
         self._housekeeping_done = threading.Event()
         self.audio = AudioController(self)
         self._stall_file = None
@@ -117,6 +120,18 @@ class TermTubeApp(App):
         else:
             self.exit()
 
+    def action_toggle_incognito(self) -> None:
+        """``Ctrl+N``: stop recording what is watched and searched, or start again. Never saved to the config."""
+        on = self.config.incognito = not self.config.incognito
+        self.set_class(on, "incognito")
+        logger.info("incognito %s", "on" if on else "off")
+        logger.set_private(on)
+        thumbnail.set_private(on)
+        for screen in self.screen_stack:
+            for header in screen.query(AppHeader):
+                header.set_incognito(on)
+        self.notify(text("app.incognito_on" if on else "app.incognito_off"), timeout=4)
+
     @staticmethod
     def _warmup_ytdlp() -> None:
         try:
@@ -154,6 +169,7 @@ class TermTubeApp(App):
     @staticmethod
     def _atexit_cleanup() -> None:
         """Kill tracked subprocesses and cancel yt-dlp work. Idempotent; shared by `on_unmount` and `atexit`."""
+        thumbnail.discard_private()
         try:
             from src.plat import ProcessRegistry
             ProcessRegistry.get().kill_all(timeout=1.5)

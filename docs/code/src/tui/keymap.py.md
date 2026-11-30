@@ -22,3 +22,5 @@ player's keys are in `src/tui/screens/watch_modal.py`, not here.
 - Adding a key also means the help screen, the action bar hints and the feature doc (`AGENTS.md`).
 - `CHANNEL_PAGE` also holds the channel page's `B` (follow locally) and the playlist keys `P` `E` `S`; `HOME` (`Z`, show or hide played videos) and `SUBSCRIPTIONS` (`F`, the local Following list) is spliced into `MainScreen` only.
 - `HISTORY_KEYS` (`I` import YouTube rows into local history) is `MainScreen` only; it only hints outside the YouTube source.
+
+- `APP` holds `Ctrl+Q` and `Ctrl+N` (incognito). Both are priority bindings so they work over dialogs and inputs.

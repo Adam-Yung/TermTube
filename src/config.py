@@ -59,6 +59,8 @@ class Config:
     def __init__(self, path: str | None = None) -> None:
         self._data: dict = {section: {} for section in _SECTIONS}
         self.path = Path(path) if path else _DEFAULT_CONFIG_PATH
+        # Outside ``_data`` so that no save can write it: incognito ends with the process.
+        self.incognito = False
 
         self._apply(self._read())
         if not self.path.exists():
@@ -108,11 +110,6 @@ class Config:
         """The browser whose cookies are used (``auto`` = first detected); None for ``none`` or nothing found."""
         from src.cookies import resolve_browser
         return resolve_browser(self)
-
-    def browser_cookie_args(self) -> list[str]:
-        """Return yt-dlp cookie flags for mpv passthrough (empty when no browser resolves)."""
-        browser = self.resolved_browser()
-        return ["--cookies-from-browser", browser] if browser else []
 
     @property
     def browser(self) -> str:

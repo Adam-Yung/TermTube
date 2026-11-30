@@ -9,6 +9,8 @@ Turns mpv's polled position into the history fields `resume_s` (where to resume)
 - **Watch time.** `tick(pos, dur)` adds the step since the previous poll only when it is positive and at most 3 s (`MAX_POLL_STEP_S`). A pause adds nothing; a seek forward or back, a SponsorBlock skip or a replay adds nothing. Polls come every 0.5 s, so a real step is about 0.5 s.
 - **Debounce.** A write happens once 5 s (`SAVE_EVERY_S`) of watched time has built up, not every poll, and once in `finish()`. Each write is a deferred store update (`history.record_progress`), so the UI thread never waits on the disk; `history.flush()` on quit writes the rest.
 - **Live and id-less entries** record nothing.
+- **Incognito.** Reading the resume point still works. A play that is incognito at any poll writes nothing from then on, even after the mode is
+  turned off, so leaving incognito mid-video cannot record that video.
 - A tracker is created when the history row is created (first poll for audio, first spawn for video), so a failed launch writes no progress.
 - `finish()` is idempotent, and a tracker that never saw a poll writes nothing. Calls take one lock: audio polls arrive on the UI thread, video polls on a worker, `finish` from the mpv wait thread.
 

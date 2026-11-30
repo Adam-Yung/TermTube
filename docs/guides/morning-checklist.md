@@ -1,6 +1,6 @@
 # Live checks only a human can do
 
-> Verified: 2026-11-28 · Sources: `src/tui/keymap.py`, `src/tui/screens/mixins/library_rail.py`, `src/config.py`, `src/tui/settings_fields.py`
+> Verified: 2026-11-29 15:20 · Sources: `src/tui/keymap.py`, `src/tui/screens/mixins/library_rail.py`, `src/config.py`, `src/tui/settings_fields.py`
 
 The tests never touch YouTube, a real browser profile, or a real terminal. These checks cover what they cannot. Each item names the doc that records the assumption. Anything that fails: note the screen and the key, then see the doc.
 
@@ -10,6 +10,7 @@ The tests never touch YouTube, a real browser profile, or a real terminal. These
 - [ ] **History, YouTube side**: "YouTube history" in the History side list loads it, `I` imports it. Check the titles and channels look right. The real `:ythis` entry fields are unknown.
 - [ ] **Resume**: play a video, quit, play it again. It resumes. (real mpv)
 - [ ] **`q` queue** opens from each screen; `Ctrl+Q` quits (some editor terminals keep it for themselves).
+- [ ] **Incognito**: `Ctrl+N` (your terminal may keep it), then search and play. History and the search list are unchanged. (`docs/decisions/incognito.md`)
 - [ ] **Cookie prewarm** (Settings, Account): on, then start the app. Home loads without a visible stall.
 - [ ] **Errors in plain words**: with a signed-out browser, Home/Subscriptions say to sign in. Offline, the message says the network is down.
 - [ ] **Thumbnails** show on Home (fixed 2026-11-18: the firewall's TLS inspection was rejecting `i.ytimg.com`; the app now trusts the macOS keychain).

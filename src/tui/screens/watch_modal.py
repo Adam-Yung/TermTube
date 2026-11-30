@@ -79,6 +79,7 @@ class WatchModal(ModalScreen[str]):
         self._poll_timer = None
         self._socket = _run_socket() if position else get_video_ipc_path()
         self._tracker: ProgressTracker | None = None
+        self._private = False
 
     def compose(self) -> ComposeResult:
         title = self._entry.get("title") or text("watch_modal.unknown_title")
@@ -101,6 +102,8 @@ class WatchModal(ModalScreen[str]):
 
     def on_mount(self) -> None:
         self._buffering_since = time.monotonic()
+        config = getattr(self.app, "config", None)
+        self._private = bool(config and config.incognito)  # decided when the play starts, not when mpv does
         self._launch_video()
         self._poll_timer = self.set_interval(POLL_INTERVAL_S, self._poll_mpv)
 
@@ -116,13 +119,13 @@ class WatchModal(ModalScreen[str]):
             self._fail_launch(text("local_files.missing"))
             return
 
-        if vid and hasattr(self.app, "cache") and hasattr(self.app.cache, "suppress_video"):
+        if vid and not self._private and hasattr(self.app, "cache") and hasattr(self.app.cache, "suppress_video"):
             self.app.cache.suppress_video(vid)
 
         sb_thread = None
         if config and config.sponsorblock_enabled and vid:
             sb_thread = fetch_segments_async(
-                vid, config.sponsorblock_categories, self._set_segments
+                vid, config.sponsorblock_categories, self._set_segments, store=not (self._private or config.incognito)
             )
 
         urls: list[str] | None = [local_path] if local_path else None  # a local file is played directly, no ytdl
@@ -140,14 +143,13 @@ class WatchModal(ModalScreen[str]):
             return
 
         input_conf = player_mod.write_input_conf(sequence=self._position is not None)
-        cookie_args = config.browser_cookie_args() if config else []
         start = start_offset(self._entry, config) if config else None
         if start:
             self.app.call_from_thread(self.app.notify, text("watch_modal.resuming", time=fmt_clock(start)), timeout=3)
 
         build = partial(
             self._build_command, mpv_exe, input_conf, title,
-            page_url=target, fmt=fmt, cookie_args=cookie_args, start=start,
+            page_url=target, fmt=fmt, start=start,
         )
         refresh = None
         if not local_path and vid and config:
@@ -182,9 +184,9 @@ class WatchModal(ModalScreen[str]):
 
     def _on_spawn(self, proc: subprocess.Popen[bytes], attempt: int) -> None:
         self._proc = proc
-        if attempt == 1:
+        if attempt == 1 and not self._private:
             history.add(self._entry, getattr(self.app, "config", None))
-            self._tracker = ProgressTracker(self._entry)
+            self._tracker = ProgressTracker(self._entry, getattr(self.app, "config", None))
 
     def _finish(self, outcome: player_mod.MpvOutcome, input_conf: str, title: str) -> None:
         """After mpv: save progress, clean up and dismiss with what happened."""
@@ -225,12 +227,11 @@ class WatchModal(ModalScreen[str]):
         urls: list[str] | None,
         page_url: str,
         fmt: str,
-        cookie_args: list[str],
         start: float | None = None,
     ) -> list[str]:
         return build_command(
             exe, input_conf=input_conf, socket_path=self._socket, title=title, urls=urls,
-            page_url=page_url, fmt=fmt, cookie_args=cookie_args, start=start,
+            page_url=page_url, fmt=fmt, start=start,
         )
 
     def _fail_launch(self, message: str) -> None:
