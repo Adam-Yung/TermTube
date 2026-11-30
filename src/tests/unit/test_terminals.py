@@ -1,6 +1,7 @@
 """Which terminal the desktop shortcut opens, and with what command. Nothing is spawned."""
 
 import subprocess
+import sys
 from functools import partial
 
 import pytest
@@ -69,16 +70,25 @@ def test_an_unknown_terminal_path_gets_dash_e(system, tmp_path):
 
 
 def test_cmd_token_places_the_command(system, tmp_path):
-    system("linux")
-    path = _executable(tmp_path / "odd")
+    # The host's own path syntax: a POSIX split would eat a Windows path's backslashes.
+    system("windows" if sys.platform == "win32" else "linux")
+    path = _executable(tmp_path / "odd.exe")
     assert terminals.custom_command(f"{path} --run {{cmd}} --hold", BIN) == [path, "--run", BIN, "--hold"]
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows has no executable bit")
 def test_a_file_that_is_not_executable_is_refused(system, tmp_path):
     system("linux")
     (tmp_path / "notes").write_text("", encoding="utf-8")
     (tmp_path / "notes").chmod(0o644)
     assert terminals.custom_command(str(tmp_path / "notes"), BIN) is None
+
+
+def test_windows_accepts_only_program_files(system, tmp_path):
+    system("windows")
+    assert terminals.custom_command(_executable(tmp_path / "notes.txt"), BIN) is None
+    program = _executable(tmp_path / "st.EXE")
+    assert terminals.custom_command(program, BIN) == [program, "-e", BIN]
 
 
 def test_macos_app_bundles_are_opened(system, tmp_path):

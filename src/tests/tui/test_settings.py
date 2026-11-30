@@ -336,7 +336,7 @@ async def test_the_terminal_picker_lists_what_is_installed_and_saves_the_pick(ap
 
 async def test_a_custom_terminal_path_is_typed_and_checked(app, monkeypatch, tmp_path):
     monkeypatch.setattr("src.tui.settings_fields.detect_installed", lambda: [])
-    program = tmp_path / "st"
+    program = tmp_path / "st.exe"
     program.write_text("", encoding="utf-8")
     program.chmod(0o755)
     async with app.run_test(size=(110, 50)) as pilot:

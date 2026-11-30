@@ -28,3 +28,5 @@ value is split like a shell line, so a path with spaces needs quotes.
 
 - Only the kitty recipe on macOS has been run in a real desktop. The others follow each terminal's documented flags.
 - Detection looks at `PATH` (Linux, Windows) or the Applications folders (macOS). A terminal elsewhere needs its path.
+
+Windows has no executable bit, so there a custom path must end in `.exe`, `.cmd`, `.bat` or `.com`.
