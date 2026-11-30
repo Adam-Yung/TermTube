@@ -14,3 +14,5 @@ The table behind the Settings screen: one `Field` per setting (key, label, kind,
 - `browser_status` is the Account section's "In use" line; it asks `Config.resolved_browser`, the same resolver mpv's cookie flags use.
 
 `parse_int` returns the shared bounded parser bound to its limits.
+
+`terminal` is a `choice` with a `parse` too: its picker is built from the installed terminals (`terminal_options`), and its last row, `CUSTOM_TERMINAL`, opens the text field, which `parse_terminal` checks with the rule the launcher itself uses (`terminals.custom_command`).

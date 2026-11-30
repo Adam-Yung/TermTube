@@ -1,10 +1,12 @@
 # scripts/launch-macos.sh
 
-Opens a terminal window and runs TermTube in it: kitty, WezTerm, Ghostty or iTerm2 if installed (in that order), else Terminal.app. Called by the `TermTube.app` launcher that [setup.sh](setup.sh.md) writes; argument is the absolute path of the `termtube` launcher.
+Opens a terminal window and runs TermTube in it. Called by the `TermTube.app` launcher that [setup.sh](setup.sh.md) writes; argument is the absolute path of the `termtube` launcher.
 
-## Graphics terminals first
+## The chosen terminal first
 
-Terminal.app has no image protocol (no Kitty graphics, Sixel or iTerm2 images), so thumbnails fall back to block-character pixel art, and it always goes through the user's login shell. The four preferred terminals support real images and run a command directly, so none of the workarounds below apply to them. Invocations: `open -n kitty.app --args <termtube>`, `open -n WezTerm.app --args start -- <termtube>`, `open -n Ghostty.app --args -e <termtube>`, and an AppleScript `create window with default profile command` for iTerm2. It looks in `/Applications` and `~/Applications`. `TERMTUBE_TERMINAL=terminal` forces Terminal.app. Only the kitty path has been run; the other three are from their documentation.
+[src/terminals.py](../src/terminals.py.md), run with the venv's Python, opens the terminal the `terminal` setting names (default `auto`: kitty, WezTerm, Ghostty, iTerm2, Alacritty, in that order). It exits non-zero when Terminal.app is the one to use, or nothing started, and the script goes on to drive Terminal.app itself; a missing venv ends up there too. `TERMTUBE_TERMINAL=terminal` forces Terminal.app.
+
+Terminal.app is last because it has no image protocol (no Kitty graphics, Sixel or iTerm2 images), so thumbnails fall back to block-character pixel art, and it always goes through the user's login shell. The others support images and run a command directly, so none of the workarounds below apply to them.
 
 ## Terminal.app: why it does not just type the command
 

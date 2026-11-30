@@ -28,9 +28,9 @@ _install_linux_desktop() {
 [Desktop Entry]
 Name=TermTube
 Comment=YouTube in your terminal
-Exec=${BIN_DIR}/termtube
+Exec="${APP_DIR}/.venv/bin/python3" "${APP_DIR}/src/terminals.py" "${BIN_DIR}/termtube"
 Icon=${APP_DIR}/assets/termtube.png
-Terminal=true
+Terminal=false
 Type=Application
 Categories=Network;Video;
 EOF

@@ -1,6 +1,6 @@
 # Setup guide: install, run, develop, update, move, uninstall
 
-> Verified: 2026-11-29 19:03 · Sources: `scripts/setup.sh`, `scripts/setup.ps1`, `scripts/uninstall.sh`, `scripts/verify.sh`, `scripts/dev-setup.sh`, `src/main.py`, `src/updater.py`, `src/plat.py`
+> Verified: 2026-11-29 20:07 · Sources: `scripts/setup.sh`, `scripts/setup.ps1`, `scripts/uninstall.sh`, `scripts/verify.sh`, `scripts/dev-setup.sh`, `src/main.py`, `src/updater.py`, `src/plat.py`
 
 For people and for agents. The short version is in the [README](../../README.md); this is the complete one. Two environments exist and must not be
 confused: the **installed app** (what a user runs) and the **checkout** (where you develop). [environments.md](environments.md) explains the split.
@@ -36,7 +36,7 @@ bash scripts/setup.sh              # add --no-prompt for a non-interactive insta
 What `setup.sh` does, in order: finds Python 3.11+; copies `src/`, `scripts/`, `assets/` and the launcher to `~/.local/share/TermTube/`;
 builds `~/.local/share/TermTube/.venv` and installs `requirements.txt` (skipped when its hash matches the one stored in the venv); downloads Deno,
 ffmpeg and mpv into `~/.local/termtube-deps/bin/` (on Linux: links your system mpv there); symlinks `~/.local/bin/termtube`; writes `VERSION`
-(`dev` for an untagged checkout, which the self-updater never overwrites); optionally creates a desktop entry (Linux) or an app bundle (macOS).
+(`dev` for an untagged checkout, which the self-updater never overwrites); optionally creates a desktop entry (Linux) or an app bundle (macOS). Settings (`,` → Terminal) picks the terminal that entry opens; a Linux or Windows shortcut from an older setup ignores it until setup is run again.
 Flags: `--no-deps` (Python environment only), `--no-prompt`, `--help`.
 
 A full run **deletes and recreates the whole install directory, including its venv**, then reinstalls. That is slow (30 to 60 s of pip) but

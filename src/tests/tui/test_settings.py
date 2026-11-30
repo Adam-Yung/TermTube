@@ -6,6 +6,7 @@ import pytest
 import yaml
 from textual.widgets import Input
 
+from src.terminals import Terminal
 from src.tests.fakes import silence_detail_workers
 from src.tui.screens.quality_modal import QualityModal
 from src.tui.screens.settings_modal import SettingsModal, _Row
@@ -317,3 +318,39 @@ async def test_clear_cache_removes_cached_files_after_confirmation(app, tmp_path
         await pilot.pause(0.1)
         assert not feed.exists() and not thumb.exists()
         assert "Cache cleared" in status(modal)
+
+
+async def test_the_terminal_picker_lists_what_is_installed_and_saves_the_pick(app, monkeypatch):
+    monkeypatch.setattr("src.tui.settings_fields.detect_installed", lambda: [Terminal("konsole", "Konsole", "konsole")])
+    async with app.run_test(size=(110, 50)) as pilot:
+        modal = await open_settings(app, pilot)
+        goto(modal, "terminal")
+        await pilot.press("enter")
+        await pilot.pause(0.2)
+        assert isinstance(app.screen, QualityModal)
+        assert [value for _, value in app.screen._choices] == ["auto", "konsole", "custom"]
+        await pilot.press("j", "enter")
+        await pilot.pause(0.2)
+        assert app.config.terminal == "konsole" and on_disk(app)["terminal"] == "konsole"
+
+
+async def test_a_custom_terminal_path_is_typed_and_checked(app, monkeypatch, tmp_path):
+    monkeypatch.setattr("src.tui.settings_fields.detect_installed", lambda: [])
+    program = tmp_path / "st"
+    program.write_text("", encoding="utf-8")
+    program.chmod(0o755)
+    async with app.run_test(size=(110, 50)) as pilot:
+        modal = await open_settings(app, pilot)
+        goto(modal, "terminal")
+        await pilot.press("enter")
+        await pilot.pause(0.2)
+        await pilot.press("j", "enter")
+        await pilot.pause(0.2)
+        field = modal.query_one("#settings-input", Input)
+        assert field.display
+        field.value = str(tmp_path / "missing")
+        await pilot.press("enter")
+        assert "full path" in status(modal) and app.config.terminal == "auto"
+        field.value = str(program)
+        await pilot.press("enter")
+        assert app.config.terminal == str(program) and on_disk(app)["terminal"] == str(program)
