@@ -25,7 +25,7 @@ Next: the owner's live checks ([todo.md](todo.md)).
 - Playlist and Mix rows (and Library rail playlists) play in place: `v` video run, `a` audio, `e` queue; `>` `<` step; `<` also returns to the previous audio track. The mpv-window keys are tested against a headless mpv; a real video window is not checked yet.
 - Data source ladder: cache, then InnerTube (search, channels, playlists, details), then yt-dlp; account cookies only for Home, the subscription list, YouTube history and Watch Later (the last two read-only)
   ([features/sources.md](features/sources.md), [features/accounts-and-cookies.md](features/accounts-and-cookies.md)). RSS was tried and removed.
-- Zen Browser works as a cookie source (`browser: zen`, or found by `auto`); not yet tried against a real signed-in profile.
+- Zen Browser works as a cookie source (`browser: zen`, or found by `auto`); the owner confirmed it on a real signed-in profile (2026-11-30).
 - Incognito (`Ctrl+N`, off at every start): no history, resume points, search history, suggestions or disk traces of what was watched; mpv gets no browser cookies in any session ([features/accounts-and-cookies.md](features/accounts-and-cookies.md)). Not tried in a real terminal.
 - Settings → Terminal chooses what the desktop shortcut or macOS app opens (installed terminals listed, or a full path); `src/terminals.py` launches it on all three systems. Not run in a real desktop on Linux or Windows.
 - Installers for macOS, Linux and Windows that fetch Deno, ffmpeg and mpv; `--update`, uninstall scripts ([guides/setup.md](guides/setup.md)).
