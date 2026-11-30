@@ -13,3 +13,5 @@ The last, optional step of [setup.sh](setup.sh.md): `install_shortcut` asks, the
 ## Limits
 
 - No test reaches it: CI installs with `--no-prompt`.
+
+`_desktop_quote` applies the Desktop Entry quoting rules to each `Exec` argument.

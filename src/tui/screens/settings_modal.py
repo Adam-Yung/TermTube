@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from functools import partial
 
 from textual import work
@@ -184,7 +185,8 @@ class SettingsModal(ModalScreen[None]):
     def _on_choice(self, fld: Field, value: str | None) -> None:
         row = self._list.highlighted_child
         if value == CUSTOM_TERMINAL and isinstance(row, _Row):
-            self._begin_edit(row)
+            current = str(fld.read(self.app.config))
+            self._begin_edit(row, current if os.path.isabs(current) else "")
         elif value is not None:
             self._commit(fld, value)
 
@@ -200,10 +202,11 @@ class SettingsModal(ModalScreen[None]):
             if name not in found
         ]
 
-    def _begin_edit(self, row: _Row) -> None:
+    def _begin_edit(self, row: _Row, value: str | None = None) -> None:
+        """Open the inline field on ``row``, holding ``value`` or what the setting shows now."""
         self._editing = row
         field_input = self.query_one("#settings-input", Input)
-        field_input.value = row.fld.show(self.app.config)
+        field_input.value = row.fld.show(self.app.config) if value is None else value
         field_input.display = True
         field_input.focus()
         self._say(f"{row.fld.note + ' ' if row.fld.note else ''}{tr('settings_modal.edit_hint')}")

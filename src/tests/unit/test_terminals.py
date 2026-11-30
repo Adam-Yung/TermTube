@@ -5,7 +5,7 @@ from functools import partial
 
 import pytest
 
-from src import terminals
+from src import plat, terminals
 
 BIN = "/opt/bin/termtube"
 
@@ -148,3 +148,54 @@ def test_main_survives_a_config_that_does_not_parse(system, monkeypatch, tmp_pat
     monkeypatch.setattr("src.config._DEFAULT_CONFIG_PATH", config)
     assert terminals.main([BIN]) == 0
     assert spawns.calls == [["/found/kitty", BIN]]
+
+
+def test_linux_knows_the_default_terminals_of_other_desktops(system):
+    system("linux", ["kgx", "mate-terminal", "xdg-terminal-exec"])
+    assert terminals.commands("auto", BIN) == [
+        ["/found/xdg-terminal-exec", BIN],
+        ["/found/kgx", "--", BIN],
+        ["/found/mate-terminal", "-x", BIN],
+    ]
+
+
+def test_ptyxis_is_asked_for_a_new_window(system):
+    system("linux", ["ptyxis"])
+    assert terminals.commands("auto", BIN) == [["/found/ptyxis", "--new-window", "--", BIN]]
+
+
+def test_no_terminal_at_all_says_why(system, capsys):
+    system("linux")
+    assert terminals.launch("auto", BIN) is False
+    assert "No terminal found" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("name", ["linux", "windows"])
+def test_terminal_app_is_special_only_on_macos(system, tmp_path, name):
+    system(name, ["cmd" if name == "windows" else "kitty"])
+    (tmp_path / "Terminal.app").mkdir()
+    assert None not in terminals.commands(str(tmp_path / "Terminal.app"), BIN)
+
+
+def test_a_path_to_terminal_app_is_usable_on_macos(system, tmp_path):
+    system("macos")
+    app = tmp_path / "Terminal.app"
+    app.mkdir()
+    assert terminals.usable(str(app))
+    assert terminals.commands(str(app), BIN) == [None]
+
+
+def test_windows_wezterm_uses_the_gui_binary_but_a_path_to_the_cli_still_works(system, tmp_path):
+    system("windows")
+    assert next(t for t in terminals._WINDOWS if t.name == "wezterm").target == "wezterm-gui"
+    cli = _executable(tmp_path / "wezterm.exe")
+    assert terminals.custom_command(cli, BIN)[1:3] == ["start", "--"]
+
+
+def test_the_terminal_outlives_the_launcher_and_gets_a_console_on_windows(monkeypatch):
+    monkeypatch.setattr("src.plat.IS_WINDOWS", False)
+    assert plat.get_terminal_popen_kwargs() == {"start_new_session": True}
+    monkeypatch.setattr("src.plat.IS_WINDOWS", True)
+    monkeypatch.setattr(subprocess, "CREATE_NEW_CONSOLE", 16, raising=False)
+    monkeypatch.setattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 512, raising=False)
+    assert plat.get_terminal_popen_kwargs() == {"creationflags": 528}

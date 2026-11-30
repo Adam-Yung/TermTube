@@ -347,7 +347,7 @@ async def test_a_custom_terminal_path_is_typed_and_checked(app, monkeypatch, tmp
         await pilot.press("j", "enter")
         await pilot.pause(0.2)
         field = modal.query_one("#settings-input", Input)
-        assert field.display
+        assert field.display and field.value == ""
         field.value = str(tmp_path / "missing")
         await pilot.press("enter")
         assert "full path" in status(modal) and app.config.terminal == "auto"

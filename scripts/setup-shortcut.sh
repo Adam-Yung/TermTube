@@ -20,6 +20,11 @@ install_shortcut() {
     fi
 }
 
+# A quoted Exec argument in a .desktop file: the spec escapes \ " ` $ with a backslash and doubles %.
+_desktop_quote() {
+    printf '"%s"' "$(printf '%s' "$1" | sed -e 's/[\\"`$]/\\&/g' -e 's/%/%%/g')"
+}
+
 _install_linux_desktop() {
     local desktop_dir="$HOME/.local/share/applications"
     local desktop_file="$desktop_dir/termtube.desktop"
@@ -28,7 +33,7 @@ _install_linux_desktop() {
 [Desktop Entry]
 Name=TermTube
 Comment=YouTube in your terminal
-Exec="${APP_DIR}/.venv/bin/python3" "${APP_DIR}/src/terminals.py" "${BIN_DIR}/termtube"
+Exec=$(_desktop_quote "${APP_DIR}/.venv/bin/python3") $(_desktop_quote "${APP_DIR}/src/terminals.py") $(_desktop_quote "${BIN_DIR}/termtube")
 Icon=${APP_DIR}/assets/termtube.png
 Terminal=false
 Type=Application

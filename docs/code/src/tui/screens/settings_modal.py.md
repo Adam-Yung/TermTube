@@ -14,3 +14,4 @@ Settings in six sections (Playback, Downloads, Data, Account, Display, Config fi
 Known limit: no `/` search inside Settings yet; the dialog is a single scrolling list of about 26 rows.
 
 A theme change repaints list rows through `VideoListItem.refresh_markup`.
+That field starts empty unless the setting already holds a path.

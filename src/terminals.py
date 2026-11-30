@@ -59,19 +59,27 @@ _LINUX = (
     Terminal("wezterm", "WezTerm", "wezterm", ("start", "--")),
     Terminal("ghostty", "Ghostty", "ghostty", ("-e",)),
     Terminal("foot", "foot", "foot"),
+    Terminal("xdg-terminal-exec", "Desktop default", "xdg-terminal-exec"),
     Terminal("x-terminal-emulator", "System default", "x-terminal-emulator", ("-e",)),
-    Terminal("ptyxis", "Ptyxis", "ptyxis", ("--",)),
+    Terminal("ptyxis", "Ptyxis", "ptyxis", ("--new-window", "--")),
+    Terminal("kgx", "GNOME Console", "kgx", ("--",)),
     Terminal("gnome-terminal", "GNOME Terminal", "gnome-terminal", ("--",)),
     Terminal("konsole", "Konsole", "konsole", ("-e",)),
     Terminal("xfce4-terminal", "Xfce Terminal", "xfce4-terminal", ("-x",)),
     Terminal("tilix", "Tilix", "tilix", ("-e",)),
+    Terminal("mate-terminal", "MATE Terminal", "mate-terminal", ("-x",)),
+    Terminal("lxterminal", "LXTerminal", "lxterminal", ("-e",)),
+    Terminal("qterminal", "QTerminal", "qterminal", ("-e",)),
+    Terminal("terminator", "Terminator", "terminator", ("-x",)),
+    Terminal("cosmic-term", "COSMIC Terminal", "cosmic-term", ("-e",)),
     Terminal("alacritty", "Alacritty", "alacritty", ("-e",)),
+    Terminal("urxvt", "rxvt-unicode", "urxvt", ("-e",)),
     Terminal("xterm", "xterm", "xterm", ("-e",)),
 )
 # Only Windows Terminal and cmd start a .cmd file themselves; the others are handed to cmd.
 _WINDOWS = (
     Terminal("wt", "Windows Terminal", "wt", ("--",)),
-    Terminal("wezterm", "WezTerm", "wezterm", ("start", "--", "cmd.exe", "/d", "/c")),
+    Terminal("wezterm", "WezTerm", "wezterm-gui", ("start", "--", "cmd.exe", "/d", "/c")),
     Terminal("alacritty", "Alacritty", "alacritty", ("-e", "cmd.exe", "/d", "/c")),
     # /d skips the user's AutoRun registry command, which could otherwise hijack the window.
     Terminal("cmd", "Command Prompt", "cmd", ("/d", "/k")),
@@ -141,22 +149,32 @@ def custom_command(value: str, bin_path: str) -> list[str] | None:
         return ["open", "-n", "-a", program, "--args", *rest] if is_bundle else [program, *rest]
     stem = Path(program).stem.lower()
     for term in _known():
-        if stem == Path(term.target).stem.lower():
+        if stem in (term.name, Path(term.target).stem.lower()):
             return _command(term, program, bin_path)
     return ["open", "-n", "-a", program, "--args", "-e", bin_path] if is_bundle else [program, "-e", bin_path]
 
 
+def _is_terminal_app(value: str) -> bool:
+    path = Path(value).expanduser()
+    return plat.IS_MACOS and path.name == "Terminal.app" and path.is_absolute() and path.is_dir()
+
+
+def usable(value: str) -> bool:
+    """True when ``value`` is a path to a terminal that ``commands`` will open."""
+    value = value.strip()
+    return _is_terminal_app(value) or custom_command(value, "termtube") is not None
+
+
 def commands(setting: str, bin_path: str) -> list[list[str] | None]:
     """What to try, in order: the chosen terminal, then every installed one. None stands for Terminal.app."""
-    chosen = [term for term in detect_installed() if term.name == setting]
-    rest = [term for term in detect_installed() if term.name != setting]
-    attempts = [_command(term, _find(term), bin_path) for term in chosen + rest]
-    if not chosen and setting != AUTO:
-        custom = custom_command(setting, bin_path)
-        if custom or Path(setting).name == "Terminal.app":
-            attempts.insert(0, custom)
-        else:
-            print(text("terminals.unusable", value=setting), file=sys.stderr)
+    installed = detect_installed()
+    ordered = sorted(installed, key=lambda term: term.name != setting)
+    attempts = [_command(term, _find(term), bin_path) for term in ordered]
+    if setting == AUTO or any(term.name == setting for term in installed):
+        return attempts
+    if usable(setting):
+        return [custom_command(setting, bin_path), *attempts]
+    print(text("terminals.unusable", value=setting), file=sys.stderr)
     return attempts
 
 
@@ -175,7 +193,10 @@ def _spawn(argv: list[str]) -> bool:
 
 def launch(setting: str, bin_path: str) -> bool:
     """Open TermTube in a terminal. False when none started, or Terminal.app is the one to use."""
-    for argv in commands(setting, bin_path):
+    attempts = commands(setting, bin_path)
+    if not attempts:
+        print(text("terminals.none_found"), file=sys.stderr)
+    for argv in attempts:
         if argv is None:
             return False
         if _spawn(argv):

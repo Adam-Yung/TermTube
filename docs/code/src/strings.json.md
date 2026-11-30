@@ -12,3 +12,4 @@ Reviewed: 06fcc606
 `download_modal.incognito` warns that a download is saved regardless.
 
 `settings_fields.field_terminal` and `terminal_*` belong to the Settings terminal row; `terminals.unusable` is printed by `src/terminals.py`, outside the UI.
+`terminals.none_found` is printed the same way when no terminal is installed or usable.

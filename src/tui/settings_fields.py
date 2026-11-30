@@ -11,7 +11,7 @@ from pathlib import Path
 from src.config import MAX_ROWS_PER_PAGE, MIN_ROWS_PER_PAGE, Config
 from src.downloads import check_template
 from src.strings import text as t
-from src.terminals import AUTO, custom_command, detect_installed
+from src.terminals import AUTO, detect_installed, usable
 
 SB_CATEGORIES = (
     "sponsor", "selfpromo", "interaction", "intro", "outro", "preview", "filler", "music_offtopic", "poi_highlight",
@@ -107,7 +107,7 @@ def terminal_options() -> list[tuple[str, str]]:
 
 def parse_terminal(text: str) -> str:
     text = text.strip()
-    if custom_command(text, "termtube") is None:
+    if not usable(text):
         raise Refused(t("settings_fields.terminal_unusable"))
     return text
 

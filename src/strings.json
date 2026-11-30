@@ -723,7 +723,8 @@
     "launch_failed": "Could not start mpv: {error}"
   },
   "terminals": {
-    "unusable": "The terminal setting {value} cannot be used; picking one automatically."
+    "unusable": "The terminal setting {value} cannot be used; picking one automatically.",
+    "none_found": "No terminal found. Set the terminal setting to the full path of one."
   },
   "plat": {
     "install_manually": "Install {tool} manually.",

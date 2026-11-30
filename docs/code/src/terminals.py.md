@@ -8,7 +8,10 @@ Picks the terminal the desktop shortcut or macOS app opens TermTube in, from the
 
 - `commands` never leaves the user without a window: the chosen terminal goes first and every installed one follows, so an
   uninstalled or mistyped choice falls back to `auto`.
-- Order is priority. Terminals that draw images lead. On Linux `x-terminal-emulator` (the distribution's default) comes next.
+- Order is priority. Terminals that draw images lead. On Linux the desktop's own default (`xdg-terminal-exec`, then
+  `x-terminal-emulator`) comes next. The list must cover each desktop's stock terminal: the `.desktop` entry has `Terminal=false`, so
+  an unlisted one means no window unless the setting holds its path.
+- Windows uses `wezterm-gui`; `wezterm.exe` is a console program and would leave an extra window.
 - `None` in the list means Terminal.app. [launch-macos.sh](../scripts/launch-macos.sh.md) owns driving it (login shell, tmux), so
   `main` exits 1 there and the script carries on.
 - A terminal counts as started when it exits 0 or is still running after 2 s; otherwise the next one is tried.
