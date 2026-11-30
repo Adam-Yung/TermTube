@@ -25,7 +25,7 @@ Next: the owner's live checks ([todo.md](todo.md)).
 - Playlist and Mix rows (and Library rail playlists) play in place: `v` video run, `a` audio, `e` queue; `>` `<` step; `<` also returns to the previous audio track. The mpv-window keys are tested against a headless mpv; a real video window is not checked yet.
 - Data source ladder: cache, then InnerTube (search, channels, playlists, details), then yt-dlp; account cookies only for Home, the subscription list, YouTube history and Watch Later (the last two read-only)
   ([features/sources.md](features/sources.md), [features/accounts-and-cookies.md](features/accounts-and-cookies.md)). RSS was tried and removed.
-- Installers for macOS, Linux and Windows that fetch Deno, ffmpeg and mpv; `--update`, `--refresh`, uninstall scripts ([guides/setup.md](guides/setup.md)).
+- Installers for macOS, Linux and Windows that fetch Deno, ffmpeg and mpv; `--update`, uninstall scripts ([guides/setup.md](guides/setup.md)).
 - Quality gate `scripts/verify.sh` (ruff, about 1400 tests run in parallel, dead-code check); ratchet gates in `scripts/gate/` (structure, duplication, dead code, mirror freshness, feature ownership, doc size, expiry, growth) and the doc gate (brief, mirrors, links, page freshness); pipeline and weekly canary ([guides/ci.md](guides/ci.md)).
 
 ## What has been verified

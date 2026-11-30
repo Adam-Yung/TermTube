@@ -8,6 +8,8 @@ The path is XDG-compliant. The project root stays clean, with no user-specific f
 
 ## 2026-04-25 — `--sync` creates a directory symlink, not file-by-file symlinks
 
+SUPERSEDED by [no way to tie the install to a checkout](runtime-and-env.md#2026-11-29--no-way-to-tie-the-installed-app-to-a-checkout).
+
 `ln -s <orig_dir> <app_dir>` points the whole install path at the repo. The `.venv` created at `APP_DIR/.venv` then lives inside the repo dir and survives re-runs of `--sync`. File-by-file symlinks lose the venv on `rm -rf APP_DIR`, which setup.sh runs before re-linking.
 
 On Windows the equivalent is a junction: see [setup.ps1 uses Remove-PathSafe](runtime-and-env.md#2026-05-16--setupps1-uses-remove-pathsafe-not-remove-item--recurse--force).

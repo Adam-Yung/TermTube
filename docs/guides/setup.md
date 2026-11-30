@@ -1,6 +1,6 @@
 # Setup guide: install, run, develop, update, move, uninstall
 
-> Verified: 2026-11-29 18:27 · Sources: `scripts/setup.sh`, `scripts/setup.ps1`, `scripts/uninstall.sh`, `scripts/verify.sh`, `scripts/dev-setup.sh`, `src/main.py`, `src/updater.py`, `src/plat.py`
+> Verified: 2026-11-29 18:32 · Sources: `scripts/setup.sh`, `scripts/setup.ps1`, `scripts/uninstall.sh`, `scripts/verify.sh`, `scripts/dev-setup.sh`, `src/main.py`, `src/updater.py`, `src/plat.py`
 
 For people and for agents. The short version is in the [README](../../README.md); this is the complete one. Two environments exist and must not be
 confused: the **installed app** (what a user runs) and the **checkout** (where you develop). [environments.md](environments.md) explains the split.
@@ -37,10 +37,10 @@ What `setup.sh` does, in order: finds Python 3.11+; copies `src/`, `scripts/`, `
 builds `~/.local/share/TermTube/.venv` and installs `requirements.txt` (skipped when its hash matches the one stored in the venv); downloads Deno,
 ffmpeg and mpv into `~/.local/termtube-deps/bin/` (on Linux: links your system mpv there); symlinks `~/.local/bin/termtube`; writes `VERSION`
 (`dev` for an untagged checkout, which the self-updater never overwrites); optionally creates a desktop entry (Linux) or an app bundle (macOS).
-Flags: `--no-deps` (Python environment only), `--no-prompt`, `--refresh` (see [Update](#update)), `--help`.
+Flags: `--no-deps` (Python environment only), `--no-prompt`, `--help`.
 
 A full run **deletes and recreates the whole install directory, including its venv**, then reinstalls. That is slow (30 to 60 s of pip) but
-clean. To only pick up code changes use `--refresh`.
+clean. The installed app never follows a checkout; develop with `./termtube` ([environments.md](environments.md)).
 
 You can also skip `setup.sh` the first time: running `./termtube` from a fresh clone calls it for you with `--no-prompt`.
 
@@ -81,8 +81,7 @@ to be personal (Settings `,` → Browser); everything else works without one. Pr
 | Want | Command | Touches |
 |---|---|---|
 | Everything: tools, yt-dlp, app code | `termtube --update` | re-downloads Deno/ffmpeg/mpv, `pip install -U yt-dlp yt-dlp-ejs`, replaces `src/` and `scripts/` from the latest GitHub release (a `dev` install is never overwritten); exits non-zero if any step failed |
-| Only the code of this checkout, into the installed app | `bash scripts/setup.sh --refresh` | `src/`, `scripts/`, `assets/`, launcher, `VERSION`. **No network, no venv change.** It warns if `requirements.txt` changed since the venv was built; then run a full setup. |
-| Windows, same | re-run `.\scripts\setup.ps1` | keeps the venv; skips pip when unchanged |
+| Reinstall from a checkout | `bash scripts/setup.sh` or `.\scripts\setup.ps1` | copies the checkout again; `setup.sh` rebuilds the venv, `setup.ps1` keeps it |
 | Only yt-dlp, from the UI | happens on demand | the app offers it when feed loading fails with a stale-extractor error |
 
 Nothing updates in the background.
@@ -179,7 +178,6 @@ data in the cache folder; a log per `--debug` run in the temp folder.
 | Weird colours or no thumbnails | Terminal without 24-bit colour or image support. Try another terminal; tmux disables pixel images. |
 | Sockets: `Address already in use` / stale mpv | Startup removes stale sockets and kills leftover TermTube mpv processes; if it persists, delete `/tmp/termtube-<uid>/`. |
 | Everything is odd after an upgrade | `termtube --clear-cache`. |
-| Installed app differs from your checkout | `bash scripts/setup.sh --refresh`. |
 | `scripts/verify.sh` says the venv is wrong | `scripts/dev-setup.sh --check`, then `--recreate`. |
 
 Debug workflow: `termtube --debug` writes `<temp>/TermTube/<timestamp>.log` and mirrors it in the `Ctrl+D` panel (`--level WARNING` to quiet it).

@@ -103,3 +103,10 @@ The owner wanted a green GitHub run to mean "TermTube works on this platform". M
 ## 2026-11-17 — Download templates are confined to the download directory
 
 `video_format` and `audio_format` were joined to the download directory without a check, so `../../x/%(title)s` or an absolute template wrote anywhere the user could. `downloads._outtmpl` now rejects those templates up front. A static check is not enough: yt-dlp keeps a field value of `..` as a path component (`prepare_filename` on a title of `..` gave `<dir>/../...mp4`), so `_StayInside`, a postprocessor at stage `video`, also resolves the computed filename and refuses one outside the directory before anything is written.
+
+## 2026-11-29 — No way to tie the installed app to a checkout
+
+Owner decision: what is installed does not depend on a repository. `setup.sh --refresh` (copy a checkout's code into the installed app) is
+removed; the older `--sync` link mode was already gone. The install changes through `termtube --update` or a full setup run; development runs
+from the checkout with its own venv. The junction and symlink guards in the uninstall and setup scripts stay: an old linked install may still
+exist, and removing it must not delete the repository behind it.

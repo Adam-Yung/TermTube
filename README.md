@@ -57,8 +57,7 @@ cd ~/termtube
 bash scripts/setup.sh
 ```
 
-Then open a new terminal and run `termtube`. Options: `--no-prompt` (accept all defaults, for scripts), `--no-deps` (Python environment only),
-`--refresh` (replace only the installed code from this checkout: no network, venv untouched).
+Then open a new terminal and run `termtube`. Options: `--no-prompt` (accept all defaults, for scripts), `--no-deps` (Python environment only).
 
 ### Windows
 
@@ -175,7 +174,6 @@ kept only in memory, limited to `youtube.com` and `google.com`, and never sent t
 
 ```bash
 termtube --update                  # re-download the tools, upgrade yt-dlp, update the app code, then exit
-bash scripts/setup.sh --refresh    # macOS/Linux: copy this checkout's code into the installed app (no downloads)
 termtube --uninstall               # the launcher runs scripts/uninstall.sh (uninstall.ps1 on Windows)
 bash scripts/uninstall.sh --purge  # also remove config, history, playlists, cache and logs
 ```
