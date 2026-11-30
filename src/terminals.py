@@ -24,6 +24,7 @@ from src.strings import text
 AUTO = "auto"
 _TOKEN = "{cmd}"
 _START_WAIT_S = 2.0
+_WINDOWS_PROGRAMS = (".exe", ".cmd", ".bat", ".com")
 
 _ITERM_SCRIPT = (
     "on run argv",
@@ -129,6 +130,8 @@ def _split(value: str) -> list[str]:
 def _is_program(path: str) -> bool:
     if plat.IS_MACOS and path.endswith(".app"):
         return os.path.isdir(path)
+    if plat.IS_WINDOWS:  # no executable bit: os.access accepts any file
+        return os.path.isfile(path) and Path(path).suffix.lower() in _WINDOWS_PROGRAMS
     return os.path.isfile(path) and os.access(path, os.X_OK)
 
 

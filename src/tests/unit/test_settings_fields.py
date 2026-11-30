@@ -75,7 +75,7 @@ def test_every_field_belongs_to_a_section_and_shows_a_value(tmp_path):
 
 
 def test_terminal_path_must_be_an_existing_program(tmp_path):
-    program = tmp_path / "st"
+    program = tmp_path / "st.exe"
     program.write_text("", encoding="utf-8")
     program.chmod(0o755)
     assert parse_terminal(f"  {program}  ") == str(program)
