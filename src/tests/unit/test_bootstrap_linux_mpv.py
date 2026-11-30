@@ -164,3 +164,29 @@ def test_a_real_file_in_the_managed_dir_is_left_alone(linux):
     (bin_dir / "mpv").write_text("user placed", encoding="utf-8")
     assert bootstrap._install_mpv(bin_dir) == "system"
     assert (bin_dir / "mpv").read_text(encoding="utf-8") == "user placed" and not (bin_dir / "mpv").is_symlink()
+
+
+def test_every_later_install_still_warns_about_an_mpv_without_hardware_decoders(linux, monkeypatch, capsys):
+    _, brew, bin_dir = linux
+    (bin_dir / "mpv").symlink_to(_fake_mpv(brew, VULKAN_ONLY_HELP))
+    monkeypatch.setattr(bootstrap, "TOOLS", {"mpv": bootstrap._install_mpv})
+    monkeypatch.setattr(bootstrap, "get_deps_bin", lambda: bin_dir)
+    monkeypatch.setattr(bootstrap, "is_tool_installed", lambda name: True)
+    assert bootstrap.install_all()
+    out = capsys.readouterr().out
+    assert "graphics card" in out and "already installed" in out
+
+
+def test_an_update_never_asks_for_or_runs_sudo(linux, monkeypatch):
+    from src import updater
+
+    called: list = []
+    monkeypatch.setattr(linux_mpv, "offer_distro_mpv", called.append)
+    monkeypatch.setattr(linux_mpv, "_run_install", called.append)
+    monkeypatch.setattr(bootstrap, "TOOLS", {"mpv": bootstrap._install_mpv})
+    monkeypatch.setattr(bootstrap, "get_deps_bin", lambda: linux[2])
+    monkeypatch.setattr(bootstrap, "_write_versions", lambda versions: None)
+    monkeypatch.setattr(updater, "update_ytdlp", lambda **_: True)
+    monkeypatch.setattr(updater, "update_app_code", lambda *a, **k: True)
+    updater.run_all_updates()
+    assert called == []

@@ -1,6 +1,6 @@
 # Install, update, uninstall
 
-> Verified: 2026-11-30 00:06 · Sources: `scripts/setup.sh`, `scripts/setup.ps1`, `src/bootstrap.py`, `src/linux_mpv.py`, `src/release_download.py`, `src/updater.py`, `src/plat.py`, `src/deps.py`, `termtube`
+> Verified: 2026-11-30 00:18 · Sources: `scripts/setup.sh`, `scripts/setup.ps1`, `src/bootstrap.py`, `src/linux_mpv.py`, `src/release_download.py`, `src/updater.py`, `src/plat.py`, `src/deps.py`, `termtube`
 > Serves: `install`
 > Owns: `src/bootstrap.py`, `src/linux_mpv.py`, `src/release_download.py`, `src/updater.py`, `src/deps.py`, `src/plat.py`, `src/terminals.py`, `scripts/setup*.sh`, `scripts/setup.ps1`, `scripts/uninstall.*`, `scripts/launch-macos.sh`, `termtube`, `termtube.cmd`
 
@@ -16,7 +16,8 @@ follows are in [../guides/setup.md](../guides/setup.md).
 
 **mpv on Linux** has no download. `src/linux_mpv.py` links an installed one: the distribution's `/usr/bin/mpv` first, then `PATH`,
 taking the first that can decode video on the graphics card (NVDEC, VA-API or VDPAU; Homebrew's Linux mpv cannot). When none can, an
-interactive `setup.sh` asks whether to run `sudo <package manager> install mpv`; every other path only prints the command. `termtube` / `termtube.cmd` find the venv and start `src/main.py`, which checks the
+interactive `setup.sh`, or `python -m src.bootstrap` run by hand at a terminal, asks whether to run the package manager with `sudo`;
+`termtube --update` and the in-app dependency check only print the command. Every later install repeats the warning. `termtube` / `termtube.cmd` find the venv and start `src/main.py`, which checks the
 tools (`src/deps.py`). A desktop shortcut or macOS app opens TermTube through `src/terminals.py`, in the terminal the `terminal` setting names
 ([configuration.md](configuration.md)). `termtube --update` runs `src/updater.py`: tools, yt-dlp, app code. `src/plat.py` holds every per-OS path and call.
 

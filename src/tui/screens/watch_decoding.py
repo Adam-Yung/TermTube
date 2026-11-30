@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import threading
+
 from src import logger, player
 from src.plat import IS_LINUX
 from src.strings import text
@@ -17,9 +19,14 @@ class DecodingCheck:
 
     def __init__(self) -> None:
         self._left = _ATTEMPTS
+        self._lock = threading.Lock()  # a slow poll overlaps the next one: Textual cannot stop its thread
 
     def software_codec(self, socket_path: str) -> str | None:
         """The codec, the first time mpv reports that it decodes the video in software; otherwise None."""
+        with self._lock:
+            return self._look(socket_path)
+
+    def _look(self, socket_path: str) -> str | None:
         if not self._left:
             return None
         self._left -= 1

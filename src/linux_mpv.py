@@ -79,6 +79,14 @@ def _run_install(command: list[str]) -> None:
     subprocess.run(command, check=False)
 
 
+def warn_if_software(mpv: Path) -> None:
+    """Say that this mpv leaves video to the processor, and how to get one that does not."""
+    if has_hw_decoder(mpv):
+        return
+    print(f"    mpv: {mpv} cannot decode video on the graphics card, so the processor would.", flush=True)
+    _print_how_to_install()
+
+
 def offer_distro_mpv(bin_dir: Path) -> None:
     """Ask to install the distribution's mpv when no installed one decodes in hardware. Never runs sudo unasked."""
     command = install_command()
@@ -120,6 +128,5 @@ def use_system_mpv(bin_dir: Path) -> str | None:
         _print_how_to_install()
         return None
     if not in_hardware:
-        print(f"    mpv: {target} cannot decode video on the graphics card, so the processor would.", flush=True)
-        _print_how_to_install()
+        warn_if_software(target)
     return _link(bin_dir, target)

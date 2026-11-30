@@ -345,6 +345,8 @@ def install_all(*, force: bool = False, offer_system: bool = False) -> bool:
 
     for name in TOOLS:
         if not force and _already_installed(name, bin_dir):
+            if name == "mpv" and OS_NAME == "linux":
+                linux_mpv.warn_if_software(bin_dir / "mpv")
             print(f"  [ok] {name} already installed", flush=True)
             continue
 

@@ -1,6 +1,6 @@
 # Setup guide: install, run, develop, update, move, uninstall
 
-> Verified: 2026-11-30 00:06 · Sources: `scripts/setup.sh`, `scripts/setup.ps1`, `scripts/uninstall.sh`, `scripts/verify.sh`, `scripts/dev-setup.sh`, `src/main.py`, `src/updater.py`, `src/plat.py`
+> Verified: 2026-11-30 00:18 · Sources: `scripts/setup.sh`, `scripts/setup.ps1`, `scripts/uninstall.sh`, `scripts/verify.sh`, `scripts/dev-setup.sh`, `src/main.py`, `src/updater.py`, `src/plat.py`
 
 For people and for agents. The short version is in the [README](../../README.md); this is the complete one. Two environments exist and must not be
 confused: the **installed app** (what a user runs) and the **checkout** (where you develop). [environments.md](environments.md) explains the split.
@@ -18,7 +18,7 @@ Contents: [Requirements](#requirements) · [Install](#install) · [First launch]
 | Python | 3.11 or newer | The installer finds `python3.13`, `3.12`, `3.11`, then `python3`. |
 | git | any | Only to clone. |
 | Network | `github.com`, PyPI, `www.youtube.com` | Setup downloads tools from GitHub releases and packages from PyPI; the app talks to YouTube. |
-| mpv | Linux only: the distribution's package | `setup.sh` offers to run `sudo apt install mpv` (or `dnf`, `pacman`, `zypper`) when no installed mpv decodes video on the graphics card. There is no download for Linux, and Homebrew's mpv decodes on the processor. On Fedora use RPM Fusion's mpv. |
+| mpv | Linux only: the distribution's package | `setup.sh` offers to run `sudo apt-get install mpv` (or the `dnf`, `pacman` or `zypper` equivalent) when no installed mpv decodes video on the graphics card. There is no download for Linux, and Homebrew's mpv decodes on the processor. On Fedora use RPM Fusion's mpv. |
 | A terminal with 24-bit colour | | For half-block thumbnails. Kitty or Sixel support gives real images. |
 
 macOS and Windows need nothing else: Deno, ffmpeg and mpv are downloaded for you (and a headless `mpv.exe` on Windows).
@@ -80,7 +80,7 @@ to be personal (Settings `,` → Browser); everything else works without one. Pr
 
 | Want | Command | Touches |
 |---|---|---|
-| Everything: tools, yt-dlp, app code | `termtube --update` | re-downloads Deno/ffmpeg/mpv, `pip install -U yt-dlp yt-dlp-ejs`, replaces `src/` and `scripts/` from the latest GitHub release (a `dev` install is never overwritten); exits non-zero if any step failed |
+| Everything: tools, yt-dlp, app code | `termtube --update` | re-downloads Deno/ffmpeg/mpv (Linux: relinks the installed mpv), `pip install -U yt-dlp yt-dlp-ejs`, replaces `src/` and `scripts/` from the latest GitHub release (a `dev` install is never overwritten); exits non-zero if any step failed |
 | Reinstall from a checkout | `bash scripts/setup.sh` or `.\scripts\setup.ps1` | copies the checkout again; `setup.sh` rebuilds the venv, `setup.ps1` keeps it |
 | Only yt-dlp, from the UI | happens on demand | the app offers it when feed loading fails with a stale-extractor error |
 

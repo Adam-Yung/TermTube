@@ -1,12 +1,17 @@
 """The video player says once when the processor is decoding, instead of leaving a slideshow unexplained."""
 
+import contextlib
+import threading
 from functools import partial
+from types import SimpleNamespace
+from unittest.mock import MagicMock, PropertyMock, patch
 
 import pytest
 
 from src import player
 from src.tui.screens import watch_decoding
 from src.tui.screens.watch_decoding import DecodingCheck, software_notice
+from src.tui.screens.watch_modal import WatchModal
 
 
 def _answer(answers, asked, names, *, socket_path, first_id):
@@ -21,6 +26,12 @@ def mpv(monkeypatch):
     asked: list[str] = []
     monkeypatch.setattr(player.mpv_ipc, "get_properties", partial(_answer, answers, asked))
     return answers, asked
+
+
+def _answer_when_both_ask(inside, names, *, socket_path, first_id):
+    with contextlib.suppress(threading.BrokenBarrierError):  # only one asking is the correct outcome
+        inside.wait(0.3)
+    return ["no", "av1"]
 
 
 def _ask(check, times=1):
@@ -88,3 +99,27 @@ class _Socket:
 
     def recv(self, size):
         return self._replies.pop(0)
+
+
+def test_two_overlapping_polls_report_once(monkeypatch):
+    inside = threading.Barrier(2)
+    monkeypatch.setattr(player.mpv_ipc, "get_properties", partial(_answer_when_both_ask, inside))
+    check, found = DecodingCheck(), []
+    polls = [threading.Thread(target=lambda: found.append(check.software_codec("sock"))) for _ in range(2)]
+    for poll in polls:
+        poll.start()
+    for poll in polls:
+        poll.join(5)
+    assert sorted(found, key=str) == [None, "av1"]
+
+
+def test_the_video_player_shows_the_warning_once(monkeypatch):
+    monkeypatch.setattr(player.mpv_ipc, "get_properties", partial(_answer, [("no", "av1")], []))
+    modal = WatchModal({"id": "v", "title": "T"})
+    app = SimpleNamespace(config=SimpleNamespace(prefer_av1=False, sponsorblock_auto_skip=False),
+                          call_from_thread=MagicMock(), notify=MagicMock())
+    with patch.object(WatchModal, "app", new_callable=PropertyMock, return_value=app):
+        modal._on_position(2.0, 100.0, False)
+        modal._on_position(3.0, 100.0, False)
+    shown = [c for c in app.call_from_thread.call_args_list if c.args[0] is app.notify]
+    assert len(shown) == 1 and "av1" in shown[0].args[1] and shown[0].kwargs["severity"] == "warning"
