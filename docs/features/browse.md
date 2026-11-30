@@ -1,6 +1,6 @@
 # Browsing: Home, Subscriptions, Search, channels, playlists
 
-> Verified: 2026-11-29 19:03 · Sources: `src/tui/screens/channel_screen.py`, `src/tui/screens/mixins/channel_content.py`, `src/tui/screens/mixins/list_sources.py`, `src/tui/screens/mixins/search_tab.py`, `src/search_stack.py`, `src/channel_pager.py`, `src/channel_bookmarks.py`
+> Verified: 2026-11-30 02:37 · Sources: `src/tui/screens/channel_screen.py`, `src/tui/screens/mixins/channel_content.py`, `src/tui/screens/mixins/list_sources.py`, `src/tui/screens/mixins/search_tab.py`, `src/search_stack.py`, `src/channel_pager.py`, `src/channel_bookmarks.py`
 > Serves: `browse`
 > Owns: `src/channel_*.py`, `src/search_history.py`, `src/search_stack.py`, `src/fuzzy.py`, `src/tui/urls.py`, `src/tui/screens/channel_*.py`, `src/tui/screens/search_modal.py`, `src/tui/screens/sort_modal.py`, `src/tui/screens/empty_feed_modal.py`, `src/tui/screens/ytdlp_update_modal.py`, `src/tui/screens/mixins/channel_*.py`, `src/tui/screens/mixins/feed_*.py`, `src/tui/screens/mixins/list_sources.py`, `src/tui/screens/mixins/search_tab.py`, `src/tui/screens/mixins/subscription_rows.py`, `src/tui/widgets/channel_info_panel.py`
 

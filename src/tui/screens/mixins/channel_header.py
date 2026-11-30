@@ -3,6 +3,8 @@ from __future__ import annotations
 import re
 
 from textual import work
+from textual._context import NoActiveAppError
+from textual.css.query import NoMatches
 
 from src import logger
 from src.strings import text
@@ -97,7 +99,10 @@ class ChannelHeaderMixin:
 
     @work(thread=True, exclusive=True, group="ch_thumb")
     def _avatar_worker(self, avatar_id: str, url: str, session: int) -> None:
-        load_thumbnail(
-            self.app, self._info_panel(), avatar_id, url=url,
-            is_current=lambda: session == self._info_avatar_session,
-        )
+        try:
+            load_thumbnail(
+                self.app, self._info_panel(), avatar_id, url=url,
+                is_current=lambda: session == self._info_avatar_session,
+            )
+        except (NoMatches, NoActiveAppError):  # the page was closed while the picture loaded
+            return

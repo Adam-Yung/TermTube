@@ -64,3 +64,7 @@ Worker threads (feed loaders, channel workers, SponsorBlock) call `App.call_ui`,
 
 ## 2026-11-28 — The app never outlives its terminal
 A TermTube whose tmux window was closed ran at 100% CPU for hours and drained a laptop battery. The SIGHUP handler cleaned up and called `sys.exit`; a second hangup (a shell forwards the one it got) interrupted Textual's shutdown, its non-daemon input thread was never told to stop, and it read end-of-file in a loop while the interpreter waited to join it. A terminal that vanished with no signal did the same with the app still running. Now `src/shutdown.py` turns the first request into the app's normal quit, ignores the rest, watches stdin for `POLLHUP`, and forces the process out after `GRACE_S`. Rejected: `os._exit` straight from the handler (leaves a live terminal in raw mode on SIGTERM and skips saving); patching or subclassing Textual's driver (private, changes between releases).
+
+## 2026-11-30 — A late result for a closing screen is dropped
+
+The pipeline failed intermittently with `WorkerFailed: NoMatches('#ch-name' on ChannelInfoPanel)`, which a user would see as the app exiting while a channel page closes. A screen being removed is still attached after its children are gone. The three places a worker draws into such widgets now catch `NoMatches`, as the detail panel's thumbnail worker already did. Rejected: testing for Textual's private pruning flag.

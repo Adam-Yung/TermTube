@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from textual import work
+from textual._context import NoActiveAppError
+from textual.css.query import NoMatches
 
 from src import logger
 from src.entries import Entry
@@ -38,12 +40,15 @@ class SubscriptionRowsMixin:
 
     @work(thread=True, exclusive=True, group="ch_thumb")
     def _avatar_worker(self, vid: str, url: str, session: int) -> None:
-        detail = self._detail()
-        cols, rows = detail.thumbnail_cell_size()
-        load_thumbnail(
-            self.app, detail, vid, url=url, cols=cols, rows=rows,
-            is_current=lambda: session == self._avatar_session,
-        )
+        try:
+            detail = self._detail()
+            cols, rows = detail.thumbnail_cell_size()
+            load_thumbnail(
+                self.app, detail, vid, url=url, cols=cols, rows=rows,
+                is_current=lambda: session == self._avatar_session,
+            )
+        except (NoMatches, NoActiveAppError):  # the app is quitting while the picture loads
+            return
 
     @work(thread=True, exclusive=True, group="ch_focus")
     def _channel_info_worker(self, vid: str, entry: Entry) -> None:

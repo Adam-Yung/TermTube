@@ -4,10 +4,11 @@ from textual._context import NoActiveAppError
 from textual.app import ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
+from textual.css.query import NoMatches
 from textual.screen import Screen
 from textual.widgets import Footer, Tab, Tabs
 
-from src import channel_bookmarks, channel_ref
+from src import channel_bookmarks, channel_ref, logger
 from src.entries import Entry, PlaylistEntry
 from src.strings import text
 from src.tui import keymap
@@ -151,8 +152,12 @@ class ChannelScreen(
             return
 
     def _run_if_attached(self, fn, args: tuple) -> None:
-        if self.is_attached:
+        if not self.is_attached:
+            return
+        try:
             fn(*args)
+        except NoMatches as exc:  # a closing screen loses its widgets before it detaches
+            logger.debug("late result for a closing channel page: %s", exc)
 
     def action_page_next(self) -> None:
         super().action_page_next()
