@@ -106,6 +106,12 @@ def no_real_zen_profile(monkeypatch):
     monkeypatch.setattr("src.browsers._zen_dirs", lambda: [])
 
 
+@pytest.fixture(autouse=True)
+def no_real_clipboard(monkeypatch):
+    """The copy keys must not overwrite the developer's clipboard; the tests of copying name their own program."""
+    monkeypatch.setattr("src.plat._clipboard_commands", lambda: [])
+
+
 def _refuse_real_cookies(*args, **kwargs):
     raise AssertionError("a test tried to read a real browser's cookies")
 

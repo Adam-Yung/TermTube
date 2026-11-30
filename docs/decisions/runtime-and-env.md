@@ -125,3 +125,7 @@ the macOS bundle picks the change up from `--update`, because it only calls the 
 The installer linked whatever `mpv` came first on `PATH`; on the owner's machine that was Homebrew's, which has no NVDEC, VA-API or VDPAU, so video ran on a 4-core CPU beside an idle GeForce. Now `/usr/bin/mpv` comes first, a build must list one of those decoders, and an interactive install asks before running the package manager.
 
 Rejected: **building from source** (asked for by the owner as the first choice): it still needs sudo for about 30 development packages and a compiler, takes 10 to 30 minutes or more on this CPU, breaks as upstream moves, and decodes through the same system FFmpeg and drivers as the distribution's build, so it gains nothing. **Flathub** `io.mpv.Mpv`: recent, but the sandbox needs holes for the IPC socket, temporary files and local media, and every launch is slower. **An unofficial AppImage**: third-party, hard to verify, and AppImages are known to fail at loading the host's video driver libraries. The distribution's mpv is older (0.37 on Ubuntu 24.04), which TermTube's flags allow.
+
+## 2026-11-30 — The clipboard program gets no output pipes
+
+`clipboard_copy` ran `xclip` with captured output. `xclip` leaves a child holding the selection and the pipes, so the call, made on the UI thread, did not return until something else took the clipboard; it also hung the test suite on a Linux desktop (the pipeline has no display, so it never showed there). Output now goes to `DEVNULL`, with a 5 s limit. Tests no longer reach any real clipboard program.

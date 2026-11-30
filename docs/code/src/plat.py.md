@@ -4,6 +4,8 @@ All OS branching lives here: config/cache/log directories, mpv IPC endpoints, cl
 
 ## Invariants
 
+- `clipboard_copy` gives the clipboard program no output pipes. On Linux `xclip` and `wl-copy` leave a child running to own the selection, which kept captured pipes open and froze the caller (the UI thread) until another program took the clipboard. A 5 s timeout covers a program that never exits.
+
 - `TERMTUBE_CACHE_DIR` overrides the cache directory on every platform. It exists so an end-to-end run (`scripts/e2e-local.py`) can use a private cache on Windows, where the cache and the bundled tools share `%LOCALAPPDATA%`. Config and IPC are isolated with `XDG_CONFIG_HOME` / `APPDATA` and `XDG_RUNTIME_DIR`.
 - Paths: config is `~/.config/TermTube` (`$XDG_CONFIG_HOME`) or `%APPDATA%\TermTube`; cache is `~/.cache/termtube` or `%LOCALAPPDATA%\TermTube\cache`; logs go to `<tmp>/TermTube`. Tests monkeypatch `IS_WINDOWS` / `IS_MACOS` on this module, so helpers must read those globals at call time.
 - `atomic_write(path, data)` is the one temp-file-plus-`os.replace` writer, used by history, playlists and the cache. The temp file is unique (`mkstemp`) and the result is mode 0600; the cache's wrapper swallows `OSError` because cache files are best effort. Cache files used to be 0644 with a fixed `.tmp` name.

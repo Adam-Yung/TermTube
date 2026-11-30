@@ -166,14 +166,21 @@ def _clipboard_commands() -> list[list[str]]:
     return [cmd for cmd in linux if shutil.which(cmd[0])]
 
 
+_CLIPBOARD_TIMEOUT_S = 5.0
+
+
 def clipboard_copy(text: str) -> bool:
     """Copy text to the system clipboard. Returns True on success."""
     data = text.encode("utf-16le") if IS_WINDOWS else text.encode()
     for cmd in _clipboard_commands():
         try:
-            subprocess.run(cmd, input=data, check=True, capture_output=True)
+            # No pipes for output: xclip and wl-copy leave a child running that keeps them open.
+            subprocess.run(
+                cmd, input=data, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                timeout=_CLIPBOARD_TIMEOUT_S,
+            )
             return True
-        except (FileNotFoundError, subprocess.CalledProcessError):
+        except (FileNotFoundError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
             continue
     return False
 
