@@ -1,6 +1,6 @@
 # Install, update, uninstall
 
-> Verified: 2026-11-28 · Sources: `scripts/setup.sh`, `scripts/setup.ps1`, `src/bootstrap.py`, `src/release_download.py`, `src/updater.py`, `src/plat.py`, `src/deps.py`, `termtube`
+> Verified: 2026-11-29 18:32 · Sources: `scripts/setup.sh`, `scripts/setup.ps1`, `src/bootstrap.py`, `src/release_download.py`, `src/updater.py`, `src/plat.py`, `src/deps.py`, `termtube`
 > Serves: `install`
 > Owns: `src/bootstrap.py`, `src/release_download.py`, `src/updater.py`, `src/deps.py`, `src/plat.py`, `scripts/setup*.sh`, `scripts/setup.ps1`, `scripts/uninstall.*`, `scripts/launch-macos.sh`, `termtube`, `termtube.cmd`
 
@@ -34,5 +34,5 @@ tools (`src/deps.py`). `termtube --update` runs `src/updater.py`: tools, yt-dlp,
 
 ## How to check it
 
-`src/tests/unit/test_bootstrap_install.py`, `src/tests/unit/test_setup_refresh.py`, `src/tests/unit/test_updater.py`, and the `real app`
+`src/tests/unit/test_bootstrap_install.py`, `src/tests/unit/test_updater.py`, and the `real app`
 pipeline jobs ([../guides/ci.md](../guides/ci.md)).

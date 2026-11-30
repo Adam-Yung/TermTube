@@ -7,7 +7,6 @@ The shortcut step lives in [setup-shortcut.sh](setup-shortcut.sh.md), which this
 ## Invariants
 
 - A full run is idempotent but heavy: `install_files` does `rm -rf` on the whole app dir, `.venv` included, so the venv is recreated and `requirements.txt` reinstalled every time (the hash cache only helps when the venv survives).
-- `--refresh` is the light path: it replaces only `src`, `scripts`, `assets`, `requirements.txt`, `termtube`, `termtube.cmd` and `VERSION` in the installed copy, deletes `__pycache__`, and leaves `.venv` alone. No network, no pip, no prerequisites check, no shortcut. It refuses when no install exists and warns when `requirements.txt` differs from the hash stored in the venv (`.venv/.requirements.sha256`), telling you to run a full setup. Use it to pick up a checkout's code changes; tests: `src/tests/unit/test_setup_refresh.py` (fake `HOME`).
 - `pip install` is skipped when `requirements.txt` matches the SHA256 stored in `<venv>/.requirements.sha256`; pip's resolver takes 30 to 60 s even when nothing changed. Nothing is stored outside the venv.
 - `--no-prompt` (used by the `termtube` launcher's first-run auto-setup) accepts defaults and skips the desktop shortcut.
 - The banner reads the checkout's `VERSION` file and stays blank if it is missing; that must not stop the install.
@@ -21,4 +20,4 @@ The shortcut step lives in [setup-shortcut.sh](setup-shortcut.sh.md), which this
 
 ## Limits
 
-- CI runs a full `--no-prompt` install (`.github/workflows/test.yml`); the interactive prompts and the shortcut are checked by hand only. `--refresh` is tested with a fake `HOME`.
+- CI runs a full `--no-prompt` install (`.github/workflows/test.yml`); the interactive prompts and the shortcut are checked by hand only.
