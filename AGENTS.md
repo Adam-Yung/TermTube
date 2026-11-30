@@ -12,10 +12,6 @@
 > retry in a loop or evade a block); use judgement and skip sensitive or offensive items; only video, audio and image files, never code or
 > archives; subagent prompts must restate these conditions in full. Tests still never touch the network. This is the only exception to the rule above.
 
-> **MODEL BUDGET RULE: the token budget is very limited. Never use an Opus model. Use Sonnet (or smaller) for the main session and for every
-> subagent, and set `model: "sonnet"` explicitly when spawning one. Keep heavy usage down: do the work inline when it is a few tool calls,
-> spawn at most the agents the task needs, and give each a narrow brief.** Every prompt to a subagent must repeat this.
-
 This file is the source of truth for how code and docs are written in this repo, for humans and AI agents alike.
 `CLAUDE.md` and `.cursor/rules/coding-etiquette.mdc` only point here.
 

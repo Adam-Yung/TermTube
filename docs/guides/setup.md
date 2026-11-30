@@ -1,6 +1,6 @@
 # Setup guide: install, run, develop, update, move, uninstall
 
-> Verified: 2026-11-28 22:06 · Sources: `scripts/setup.sh`, `scripts/setup.ps1`, `scripts/uninstall.sh`, `scripts/verify.sh`, `scripts/dev-setup.sh`, `src/main.py`, `src/updater.py`, `src/plat.py`
+> Verified: 2026-11-29 18:27 · Sources: `scripts/setup.sh`, `scripts/setup.ps1`, `scripts/uninstall.sh`, `scripts/verify.sh`, `scripts/dev-setup.sh`, `src/main.py`, `src/updater.py`, `src/plat.py`
 
 For people and for agents. The short version is in the [README](../../README.md); this is the complete one. Two environments exist and must not be
 confused: the **installed app** (what a user runs) and the **checkout** (where you develop). [environments.md](environments.md) explains the split.
@@ -189,7 +189,7 @@ mpv start-up timing guide: [startup-debugging.md](startup-debugging.md).
 
 Everything an agent needs before changing code:
 
-1. Read [AGENTS.md](../../AGENTS.md) (hard safety rule: no flagged or unverified downloads; model budget; code and doc rules), then
+1. Read [AGENTS.md](../../AGENTS.md) (hard safety rule: no flagged or unverified downloads; code and doc rules), then
    [../status.md](../status.md), [../features/architecture.md](../features/architecture.md) and the `docs/code/<path>.md` mirror of any file you touch.
 2. Network: anonymous requests to `youtube.com` (and its image CDN) are allowed for measuring and recording fixtures; nothing else without asking. Never read
    browser profiles or cookie files. Installing packages or tools is a download: ask, name the package and version.
