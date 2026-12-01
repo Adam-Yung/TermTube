@@ -67,7 +67,7 @@ retries them. Behind a corporate TLS proxy, expect certificate errors; the scrip
 ## First launch
 
 ```bash
-termtube --version                 # prints e.g. "TermTube v0.6.0" (or "TermTube dev" when installed from a checkout that is not exactly on a release tag)
+termtube --version                 # prints e.g. "TermTube v1.0.0" (or "TermTube dev" when installed from a checkout that is not exactly on a release tag)
 termtube                           # starts the UI
 termtube --debug                   # same, with a log file and the Ctrl+D log panel
 termtube --browser-help            # how the browser-cookie setting works
