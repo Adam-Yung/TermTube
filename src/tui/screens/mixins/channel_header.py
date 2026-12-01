@@ -100,8 +100,10 @@ class ChannelHeaderMixin:
     @work(thread=True, exclusive=True, group="ch_thumb")
     def _avatar_worker(self, avatar_id: str, url: str, session: int) -> None:
         try:
+            panel = self._info_panel()
+            cols, rows = panel.avatar_cell_size()
             load_thumbnail(
-                self.app, self._info_panel(), avatar_id, url=url,
+                self.app, panel, avatar_id, url=url, cols=cols, rows=rows,
                 is_current=lambda: session == self._info_avatar_session,
             )
         except (NoMatches, NoActiveAppError):  # the page was closed while the picture loaded

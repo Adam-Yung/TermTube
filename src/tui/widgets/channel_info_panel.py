@@ -100,6 +100,12 @@ class ChannelInfoPanel(Vertical):
     def set_thumbnail_placeholder(self) -> None:
         self.query_one("#ch-thumbnail", ThumbnailWidget).set_placeholder()
 
+    def avatar_cell_size(self) -> tuple[int, int]:
+        """Cells for the half-block avatar: inside its box and square (a cell holds two pixel rows)."""
+        size = self.query_one("#ch-thumbnail", ThumbnailWidget).size
+        rows = max(1, min(size.height, size.width // 2))
+        return rows * 2, rows
+
     def update_info(self, info: dict) -> None:
         self.info = info
         name = info.get("channel", "") or info.get("uploader", "")
