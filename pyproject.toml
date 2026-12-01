@@ -1,0 +1,17 @@
+# Tool settings only: TermTube is installed by scripts/setup.sh, not as a Python package.
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["src/tests"]
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "timing: asserts how long something takes, so verify.sh runs it without other test workers beside it",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["auto", ".venv", "scripts/gate"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]

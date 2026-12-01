@@ -1,6 +1,6 @@
 # scripts/verify.sh
 
-The commit gate from `AGENTS.md`. Runs, stopping at the first failure: `compileall` on `src`, `ruff check .` (rules and line length in `ruff.toml`), pytest in parallel (`-n auto`, pytest-xdist) on `src/tests/unit` and `tui`, then the tests marked `timing` alone, then serially on `integration`, `check-dead-code.py`, then `scripts/gate/run.sh` (ratchets and doc gate; `DESLOP_GATES=0` skips it, as the pipeline does off Linux). Prints `GATE-OK` only if all passed.
+The commit gate from `AGENTS.md`. Runs, stopping at the first failure: `compileall` on `src`, `ruff check .` (rules and line length in `pyproject.toml`), pytest in parallel (`-n auto`, pytest-xdist) on `src/tests/unit` and `tui`, then the tests marked `timing` alone, then serially on `integration`, `check-dead-code.py`, then `scripts/gate/run.sh` (ratchets and doc gate; `DESLOP_GATES=0` skips it, as the pipeline does off Linux). Prints `GATE-OK` only if all passed.
 
 - Ruff is `$RUFF` if set, else `.venv/bin/ruff`, else `ruff` on `PATH`; the gate fails if none exists. `pip install -r requirements-dev.txt` must run with the repo's `.venv/bin/pip` (a bare `pip` may belong to another environment, such as the installed app's venv).
 - Refuses to run when `.venv/bin/python` has a prefix other than this checkout's `.venv` (`scripts/dev-setup.sh --check` says why).

@@ -133,3 +133,15 @@ Rejected: **building from source** (asked for by the owner as the first choice):
 ## 2026-11-30 — macOS mpv: keep the whole app bundle
 
 The installer copied only `mpv` and its `lib/` out of `mpv.app`, dropping MoltenVK and the Vulkan driver manifest. mpv's native renderer then failed on every launch and it fell back to the deprecated `cocoa-cb`, where the video sometimes played with no window (`mpv_render_context_render() not being called or stuck`): 8 of 43 launches of local clips, against 0 of 33 with the whole bundle. `bin/mpv` is now a shell script that execs the binary inside `bin/mpv.app`; through a symlink mpv does not find its bundle. The bundle's `mpv.conf` is deleted: it sets `pseudo-gui` and logs every play to `~/Library/Logs/mpv.log`, against incognito. Editing the bundle breaks its ad-hoc seal, which did not stop it running. Rejected: forcing options on the old layout (macOS has no other working renderer without MoltenVK).
+
+## 2026-11-30 — Tool settings in `pyproject.toml`
+
+`pytest.ini` and `ruff.toml` became the `[tool.pytest.ini_options]` and `[tool.ruff]` tables of one `pyproject.toml`, to keep the
+repository root short. It holds tool settings only; TermTube is still installed by the setup scripts, not as a package.
+The other root files stay where they are on purpose:
+
+- `README.md`, `LICENSE`, `AGENTS.md`, `CLAUDE.md`: GitHub and the agent tools look for them at the root.
+- `VERSION`, `requirements.txt`, `termtube`, `termtube.cmd`: part of the installed app's layout. Installs from v0.6 to v1.0 update
+  by swapping only `src/` and `scripts/` and read `requirements.txt` and `VERSION` at the release root, and their `termtube`
+  command is a link to the launcher at the root, so moving any of them would break `termtube --update` for existing users.
+- `requirements-dev.txt`: where Python developers expect it; `scripts/dev-setup.sh` and the pipeline read it.
