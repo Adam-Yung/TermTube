@@ -1,0 +1,31 @@
+---
+import "../styles/global.css";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const title = "TermTube: YouTube in your terminal";
+const description =
+  "A fast, keyboard-driven YouTube client for the terminal. Browse, search, play audio in the background and watch video on macOS, Linux and Windows. No account login, no telemetry.";
+const image = new URL(`${base}demo/home.png`, Astro.site).href;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0b0a0c" />
+    <link rel="icon" type="image/png" href={`${base}termtube.png`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+  </head>
+  <body class="min-h-screen bg-ink font-sans antialiased selection:bg-crimson/40">
+    <slot />
+  </body>
+</html>

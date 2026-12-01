@@ -1,7 +1,10 @@
 """Stand-ins shared by more than one test module."""
 
+import importlib
+import sys
 import threading
 from contextlib import contextmanager
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 
@@ -63,3 +66,13 @@ def silence_detail_workers(monkeypatch) -> None:
 
 def silence_empty_feed_modal(monkeypatch) -> None:
     monkeypatch.setattr("src.tui.screens.main_screen.MainScreen._show_empty_feed_modal", lambda *a, **k: None)
+
+
+DEMO_DIR = Path(__file__).resolve().parents[2] / "scripts" / "demo"
+
+
+def demo_module(name: str):
+    """A module of scripts/demo (the demo stage), imported the way the stage imports it: its folder on the path."""
+    if str(DEMO_DIR) not in sys.path:
+        sys.path.insert(0, str(DEMO_DIR))
+    return importlib.import_module(name)

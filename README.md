@@ -1,19 +1,56 @@
 <div align="center">
 
-<img src="assets/termtube.png" alt="TermTube" width="600">
+<img src="assets/termtube.png" alt="TermTube" width="520">
 
 # TermTube
 
-**A YouTube client for your terminal.**
+**YouTube, in your terminal.**
 
-Browse, search, listen in the background and watch, without leaving the command line.
+Browse, search, listen in the background and watch, without leaving the command line.<br>
+Keyboard-driven, fast to start, private by default. macOS, Linux and Windows.
 
+[![Release](https://img.shields.io/github/v/release/Adam-Yung/TermTube?color=ff4444&label=release)](https://github.com/Adam-Yung/TermTube/releases)
+[![Website](https://img.shields.io/badge/website-adam--yung.github.io%2FTermTube-ff4444)](https://adam-yung.github.io/TermTube/)
 [![Pipeline](https://github.com/Adam-Yung/TermTube/actions/workflows/test.yml/badge.svg)](https://github.com/Adam-Yung/TermTube/actions/workflows/test.yml)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue?logo=python&logoColor=white)](https://python.org)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey)](#platform-notes)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/Adam-Yung/TermTube?style=social)](https://github.com/Adam-Yung/TermTube/stargazers)
+
+<img src="assets/demo/hero.gif" alt="TermTube in action: browsing the feed, searching, playing audio with a queue, opening a channel, history and the library" width="900">
+
+<sub>Recorded in a real terminal on fictional channels and videos (<a href="docs/guides/demo.md">how</a>).</sub>
+
+**[Website](https://adam-yung.github.io/TermTube/)** · **[Install](#install)** · **[Keys](#keys)** · **[Configuration](#configuration)**
 
 </div>
+
+---
+
+## Quick start
+
+```bash
+git clone --depth 1 https://github.com/Adam-Yung/TermTube.git ~/termtube
+cd ~/termtube && bash scripts/setup.sh     # Windows: .\scripts\setup.ps1
+termtube                                   # in a new terminal
+```
+
+Setup installs Deno, ffmpeg, mpv and yt-dlp into a folder of its own; on Linux install mpv first. Details in [Install](#install).
+
+## A look around
+
+| | |
+|:---:|:---:|
+| <img src="assets/demo/search.png" alt="Search results with a thumbnail" width="440"><br><sub>**Search** with suggestions as you type</sub> | <img src="assets/demo/playing.png" alt="Audio playing with SponsorBlock segments" width="440"><br><sub>**Background audio** with SponsorBlock and a queue</sub> |
+| <img src="assets/demo/channel.png" alt="A channel page" width="440"><br><sub>**Channels** with avatar, description and every upload</sub> | <img src="assets/demo/history.png" alt="History grouped by day with resume points" width="440"><br><sub>**History** by day, with resume points</sub> |
+| <img src="assets/demo/library.png" alt="The library of downloads and playlists" width="440"><br><sub>**Library** of downloads and local playlists</sub> | <img src="assets/demo/queue.png" alt="The audio queue" width="440"><br><sub>**Queue** to reorder, remove and undo</sub> |
+
+<p align="center">
+  <img src="assets/demo/theme-amber.png" alt="Amber theme" width="290">
+  <img src="assets/demo/theme-ocean.png" alt="Ocean theme" width="290">
+  <img src="assets/demo/theme-midnight.png" alt="Midnight theme" width="290">
+  <br><sub>Amber, ocean and midnight, besides the crimson above</sub>
+</p>
 
 ---
 
@@ -28,7 +65,8 @@ Browse, search, listen in the background and watch, without leaving the command 
 - **Downloads** (video as mp4, audio as mp3) with progress, then a **Library** tab that lists and plays what you downloaded.
 - **Thumbnails** as real images (Kitty, Sixel) where the terminal supports it, as colour half-block art everywhere else.
 - **Fast and light:** cached feeds open instantly; metadata comes from YouTube's own web API (InnerTube) in 0.2 to 0.5 s, with yt-dlp as the fallback.
-- **Private by default:** no telemetry, no account login inside the app. Your browser's YouTube cookies are read only for the two things that need an account (Home feed, subscription list), only when first needed, and never leave the process. See [accounts and cookies](docs/features/accounts-and-cookies.md).
+- **Private by default:** no telemetry, no account login inside the app. Your browser's YouTube cookies are used only for what needs an account (Home, the subscription list, YouTube history and Watch Later), read in the background after start (`cookie_prewarm: false` waits until one is opened), and never leave the process. See [accounts and cookies](docs/features/accounts-and-cookies.md).
+- **Incognito** (`Ctrl+N`): no history, resume points or search history for the session.
 - **Four colour themes** (crimson, amber, ocean, midnight).
 
 It runs on **macOS, Linux and Windows**. A GitHub pipeline installs it from scratch on all three, drives the installed app in a real terminal with real mpv, and must pass before a change counts as working ([what that proves](docs/guides/ci.md)).
@@ -161,11 +199,12 @@ cache_ttl:               # seconds
 
 ## Accounts and cookies
 
-Search, channels, playlists, playback and downloads work **without any account**. Only two things are personal: the **Home feed** and your
-**subscription list**. For those, TermTube reads your YouTube cookies from a browser you are already signed in to (`browser: auto` picks one;
-Firefox first on macOS because it needs no keychain prompt). The cookies are read the first time one of those two is needed (not at startup),
-kept only in memory, limited to `youtube.com` and `google.com`, and never sent to the web API, to stream resolution or to downloads.
-`browser: none` turns it all off. `termtube --browser-help` prints the short version; the details are in
+Search, channels, playlists, playback and downloads work **without any account**. Only the **Home feed**, your
+**subscription list**, and your **YouTube history** and **Watch Later** (read-only) are personal. For those, TermTube reads
+your YouTube cookies from a browser you are already signed in to (`browser: auto` picks one; Firefox first on macOS because it
+needs no keychain prompt). They are read in the background after the first paint (`cookie_prewarm: false` waits until one of
+those is opened), kept only in memory, limited to `youtube.com` and `google.com`, and never sent to the web API, to stream
+resolution or to downloads. `browser: none` turns it all off. `termtube --browser-help` prints the short version; the details are in
 [docs/features/accounts-and-cookies.md](docs/features/accounts-and-cookies.md).
 
 ---

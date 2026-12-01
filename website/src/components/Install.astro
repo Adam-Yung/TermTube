@@ -1,0 +1,99 @@
+---
+interface Props {
+  repo: string;
+}
+const { repo } = Astro.props;
+
+// The same commands as the README's Install section; keep the two in step.
+const systems = [
+  {
+    id: "unix",
+    label: "macOS / Linux",
+    lines: [
+      "git clone --depth 1 https://github.com/Adam-Yung/TermTube.git ~/termtube",
+      "cd ~/termtube && bash scripts/setup.sh",
+    ],
+    note: "On Linux, install mpv from your package manager first (apt, dnf or pacman). Then open a new terminal and run termtube.",
+  },
+  {
+    id: "windows",
+    label: "Windows",
+    lines: [
+      "git clone --depth 1 https://github.com/Adam-Yung/TermTube.git $HOME\\termtube",
+      "cd $HOME\\termtube; .\\scripts\\setup.ps1",
+    ],
+    note: "Run in PowerShell, then open a new terminal and run termtube. Windows Terminal gives the best result.",
+  },
+];
+---
+<section id="install" class="border-y border-line/60 bg-panel/50">
+  <div class="mx-auto max-w-3xl px-4 py-20 sm:px-6">
+    <h2 class="text-center text-2xl font-bold sm:text-3xl">Install</h2>
+    <p class="mt-3 text-center text-mist">
+      You need Python 3.11+ and git. Setup fetches everything else (Deno, ffmpeg, mpv and yt-dlp) into its own folder.
+    </p>
+
+    <div class="mt-8" data-tabs>
+      <div class="flex gap-2" role="tablist">
+        {systems.map((system, i) => (
+          <button type="button" role="tab" data-tab={system.id} aria-selected={i === 0 ? "true" : "false"}
+            class="rounded-t-lg border border-b-0 border-line px-4 py-2 font-mono text-sm text-mist aria-selected:bg-ink aria-selected:text-white">
+            {system.label}
+          </button>
+        ))}
+      </div>
+      {systems.map((system, i) => (
+        <div role="tabpanel" data-panel={system.id} hidden={i !== 0}>
+          <div class="relative rounded-b-lg rounded-tr-lg border border-line bg-ink p-4 pr-20">
+            <pre class="overflow-x-auto font-mono text-sm leading-relaxed"><code>{system.lines.map((line) => (
+              <span class="block"><span class="select-none text-crimson">$ </span>{line}</span>
+            ))}</code></pre>
+            <button type="button" data-copy={system.lines.join("\n")}
+              class="absolute right-3 top-3 rounded-md border border-line px-2.5 py-1 font-mono text-xs text-mist hover:border-crimson hover:text-white">
+              copy
+            </button>
+          </div>
+          <p class="mt-3 text-sm text-mist">{system.note}</p>
+        </div>
+      ))}
+    </div>
+
+    <p class="mt-8 text-center text-sm text-mist">
+      Update with <code class="font-mono text-ember">termtube --update</code>. The full guide, including uninstalling and
+      moving to another machine, is in the <a class="text-ember underline" href={`${repo}#install`}>README</a>.
+    </p>
+  </div>
+</section>
+
+<script>
+  function selectTab(root: Element, id: string) {
+    for (const tab of root.querySelectorAll("[data-tab]")) {
+      tab.setAttribute("aria-selected", String(tab.getAttribute("data-tab") === id));
+    }
+    for (const panel of root.querySelectorAll<HTMLElement>("[data-panel]")) {
+      panel.hidden = panel.dataset.panel !== id;
+    }
+  }
+
+  async function copy(button: HTMLElement) {
+    try {
+      await navigator.clipboard.writeText(button.dataset.copy ?? "");
+      button.textContent = "copied";
+    } catch {
+      button.textContent = "select it";
+    }
+    setTimeout(() => (button.textContent = "copy"), 1500);
+  }
+
+  const root = document.querySelector("[data-tabs]");
+  if (root) {
+    if (navigator.userAgent.includes("Windows")) selectTab(root, "windows");
+    root.addEventListener("click", (event) => {
+      const target = event.target as HTMLElement;
+      const tab = target.closest<HTMLElement>("[data-tab]");
+      if (tab) selectTab(root, tab.dataset.tab ?? "unix");
+      const button = target.closest<HTMLElement>("[data-copy]");
+      if (button) copy(button);
+    });
+  }
+</script>

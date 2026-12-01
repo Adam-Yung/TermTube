@@ -1,0 +1,203 @@
+---
+import Base from "../layouts/Base.astro";
+import Install from "../components/Install.astro";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const demo = (file: string) => `${base}demo/${file}`;
+const repo = "https://github.com/Adam-Yung/TermTube";
+
+const showcase = [
+  {
+    kicker: "Browse",
+    title: "Your feed, search and channels, one keypress away",
+    text: "Home, Subscriptions, Search, History and Library sit in tabs you move between with H and L. Press / and type: suggestions appear as you go, and results land in under half a second from YouTube's own web API.",
+    image: "search.png",
+    alt: "TermTube's search tab with results and a pixel-art thumbnail",
+  },
+  {
+    kicker: "Listen",
+    title: "Audio that keeps playing while you browse",
+    text: "Press a and the track plays in the background through mpv. Seek, pause, queue the next few with e, skip sponsor reads automatically with SponsorBlock. The player sits at the bottom of the screen and never gets in the way.",
+    image: "playing.png",
+    alt: "The now-playing bar with SponsorBlock segments and a queue of two tracks",
+  },
+  {
+    kicker: "Queue",
+    title: "A real queue you can reorder",
+    text: "q opens it. Move tracks up and down with J and K, remove with D, undo with u. Playlists and Mixes play as audio or video without opening them first.",
+    image: "queue.png",
+    alt: "The queue screen with the playing track and two more up next",
+  },
+  {
+    kicker: "Channels",
+    title: "Every channel, without the clutter",
+    text: "c on any video opens its channel: avatar, description and every upload, sortable by date or popularity. Esc takes you straight back to where you were.",
+    image: "channel.png",
+    alt: "A channel page with its avatar, description and list of videos",
+  },
+  {
+    kicker: "Remember",
+    title: "History that knows where you stopped",
+    text: "Days are grouped, resume points are kept (▶ 20:17 / 1:13:40), and a side list switches to your YouTube history or Watch Later. Turn it off, or go incognito with Ctrl+N and nothing is written at all.",
+    image: "history.png",
+    alt: "The history tab grouped by day with resume points",
+  },
+  {
+    kicker: "Keep",
+    title: "Downloads and a Library that plays offline",
+    text: "d saves video as mp4 or audio as mp3. The Library lists everything you downloaded, filters by type and length, and holds your local playlists.",
+    image: "library.png",
+    alt: "The library with downloaded audio and video and local playlists",
+  },
+];
+
+const extras = [
+  { icon: "▚", title: "Thumbnails everywhere", text: "Real images in Kitty, WezTerm, foot and iTerm2. Crisp half-block pixel art in every other terminal." },
+  { icon: "⚡", title: "Fast cold start", text: "Cached feeds paint instantly. The UI never waits on the network." },
+  { icon: "⌨", title: "Keyboard first", text: "Vim keys, a footer that shows what each key does, and ? for the full map." },
+  { icon: "◐", title: "Private by default", text: "No telemetry, no login. Browser cookies are used only for what needs your account." },
+  { icon: "▶", title: "Video when you want it", text: "v opens the video in an mpv window, decoded on the graphics card where it can be; controls stay in the terminal." },
+  { icon: "◎", title: "Three systems", text: "macOS, Linux and Windows, tested on every change by a real-terminal pipeline." },
+];
+
+const keys = [
+  ["j k", "move"], ["h l", "page"], ["H L", "tab"], ["/", "search"],
+  ["a", "play audio"], ["v", "watch video"], ["e", "queue"], ["q", "open queue"],
+  ["Space", "pause"], ["[ ]", "seek ±5 s"], ["d", "download"], ["c", "channel"],
+  ["p", "add to playlist"], ["f", "filter list"], [",", "settings"], ["?", "help"],
+];
+
+const themes = [
+  { name: "amber", file: "theme-amber.png" },
+  { name: "ocean", file: "theme-ocean.png" },
+  { name: "midnight", file: "theme-midnight.png" },
+];
+---
+<Base>
+  <header class="sticky top-0 z-30 border-b border-line/60 bg-ink/80 backdrop-blur">
+    <nav class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+      <a href={base} class="flex items-center gap-2 font-mono font-bold tracking-tight">
+        <img src={`${base}termtube.png`} alt="" width="28" height="28" class="rounded" />
+        <span>Term<span class="text-crimson">Tube</span></span>
+      </a>
+      <div class="flex items-center gap-4 text-sm text-mist sm:gap-6">
+        <a href="#features" class="hidden hover:text-white sm:inline">Features</a>
+        <a href="#keys" class="hidden hover:text-white sm:inline">Keys</a>
+        <a href="#install" class="hover:text-white">Install</a>
+        <a href={repo} class="rounded-md border border-line px-3 py-1.5 font-medium text-white hover:border-crimson">GitHub ★</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="relative overflow-hidden">
+      <div class="pixel-grid pointer-events-none absolute inset-0"></div>
+      <div class="pointer-events-none absolute -top-40 left-1/2 h-[480px] w-[900px] -translate-x-1/2 rounded-full bg-crimson/20 blur-3xl"></div>
+      <div class="relative mx-auto max-w-6xl px-4 pb-16 pt-16 text-center sm:px-6 sm:pt-24">
+        <p class="mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-panel px-3 py-1 font-mono text-xs text-mist">
+          <span class="h-1.5 w-1.5 rounded-full bg-crimson"></span> v1.0 · macOS · Linux · Windows
+        </p>
+        <h1 class="font-mono text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
+          YouTube, in your<br /><span class="text-crimson">terminal.</span>
+        </h1>
+        <p class="mx-auto mt-6 max-w-2xl text-lg text-mist">
+          Browse, search, listen in the background and watch, without leaving the command line.
+          Keyboard-driven, fast to start, and private by default.
+        </p>
+        <div class="mt-8 flex flex-wrap justify-center gap-3">
+          <a href="#install" class="rounded-lg bg-crimson px-5 py-3 font-semibold text-black shadow-lg shadow-crimson/30 hover:bg-ember">Install</a>
+          <a href={repo} class="rounded-lg border border-line bg-panel px-5 py-3 font-semibold hover:border-crimson">View on GitHub</a>
+        </div>
+
+        <figure class="mx-auto mt-14 max-w-5xl">
+          <div class="scanlines overflow-hidden rounded-xl border border-line bg-panel shadow-2xl shadow-crimson/10">
+            <video class="block h-auto w-full" autoplay muted loop playsinline preload="auto" poster={demo("home.png")}
+              aria-label="TermTube in action: browsing, searching, playing audio, the queue, a channel, history and the library">
+              <source src={demo("hero.webm")} type="video/webm" />
+              <source src={demo("hero.mp4")} type="video/mp4" />
+            </video>
+          </div>
+          <figcaption class="mt-3 font-mono text-xs text-mist">
+            Recorded in a real terminal. Every channel and video in it is made up.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="features" class="mx-auto max-w-6xl space-y-24 px-4 py-16 sm:px-6">
+      {showcase.map((item, i) => (
+        <article class={`grid items-center gap-8 md:grid-cols-5 ${i % 2 ? "md:[&>div:first-child]:order-2" : ""}`}>
+          <div class="md:col-span-2">
+            <p class="font-mono text-sm uppercase tracking-widest text-crimson">{item.kicker}</p>
+            <h2 class="mt-2 text-2xl font-bold sm:text-3xl">{item.title}</h2>
+            <p class="mt-4 leading-relaxed text-mist">{item.text}</p>
+          </div>
+          <img src={demo(item.image)} alt={item.alt} loading="lazy" width="1600" height="940"
+            class="w-full rounded-xl border border-line shadow-xl md:col-span-3" />
+        </article>
+      ))}
+    </section>
+
+    <section class="border-y border-line/60 bg-panel/50">
+      <div class="mx-auto grid max-w-6xl gap-px overflow-hidden px-4 py-16 sm:grid-cols-2 sm:px-6 lg:grid-cols-3">
+        {extras.map((item) => (
+          <div class="p-6">
+            <div class="font-mono text-2xl text-crimson" aria-hidden="true">{item.icon}</div>
+            <h3 class="mt-3 font-semibold">{item.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-mist">{item.text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+      <h2 class="text-center text-2xl font-bold sm:text-3xl">Four themes</h2>
+      <p class="mt-3 text-center text-mist">Crimson, amber, ocean and midnight. Open settings with <kbd>,</kbd> and pick one.</p>
+      <div class="mt-10 grid gap-4 sm:grid-cols-3">
+        {themes.map((theme) => (
+          <figure>
+            <img src={demo(theme.file)} alt={`TermTube in the ${theme.name} theme`} loading="lazy" width="1600" height="940"
+              class="w-full rounded-lg border border-line" />
+            <figcaption class="mt-2 text-center font-mono text-xs text-mist">{theme.name}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    <section id="keys" class="mx-auto max-w-4xl px-4 pb-20 sm:px-6">
+      <h2 class="text-center text-2xl font-bold sm:text-3xl">Learn it in a minute</h2>
+      <p class="mt-3 text-center text-mist">Every key is shown in the footer as you go. These are the ones you'll use most.</p>
+      <dl class="mt-10 grid grid-cols-2 gap-x-6 gap-y-3 rounded-xl border border-line bg-panel p-6 sm:grid-cols-4">
+        {keys.map(([key, action]) => (
+          <div class="flex items-center gap-3">
+            <dt class="flex gap-1">{key.split(" ").map((k) => <kbd>{k}</kbd>)}</dt>
+            <dd class="text-sm text-mist">{action}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <Install repo={repo} />
+
+    <section class="mx-auto max-w-3xl px-4 py-20 text-center sm:px-6">
+      <h2 class="text-2xl font-bold sm:text-3xl">Private by design</h2>
+      <p class="mt-4 leading-relaxed text-mist">
+        Search, channels, playback and downloads need no account. Your browser's YouTube cookies are used only for what
+        does: Home, your subscription list, YouTube history and Watch Later. They are kept in memory and never sent to
+        stream resolution or downloads. No telemetry, no analytics, no login screen.
+        <code class="font-mono text-ember">browser: none</code> turns cookies off entirely.
+      </p>
+    </section>
+  </main>
+
+  <footer class="border-t border-line/60">
+    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-8 text-sm text-mist sm:flex-row sm:px-6">
+      <p>TermTube is free software under the MIT license.</p>
+      <div class="flex gap-5">
+        <a href={repo} class="hover:text-white">GitHub</a>
+        <a href={`${repo}/releases`} class="hover:text-white">Releases</a>
+        <a href={`${repo}/issues`} class="hover:text-white">Report a bug</a>
+      </div>
+    </div>
+  </footer>
+</Base>

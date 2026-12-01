@@ -1,0 +1,17 @@
+{
+  "name": "termtube-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "predev": "mkdir -p public/demo && cp ../assets/demo/*.png public/demo/ && cp ../assets/termtube.png public/",
+    "dev": "astro dev",
+    "prebuild": "mkdir -p public/demo && cp ../assets/demo/*.png public/demo/ && cp ../assets/termtube.png public/",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "astro": "7.4.11",
+    "tailwindcss": "4.3.5"
+  }
+}

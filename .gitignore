@@ -49,3 +49,6 @@ htmlcov/
 
 # Pinned gate analyzers
 node_modules/
+
+# Demo recordings in progress (scripts/demo/record.sh)
+.demo-build/

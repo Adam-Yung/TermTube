@@ -24,6 +24,7 @@ A UI that blocks, slow cold start, cookies read where no account is needed, code
 | `privacy` | Cookies only where an account is needed; no secrets in logs |
 | `install` | Install, update, uninstall and managed binaries on three systems |
 | `quality` | Tests, gates, pipeline and developer tools |
+| `showcase` | README, demo recordings and website that show people what it does |
 
 ## Priorities now
 1. Behaviour stays correct.
