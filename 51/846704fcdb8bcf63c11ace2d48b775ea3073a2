@@ -1,0 +1,93 @@
+.github/workflows/pages.yml
+  s_2ae7bdb6bd652d::t_db9169a7b9f34b 1-47
+.gitignore
+  s_2ae7bdb6bd652d::t_16874c8f95acd0 52-54
+README.md
+  s_2ae7bdb6bd652d::t_89bb8dcd2a70c3 3,7,9-10,12-13,17-24,30-56,68-69,202-207
+docs/README.md
+  s_2ae7bdb6bd652d::t_5acd7ad0cb2317 21,24-25
+docs/brief.md
+  s_2ae7bdb6bd652d::t_457c7c873f7ebf 27
+docs/code/scripts/demo/catalog.py.md
+  s_2ae7bdb6bd652d::t_52aefdf695983b 1-10
+docs/code/scripts/demo/fakes.py.md
+  s_2ae7bdb6bd652d::t_a1c48010ce7001 1-12
+docs/code/scripts/demo/pixelart.py.md
+  s_2ae7bdb6bd652d::t_d61ed069cd117a 1-7
+docs/code/scripts/demo/record.sh.md
+  s_2ae7bdb6bd652d::t_0bbdc049991eb7 1-13
+docs/code/scripts/demo/stage.py.md
+  s_2ae7bdb6bd652d::t_acc2e1a00e0b2a 1-28
+docs/code/scripts/demo/tapes/hero.tape.md
+  s_2ae7bdb6bd652d::t_9901f3effd83fe 1-10
+docs/code/scripts/demo/tapes/settings.tape.md
+  s_2ae7bdb6bd652d::t_6f334ec56e9101 1-5
+docs/code/scripts/demo/tapes/themes.tape.md
+  s_2ae7bdb6bd652d::t_4af6e90fdbb749 1-4
+docs/decisions/README.md
+  s_2ae7bdb6bd652d::t_8e1fe05e07ce22 18
+docs/decisions/presentation.md
+  s_2ae7bdb6bd652d::t_6d62cb1af361e6 1-21
+docs/features/README.md
+  s_2ae7bdb6bd652d::t_e5f648a2f49755 3,22
+docs/features/showcase.md
+  s_2ae7bdb6bd652d::t_766e1a255db7d9 1-44
+docs/growth-log.md
+  s_2ae7bdb6bd652d::t_829ca16d1a7a2c 8
+docs/guides/demo.md
+  s_2ae7bdb6bd652d::t_27df14c366d26a 1-36
+scripts/demo/catalog.py
+  s_2ae7bdb6bd652d::t_dc2aa045e15979 1-177
+scripts/demo/fakes.py
+  s_2ae7bdb6bd652d::t_bd6aeae0d21a5c 1-128
+scripts/demo/pixelart.py
+  s_2ae7bdb6bd652d::t_0d33322bdf8ad1 1-156
+scripts/demo/record.sh
+  s_2ae7bdb6bd652d::t_c381952ffaee8c 1-63
+scripts/demo/stage.py
+  s_2ae7bdb6bd652d::t_847cece55661ec 1-138
+scripts/demo/tapes/hero.tape
+  s_2ae7bdb6bd652d::t_9f24bb899e83d6 1-43
+scripts/demo/tapes/settings.tape
+  s_2ae7bdb6bd652d::t_7018b38136677e 1-8
+scripts/demo/tapes/themes.tape
+  s_2ae7bdb6bd652d::t_6c8198a90e69e3 1-30
+src/tests/fakes.py
+  s_2ae7bdb6bd652d::t_d73b09d1b6172f 3-4,7,69-78
+src/tests/tui/test_demo_home.py
+  s_2ae7bdb6bd652d::t_3f6cd5f6d71a3c 1-19
+src/tests/unit/test_demo_stage.py
+  s_2ae7bdb6bd652d::t_c1ed387901954b 1-86
+website/.gitignore
+  s_2ae7bdb6bd652d::t_0cc1edb2716eec 1-6
+website/astro.config.mjs
+  s_2ae7bdb6bd652d::t_2704890614ba95 1-9
+website/package-lock.json
+  s_2ae7bdb6bd652d::t_49b7c9daffcc28 1-4622
+website/package.json
+  s_2ae7bdb6bd652d::t_d0dfde169774c4 1-17
+website/src/layouts/Base.astro
+  s_2ae7bdb6bd652d::t_db5046bf0cb680 1-31
+website/src/pages/index.astro
+  s_2ae7bdb6bd652d::t_702e4ba5a5f352 1-203
+website/src/styles/global.css
+  s_2ae7bdb6bd652d::t_5f7ddf5521a637 1-47
+website/src/components/Install.astro
+  s_2ae7bdb6bd652d::t_968f9f537d0de8 1-99
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "51846704fcdb8bcf63c11ace2d48b775ea3073a2",
+  "prompts": {},
+  "sessions": {
+    "s_2ae7bdb6bd652d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f8471141-091a-4701-999d-2aa062f7f899",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Adam Yung <adyung@paloaltonetworks.com>"
+    }
+  }
+}
