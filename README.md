@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/termtube.png" alt="TermTube" width="520">
+<img src="assets/termtube.png" alt="TermTube" width="320">
 
 # TermTube
 
