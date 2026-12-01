@@ -1,6 +1,6 @@
 # Features
 
-> Verified: 2026-11-30 16:20 · Sources: `docs/brief.md`
+> Verified: 2026-11-30 16:54 · Sources: `docs/brief.md`
 
 One page per feature, grouped by the objectives in [../brief.md](../brief.md). State: built, or partial with the reason under the page's Limits.
 
@@ -19,4 +19,4 @@ One page per feature, grouped by the objectives in [../brief.md](../brief.md). S
 | `privacy` | [accounts-and-cookies](accounts-and-cookies.md) | built |
 | `install` | [install](install.md) | built |
 | `quality` | [quality](quality.md) | built |
-| `showcase` | [showcase](showcase.md) | built; the website's first deploy waits for Pages to be switched on |
+| `showcase` | [showcase](showcase.md) | built |
