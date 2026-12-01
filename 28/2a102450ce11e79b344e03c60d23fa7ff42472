@@ -1,0 +1,25 @@
+docs/code/scripts/verify.sh.md
+  s_2ae7bdb6bd652d::t_5b1ddd039778de 3
+docs/decisions/runtime-and-env.md
+  s_2ae7bdb6bd652d::t_2112c05fa24add 136-147
+docs/guides/setup.md
+  s_2ae7bdb6bd652d::t_80ebc5463b0636 144
+pyproject.toml
+  s_2ae7bdb6bd652d::t_6b683e93a92e5b 1-11,16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "282a102450ce11e79b344e03c60d23fa7ff42472",
+  "prompts": {},
+  "sessions": {
+    "s_2ae7bdb6bd652d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f8471141-091a-4701-999d-2aa062f7f899",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Adam Yung <adyung@paloaltonetworks.com>"
+    }
+  }
+}
