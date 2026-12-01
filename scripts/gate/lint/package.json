@@ -2,6 +2,7 @@
   "private": true,
   "description": "Pinned analyzers for the de-slop gates",
   "devDependencies": {
+    "eslint": "10.15.0",
     "jscpd": "5.4.3"
   }
 }
