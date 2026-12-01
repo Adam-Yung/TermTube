@@ -45,7 +45,7 @@ const systems = [
       {systems.map((system, i) => (
         <div role="tabpanel" data-panel={system.id} hidden={i !== 0}>
           <div class="relative rounded-b-lg rounded-tr-lg border border-line bg-ink p-4 pr-20">
-            <pre class="overflow-x-auto font-mono text-sm leading-relaxed"><code>{system.lines.map((line) => (
+            <pre class="whitespace-pre-wrap break-all font-mono text-sm leading-relaxed"><code>{system.lines.map((line) => (
               <span class="block"><span class="select-none text-crimson">$ </span>{line}</span>
             ))}</code></pre>
             <button type="button" data-copy={system.lines.join("\n")}

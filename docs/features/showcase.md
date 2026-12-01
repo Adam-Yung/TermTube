@@ -1,6 +1,6 @@
 # Showcase: README, demo recordings and website
 
-> Verified: 2026-11-30 16:27 · Sources: `scripts/demo/stage.py`, `scripts/demo/catalog.py`, `scripts/demo/fakes.py`, `scripts/demo/pixelart.py`, `scripts/demo/record.sh`, `website/src/pages/index.astro`, `website/src/components/Install.astro`, `.github/workflows/pages.yml`
+> Verified: 2026-11-30 17:03 · Sources: `scripts/demo/stage.py`, `scripts/demo/catalog.py`, `scripts/demo/fakes.py`, `scripts/demo/pixelart.py`, `scripts/demo/record.sh`, `website/src/pages/index.astro`, `website/src/components/Install.astro`, `.github/workflows/pages.yml`
 > Serves: `showcase`
 > Owns: `scripts/demo/*.py`, `scripts/demo/record.sh`, `website/astro.config.mjs`, `website/src/styles/global.css`
 
