@@ -288,6 +288,10 @@ def _clear_cache() -> None:
     print(ui("main.cache_cleared"))
 
 
+def _has_terminal() -> bool:
+    return all(stream is not None and stream.isatty() for stream in (sys.stdin, sys.stdout))
+
+
 def _create_app(config):
     # Must precede Textual: textual_image probes the terminal at import, which fails once Textual's I/O threads run.
     with contextlib.suppress(ImportError):
@@ -371,6 +375,10 @@ def main() -> None:
     if args.clear_cache:
         _clear_cache()
         sys.exit(0)
+
+    # Started with no terminal (an old macOS app bundle did this), Textual reads end-of-file forever at 100% CPU.
+    if not _has_terminal():
+        sys.exit(ui("main.no_terminal"))  # a str exit prints to stderr and exits 1
 
     app = _create_app(config)
     app.exits = _install_exit_handlers(app)

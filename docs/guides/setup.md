@@ -1,6 +1,6 @@
 # Setup guide: install, run, develop, update, move, uninstall
 
-> Verified: 2026-11-30 02:59 · Sources: `scripts/setup.sh`, `scripts/setup.ps1`, `scripts/uninstall.sh`, `scripts/verify.sh`, `scripts/dev-setup.sh`, `src/main.py`, `src/updater.py`, `src/plat.py`
+> Verified: 2026-12-02 08:56 · Sources: `scripts/setup.sh`, `scripts/setup.ps1`, `scripts/uninstall.sh`, `scripts/verify.sh`, `scripts/dev-setup.sh`, `src/main.py`, `src/updater.py`, `src/plat.py`
 
 For people and for agents. The short version is in the [README](../../README.md); this is the complete one. Two environments exist and must not be
 confused: the **installed app** (what a user runs) and the **checkout** (where you develop). [environments.md](environments.md) explains the split.
@@ -178,6 +178,7 @@ data in the cache folder; a log per `--debug` run in the temp folder.
 | No audio on Windows | `%LOCALAPPDATA%\termtube-deps\bin\mpv.exe` is missing (audio never uses mpv.net, which always opens a window). Run `termtube --update`. |
 | Weird colours or no thumbnails | Terminal without 24-bit colour or image support. Try another terminal; tmux disables pixel images. |
 | Sockets: `Address already in use` / stale mpv | Startup removes stale sockets and kills leftover TermTube mpv processes; if it persists, delete `/tmp/termtube-<uid>/`. |
+| Clicking TermTube.app (macOS) does nothing | A TermTube started with no terminal (app bundles from before v1.0.0 ran it bare) still holds the app's identity: `lsappinfo list \| grep -A4 com.termtube.app` shows its pid; quit it with `kill <pid>`, then run `termtube --update` or setup to rewrite the bundle. Current builds exit at once when started without a terminal. |
 | Everything is odd after an upgrade | `termtube --clear-cache`. |
 | `scripts/verify.sh` says the venv is wrong | `scripts/dev-setup.sh --check`, then `--recreate`. |
 

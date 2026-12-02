@@ -13,5 +13,6 @@ entries leaving a list.
 
 `settings_fields.field_terminal` and `terminal_*` belong to the Settings terminal row; `terminals.unusable` is printed by `src/terminals.py`, outside the UI.
 `terminals.none_found` is printed the same way when no terminal is installed or usable.
+`main.no_terminal` is printed on stderr when `termtube` starts the app without a terminal.
 
-Reviewed: f6102c1e
+Reviewed: 73d7844e

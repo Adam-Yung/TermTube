@@ -39,6 +39,7 @@ def test_untrusted_ipc_dir_prints_one_plain_line_and_exits_one(monkeypatch, caps
     monkeypatch.setattr(sys, "argv", ["termtube"])
     monkeypatch.setattr("src.deps.check_dependencies", lambda: True)
     monkeypatch.setattr("src.config.Config", lambda *a, **k: cfg)
+    monkeypatch.setattr(main, "_has_terminal", lambda: True)
     monkeypatch.delitem(sys.modules, "src.tui.app", raising=False)
 
     monkeypatch.setattr(builtins, "__import__", partial(_deny_app_import, builtins.__import__))
@@ -47,3 +48,21 @@ def test_untrusted_ipc_dir_prints_one_plain_line_and_exits_one(monkeypatch, caps
     err = capsys.readouterr().err
     assert exit_info.value.code == 1
     assert err.count("\n") == 1 and "ls -ld /tmp/termtube-evil" in err and "Traceback" not in err
+
+
+def test_no_terminal_exits_one_without_starting_the_app(monkeypatch, tmp_path):
+    """A launcher that runs termtube with no terminal (old macOS app bundles did) must not leave it at 100% CPU."""
+    import io
+
+    from src.config import Config
+
+    cfg = Config(path=str(tmp_path / "config.yaml"))
+    monkeypatch.setattr(sys, "argv", ["termtube"])
+    monkeypatch.setattr(sys, "stdin", io.StringIO())
+    monkeypatch.setattr("src.deps.check_dependencies", lambda: True)
+    monkeypatch.setattr("src.config.Config", lambda *a, **k: cfg)
+    monkeypatch.setattr(main, "_create_app", lambda _config: pytest.fail("the app started without a terminal"))
+    with pytest.raises(SystemExit) as exit_info:
+        main.main()
+    # A message as the exit code: Python prints it on stderr and exits with status 1.
+    assert "needs a terminal" in exit_info.value.code

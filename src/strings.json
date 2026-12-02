@@ -408,6 +408,7 @@
   "main": {
     "temp_dir": "the temporary directory",
     "untrusted_reason": "cannot be trusted",
+    "no_terminal": "TermTube needs a terminal: run `termtube` in one, or open the TermTube app or desktop shortcut, which opens one.",
     "untrusted_dir": "TermTube cannot start: {where} {reason}. Check it with `ls -ld {where}`, then remove it or fix its owner so it is a plain directory you own.",
     "tagline": "YouTube TUI — yt-dlp + Textual",
     "usage": "Usage:",

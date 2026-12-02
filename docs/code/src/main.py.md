@@ -10,7 +10,8 @@ Entry point (`termtube` and `python src/main.py`). Order of operations matters a
 4. `--version`, `--browser-help`, `--clear-history`, `--update` exit here, before the dependency check, so a broken install can still update itself.
 5. Dependency check, config, `--clear-cache`.
 6. `textual_image.widget` is imported (through `importlib`, for its side effect only) before Textual starts. It probes the terminal for sixel/TGP support and cell size at import; the probe fails once Textual's I/O threads are running, and images then render wrong or not at all.
-7. Create the app, register cleanup, `app.run()`. Importing or constructing the app can raise `PermissionError`: `player.py` resolves the IPC socket path at import and `plat.private_dir` refuses a symlink, a non-directory or a foreign owner. `main` prints one plain line naming the directory and an `ls -ld` hint on stderr and exits 1; no traceback.
+7. No terminal on stdin and stdout (a launcher that ran `termtube` bare, as macOS app bundles from before v1.0.0 did): one line on stderr, exit 1. Textual would otherwise read end-of-file forever at 100% CPU, and on macOS that headless process holds the app's identity, so every later click on TermTube.app does nothing.
+8. Create the app, register cleanup, `app.run()`. Importing or constructing the app can raise `PermissionError`: `player.py` resolves the IPC socket path at import and `plat.private_dir` refuses a symlink, a non-directory or a foreign owner. `main` prints one plain line naming the directory and an `ls -ld` hint on stderr and exits 1; no traceback.
 
 ## Cleanup
 
