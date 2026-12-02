@@ -1,0 +1,36 @@
+src/strings.json
+  s_6990abadf4bf08::t_5e5da174db8120 411
+docs/code/src/strings.json.md
+  s_6990abadf4bf08::t_73b6e48c217b32 16,18
+src/tests/unit/test_main_cli.py
+  s_6990abadf4bf08::t_69566bfbcaf9a0 53,67-68
+  s_6990abadf4bf08::t_156665052ec7f5 51-52,55-66
+  s_6990abadf4bf08::t_4079de43b0fe4a 54
+  s_6990abadf4bf08::t_5e5da174db8120 42
+docs/code/src/main.py.md
+  s_6990abadf4bf08::t_6950245a2e650c 13-14
+src/main.py
+  s_6990abadf4bf08::t_5e5da174db8120 291-294,379-380
+  s_6990abadf4bf08::t_4427bd9cc17998 381
+  s_6990abadf4bf08::t_8e0fef97d7e484 382
+docs/guides/setup.md
+  s_6990abadf4bf08::t_89a78043d03081 3,181
+docs/features/architecture.md
+  s_6990abadf4bf08::t_89a78043d03081 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "dc49022045adecd970d963efb7a93919182c9fbc",
+  "prompts": {},
+  "sessions": {
+    "s_6990abadf4bf08": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6344bbc9-e75b-41c9-afed-ead018154d6e",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Adam Yung <adyung@paloaltonetworks.com>"
+    }
+  }
+}
