@@ -1,0 +1,21 @@
+docs/code/scripts/setup-shortcut.sh.md
+  s_6990abadf4bf08::t_57ae7a36f519b4 18-19
+scripts/setup-shortcut.sh
+  s_6990abadf4bf08::t_4427bd9cc17998 32-33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "6142fabaaf2fce14fbb5a9ea1ff60a1f77bbf2dd",
+  "prompts": {},
+  "sessions": {
+    "s_6990abadf4bf08": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6344bbc9-e75b-41c9-afed-ead018154d6e",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Adam Yung <adyung@paloaltonetworks.com>"
+    }
+  }
+}
