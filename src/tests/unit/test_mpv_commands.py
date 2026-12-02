@@ -63,11 +63,27 @@ def test_without_debug_mpv_writes_no_log(monkeypatch):
     assert not [a for a in cmd if a.startswith("--log-file")]
 
 
-def test_the_video_player_asks_for_hardware_decoding():
-    from src.tui.screens.watch_command import build_command
+def test_the_video_player_asks_for_hardware_decoding(monkeypatch):
+    from src.tui.screens import watch_command
 
-    cmd = build_command("mpv", input_conf="i", socket_path="s", title="t", urls=["/a.mp4"], page_url="", fmt="f")
+    monkeypatch.setattr(watch_command.plat, "IS_LINUX", False)
+    cmd = watch_command.build_command(
+        "mpv", input_conf="i", socket_path="s", title="t", urls=["/a.mp4"], page_url="", fmt="f"
+    )
     assert "--hwdec=auto-safe" in cmd[:cmd.index("--")]
+
+
+def test_on_linux_mpv_is_not_left_to_pick_vulkan_decoding(monkeypatch):
+    """On an NVIDIA 580 driver `auto-safe` chose vulkan, which decoded VP9 as corrupt blocks; nvdec was clean."""
+    from src.tui.screens import watch_command
+
+    monkeypatch.setattr(watch_command.plat, "IS_LINUX", True)
+    cmd = watch_command.build_command(
+        "mpv", input_conf="i", socket_path="s", title="t", urls=["/a.mp4"], page_url="", fmt="f"
+    )
+    hwdec = next(c for c in cmd if c.startswith("--hwdec=")).split("=")[1].split(",")
+    assert "vulkan" not in hwdec and "auto-safe" not in hwdec
+    assert {"vaapi", "nvdec"} <= set(hwdec)  # not tied to one vendor's card
 
 
 def test_mpv_is_never_handed_browser_cookies(tmp_path):

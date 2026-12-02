@@ -46,7 +46,7 @@ Both go through **mpv**, driven by TermTube. Audio runs headless in the backgrou
 
 ## Video (`v`, `V`)
 
-- The window decodes in hardware where the machine can (`--hwdec=auto-safe`), which saves most of the CPU video playback would use.
+- The window decodes in hardware where the machine can (`--hwdec=vaapi,nvdec,vdpau` on Linux, which skips the Vulkan decode that was broken on NVIDIA; `auto-safe` elsewhere), which saves most of the CPU video playback would use.
 - Many graphics cards cannot decode AV1, so at the same resolution and frame rate VP9 or H.264 is chosen over it. AV1 plays only when
   nothing else offers that quality. Settings → "Prefer AV1 video" (`prefer_av1`) restores yt-dlp's own order; it applies to streams
   resolved from then on. Downloads are not affected.

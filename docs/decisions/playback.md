@@ -132,3 +132,8 @@ Replaces the wait above, which slept to `available_at` every time. Measured on o
 ## 2026-11-30 — Nothing delays mpv for SponsorBlock, and resolving raises no toast
 
 Both players joined the SponsorBlock thread for up to 2 s before starting mpv, although segments reach the skipper through a callback; the join is gone. A segment already under way when the answer lands is still skipped on the next poll. The "Resolving stream" and hold toasts are removed at the owner's request: the buffering indicator is enough.
+
+## 2026-12-01 — Linux names its hardware decoders instead of `auto-safe`
+
+Video looked pixelated on Ubuntu with Wayland after a kernel update. Not a display problem: mpv ran natively on Wayland at the right scale (2560x1440, scale 2). The same VP9 1080p stream, played with TermTube's own command, decoded as corrupt macroblocks with `hwdec-current=vulkan` (what `auto-safe` chose on the GT 1030 with driver 580.178.04) and clean with `--hwdec=nvdec` and `--hwdec=no`. Linux now passes `--hwdec=vaapi,nvdec,vdpau`, which leaves out only the broken `vulkan` and keeps the choice vendor-neutral (mpv cannot exclude one decoder from `auto-safe`); macOS and Windows keep `auto-safe`. Rejected: naming `nvdec` first (tied to this card), `--hwdec=no` (costs the CPU saving above), and `auto-safe` plus a user override (the pixelation would stay the default). Not verified here: `vaapi` on Intel or AMD, which fell back to software on this NVIDIA machine.
+

@@ -4,7 +4,13 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
+from src import plat
 from src import player as player_mod
+
+# Software decoding drains a battery. Linux skips `auto-safe`: its vulkan decode gave corrupt VP9 on NVIDIA.
+# mpv cannot exclude one decoder, so this lists the others (see the docs/code mirror).
+_HWDEC_LINUX = "vaapi,nvdec,vdpau"
+_HWDEC_OTHER = "auto-safe"
 
 
 def build_command(
@@ -28,7 +34,7 @@ def build_command(
         "--really-quiet",
         "--msg-level=all=no",
         "--cache=yes",
-        "--hwdec=auto-safe",  # mpv defaults to software decoding, which drains a battery
+        f"--hwdec={_HWDEC_LINUX if plat.IS_LINUX else _HWDEC_OTHER}",
         "--demuxer-max-bytes=150M",
         *player_mod.log_args(player_mod.debug_log_path("mpv-video")),
         *player_mod.start_args(start),
