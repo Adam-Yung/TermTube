@@ -29,10 +29,8 @@ _install_linux_desktop() {
     local desktop_dir="$HOME/.local/share/applications"
     local desktop_file="$desktop_dir/termtube.desktop"
     # Match the desktop's icon set when it has a YouTube icon, so the launcher does not stand out; else the bundled one.
-    local icon="${APP_DIR}/assets/termtube.png" themed
-    for themed in /usr/share/icons/candy-icons/apps/scalable/youtube.svg; do
-        [[ -f "$themed" ]] && icon="$themed"
-    done
+    local icon="${APP_DIR}/assets/termtube.png" themed=/usr/share/icons/candy-icons/apps/scalable/youtube.svg
+    [[ -f "$themed" ]] && icon="$themed"
     mkdir -p "$desktop_dir"
     cat > "$desktop_file" <<EOF
 [Desktop Entry]
