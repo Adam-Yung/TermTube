@@ -28,13 +28,18 @@ _desktop_quote() {
 _install_linux_desktop() {
     local desktop_dir="$HOME/.local/share/applications"
     local desktop_file="$desktop_dir/termtube.desktop"
+    # Match the desktop's icon set when it has a YouTube icon, so the launcher does not stand out; else the bundled one.
+    local icon="${APP_DIR}/assets/termtube.png" themed
+    for themed in /usr/share/icons/candy-icons/apps/scalable/youtube.svg; do
+        [[ -f "$themed" ]] && icon="$themed"
+    done
     mkdir -p "$desktop_dir"
     cat > "$desktop_file" <<EOF
 [Desktop Entry]
 Name=TermTube
 Comment=YouTube in your terminal
 Exec=$(_desktop_quote "${APP_DIR}/.venv/bin/python3") $(_desktop_quote "${APP_DIR}/src/terminals.py") $(_desktop_quote "${BIN_DIR}/termtube")
-Icon=${APP_DIR}/assets/termtube.png
+Icon=${icon}
 Terminal=false
 Type=Application
 Categories=Network;Video;
