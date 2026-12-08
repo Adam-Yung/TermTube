@@ -1,6 +1,6 @@
 # Keybindings
 
-> Verified: 2026-11-30 09:29 · Sources: `src/tui/keymap.py`, `src/tui/screens/help_screen.py`, `src/tui/screens/video_action_modal.py`, `src/tui/screens/watch_modal.py`, `src/tui/screens/queue_screen.py`
+> Verified: 2026-12-08 01:58 · Sources: `src/tui/keymap.py`, `src/tui/screens/help_screen.py`, `src/tui/screens/video_action_modal.py`, `src/tui/screens/watch_modal.py`, `src/tui/screens/queue_screen.py`
 > Serves: `ui`
 > Owns: `src/tui/keymap.py`, `src/tui/screens/help_screen.py`, `src/tui/screens/video_action_modal.py`
 
@@ -25,7 +25,7 @@ Defined in code in `src/tui/keymap.py` (main and channel screens), `src/tui/scre
 6. **`D` always means "remove this from where I am looking"** and asks once, in the action bar, saying what it will remove. `y` confirms;
    every other key cancels and does nothing else. A tab that cannot remove says why. `u` undoes the last removal for 30 s (entries only; files are never undone).
    `Q` is unbound.
-7. `Esc` and `Backspace` go back (out of the channel page; on the Search tab, to the previous search at its page and row; on the Library, History and Subscriptions tabs, from the list to the side list). `q` opens the queue page (on that page it goes back; in dialogs and the video player it closes or stops); `Ctrl+Q` quits the app from anywhere. Arrow keys mirror `h`/`j`/`k`/`l`.
+7. `Esc` and `Backspace` go back (out of the channel page; on the Search tab, to the previous search at its page and row; on the Library, History and Subscriptions tabs, from the list to the side list). `q` opens the queue page (on that page it goes back; in dialogs and the video player it closes or stops); `Ctrl+C` quits the app from anywhere, text fields included (it does not copy there; `Cmd+C` still does on macOS). `Ctrl+Q` does nothing. Arrow keys mirror `h`/`j`/`k`/`l`.
 8. **Library, History and Subscriptions have two panes, and `Tab` moves between them.** The left side list holds the tab's sources: Library collections and playlists; TermTube history, YouTube history and Watch Later; Subscribed and Following. With the side list focused `j`/`k`/`g`/`G` walk its entries, `Enter` shows one (and focuses the list), `l`/`→` returns to the list without choosing, and `h`/`←` on the first page of the list moves to the rail. Keys that act on a row (`d` `p` `c` ...) do nothing while the rail has focus, except `v` `a` `e` on a playlist, which play or queue it; the playlist keys (`R` `D` `P` `S` `E`) act on the playlist under the rail cursor. `D` still means "remove the thing I am on": a row in the list, a playlist in the rail.
 
 ## Map
@@ -36,7 +36,7 @@ Defined in code in `src/tui/keymap.py` (main and channel screens), `src/tui/scre
 | `h` `l` `←` `→` | previous / next page | seek −5 s / +5 s |
 | `H` `L` | previous / next tab | seek −10 s / +10 s |
 | `g` `G` | first / last item of the list | |
-| `Enter` | action menu: the row actions below that apply to the row (the menu and the Actions panel are built from `keymap.ROW_ACTIONS`); the panel leaves out the footer keys `/` `r` `,` `?` `q` `Ctrl+Q` and lists only what applies to the current tab, focus and row (no download on a playlist row, no `D` on Home, rail tools while the rail has focus; entries that do not fit end in `…`) | |
+| `Enter` | action menu: the row actions below that apply to the row (the menu and the Actions panel are built from `keymap.ROW_ACTIONS`); the panel leaves out the footer keys `/` `r` `,` `?` `q` `Ctrl+C` and lists only what applies to the current tab, focus and row (no download on a playlist row, no `D` on Home, rail tools while the rail has focus; entries that do not fit end in `…`) | |
 | `v` `V` | watch / choose quality (refused while audio plays) | |
 | `v` `a` `e` on a playlist or Mix row, or a rail playlist | play it as video, one after another / play it as audio (replaces the track and the queue) / add it to the queue; `V` `A` have no playlist form | |
 | `>` `<` in a playlist video run | | next / previous video (also in the mpv window); `q`, `Esc` or closing the window ends the run |
@@ -51,7 +51,7 @@ Defined in code in `src/tui/keymap.py` (main and channel screens), `src/tui/scre
 | `f` | filter the loaded list as you type, across all pages (`Enter` keeps it, `Esc` clears it); also on the channel page. On the Library tab it also takes tokens: `type:audio`, `dur:<10m`, `by:"name"`, `year:2024`, `pl:name`, `dl:yes` | |
 | `m` `M` | mark the row and move down / mark the page (`●`; marks survive paging, clear on a view change) | |
 | `D` `u` | remove the row or the marked rows (History, Library, Local and playlists; on the rail, the playlist under the cursor) after `y` / `N` / undo the last removal | |
-| `/` `r` `,` `?` `Ctrl+D` `Ctrl+Q` | search / refresh / settings / help / debug log / quit (from anywhere) | `q` `Esc` stop |
+| `/` `r` `,` `?` `Ctrl+D` `Ctrl+C` | search / refresh / settings / help / debug log / quit (from anywhere) | `q` `Esc` stop |
 | `Ctrl+N` | incognito on / off (from anywhere); not `Ctrl+I`, which a terminal sends as `Tab` | same |
 | `F1`–`F7` `` ` `` | jump to a tab (Local is `F6`, Help is `F7`; order in `src/tui/pages.py`) / tab picker | |
 | `Enter` `Backspace` | Local tab: open the folder row (`..` goes up) / go up to the parent folder; `v` `a` `e` on a folder row play or queue the files directly in it; `D` deletes the file (or the marked files) for good after `y` / `N`, never a folder; `d` `c` `y` `b` answer that a local file has no YouTube page | |

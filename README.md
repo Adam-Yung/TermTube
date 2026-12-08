@@ -132,7 +132,7 @@ Run `termtube`. The tabs are **Home**, **Subscriptions**, **Search**, **History*
 - `Enter` opens the action menu for the highlighted video; every action also has its own key, shown in the footer and the in-app help (`?`).
 - `/` searches. `a` plays the audio in the background, `v` watches the video, `d` downloads, `c` opens the channel, `p` adds to a playlist.
 - `f` filters the list, `m`/`M` mark rows, `D` removes (then `u` undoes), `q` opens the audio queue, `,` opens settings.
-- `Ctrl+Q` quits (stops audio; the queue is not saved).
+- `Ctrl+C` quits (stops audio; the queue is not saved).
 
 ### Keys
 
@@ -155,7 +155,7 @@ Run `termtube`. The tabs are **Home**, **Subscriptions**, **Search**, **History*
 | `f` `m` `M` | filter / mark row / mark page | `D` `u` | remove marked or current / undo |
 | `Tab` | Library, History, Subscriptions: side list | `q` | audio queue |
 | `y` | copy the URL | `?` | help |
-| `b` | open in the browser | `Ctrl+Q` | quit |
+| `b` | open in the browser | `Ctrl+C` | quit |
 
 On a playlist or Mix row, `v` `a` `e` play it as video, as audio, or queue it without opening it; in a video run `>` `<` step and `q` ends it.
 

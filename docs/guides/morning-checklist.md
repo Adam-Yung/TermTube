@@ -1,6 +1,6 @@
 # Live checks only a human can do
 
-> Verified: 2026-11-30 00:06 · Sources: `src/tui/keymap.py`, `src/tui/screens/mixins/library_rail.py`, `src/config.py`, `src/tui/settings_fields.py`
+> Verified: 2026-12-08 01:58 · Sources: `src/tui/keymap.py`, `src/tui/screens/mixins/library_rail.py`, `src/config.py`, `src/tui/settings_fields.py`
 
 The tests never touch YouTube, a real browser profile, or a real terminal. These checks cover what they cannot. Each item names the doc that records the assumption. Anything that fails: note the screen and the key, then see the doc.
 
@@ -9,7 +9,7 @@ The tests never touch YouTube, a real browser profile, or a real terminal. These
 - [ ] **Home paging**: scroll past the first batch (80). Footer shows `loading 80 more…`, then the total. (`docs/decisions/feeds-and-paging.md`, `FeedCursor`)
 - [ ] **History, YouTube side**: "YouTube history" in the History side list loads it, `I` imports it. Check the titles and channels look right. The real `:ythis` entry fields are unknown.
 - [ ] **Resume**: play a video, quit, play it again. It resumes. (real mpv)
-- [ ] **`q` queue** opens from each screen; `Ctrl+Q` quits (some editor terminals keep it for themselves).
+- [ ] **`q` queue** opens from each screen; `Ctrl+C` quits, also from the search field.
 - [ ] **Incognito**: `Ctrl+N` (your terminal may keep it), then search and play. History and the search list are unchanged. (`docs/decisions/incognito.md`)
 - [ ] **Linux hardware video** (`sudo apt install mpv`, then `termtube --update`): `termtube --debug`, scroll fast, press `a` right after reaching a row, then `v`. The log has one `resolve_stream_url` per video; the video log says `Using hardware decoding (nvdec)` or `(vaapi)`; no warning about the processor.
 - [ ] **Terminal setting** (Settings, Display): pick each installed terminal and a custom path, then open the desktop app or shortcut. Linux and Windows have never run it in a real desktop. (`docs/code/src/terminals.py.md`)

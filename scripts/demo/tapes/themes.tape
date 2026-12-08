@@ -7,7 +7,7 @@ Sleep 5s
 Down Sleep 300ms
 Down Sleep 1.5s
 Screenshot assets/demo/theme-amber.png
-Ctrl+Q
+Ctrl+C
 Sleep 2s
 
 Type@1ms '.venv/bin/python scripts/demo/stage.py --theme ocean --workdir "$PWD/.demo-build/stage-ocean"'
@@ -16,7 +16,7 @@ Sleep 5s
 Down Sleep 300ms
 Down Sleep 1.5s
 Screenshot assets/demo/theme-ocean.png
-Ctrl+Q
+Ctrl+C
 Sleep 2s
 
 Type@1ms '.venv/bin/python scripts/demo/stage.py --theme midnight --workdir "$PWD/.demo-build/stage-midnight"'
@@ -25,6 +25,6 @@ Sleep 5s
 Down Sleep 300ms
 Down Sleep 1.5s
 Screenshot assets/demo/theme-midnight.png
-Ctrl+Q
+Ctrl+C
 Sleep 2s
 

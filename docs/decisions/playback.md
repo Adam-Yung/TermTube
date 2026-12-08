@@ -105,6 +105,8 @@ When neither the certifi nor the system context builds, `sponsorblock` returns n
 
 ## 2026-11-27 — The queue is a page on `q`; `Ctrl+Q` quits
 
+> Quit moved to `Ctrl+C` on 2026-12-08; see `ui.md`.
+
 The `Q` popup was easy to miss and showed no details. `q` now opens `QueueScreen`, a list-and-detail page like a playlist's, and quit moved to `Ctrl+Q` (Textual's own binding, overridden to keep our cleanup). Rejected: keeping the popup and only moving it to `q`. `c` clears the upcoming tracks only, so it needs no confirmation: `u` brings them back and `x` already stops everything. `c` means "channel" elsewhere; the queue page has no channel key. Starting a queued track now removes it from the queue, because the page identifies rows by video id.
 
 ## 2026-11-28 — Less power while playing

@@ -302,9 +302,9 @@ def check_stop_and_quit(session: Session, poll) -> None:
     session.send("F4")
     step("History tab shows the played track", session.expect(TONE_TITLE, mark, 15))
 
-    session.send("\x11")  # Ctrl+Q
+    session.send("\x03")  # Ctrl+C
     code = session.term.exit_code(20)
-    step("Ctrl+Q: the app exits with code 0", code == 0, f"exit code {code}")
+    step("Ctrl+C: the app exits with code 0", code == 0, f"exit code {code}")
     step("no mpv left behind", poll()[0] is None)
 
 

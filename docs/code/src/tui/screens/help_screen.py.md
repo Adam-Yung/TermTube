@@ -12,3 +12,6 @@ Theme colours are duplicated from the action bar's table; `ActionBar.THEME_COLOR
 The jump line's `F1–Fn` range is computed from `tui/pages.py`.
 
 `Ctrl+N` (incognito) is listed in the app section.
+`Ctrl+C` (quit) sits in the same section; `Ctrl+Q` is not bound.
+
+Reviewed: 6e989177

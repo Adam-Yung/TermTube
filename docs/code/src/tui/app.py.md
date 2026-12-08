@@ -12,7 +12,7 @@ owns startup warmup and shutdown cleanup. It sets `HORIZONTAL_BREAKPOINTS` from 
 
 ## Shutdown
 
-`action_quit` (`Ctrl+Q`) overrides Textual's, which would exit without saving: it runs `MainScreen.action_quit_app` on the main screen in the stack, whatever covers it.
+`action_quit` (`Ctrl+C`) overrides Textual's, which would exit without saving: it runs `MainScreen.action_quit_app` on the main screen in the stack, whatever covers it.
 
 `_atexit_cleanup` (kill every `ProcessRegistry` process, `ytdlp.cancel_all()`, only if `src.ytdlp` was ever imported) runs from both `on_unmount` and `atexit`. It is idempotent,
 because a normal quit hits both. `main.py` adds `close_all_sockets` and, through `self.exits` (`shutdown.py.md`), the signal handlers; `on_mount` attaches the running loop to it. Exit paths: `docs/decisions/concurrency.md`.

@@ -126,7 +126,7 @@ async def test_quit_journey_flushes_history_and_stops_audio(app, monkeypatch, tm
         await settle(app, pilot)
         history.add(rows("g", 1)[0], app.config)
         monkeypatch.setattr(app.audio, "stop_audio", lambda *a, **k: stopped.append(1))
-        await pilot.press("ctrl+q")
+        await pilot.press("ctrl+c")
         await pilot.pause()
     assert stopped == [1] and not app.is_running
     on_disk = history.HISTORY_PATH.read_text(encoding="utf-8")

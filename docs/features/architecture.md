@@ -1,6 +1,6 @@
 # Architecture: the wiring map
 
-> Verified: 2026-12-02 08:56 · Sources: `src/tui/app.py`, `src/main.py`, `src/tui/screens/main_screen.py`, `src/tui/messages.py`
+> Verified: 2026-12-08 01:58 · Sources: `src/tui/app.py`, `src/main.py`, `src/tui/screens/main_screen.py`, `src/tui/messages.py`
 > Serves: `ui`, `quality`
 > Owns: `src/__init__.py`, `src/main.py`, `src/entries.py`, `src/store.py`, `src/strings.py`, `src/strings.json`, `src/stall_dump.py`, `src/shutdown.py`, `src/tui/__init__.py`, `src/tui/app.py`, `src/tui/messages.py`, `src/ui/__init__.py`
 
@@ -53,7 +53,7 @@ QueueScreen (ListNav, DetailFocus, ItemActions, AudioBar, AppPages)
 FeedLoaderMixin = ListSources + FeedPaging; ItemActionsMixin includes PlaylistRows; AudioController includes AudioQueue and AudioLaunch
 ```
 
-`ListToolsMixin` runs `f`, `m`/`M`, `D` and `u` over a `Removal` (what a tab's `D` deletes and how it reloads; `MainScreen._removals()` maps tab to `Removal`: History, Library in `src/tui/library_delete.py`, playlists via `PlaylistToolsMixin`). `LibraryRailMixin` drives the rail (All downloads, Videos, Audio, playlists). `QueueScreen` (ListNav, DetailFocus, ItemActions, AudioBar) is the audio queue as a page, pushed over any screen by `q`; `Ctrl+Q` is an app binding that quits through `MainScreen.action_quit_app`.
+`ListToolsMixin` runs `f`, `m`/`M`, `D` and `u` over a `Removal` (what a tab's `D` deletes and how it reloads; `MainScreen._removals()` maps tab to `Removal`: History, Library in `src/tui/library_delete.py`, playlists via `PlaylistToolsMixin`). `LibraryRailMixin` drives the rail (All downloads, Videos, Audio, playlists). `QueueScreen` (ListNav, DetailFocus, ItemActions, AudioBar) is the audio queue as a page, pushed over any screen by `q`; `Ctrl+C` is an app binding that quits through `MainScreen.action_quit_app`.
 
 A mixin declares what it needs from the host (`_LIST_ID`, `_DETAIL_ID`, hooks such as `_worker_start`, `_on_page_shown`, `_on_past_last_page`) in its docstring. Interfaces are listed in each mixin's mirror. A mixin never ships a no-op default for a hook another class provides: an earlier class in the MRO would shadow the real one (this broke Home paging once). `test_mixin_wiring.py` walks the three screens' MRO and fails on an unlisted override, a silent stub, a `self.x` no class provides, a bound key without an action and a message nobody handles; `test_hook_wiring.py` spies on the real hooks through the running screens.
 

@@ -119,7 +119,7 @@ SEARCH_FILTERS = [
     Binding("t", "search_type", show=False),
 ]
 APP = [
-    Binding("ctrl+q", "quit", "Quit", priority=True),
+    Binding("ctrl+c", "quit", "Quit", priority=True),
     Binding("ctrl+n", "toggle_incognito", "Incognito", show=False, priority=True),
 ]
 GLOBAL = [

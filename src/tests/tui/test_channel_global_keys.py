@@ -58,11 +58,11 @@ async def test_q_on_the_channel_page_opens_the_queue_and_q_returns(app):
         assert names(app)[-1] == "ChannelScreen" and app.is_running
 
 
-async def test_ctrl_q_on_the_channel_page_quits_through_the_main_screen(app):
+async def test_ctrl_c_on_the_channel_page_quits_through_the_main_screen(app):
     async with app.run_test(size=(110, 34)) as pilot:
         await open_channel(app, pilot)
         with patch.object(MainScreen, "action_quit_app") as quit_app:
-            await pilot.press("ctrl+q")
+            await pilot.press("ctrl+c")
             await pilot.pause(0.3)
         assert quit_app.called
 

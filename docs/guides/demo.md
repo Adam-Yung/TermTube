@@ -1,6 +1,6 @@
 # Rerecord the demo
 
-> Verified: 2026-11-30 16:20 · Sources: `scripts/demo/record.sh`, `scripts/demo/stage.py`, `scripts/demo/tapes/hero.tape`, `scripts/demo/tapes/themes.tape`, `website/package.json`
+> Verified: 2026-12-08 10:00 · Sources: `scripts/demo/record.sh`, `scripts/demo/stage.py`, `scripts/demo/tapes/hero.tape`, `scripts/demo/tapes/themes.tape`, `website/package.json`
 
 The README GIF, the stills and the website's videos all come from one script. Rerecord after a UI change that shows in them.
 What the pieces are: [../features/showcase.md](../features/showcase.md).

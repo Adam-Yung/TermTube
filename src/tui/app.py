@@ -25,12 +25,13 @@ from src.ui import thumbnail
 _HOUSEKEEPING_DELAY_S = 60.0
 
 
-class TermTubeApp(App):
+class TermTubeApp(App, inherit_bindings=False):
     """`config` and `cache` live here so widgets reach them as `self.app.config` / `self.app.cache`."""
 
     TITLE = "TermTube"
     CSS_PATH = Path(__file__).parent / "theme.tcss"
     ENABLE_COMMAND_PALETTE = False
+    # Not inheriting drops Textual's Ctrl+Q quit and its Ctrl+C "press Ctrl+Q" hint, so Ctrl+C is the one quit key.
     BINDINGS = keymap.APP
     HORIZONTAL_BREAKPOINTS = HORIZONTAL_BREAKPOINTS
 
@@ -113,7 +114,7 @@ class TermTubeApp(App):
             self._run_housekeeping()
 
     async def action_quit(self) -> None:
-        """``Ctrl+Q`` from any screen or dialog quits through the main screen, which saves and stops first."""
+        """``Ctrl+C`` from any screen or dialog quits through the main screen, which saves and stops first."""
         from src.tui.screens.main_screen import MainScreen
 
         main = next((s for s in self.screen_stack if isinstance(s, MainScreen)), None)
