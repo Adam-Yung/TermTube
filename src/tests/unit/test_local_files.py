@@ -131,3 +131,78 @@ def test_folder_tracks_follow_show_hidden(tmp_path):
     touch(tmp_path / ".secret.mp3")
     assert local_files.folder_tracks(str(tmp_path))[0] == []
     assert [e["title"] for e in local_files.folder_tracks(str(tmp_path), show_hidden=True)[0]] == [".secret.mp3"]
+
+
+def walked(root, **kwargs):
+    seen = []
+    capped = local_files.walk(root, on_batch=seen.extend, **kwargs)
+    return [rel for rel, _path, _folder in seen], capped
+
+
+def test_walk_is_breadth_first_and_keeps_only_folders_and_media(tmp_path):
+    touch(tmp_path / "top.mp3")
+    touch(tmp_path / "notes.txt")
+    touch(tmp_path / "a" / "deep" / "x.mkv")
+    touch(tmp_path / "a" / "mid.flac")
+    (tmp_path / "b").mkdir()
+    rels, capped = walked(tmp_path)
+    assert rels == ["a", "b", "top.mp3", "a/deep", "a/mid.flac", "a/deep/x.mkv"] and not capped
+
+
+def test_walk_rows_carry_absolute_path_and_folder_flag(tmp_path):
+    touch(tmp_path / "a" / "x.mp3")
+    seen = []
+    local_files.walk(tmp_path, on_batch=seen.extend)
+    assert seen == [("a", str(tmp_path / "a"), True), ("a/x.mp3", str(tmp_path / "a" / "x.mp3"), False)]
+
+
+def test_walk_hidden_follows_the_flag_and_skips_hidden_subtrees(tmp_path):
+    touch(tmp_path / ".git" / "pack.mp3")
+    touch(tmp_path / ".dot.mp3")
+    assert walked(tmp_path)[0] == []
+    assert walked(tmp_path, show_hidden=True)[0] == [".git", ".dot.mp3", ".git/pack.mp3"]
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="symlinks need privileges on Windows")
+def test_walk_lists_a_symlinked_folder_but_never_enters_it(tmp_path):
+    touch(tmp_path / "real" / "a.mp3")
+    (tmp_path / "real" / "loop").symlink_to(tmp_path)
+    rels, capped = walked(tmp_path)
+    assert rels == ["real", "real/loop", "real/a.mp3"] and not capped
+
+
+def test_walk_stops_at_the_entry_cap_and_says_so(tmp_path, monkeypatch):
+    monkeypatch.setattr(local_files, "_WALK_MAX_ENTRIES", 3)
+    for name in "abcde":
+        touch(tmp_path / f"{name}.mp3")
+    rels, capped = walked(tmp_path)
+    assert len(rels) == 3 and capped
+
+
+def test_walk_does_not_go_below_the_depth_cap(tmp_path, monkeypatch):
+    monkeypatch.setattr(local_files, "_WALK_MAX_DEPTH", 1)
+    touch(tmp_path / "a" / "b" / "c.mp3")
+    rels, capped = walked(tmp_path)
+    assert rels == ["a", "a/b"] and capped
+
+
+def test_walk_depth_cap_skips_only_the_deep_branch_not_its_siblings(tmp_path, monkeypatch):
+    monkeypatch.setattr(local_files, "_WALK_MAX_DEPTH", 1)
+    touch(tmp_path / "a" / "b" / "x.mp3")
+    touch(tmp_path / "z" / "y.mp3")
+    rels, capped = walked(tmp_path)
+    assert "z/y.mp3" in rels and "a/b/x.mp3" not in rels and capped
+
+
+def test_walk_batches_and_cancels(tmp_path, monkeypatch):
+    monkeypatch.setattr(local_files, "_WALK_BATCH", 2)
+    for name in "abcde":
+        touch(tmp_path / f"{name}.mp3")
+    sizes = []
+    local_files.walk(tmp_path, on_batch=lambda b: sizes.append(len(b)))
+    assert sizes == [2, 2, 1]
+    assert walked(tmp_path, cancelled=lambda: True)[0] == []
+
+
+def test_walk_of_an_unreadable_root_is_empty(tmp_path):
+    assert walked(tmp_path / "gone") == ([], False)

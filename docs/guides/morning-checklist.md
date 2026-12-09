@@ -1,6 +1,6 @@
 # Live checks only a human can do
 
-> Verified: 2026-12-08 21:57 · Sources: `src/tui/keymap.py`, `src/tui/screens/mixins/library_rail.py`, `src/config.py`, `src/tui/settings_fields.py`
+> Verified: 2026-12-09 11:28 · Sources: `src/tui/keymap.py`, `src/tui/screens/mixins/library_rail.py`, `src/config.py`, `src/tui/settings_fields.py`
 
 The tests never touch YouTube, a real browser profile, or a real terminal. These checks cover what they cannot. Each item names the doc that records the assumption. Anything that fails: note the screen and the key, then see the doc.
 
@@ -12,6 +12,7 @@ The tests never touch YouTube, a real browser profile, or a real terminal. These
 - [ ] **`q` queue** opens from each screen; `Ctrl+C` quits, also from the search field.
 - [ ] **Incognito**: `Ctrl+N` (your terminal may keep it), then search and play. History and the search list are unchanged. (`docs/decisions/incognito.md`)
 - [ ] **Linux hardware video** (`sudo apt install mpv`, then `termtube --update`): `termtube --debug`, scroll fast, press `a` right after reaching a row, then `v`. The log has one `resolve_stream_url` per video; the video log says `Using hardware decoding (nvdec)` or `(vaapi)`; no warning about the processor.
+- [ ] **Local search**: `F6`, `/`, type part of a name that sits in a subfolder, `Enter`: the folder opens with the cursor on the file. Turn on Settings, Display, Show hidden files: a dot folder shows in the tab and in `/`. Start from `~` and check the prompt stays responsive while it indexes.
 - [ ] **Terminal setting** (Settings, Display): pick each installed terminal and a custom path, then open the desktop app or shortcut. Linux and Windows have never run it in a real desktop. (`docs/code/src/terminals.py.md`)
 - [ ] **Cookie prewarm** (Settings, Account): on, then start the app. Home loads without a visible stall.
 - [ ] **Errors in plain words**: with a signed-out browser, Home/Subscriptions say to sign in. Offline, the message says the network is down.

@@ -1,22 +1,19 @@
 from __future__ import annotations
 
-from rich.markup import escape
+from rich.text import Text
 from textual import work
-from textual.app import ComposeResult
 from textual.binding import Binding
-from textual.containers import Vertical
-from textual.screen import ModalScreen
-from textual.widgets import Input, Static
+from textual.widgets import Input
 
 from src import innertube, search_history
-from src.strings import text
+from src.tui.screens.prompt_list_modal import PromptListModal
 
 _MAX_ROWS = 8
 _MIN_SUGGEST_CHARS = 2
 _DEBOUNCE_S = 0.25
 
 
-class SearchModal(ModalScreen[str | None]):
+class SearchModal(PromptListModal):
     """Search prompt with a list of earlier queries under it. Returns the query or None.
 
     Up/Down move through the list, Enter submits the highlighted row (or the typed text when none is
@@ -24,10 +21,9 @@ class SearchModal(ModalScreen[str | None]):
     after a 250 ms pause adds suggestions from Google below the matching history rows.
     """
 
+    STRINGS = "search_modal"
     BINDINGS = [
-        Binding("escape", "dismiss_none", "Cancel", show=False),
-        Binding("down", "move(1)", show=False),
-        Binding("up", "move(-1)", show=False),
+        *PromptListModal.BINDINGS,
         Binding("ctrl+d", "forget", show=False, priority=True),
     ]
 
@@ -35,47 +31,18 @@ class SearchModal(ModalScreen[str | None]):
         super().__init__()
         self._local: list[str] = []
         self._remote: list[str] = []
-        self._candidates: list[str] = []
-        self._selected: int | None = None
         self._seq = 0
         self._debounce = None
 
-    def compose(self) -> ComposeResult:
-        with Vertical(id="search-dialog", classes="dialog"):
-            yield Static(text("search_modal.title"), id="search-title", markup=True)
-            yield Input(placeholder=text("search_modal.placeholder"), id="search-input")
-            yield Static("", id="search-suggestions", markup=True)
-            yield Static(
-                text("search_modal.hint"),
-                id="search-hint",
-                markup=True,
-            )
-
-    def on_mount(self) -> None:
-        self.query_one("#search-input", Input).focus()
+    def _opened(self) -> None:
         self._refresh("")
 
     def on_input_changed(self, event: Input.Changed) -> None:
         self._schedule_suggestions(event.value.strip())
         self._refresh(event.value)
 
-    def on_input_submitted(self, event: Input.Submitted) -> None:
-        typed = event.value.strip()
-        if self._selected is not None:
-            typed = self._candidates[self._selected]
-        self.dismiss(typed or None)
-
-    def action_dismiss_none(self) -> None:
-        self.dismiss(None)
-
-    def action_move(self, step: int) -> None:
-        if not self._candidates:
-            return
-        if self._selected is None:
-            self._selected = 0 if step > 0 else len(self._candidates) - 1
-        else:
-            self._selected = (self._selected + step) % len(self._candidates)
-        self._render_rows()
+    def _typed_value(self, typed: str) -> str:
+        return typed
 
     def action_forget(self) -> None:
         if self._selected is None:
@@ -124,12 +91,5 @@ class SearchModal(ModalScreen[str | None]):
         self._remote = found
         self._merge(keep)
 
-    def _render_rows(self) -> None:
-        local = len(self._local)
-        lines = [
-            ("[reverse] " if i == self._selected else "[dim] ")
-            + ("🕐 " if i < local else "🔍 ")
-            + escape(candidate) + " [/]"
-            for i, candidate in enumerate(self._candidates)
-        ]
-        self.query_one("#search-suggestions", Static).update("\n".join(lines))
+    def _row_text(self, index: int, candidate: str) -> Text:
+        return Text(("🕐 " if index < len(self._local) else "🔍 ") + candidate)

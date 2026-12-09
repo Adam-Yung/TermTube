@@ -40,3 +40,20 @@ Details settled with it:
 Owner request: a setting to stop ignoring hidden files and folders. `local_show_hidden` (Display, off by default, literal `true` only) makes
 `list_folder` and `folder_tracks` keep dot names and the Windows hidden attribute. It applies at the next Local load, like `rows_per_page`.
 Supersedes "not in the first cut: a toggle for hidden files" above.
+
+## 2026-12-08 — `/` on the Local tab is a fuzzy search of the folder tree
+Owner request: search local files and folders with `/`, in the same prompt style as the YouTube search (a shared `PromptListModal`), fuzzy matched, loaded only on the
+Local tab and only while the prompt is open. Answers: search the current folder **and its subfolders**; picking a result **jumps to it**
+(a folder opens, a file opens its folder with the cursor on it); **no new dependency**.
+
+Approaches: (1) own subsequence matcher on `re` plus a breadth-first walk on a worker thread (picked); (2) `rapidfuzz`, rejected: a new
+binary wheel on three systems, and edit-distance scoring ranks paths worse than fzf-style subsequences; (3) filter only the current folder,
+rejected: `f` already does that.
+
+Settled with it:
+- The tab listing stays one level. Only the `/` walk recurses: 20 000 entries and 8 levels at most, symlinked folders listed but never
+  entered, so a link loop cannot hang it. This narrows "Non-recursive" in the first entry to the listing and recursive play.
+- `SearchModal` and `LocalSearchModal` share `PromptListModal`; the new modules are imported when `/` is pressed on the Local tab.
+- The match runs on a worker with a sequence number; longer queries rank only the earlier matches unless rows arrived since.
+- Dropped from the plan: a changed action-bar hint for `/` on Local (the help screen and the keybindings page say it). Enter with an empty
+  input picks the first listed row, as planned. The ranking test allows 100 ms for 20 000 paths (measured about 25 ms), not the planned 50 ms.

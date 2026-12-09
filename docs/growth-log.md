@@ -6,3 +6,4 @@ A line per change that adds more than 300 net source lines.
 - 2026-11-28 +648: de-slop of src split files over 400 lines and replaced nested functions with named ones; the new lines are imports, signatures and class contracts
 - 2026-11-28 +546: the Local tab: folder listing and delete (`local_files.py`), ffprobe/ffmpeg details and thumbnails (`local_media.py`), its mixin, the local-id guards in the network modules, and the review fixes (mpv references, encodable paths, MPEG-TS sniffing)
 - 2026-11-30 +634: the demo stage (`scripts/demo/`: fictional catalog, network fakes, pixel-art thumbnails, recording script) and its tests; it is data and replacements, not app code
+- 2026-12-09 +429: the Local `/` search (recursive walk, own fuzzy matcher, search prompt, shared prompt base) with its tests and the hidden-files setting; about half of it is tests

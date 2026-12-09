@@ -507,6 +507,7 @@
     "local_open": "Open the folder (the .. row goes up); on a file, the action menu.",
     "local_up": "Go up to the parent folder.",
     "local_folder": "On a folder row: play its files as video or audio, or queue them.",
+    "local_search": "Fuzzy-search this folder and its subfolders; Enter jumps to the pick.",
     "local_delete": "Delete the file (or the marked files) for good, after one y / N. Folders are never deleted.",
     "app_title": "APP",
     "app_search": "Search (↑↓ earlier searches, Ctrl+D forgets one).",
@@ -565,6 +566,15 @@
     "key_queue_remove": "remove",
     "key_queue_clear": "clear",
     "key_queue_undo": "undo"
+  },
+  "local_search_modal": {
+    "title": "📁  Search this folder and its subfolders",
+    "placeholder": "Type part of a name…",
+    "hint": "[dim]Enter[/dim] open  ·  [dim]↑↓[/dim] move  ·  [dim]Esc[/dim] cancel",
+    "indexing": "indexing… {count} found",
+    "done": "{count} items",
+    "capped": "{count} items, limit reached: later and deeper entries are not searched",
+    "empty": "no match"
   },
   "search_modal": {
     "title": "🔍  Search YouTube",

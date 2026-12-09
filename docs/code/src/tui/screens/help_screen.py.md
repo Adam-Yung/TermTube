@@ -15,3 +15,5 @@ The jump line's `F1–Fn` range is computed from `tui/pages.py`.
 `Ctrl+C` (quit) sits in the same section; `Ctrl+Q` is not bound.
 
 Reviewed: 6e989177
+
+The Local section lists `/` (fuzzy search of the folder tree, `LocalSearchModal`).

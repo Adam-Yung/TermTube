@@ -85,6 +85,7 @@ _SECTIONS: list[tuple[str, list[tuple[str, str]]]] = [
     ("local", [
         ("Enter", "open"),
         ("Backspace", "up"),
+        ("/", "search"),
         ("v / a / e", "folder"),
         ("D", "delete"),
     ]),

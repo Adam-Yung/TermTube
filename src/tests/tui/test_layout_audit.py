@@ -1,5 +1,7 @@
 """Every modal opens inside the screen, centered, with nothing protruding, at the sizes in ``layout_harness``."""
 
+from pathlib import Path
+
 import pytest
 
 from src import playlist
@@ -10,6 +12,7 @@ from src.tui.screens.download_picker_modal import DownloadPickerModal
 from src.tui.screens.empty_feed_modal import EmptyFeedModal
 from src.tui.screens.help_screen import HelpScreen
 from src.tui.screens.image_warning_modal import ImageWarningModal
+from src.tui.screens.local_search_modal import LocalSearchModal
 from src.tui.screens.name_modal import NameModal
 from src.tui.screens.nav_modal import NavModal
 from src.tui.screens.playlist_modal import PlaylistModal
@@ -45,6 +48,7 @@ SCENARIOS = [
     Scenario("channel-tab", lambda app: ChannelTabModal()),
     Scenario("settings", lambda app: SettingsModal()),
     Scenario("search", lambda app: SearchModal()),
+    Scenario("local-search", lambda app: LocalSearchModal(Path("/nonexistent-termtube-audit"), False)),
     Scenario("nav", lambda app: NavModal()),
     Scenario("empty-feed", lambda app: EmptyFeedModal()),
     Scenario("ytdlp-update", lambda app: YtdlpUpdateModal("ERROR: " + "x" * 200)),

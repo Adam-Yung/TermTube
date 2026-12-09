@@ -14,6 +14,7 @@ entries leaving a list.
 `settings_fields.field_terminal` and `terminal_*` belong to the Settings terminal row; `terminals.unusable` is printed by `src/terminals.py`, outside the UI.
 `terminals.none_found` is printed the same way when no terminal is installed or usable.
 `settings_fields.field_local_show_hidden` and `note_local_show_hidden` label the Local hidden-files row.
+`local_search_modal.*` is the Local `/` prompt (title, hint, status line); `help_screen.local_search` is its help row.
 `main.no_terminal` is printed on stderr when `termtube` starts the app without a terminal.
 
 Reviewed: 73d7844e

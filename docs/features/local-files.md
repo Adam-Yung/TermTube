@@ -1,8 +1,8 @@
 # Local files
 
-> Verified: 2026-12-08 20:47 · Sources: `src/local_files.py`, `src/local_media.py`, `src/tui/screens/mixins/local_tab.py`
+> Verified: 2026-12-09 11:38 · Sources: `src/local_files.py`, `src/local_media.py`, `src/path_match.py`, `src/tui/screens/local_search_modal.py`, `src/tui/screens/mixins/local_tab.py`
 > Serves: `library`, `playback`, `privacy`
-> Owns: `src/local_files.py`, `src/local_media.py`, `src/tui/screens/mixins/local_tab.py`
+> Owns: `src/local_files.py`, `src/local_media.py`, `src/path_match.py`, `src/tui/screens/local_search_modal.py`, `src/tui/screens/mixins/local_tab.py`
 
 ## What it does
 
@@ -16,6 +16,10 @@ The **Local** tab (`F6`) lists the folder TermTube was started in (the home fold
 - Files play as audio (`a`) or video (`v`), queue (`e`), resume and enter History like any row; `p` adds them to a local playlist
   (the record keeps the path, so they play from History and playlists too). `f` filters, `m` marks. On a folder row `a` `v` `e` play the
   media files directly inside it; the `..` row only opens the parent.
+- `/` opens a fuzzy search over the folders and media files under the current folder and its subfolders, in the same prompt style as the
+  YouTube search (no network, no suggestions, no history). Type letters of a name in order (`dsong` finds `Rock/deep song.mp3`); spaces
+  split tokens that must all match. `Enter` on a folder opens it; on a file it opens the file's folder with the cursor on the file.
+  Hidden entries follow `local_show_hidden`.
 - `D` deletes the file, or the marked files, for good after one `y` / `N`. Folders are never deleted; a symlink row removes the link,
   not its target; a file that changed since the list was read is left alone.
 - `d`, `c`, `y`, `b`, `V` and `A` answer that a local file has no YouTube page or quality choice; the Enter menu and the Actions panel
@@ -31,7 +35,8 @@ that takes a video id joins the list in `src/tests/unit/test_local_never_online.
 ## Rules that must hold
 
 - `ffmpeg` and `ffprobe` come only from the managed tools folder; without them rows have no details and no thumbnail.
-- Only the highlighted row is probed; a listing reads one folder and never recurses.
+- Only the highlighted row is probed; a listing reads one folder and never recurses. Only the `/` search walks subfolders: breadth-first,
+  at most 20 000 entries and 8 levels, never entering a symlinked folder; the prompt says when a cap stopped it.
 - Paths reach mpv after `--` with `--access-references=no` (a file naming a URL inside is not followed) and ffmpeg as `file:` inputs;
   titles and probe text drop control characters. Names that do not encode as UTF-8 are not listed; `.ts` is listed only when it is
   MPEG-TS. Playing a local file never touches the Home suppression list.
@@ -39,11 +44,11 @@ that takes a video id joins the list in `src/tests/unit/test_local_never_online.
 ## Limits
 
 - Rows that were never highlighted show no length in the list.
-- No recursive play.
+- No recursive play. The `/` search lists folders and media only, and its index lives while the prompt is open (reopen it to see new files).
 - Images in a real terminal were not looked at; the frame and cover paths are tested against the real managed ffmpeg.
 
 ## How to check it
 
-`src/tests/unit/test_local_files.py`, `src/tests/unit/test_local_delete.py`, `src/tests/unit/test_local_media.py`,
+`src/tests/unit/test_local_files.py`, `src/tests/unit/test_path_match.py`, `src/tests/tui/test_local_search.py`, `src/tests/unit/test_local_delete.py`, `src/tests/unit/test_local_media.py`,
 `src/tests/integration/test_local_media_real.py`, `src/tests/tui/test_local_tab.py`. Wiring: [../code/src/tui/screens/mixins/local_tab.py.md](../code/src/tui/screens/mixins/local_tab.py.md),
 decision: [../decisions/local-files.md](../decisions/local-files.md).

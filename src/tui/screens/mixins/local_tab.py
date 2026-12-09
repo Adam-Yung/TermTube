@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 from src import local_files, logger
@@ -57,6 +58,25 @@ class LocalTabMixin:
         index = next((i for i, e in enumerate(listing.entries) if e["id"] == self._local_focus), 0)
         panel.load_page(index // panel.page_size + 1, focus_id=self._local_focus, focus=not self._rail_focused())
         panel.finish_loading()
+
+    def _open_local_search(self) -> None:
+        """``/`` on this tab: fuzzy search under the current folder; the modules load only now."""
+        from src.tui.screens.local_search_modal import LocalSearchModal
+
+        modal = LocalSearchModal(Path(self._local_dir), self.app.config.local_show_hidden)
+        self.app.push_screen(modal, self._on_local_pick)
+
+    def _on_local_pick(self, path: str | None) -> None:
+        """Open a picked folder, or the folder of a picked file with the cursor on the file."""
+        if not path:
+            return
+        if os.path.isdir(path):
+            self._open_folder({"_local_path": path})
+            return
+        self._local_focus = local_files.file_row_id(path)
+        self._local_dir = Path(path).parent
+        logger.info("local search jump")
+        self._load_view(LOCAL_TAB)
 
     def _open_folder(self, entry: Entry) -> None:
         """Show the folder of a folder row; going up lands on the folder just left."""

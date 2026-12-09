@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import os
 import stat
+from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -22,6 +23,9 @@ AUDIO_EXTS = frozenset({".mp3", ".m4a", ".opus", ".ogg", ".oga", ".flac", ".wav"
 _WINDOWS_HIDDEN = 0x2
 _TS_PACKET = 188
 _TS_SYNC = 0x47
+_WALK_MAX_ENTRIES = 20_000
+_WALK_MAX_DEPTH = 8
+_WALK_BATCH = 500
 
 _launch_dir: Path | None = None
 
@@ -92,9 +96,21 @@ def _hidden(child: os.DirEntry) -> bool:
     return IS_WINDOWS and bool(child.stat(follow_symlinks=False).st_file_attributes & _WINDOWS_HIDDEN)
 
 
+def _file_id(path: str, st: os.stat_result) -> str:
+    return LOCAL_PREFIX + _digest(path, st.st_size, st.st_mtime_ns)
+
+
+def file_row_id(path: str) -> str | None:
+    """The id the listing gives the file at ``path`` (to land on it after a search); None when it cannot be read."""
+    try:
+        return _file_id(path, os.stat(path))
+    except OSError:
+        return None
+
+
 def _file_row(child: os.DirEntry, kind: str) -> Entry:
     st = child.stat()
-    return {"id": LOCAL_PREFIX + _digest(child.path, st.st_size, st.st_mtime_ns), "title": clean(child.name),
+    return {"id": _file_id(child.path, st), "title": clean(child.name),
             "_local_path": child.path, "_local_type": kind, "_size": st.st_size, "_mtime_ns": st.st_mtime_ns}
 
 
@@ -155,6 +171,78 @@ def list_folder(
         return listing
     listing.entries += sorted(folders, key=_title_key) + sorted(files, key=_title_key)
     return listing
+
+
+WalkRow = tuple[str, str, bool]  # relative path (terminal-safe), absolute path, is a folder
+
+
+def _walk_row(child: os.DirEntry, prefix: str, show_hidden: bool) -> WalkRow | None:
+    """The walk row of a folder or media file; None for anything hidden (unless shown), unreadable or not media."""
+    try:
+        if (_hidden(child) and not show_hidden) or not encodable(child.path):
+            return None
+        is_folder = child.is_dir()
+        if is_folder or (child.is_file() and _kind(child.path)):
+            return prefix + clean(child.name), child.path, is_folder
+    except OSError:
+        pass
+    return None
+
+
+def _scan(folder: str, prefix: str, show_hidden: bool) -> tuple[list[tuple[WalkRow, bool]], list[WalkRow]]:
+    """One folder's sub-folders (each with whether it is a symlink) and media files, as walk rows, sorted by name."""
+    folders: list[tuple[WalkRow, bool]] = []
+    files: list[WalkRow] = []
+    with os.scandir(folder) as children:
+        for child in sorted(children, key=lambda c: c.name.casefold()):
+            row = _walk_row(child, prefix, show_hidden)
+            if row is None:
+                continue
+            if row[2]:
+                folders.append((row, child.is_symlink()))
+            else:
+                files.append(row)
+    return folders, files
+
+
+def walk(
+    root: str | Path, show_hidden: bool = False, cancelled: Callable[[], bool] = lambda: False,
+    on_batch: Callable[[list[WalkRow]], None] = lambda _rows: None,
+) -> bool:
+    """Breadth-first listing of the folders and media files under ``root``, handed to ``on_batch`` in batches.
+
+    A symlinked folder is listed but not entered, so a link loop ends. True when a cap (entries or depth) left
+    something unsearched.
+    """
+    queue = deque([(os.path.abspath(root), "", 0)])
+    batch: list[WalkRow] = []
+    count = 0
+    full = deep = False
+    while queue and not cancelled() and not full:
+        folder, prefix, depth = queue.popleft()
+        try:
+            folders, files = _scan(folder, prefix, show_hidden)
+        except OSError:
+            continue
+        for row in [r for r, _link in folders] + files:
+            if count >= _WALK_MAX_ENTRIES:
+                full = True
+                break
+            batch.append(row)
+            count += 1
+            if len(batch) >= _WALK_BATCH:
+                on_batch(batch)
+                batch = []
+        for (rel, path, _folder), is_link in folders:
+            if is_link:
+                continue
+            if depth + 1 > _WALK_MAX_DEPTH:
+                deep = True
+            else:
+                queue.append((path, rel + "/", depth + 1))
+    if batch:
+        on_batch(batch)
+    return full or deep
 
 
 def folder_tracks(folder: str, show_hidden: bool = False) -> tuple[list[Entry], str]:

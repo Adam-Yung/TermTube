@@ -14,5 +14,9 @@ Plain module, no state but the launch folder. Decision: [../../decisions/local-f
   loop is only a row. Dot names and (Windows) the hidden attribute (both listed when `show_hidden`, the `local_show_hidden` setting) and names that do not encode as UTF-8 (Linux surrogates) are skipped; `.ts` is listed only when it is MPEG-TS (sync byte `0x47` at offsets 0 and 188, 189 bytes read), not TypeScript; an entry whose stat fails is skipped; a folder that
   cannot be opened gives `Listing.error` and only the `..` row. `cancelled` is polled per entry. The `..` row carries `_is_parent`. `clean` (titles and probe text) replaces non-printable
   characters (newlines, escapes, undecodable bytes) with spaces; `_local_path` keeps the raw name.
+- **Walk.** `walk` is the one recursive reader, used only by the Local `/` search. Breadth-first, folders before files per folder, rows
+  `(relative path, absolute path, is_folder)` handed over in batches of 500. A symlinked folder is listed but never entered, so a link loop
+  ends. Caps: 20 000 entries stops the walk; the depth cap only stops entering folders below level 8 (their siblings are still read). `walk` returns True when either left something unsearched. Hidden and unencodable names
+  follow the listing's rules. `file_row_id` gives a file's listing id so a jump can land on its row.
 - **Delete.** `delete_file` unlinks only a regular file or a symlink (`os.unlink` never follows, so a link's target stays), and only
   when size and mtime still equal the listing's. Folders and rows that are not local files are refused with a reason.

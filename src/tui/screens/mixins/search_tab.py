@@ -30,8 +30,9 @@ _HISTORY_SORTS = [
 class SearchTabMixin:
     """The Search tab (dialog, stack of searches, sort and type) and the ``s`` sort of the local History tab.
 
-    Needs ``_current_tab``, ``_list``, ``_hint``, ``_load_view``, ``_show_rail``, ``_save_feed_stash``,
-    ``query_one`` and ``app`` from the screen, which calls ``_init_search_tab`` from ``__init__``.
+    Needs ``_open_local_search`` (``LocalTabMixin``), ``_current_tab``, ``_list``, ``_hint``, ``_load_view``,
+    ``_show_rail``, ``_save_feed_stash``, ``query_one`` and ``app`` from the screen, which calls
+    ``_init_search_tab`` from ``__init__``.
     """
 
     def _init_search_tab(self) -> None:
@@ -40,7 +41,10 @@ class SearchTabMixin:
         self._history_sort = "recent"
 
     def action_search(self) -> None:
-        self._open_search_dialog()
+        if self._current_tab == "local":
+            self._open_local_search()
+        else:
+            self._open_search_dialog()
 
     def _open_search_dialog(self) -> None:
         from src.tui.screens.search_modal import SearchModal

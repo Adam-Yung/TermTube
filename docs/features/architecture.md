@@ -1,6 +1,6 @@
 # Architecture: the wiring map
 
-> Verified: 2026-12-08 01:58 · Sources: `src/tui/app.py`, `src/main.py`, `src/tui/screens/main_screen.py`, `src/tui/messages.py`
+> Verified: 2026-12-09 11:28 · Sources: `src/tui/app.py`, `src/main.py`, `src/tui/screens/main_screen.py`, `src/tui/messages.py`
 > Serves: `ui`, `quality`
 > Owns: `src/__init__.py`, `src/main.py`, `src/entries.py`, `src/store.py`, `src/strings.py`, `src/strings.json`, `src/stall_dump.py`, `src/shutdown.py`, `src/tui/__init__.py`, `src/tui/app.py`, `src/tui/messages.py`, `src/ui/__init__.py`
 
@@ -28,7 +28,7 @@ How the pieces connect. For why a file is written the way it is, read its mirror
 | Playlists (remote) | `src/playlist_fetch.py` | reads a playlist or Mix for the playlist page and for playing from a row |
 | Player | `src/player.py` (mpv commands, launch and retry), `src/mpv_ipc.py` (socket or pipe transport) | |
 | Row types | `src/entries.py` | `TypedDict`s for video, channel, playlist and library rows (annotations only) |
-| Local files | `src/local_files.py` (listing, ids, delete), `src/local_media.py` (ffprobe, ffmpeg) | the Local tab ([local-files.md](local-files.md)) |
+| Local files | `src/local_files.py` (listing, walk, ids, delete), `src/local_media.py` (ffprobe, ffmpeg), `src/path_match.py` and `src/tui/screens/local_search_modal.py` (the `/` search) | the Local tab ([local-files.md](local-files.md)) |
 | Data | `src/cache.py`, `src/history.py`, `src/library.py` (index, delete) with `src/library_scan.py` (folder walk), `src/playlist.py`, `src/search_history.py`, `src/channel_bookmarks.py`, `src/config.py` | disk and RAM state |
 | Store | `src/store.py` | locked, atomic, versioned JSON file shared by history, playlists, search history and the Library index; a corrupt file is kept as `.bad` and the store starts empty |
 | Errors | `src/errors.py` | typed `SourceError` (`SignInRequired`, `RateLimited`, `NetworkDown`, `ExtractionFailed`) from `classify(exc)`; loaders show its message |
@@ -81,6 +81,7 @@ All are `@work(thread=True, exclusive=True)` unless noted. `exclusive` cancels t
 | `download` | DownloadModal | | one download |
 | `playlist_row` | Main, Channel | `_load_playlist_worker` | read a playlist row, then play, queue or start a video run |
 | `suggest` | SearchModal | | search suggestions as you type |
+| `local_walk`, `local_match` | LocalSearchModal | `_walk`, `_rank` | walk the folder tree into the index; rank it for the typed text |
 | `settings_clear` | SettingsModal | | clear-data actions |
 
 ## Session counters

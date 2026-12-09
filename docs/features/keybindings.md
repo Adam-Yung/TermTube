@@ -1,6 +1,6 @@
 # Keybindings
 
-> Verified: 2026-12-08 01:58 · Sources: `src/tui/keymap.py`, `src/tui/screens/help_screen.py`, `src/tui/screens/video_action_modal.py`, `src/tui/screens/watch_modal.py`, `src/tui/screens/queue_screen.py`
+> Verified: 2026-12-09 11:28 · Sources: `src/tui/keymap.py`, `src/tui/screens/help_screen.py`, `src/tui/screens/video_action_modal.py`, `src/tui/screens/watch_modal.py`, `src/tui/screens/queue_screen.py`
 > Serves: `ui`
 > Owns: `src/tui/keymap.py`, `src/tui/screens/help_screen.py`, `src/tui/screens/video_action_modal.py`
 
@@ -51,7 +51,7 @@ Defined in code in `src/tui/keymap.py` (main and channel screens), `src/tui/scre
 | `f` | filter the loaded list as you type, across all pages (`Enter` keeps it, `Esc` clears it); also on the channel page. On the Library tab it also takes tokens: `type:audio`, `dur:<10m`, `by:"name"`, `year:2024`, `pl:name`, `dl:yes` | |
 | `m` `M` | mark the row and move down / mark the page (`●`; marks survive paging, clear on a view change) | |
 | `D` `u` | remove the row or the marked rows (History, Library, Local and playlists; on the rail, the playlist under the cursor) after `y` / `N` / undo the last removal | |
-| `/` `r` `,` `?` `Ctrl+D` `Ctrl+C` | search / refresh / settings / help / debug log / quit (from anywhere) | `q` `Esc` stop |
+| `/` `r` `,` `?` `Ctrl+D` `Ctrl+C` | search (on the Local tab: fuzzy search of its folder and subfolders) / refresh / settings / help / debug log / quit (from anywhere) | `q` `Esc` stop |
 | `Ctrl+N` | incognito on / off (from anywhere); not `Ctrl+I`, which a terminal sends as `Tab` | same |
 | `F1`–`F7` `` ` `` | jump to a tab (Local is `F6`, Help is `F7`; order in `src/tui/pages.py`) / tab picker | |
 | `Enter` `Backspace` | Local tab: open the folder row (`..` goes up) / go up to the parent folder; `v` `a` `e` on a folder row play or queue the files directly in it; `D` deletes the file (or the marked files) for good after `y` / `N`, never a folder; `d` `c` `y` `b` answer that a local file has no YouTube page | |
