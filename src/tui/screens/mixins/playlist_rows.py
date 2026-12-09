@@ -26,7 +26,7 @@ class PlaylistRowsMixin:
         """How to load the playlist under the cursor, or None when the cursor is not on one."""
         row = self._selected_entry()
         if row and row.get("_is_folder"):
-            return partial(local_files.folder_tracks, row["_local_path"])
+            return partial(local_files.folder_tracks, row["_local_path"], self.app.config.local_show_hidden)
         if not (row and row.get("_is_playlist") and row.get("id")):
             return None
         config, cache = self.app.config, self.app.cache

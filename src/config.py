@@ -53,6 +53,7 @@ DEFAULT_CONFIG: dict = {
     "history_max": 500,
     "search_history": True,
     "search_suggestions": True,
+    "local_show_hidden": False,
 }
 
 
@@ -170,6 +171,11 @@ class Config:
     def search_suggestions_enabled(self) -> bool:
         """On unless a literal ``false``: partial search text goes to Google while typing, so this is the opt-out."""
         return self._data.get("search_suggestions") is not False
+
+    @property
+    def local_show_hidden(self) -> bool:
+        """True only for a literal ``true``: hidden files stay out of the Local tab unless asked for."""
+        return self._data.get("local_show_hidden") is True
 
     def _clamped(self, key: str, default: int, low: int, high: int) -> int:
         """An integer setting held inside ``low``..``high``; ``default`` for anything that is not an integer."""

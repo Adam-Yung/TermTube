@@ -39,7 +39,10 @@ class LocalTabMixin:
 
     def _load_local(self, panel: VideoListPanel) -> None:
         session = self._feed_session
-        listing = local_files.list_folder(self._local_dir, cancelled=lambda: session != self._feed_session)
+        show_hidden = self.app.config.local_show_hidden
+        listing = local_files.list_folder(
+            self._local_dir, cancelled=lambda: session != self._feed_session, show_hidden=show_hidden
+        )
         self._ui(self._show_local, panel, listing)
 
     def _show_local(self, panel: VideoListPanel, listing: local_files.Listing) -> None:

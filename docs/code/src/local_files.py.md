@@ -11,7 +11,7 @@ Plain module, no state but the launch folder. Decision: [../../decisions/local-f
   id (`streams`, `innertube.fetch_video_details`, `sponsorblock`, `ui/thumbnail.download`, the mpv yt-dlp fallback in `audio_launch`
   and `watch_modal`). Folder rows: `__dir__` + a path hash; the `__` prefix makes the detail focus and thumbnail code skip them.
 - **Listing.** One `os.scandir`, never recursive. `is_dir()`/`is_file()` follow symlinks, so a link to a folder is a folder row and a
-  loop is only a row. Dot names, (Windows) the hidden attribute and names that do not encode as UTF-8 (Linux surrogates) are skipped; `.ts` is listed only when it is MPEG-TS (sync byte `0x47` at offsets 0 and 188, 189 bytes read), not TypeScript; an entry whose stat fails is skipped; a folder that
+  loop is only a row. Dot names and (Windows) the hidden attribute (both listed when `show_hidden`, the `local_show_hidden` setting) and names that do not encode as UTF-8 (Linux surrogates) are skipped; `.ts` is listed only when it is MPEG-TS (sync byte `0x47` at offsets 0 and 188, 189 bytes read), not TypeScript; an entry whose stat fails is skipped; a folder that
   cannot be opened gives `Listing.error` and only the `..` row. `cancelled` is polled per entry. The `..` row carries `_is_parent`. `clean` (titles and probe text) replaces non-printable
   characters (newlines, escapes, undecodable bytes) with spaces; `_local_path` keeps the raw name.
 - **Delete.** `delete_file` unlinks only a regular file or a symlink (`os.unlink` never follows, so a link's target stays), and only

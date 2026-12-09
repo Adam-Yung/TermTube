@@ -1,6 +1,6 @@
 # Configuration
 
-> Verified: 2026-11-30 01:47 · Sources: `src/config.py`, `src/tui/settings_fields.py`, `src/tui/screens/settings_modal.py`
+> Verified: 2026-12-08 20:47 · Sources: `src/config.py`, `src/tui/settings_fields.py`, `src/tui/screens/settings_modal.py`
 > Serves: `ui`, `privacy`
 > Owns: `src/config.py`, `src/tui/settings_fields.py`, `src/tui/screens/settings_modal.py`
 
@@ -48,6 +48,7 @@ History (`history.json`) and local playlists (`playlists.json`) sit next to it. 
 | `history_max` | `500` | most entries kept in the local history; clamped to 50..5000, a non-integer reads as 500 |
 | `prefer_av1` | `false` | pick AV1 when YouTube offers it, for machines that decode it in hardware; off picks VP9 or H.264 at the same resolution and frame rate. Only a literal `true` turns it on. Settings has the toggle |
 | `resume_playback` | `true` | start a video or track where it stopped last time (History rows show `▶ 2:05 / 10:00`); only a literal `false` turns it off. Needs history on. Settings has the toggle |
+| `local_show_hidden` | `false` | the Local tab lists dot files and folders (and the Windows hidden attribute) when `true`; a literal `true` only. Applies at the next Local load |
 | `rows_per_page` | `20` | entries per list page, clamped to 10..50 (a non-integer reads as 20). Applies at the next list load: switch tab, search again or refresh |
 
 `cache_ttl` and `sponsorblock` merge one level deep: setting one sub-key keeps the other defaults.

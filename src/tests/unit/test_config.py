@@ -180,6 +180,17 @@ class TestRowsPerPage:
             assert cfg.rows_per_page == want
 
 
+class TestLocalShowHidden:
+    def test_off_unless_a_literal_true(self, tmp_path):
+        from src.config import Config
+
+        cfg = Config(path=str(tmp_path / "config.yaml"))
+        assert cfg.local_show_hidden is False
+        for raw, want in ((True, True), ("true", False), (1, False), (None, False)):
+            cfg.set("local_show_hidden", raw)
+            assert cfg.local_show_hidden is want
+
+
 class TestResolvedBrowser:
     def test_none_and_named_and_auto(self, tmp_path, monkeypatch):
         from src.config import Config

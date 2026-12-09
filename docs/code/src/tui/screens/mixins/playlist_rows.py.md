@@ -9,6 +9,6 @@
 
 `_on_run_item_done` gets the dismiss result of each player in a run.
 
-- A folder row of the Local tab loads through `local_files.folder_tracks` (the media files directly inside, no network) and then plays like a playlist row.
+- A folder row of the Local tab loads through `local_files.folder_tracks` (the media files directly inside, no network; dot entries included when `local_show_hidden` is on) and then plays like a playlist row.
 
 - The `..` row (`_is_parent`) is refused for `v` `a` `e` with a hint: it stands for a folder that is not on screen.

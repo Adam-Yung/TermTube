@@ -35,3 +35,8 @@ Details settled with it:
 - **Seven tabs fit.** Tab padding drops from 3 to 2 cells a side, and under 100 columns to one cell after the label, so the
   bar fits 100 and 80 columns (the layout audit fails on a protruding tab bar).
 - **Not in the first cut:** durations of rows that were never highlighted, recursive play, a toggle for hidden files.
+
+## 2026-12-08 — Hidden files toggle
+Owner request: a setting to stop ignoring hidden files and folders. `local_show_hidden` (Display, off by default, literal `true` only) makes
+`list_folder` and `folder_tracks` keep dot names and the Windows hidden attribute. It applies at the next Local load, like `rows_per_page`.
+Supersedes "not in the first cut: a toggle for hidden files" above.

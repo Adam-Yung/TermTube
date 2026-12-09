@@ -188,6 +188,7 @@ FIELDS: list[Field] = [
           options=THUMB_OPTS),
     _field("rows_per_page", "int", DISPLAY, lambda c: c.rows_per_page,
           parse=parse_int(MIN_ROWS_PER_PAGE, MAX_ROWS_PER_PAGE), note=True),
+    _field("local_show_hidden", "bool", DISPLAY, lambda c: c.local_show_hidden, note=True),
     _field("terminal", "choice", DISPLAY, lambda c: c.terminal, parse=parse_terminal, note=True),
 
     _field("reload", "action", CONFIG_FILE, note=True),

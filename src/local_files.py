@@ -106,10 +106,10 @@ class Listing:
     error: str = ""
 
 
-def _sort_child(child: os.DirEntry, folders: list[Entry], files: list[Entry]) -> None:
-    """File the child under folders or media; anything unreadable, hidden or not media is skipped."""
+def _sort_child(child: os.DirEntry, folders: list[Entry], files: list[Entry], show_hidden: bool) -> None:
+    """File the child under folders or media; anything unreadable, not media, or hidden (unless shown) is skipped."""
     try:
-        if _hidden(child) or not encodable(child.path):
+        if (_hidden(child) and not show_hidden) or not encodable(child.path):
             return
         if child.is_dir():
             folders.append(folder_row(child.path, child.name))
@@ -119,14 +119,14 @@ def _sort_child(child: os.DirEntry, folders: list[Entry], files: list[Entry]) ->
         pass
 
 
-def _read(folder: str, cancelled: Callable[[], bool]) -> tuple[list[Entry], list[Entry]]:
+def _read(folder: str, cancelled: Callable[[], bool], show_hidden: bool) -> tuple[list[Entry], list[Entry]]:
     folders: list[Entry] = []
     files: list[Entry] = []
     with os.scandir(folder) as children:
         for child in children:
             if cancelled():
                 break
-            _sort_child(child, folders, files)
+            _sort_child(child, folders, files, show_hidden)
     return folders, files
 
 
@@ -134,8 +134,12 @@ def _title_key(entry: Entry) -> str:
     return entry["title"].casefold()
 
 
-def list_folder(folder: str | Path, cancelled: Callable[[], bool] = lambda: False) -> Listing:
+def list_folder(
+    folder: str | Path, cancelled: Callable[[], bool] = lambda: False, show_hidden: bool = False
+) -> Listing:
     """Rows for ``folder``: `..` (unless it is a root), its folders, then its media files, each sorted by name.
+
+    Hidden entries (the ``local_show_hidden`` setting) are left out unless ``show_hidden``.
 
     One level only; symlinks are followed for reading, so a link loop is just another folder row.
     """
@@ -145,7 +149,7 @@ def list_folder(folder: str | Path, cancelled: Callable[[], bool] = lambda: Fals
     if parent != path:
         listing.entries.append({**folder_row(parent, ".."), "_is_parent": True})
     try:
-        folders, files = _read(path, cancelled)
+        folders, files = _read(path, cancelled, show_hidden)
     except OSError as exc:
         listing.error = text("local_files.unreadable", reason=exc.strerror or str(exc))
         return listing
@@ -153,9 +157,9 @@ def list_folder(folder: str | Path, cancelled: Callable[[], bool] = lambda: Fals
     return listing
 
 
-def folder_tracks(folder: str) -> tuple[list[Entry], str]:
+def folder_tracks(folder: str, show_hidden: bool = False) -> tuple[list[Entry], str]:
     """The media files directly inside ``folder``, for playing a folder row; the reason when there are none."""
-    listing = list_folder(folder)
+    listing = list_folder(folder, show_hidden=show_hidden)
     tracks = [e for e in listing.entries if not e.get("_is_folder")]
     return tracks, listing.error or ("" if tracks else text("local_files.no_media"))
 

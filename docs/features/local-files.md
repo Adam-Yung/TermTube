@@ -1,6 +1,6 @@
 # Local files
 
-> Verified: 2026-11-28 · Sources: `src/local_files.py`, `src/local_media.py`, `src/tui/screens/mixins/local_tab.py`
+> Verified: 2026-12-08 20:47 · Sources: `src/local_files.py`, `src/local_media.py`, `src/tui/screens/mixins/local_tab.py`
 > Serves: `library`, `playback`, `privacy`
 > Owns: `src/local_files.py`, `src/local_media.py`, `src/tui/screens/mixins/local_tab.py`
 
@@ -9,7 +9,7 @@
 The **Local** tab (`F6`) lists the folder TermTube was started in (the home folder if that folder is gone) like a list of videos:
 
 - a `..` row (except at a drive or filesystem root), then the folders, then the audio and video files, each sorted by name; hidden
-  entries are left out; folder rows show the thumbnail placeholder. `Enter` on a folder opens it, `Backspace` goes up and lands on the folder just left. The path is the breadcrumb.
+  entries are left out unless Settings → Display → `local_show_hidden` is on; folder rows show the thumbnail placeholder. `Enter` on a folder opens it, `Backspace` goes up and lands on the folder just left. The path is the breadcrumb.
 - A file row's title is its file name. On the highlighted row, `ffprobe` reads its length, streams (codec, size, frame rate, channels,
   sample rate), tags (title, artist, album, date, genre) and bit rate into the detail panel. The thumbnail is an image of the same name
   beside the file, else the embedded cover art, else a frame at 3 s (half way into a shorter file).
@@ -39,7 +39,7 @@ that takes a video id joins the list in `src/tests/unit/test_local_never_online.
 ## Limits
 
 - Rows that were never highlighted show no length in the list.
-- No toggle for hidden files and no recursive play.
+- No recursive play.
 - Images in a real terminal were not looked at; the frame and cover paths are tested against the real managed ffmpeg.
 
 ## How to check it

@@ -9,6 +9,7 @@ The table behind the Settings screen: one `Field` per setting (key, label, kind,
 - Every `parse` raises `Refused` with a one-line reason; the modal shows it and keeps the old value. Nothing falls back silently.
 - The download name templates use `downloads.check_template`, the same guard `_outtmpl` applies at download time, so Settings and the download path cannot disagree.
 - `parse_dir` accepts an existing writable directory, or a path whose nearest existing parent is a writable directory (`downloads.py` creates the rest). It does not create anything itself.
+- `local_show_hidden` sits in Display; Local reads it at each load, so it applies at the next one.
 - Value ranges (`rows_per_page` 10..50, `history_max` 50..5000) mirror the clamps in `Config`; a value typed outside them is refused, a value hand-edited into the YAML is clamped on read.
 - Cache TTLs accept 60 s to 30 days. `cache_ttl.subscriptions` has no row: nothing reads it yet (see `docs/features/configuration.md`).
 - `browser_status` is the Account section's "In use" line; it asks `Config.resolved_browser`, the same resolver mpv's cookie flags use.

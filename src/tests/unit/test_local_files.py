@@ -117,3 +117,17 @@ def test_main_captures_the_launch_dir_before_anything_else(monkeypatch):
     with pytest.raises(BaseException):
         main.main()
     assert order[:2] == ["capture", "parse"]
+
+
+def test_show_hidden_lists_dot_files_and_folders(tmp_path):
+    touch(tmp_path / ".secret.mp3")
+    (tmp_path / ".cache").mkdir()
+    touch(tmp_path / "plain.mp3")
+    assert titles(local_files.list_folder(tmp_path)) == ["..", "plain.mp3"]
+    assert titles(local_files.list_folder(tmp_path, show_hidden=True)) == ["..", ".cache", ".secret.mp3", "plain.mp3"]
+
+
+def test_folder_tracks_follow_show_hidden(tmp_path):
+    touch(tmp_path / ".secret.mp3")
+    assert local_files.folder_tracks(str(tmp_path))[0] == []
+    assert [e["title"] for e in local_files.folder_tracks(str(tmp_path), show_hidden=True)[0]] == [".secret.mp3"]
