@@ -7,6 +7,8 @@ import pytest
 from textual.widgets import Tabs
 
 from src import innertube
+from src.errors import NetworkDown
+from src.strings import text
 from src.tests.fakes import silence_detail_workers
 from src.tui.screens.channel_screen import ChannelScreen
 
@@ -163,3 +165,50 @@ async def test_tabs_the_channel_lacks_are_hidden_and_shorts_live_appear_when_pre
         screen._show_tabs(("videos", "playlists"))
         await pilot.pause()
         assert screen._current_tab == "ch-tab-videos"
+
+
+class Flaky:
+    """The first page, then ``failures`` failed continuations, then ``more``. Counts the continuations asked for."""
+
+    def __init__(self, more, failures=1):
+        self.more, self.failures, self.asked = more, failures, 0
+
+    def __call__(self, channel_id, tab="videos", token="", **_):
+        if not token:
+            return innertube.ChannelPage(videos(20), "T1")
+        self.asked += 1
+        if self.asked <= self.failures:
+            raise NetworkDown("connection reset")
+        return self.more
+
+
+async def test_a_failed_next_page_says_why_and_the_next_page_key_tries_again(app, monkeypatch):
+    flaky = Flaky(innertube.ChannelPage(videos(20, "w"), ""), failures=2)
+    hints = []
+    monkeypatch.setattr(ChannelScreen, "_hint", lambda self, msg, severity="warning": hints.append(msg))
+    async with app.run_test(size=(110, 34)) as pilot:
+        screen = await open_channel(app, pilot, flaky, monkeypatch)
+        panel = screen._list()
+        # the fetch ahead failed: the list stays, the footer says so, and nothing asks again by itself
+        assert flaky.asked == 1 and panel.current_page == 1 and not panel.is_loading
+        failed = text("channel_screen.page_failed")
+        assert failed in panel._status_note() and hints == []
+        screen._maybe_prefetch()
+        await settle(app, pilot)
+        assert flaky.asked == 1
+        # the user asks for the page, which fails again: back on the last page, told why
+        screen.action_page_next()
+        await settle(app, pilot)
+        assert flaky.asked == 2 and panel.current_page == 1 and not panel.is_loading
+        assert hints == [NetworkDown.message]
+        screen.action_page_next()
+        await settle(app, pilot)
+        assert panel.current_page == 2 and panel.selected_entry["id"].startswith("w")
+        assert failed not in panel._status_note()
+
+
+async def test_a_failure_from_before_a_tab_switch_is_dropped(app, monkeypatch):
+    async with app.run_test(size=(110, 34)) as pilot:
+        screen = await open_channel(app, pilot, Script(innertube.ChannelPage(videos(30), "")), monkeypatch)
+        screen._extension_failed(screen._content_session - 1, "old failure", True)
+        assert screen._list()._status_note() == ""

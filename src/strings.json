@@ -314,6 +314,7 @@
     "badge_folder": " [#e0c060]📁 FOLDER[/]"
   },
   "channel_screen": {
+    "page_failed": "⚠ next page failed",
     "tab_videos": "Videos",
     "tab_shorts": "Shorts",
     "tab_live": "Live",

@@ -5,7 +5,10 @@ from functools import partial
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
+
 from src import innertube
+from src.errors import ExtractionFailed, NetworkDown, RateLimited
 
 FIXTURES = Path(__file__).parent.parent / "fixtures"
 
@@ -100,3 +103,38 @@ def test_a_mix_that_needs_an_account_reports_it():
     with patch.object(innertube, "_post_json", return_value={"contents": {}}):
         page = innertube.fetch_mix_page("RDMM")
     assert page.entries == [] and page.info["unavailable"] and page.info["playlist_id"] == "RDMM"
+
+
+FETCHERS = {
+    "channel": lambda token: innertube.fetch_channel_page("UCx", "videos", token),
+    "playlist": lambda token: innertube.fetch_playlist_page("PLx", token),
+    "mix": lambda token: innertube.fetch_mix_page("RDx", token and '{"videoId": "x"}'),
+}
+
+
+@pytest.mark.parametrize("name", FETCHERS)
+@pytest.mark.parametrize(
+    "reply, error",
+    [
+        (None, NetworkDown), ((429, b""), RateLimited), ((400, b""), ExtractionFailed),
+        ((200, b"not json"), ExtractionFailed),
+    ],
+)
+def test_a_failed_later_page_raises_while_a_failed_first_page_is_empty(monkeypatch, name, reply, error):
+    monkeypatch.setattr(innertube, "_sleep", lambda seconds: None)
+    monkeypatch.setattr(innertube, "_request", lambda *a, **k: reply)
+    assert FETCHERS[name]("").entries == []
+    with pytest.raises(error):
+        FETCHERS[name]("TOK")
+
+
+def test_channel_playlists_keep_what_was_read_before_a_later_page_failed(monkeypatch):
+    first = innertube.ChannelPage([{"id": "PL1"}], "T1")
+    monkeypatch.setattr(innertube, "fetch_channel_page", partial(_first_page_only, first))
+    assert innertube.fetch_channel_playlists("UCx") == [{"id": "PL1"}]
+
+
+def _first_page_only(first, channel_id, tab, token=""):
+    if token:
+        raise NetworkDown("x")
+    return first

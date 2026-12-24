@@ -13,8 +13,8 @@ class ChannelContentMixin:
     """Loads and pages the channel page's list: videos, Shorts, Live, playlists or one playlist's videos.
 
     Needs ``_channel_url``, ``_channel_name``, ``_playlist``, ``_solo``, ``_sort``, ``_tab_kind``, ``_list``,
-    ``_info_panel``, ``_apply_playlist_info``, ``_show_breadcrumb``, ``_fetch_playlist_videos``, ``_call_ui`` and
-    ``app`` from the screen, which calls ``_init_channel_content`` from ``__init__``.
+    ``_info_panel``, ``_apply_playlist_info``, ``_show_breadcrumb``, ``_fetch_playlist_videos``, ``_call_ui``,
+    ``_hint`` and ``app`` from the screen, which calls ``_init_channel_content`` from ``__init__``.
     """
 
     def _init_channel_content(self) -> None:
@@ -147,7 +147,6 @@ class ChannelContentMixin:
 
     @work(thread=True, exclusive=True, group="ch_extend")
     def _extend_content(self, kind: str, token: str, show: bool, session: int) -> None:
-        page = innertube.ChannelPage([])
         try:
             if kind == "playlist":
                 page = playlist_fetch.page_fetcher(self._playlist["id"])(self._playlist["id"], token)
@@ -156,7 +155,22 @@ class ChannelContentMixin:
                 self._label(page.entries)
         except Exception as exc:
             logger.debug("channel extend: %s", exc)
-        self._call_ui(self._apply_extension, session, page, show)
+            self._call_ui(self._extension_failed, session, classify(exc).message, show)
+        else:
+            self._call_ui(self._apply_extension, session, page, show)
+
+    def _extension_failed(self, session: int, message: str, show: bool) -> None:
+        """Mark the footer; a waiting user goes back to the last page and is told why. Asking again retries."""
+        if session != self._content_session:
+            return
+        panel = self._list()
+        waiting = show or self._pending_show
+        self._pending_show = False
+        self._pager.fail()
+        panel.set_progress(text("channel_screen.page_failed"))
+        if waiting:
+            panel.load_page(panel.total_pages, cursor="last")
+            self._hint(message)
 
     def _apply_extension(self, session: int, page: innertube.ChannelPage, show: bool) -> None:
         if session != self._content_session:

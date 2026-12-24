@@ -14,7 +14,7 @@ from typing import Any, NamedTuple
 from src import logger
 from src.channel_ref import channel_id as channel_url_id
 from src.entries import Entry, PlaylistEntry, VideoEntry
-from src.errors import NetworkDown, RateLimited, SourceError
+from src.errors import ExtractionFailed, NetworkDown, RateLimited, SourceError
 from src.innertube_pages import (
     browse_items,
     channel_info,
@@ -174,6 +174,17 @@ _TAB_PARSERS: dict[str, Callable[[dict], Entry | None]] = {
 _BROWSE_TIMEOUT_S = 12  # a page of a channel, playlist or Mix is larger than the other replies
 
 
+def _post_page(url: str, payload: dict, *, later: bool) -> dict | None:
+    """The reply to a page request. A failed first page is None (the caller has another source).
+
+    A failed ``later`` page has no other source and must not read as the end of the list: it raises a ``SourceError``.
+    """
+    data = _post_json(url, payload, timeout=_BROWSE_TIMEOUT_S, strict=later)
+    if data is None and later:
+        raise ExtractionFailed("innertube: a later page came back unusable")
+    return data
+
+
 class ChannelPage(NamedTuple):
     """One /browse page of a channel tab: its entries and the token for the next page (empty on the last)."""
 
@@ -183,7 +194,10 @@ class ChannelPage(NamedTuple):
 
 
 def fetch_channel_page(channel_id: str, tab: str = "videos", token: str = "") -> ChannelPage:
-    """One page of a channel tab (``CHANNEL_TABS``), or the page ``token`` points at. Empty on any failure."""
+    """One page of a channel tab (``CHANNEL_TABS``), or the page ``token`` points at.
+
+    A failed first page is empty; a failed later page raises a ``SourceError``.
+    """
     if token:
         payload: dict = {"continuation": token, "context": _WEB_CONTEXT}
     else:
@@ -192,7 +206,10 @@ def fetch_channel_page(channel_id: str, tab: str = "videos", token: str = "") ->
 
 
 def fetch_playlist_page(playlist_id: str, token: str = "") -> ChannelPage:
-    """One page (about 100 videos) of a playlist, or the page ``token`` points at. Empty on failure. [verify live]"""
+    """One page (about 100 videos) of a playlist, or the page ``token`` points at.
+
+    Failures as in ``fetch_channel_page``. [verify live]
+    """
     if token:
         payload: dict = {"continuation": token, "context": _WEB_CONTEXT}
     else:
@@ -204,13 +221,16 @@ def fetch_playlist_page(playlist_id: str, token: str = "") -> ChannelPage:
 def _browse_page(
     payload: dict, parse: Callable[[dict], Entry | None], header: Callable[[dict], dict] | None = None
 ) -> ChannelPage:
-    data = _post_json(_BROWSE_URL, payload, timeout=_BROWSE_TIMEOUT_S)
+    later = "continuation" in payload
+    data = _post_page(_BROWSE_URL, payload, later=later)
     if not data:
         return ChannelPage([])
     try:
         items = browse_items(data)
     except (KeyError, TypeError, AttributeError, IndexError) as exc:
         logger.debug("innertube browse parse error: %s", exc)
+        if later:
+            raise ExtractionFailed(f"innertube: a later page has an unknown shape: {exc}") from None
         return ChannelPage([])
     entries = [e for e in map(parse, items) if e]
     logger.debug("innertube: %d browse entries", len(entries))
@@ -227,10 +247,11 @@ def fetch_mix_page(playlist_id: str, token: str = "") -> ChannelPage:
 
     ``token`` is the watch endpoint of the last video of the page before; a Mix never ends, the caller's cap does.
     The first page carries the header (``mix: True``). A Mix that needs an account ("My Mix", ``RDMM``) comes back
-    as an ``unavailable`` header. Recorded 2026-11-22 (``innertube_mix_next.json``). [verify live]
+    as an ``unavailable`` header; a failed later page raises a ``SourceError``. Recorded 2026-11-22
+    (``innertube_mix_next.json``). [verify live]
     """
     payload = json.loads(token) if token else {"playlistId": playlist_id}
-    data = _post_json(_NEXT_URL, {**payload, "context": _WEB_CONTEXT}, timeout=_BROWSE_TIMEOUT_S)
+    data = _post_page(_NEXT_URL, {**payload, "context": _WEB_CONTEXT}, later=bool(token))
     return ChannelPage(*mix_page(data, playlist_id, not token))
 
 
@@ -317,11 +338,18 @@ def fetch_channel_info(channel_url: str) -> dict | None:
 
 
 def fetch_channel_playlists(channel_id: str, *, count: int = 80) -> list[PlaylistEntry]:
-    """Playlists of a channel from /browse, following continuations up to ``count``. Anonymous. Empty on failure."""
+    """Playlists of a channel from /browse, following continuations up to ``count``. Anonymous.
+
+    Empty when the first page fails; a later page that fails ends the list with what was read.
+    """
     entries: list[PlaylistEntry] = []
     token = ""
     for _ in range(_MAX_PLAYLIST_PAGES):
-        page = fetch_channel_page(channel_id, "playlists", token)
+        try:
+            page = fetch_channel_page(channel_id, "playlists", token)
+        except SourceError as exc:
+            logger.debug("innertube: channel playlists stop at %d: %s", len(entries), exc)
+            break
         entries.extend(page.entries)
         token = page.token
         if len(entries) >= count or not token:

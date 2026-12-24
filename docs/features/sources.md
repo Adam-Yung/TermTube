@@ -1,6 +1,6 @@
 # Where the data comes from
 
-> Verified: 2026-12-24 06:12 · Sources: `src/ytdlp.py`, `src/innertube.py`, `src/feed_cursor.py`, `src/feed_cache.py`, `src/cache.py`, `src/errors.py`, `src/tui/screens/mixins/feed_loader.py`
+> Verified: 2026-12-24 06:15 · Sources: `src/ytdlp.py`, `src/innertube.py`, `src/feed_cursor.py`, `src/feed_cache.py`, `src/cache.py`, `src/errors.py`, `src/tui/screens/mixins/feed_loader.py`
 > State: built
 > Serves: `browse`
 > Owns: `src/ytdlp.py`, `src/innertube*.py`, `src/flat_entries.py`, `src/feed_cache.py`, `src/feed_cursor.py`, `src/cache.py`, `src/errors.py`
@@ -70,7 +70,7 @@ While typing in the search prompt (2 or more characters, after a 250 ms pause) t
 
 ## Failures
 
-A failed fetch is a typed error (`src/errors.py`), not an empty list; an honestly empty feed still shows the empty-feed dialog (Home) or "Nothing here" (account sources). The list shows `⚠ Network error · r to retry`, `⚠ YouTube is rate limiting this IP · try again in a minute`, or the sign-in message (Settings `,`, then `r`); only a real extraction failure on Home opens the yt-dlp update prompt. InnerTube retries once after about 1 s on 429, 5xx or a failed connection; search then falls back to yt-dlp. The debug log pane says which source answered (`cache`, `innertube`, `yt-dlp`). Local tabs (History, Library, playlists) never touch the network.
+A failed fetch is a typed error (`src/errors.py`), not an empty list; an honestly empty feed still shows the empty-feed dialog (Home) or "Nothing here" (account sources). The list shows `⚠ Network error · r to retry`, `⚠ YouTube is rate limiting this IP · try again in a minute`, or the sign-in message (Settings `,`, then `r`); only a real extraction failure on Home opens the yt-dlp update prompt. On a channel or playlist page a failed next page shows the same message in the footer; paging on tries it again. InnerTube retries once after about 1 s on 429, 5xx or a failed connection; search then falls back to yt-dlp. The debug log pane says which source answered (`cache`, `innertube`, `yt-dlp`). Local tabs (History, Library, playlists) never touch the network.
 
 ## Code
 
@@ -84,10 +84,11 @@ A failed fetch is a typed error (`src/errors.py`), not an empty list; an honestl
 | InnerTube is anonymous. | `test_post_sends_no_cookie_header` |
 | A faster source keeps the slower one as fallback. | `test_ytdlp_search_uses_innertube_then_falls_back`, `test_channel_screen_videos_use_innertube_then_ytdlp` |
 | A failure is not cached as a feed. | `test_a_failed_feed_is_not_cached` |
+| A failed later page of a channel or playlist is said, never taken for the end of the list. | `test_a_failed_later_page_raises_while_a_failed_first_page_is_empty`, `test_a_failed_next_page_says_why_and_the_next_page_key_tries_again` |
 
 ## Limits
 
-- Only the first page of an InnerTube search reports a typed failure; other InnerTube failures read as empty and the caller falls back.
+- Only the first page of an InnerTube search and the later pages of a channel, playlist or Mix report a typed failure; other InnerTube failures read as empty and the caller falls back.
 - The paging of a live account feed through one open listing is not verified against YouTube.
 
 ## How to check it

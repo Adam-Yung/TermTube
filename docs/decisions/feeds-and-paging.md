@@ -178,3 +178,10 @@ missing and is fetched again (bad UTF-8 used to raise).
 `Cache` now asks `config.cache_ttl` instead of holding the raw settings, so the check covers every read. **Found on the way:** the
 `cache_ttl.search` setting did nothing: searches are stored as `search_<hash>`, which has no setting, so they stayed for one hour. They now use
 that setting, 30 minutes by default, as the docs already said.
+
+## 2026-12-24: a failed next page is not the end of the list
+**Decided (owner):** on a channel or playlist page a failed next page says why and can be tried again. One failure used to end paging silently.
+
+`innertube` now raises for a failed later page instead of returning an empty one; a first page still reads as empty, because yt-dlp is tried next.
+The screen keeps the token, marks the footer (the full reason does not fit there; it is shown when the user asks for the page), and does not fetch ahead again until the user asks for the page, so a
+dead network gets one request per key press. Playing or saving a whole playlist now stops with the message instead of using a cut-off list.

@@ -18,6 +18,7 @@ class ChannelPager:
         self.token = ""
         self.loaded = 0
         self.fetching = False
+        self._failed = False
         self._batch = 0
         self.total: int | None = None  # the playlist's own count, when its header said
 
@@ -29,21 +30,27 @@ class ChannelPager:
         self.token = token if count < self.cap else ""
 
     def wants_more(self, current_page: int, total_pages: int) -> bool:
-        """True when the user is on the second-to-last (or last) held page and a next page exists."""
-        return bool(self.token) and not self.fetching and current_page >= total_pages - 1
+        """True to fetch ahead: the second-to-last (or last) held page, a next page exists and the last try worked."""
+        return bool(self.token) and not self.fetching and not self._failed and current_page >= total_pages - 1
 
     def begin_fetch(self) -> str:
         self.fetching = True
+        self._failed = False
         return self.token
 
     def finish(self, entries: list[Entry], token: str) -> list[Entry]:
-        """A fetched page arrived: the entries that fit under the cap. Failure is an empty page with no token."""
+        """A fetched page arrived: the entries that fit under the cap."""
         self.fetching = False
         entries = entries[: max(0, self.cap - self.loaded)]
         self.loaded += len(entries)
         self._batch = len(entries) or self._batch
         self.token = token if self.loaded < self.cap else ""
         return entries
+
+    def fail(self) -> None:
+        """The fetch failed: keep the token for the user to try again, and stop fetching ahead until they do."""
+        self.fetching = False
+        self._failed = True
 
     def note(self) -> str:
         """Footer text next to the page indicator."""

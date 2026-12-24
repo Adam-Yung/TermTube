@@ -40,11 +40,22 @@ def test_note_names_the_size_of_the_batch_in_flight():
     assert pager.note() == "loading 25 more…"
 
 
-def test_a_failed_fetch_ends_paging():
+def test_an_empty_last_page_ends_paging():
     pager = ChannelPager()
     pager.start(30, "T1")
     pager.begin_fetch()
     assert pager.finish([], "") == [] and pager.token == "" and not pager.fetching
+
+
+def test_a_failed_fetch_keeps_the_token_but_waits_to_be_asked_again():
+    pager = ChannelPager()
+    pager.start(30, "T1")
+    pager.begin_fetch()
+    pager.fail()
+    assert pager.token == "T1" and not pager.fetching and not pager.wants_more(3, 3)
+    assert pager.begin_fetch() == "T1"
+    pager.finish(rows(30), "T2")
+    assert pager.wants_more(3, 3)
 
 
 def test_reset_clears_everything():

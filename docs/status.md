@@ -59,7 +59,7 @@ Next: the owner's live checks ([todo.md](todo.md)).
 
 ## Known limits
 
-- Apart from the first page of a search, InnerTube failures read as empty results and the caller falls back to yt-dlp.
+- Apart from the first page of a search and the later pages of a channel, playlist or Mix, InnerTube failures read as empty results and the caller falls back to yt-dlp.
 - A signed-out browser that YouTube answers with an empty list (no error) shows the empty-feed dialog on Home or Subscriptions; a reported sign-in error shows the sign-in message.
 - Starting TermTube stops every other TermTube mpv on the machine (meant for orphans of a crash), so a second window ends the first one's playback.
 - History stores slim records, including for rows played from the Library. The Library index (`library.json`) is slim too.
