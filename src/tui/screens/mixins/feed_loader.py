@@ -99,7 +99,7 @@ class FeedLoaderMixin(ListSourcesMixin, FeedPagingMixin):
         self._cancel_removal_prompt()
         self._feed_session += 1
         self._pending_show = False
-        self._stream_view(view, self._feed_session)
+        self._stream_view(view, self._list(), self._feed_session)
 
     def _adopt_loader_session(self, session: int) -> None:
         """Called first thing on a loader thread: ``_ui`` calls from it are dropped once the view moved on."""
@@ -117,9 +117,8 @@ class FeedLoaderMixin(ListSourcesMixin, FeedPagingMixin):
             return call()
 
     @work(thread=True, exclusive=True, group="feed_loader")
-    def _stream_view(self, view: str, session: int) -> None:
+    def _stream_view(self, view: str, panel: VideoListPanel, session: int) -> None:
         self._adopt_loader_session(session)
-        panel = self._list()
         self._worker_start()
         try:
             if loader := self._view_loader(view):

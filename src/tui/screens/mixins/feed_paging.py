@@ -51,13 +51,12 @@ class FeedPagingMixin:
         self._extending_session = session
         more = SEARCH_FETCH_COUNT if self._current_tab == "search" else BATCH_FETCH_COUNT
         panel.set_progress(text("feed_loader.loading_more", count=more))
-        self._extend_feed(show=show, session=session)
+        self._extend_feed(panel, show=show, session=session)
 
     @work(thread=True, exclusive=True, group="feed_extend")
-    def _extend_feed(self, *, show: bool, session: int) -> None:
+    def _extend_feed(self, panel: VideoListPanel, *, show: bool, session: int) -> None:
         """Fetch the next batch of pages. With ``show`` the user is waiting on it. Dropped if the view changed."""
         self._adopt_loader_session(session)
-        panel = self._list()
         call = self.app.call_from_thread
         if show:
             call(self._show_waiting, session, panel)

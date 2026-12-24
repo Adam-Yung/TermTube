@@ -12,6 +12,8 @@ Two exclusive groups, both `thread=True`: `feed_loader` for `_stream_view` (tab 
 
 `_stream_view` takes the session too and stores it in a thread-local (`_loading`). Every loader pushes to the UI through `_ui`, which checks that session on the UI thread and drops the call when the view changed. A cancelled thread still runs until its network call returns, but its late rows, error messages and modals are discarded. Loader code must call `self._ui`, never `app.call_from_thread` (`_ui` goes through `App.call_ui` and drops the call when the app has quit), except `_extend_feed`, which carries its own session.
 
+Both threads are handed the list panel when they start and never look a widget up: a lookup that runs while the app quits raises `NoMatches`, which ended the app with a traceback.
+
 `_worker_start`/`_worker_end` wrap the thread bodies so the header spinner counts them.
 
 ## Tabs
