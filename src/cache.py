@@ -57,7 +57,6 @@ class Cache:
         self._ttl = ttl_map
         self._private = private
         self._suppressed: OrderedDict[str, None] = OrderedDict()
-        self._focus_counts: dict[str, int] = {}
         self._suppression_loaded = False
         self._suppression_lock = threading.Lock()
         self._ram_cache: OrderedDict[str, dict] = OrderedDict()
@@ -189,52 +188,12 @@ class Cache:
             try:
                 data = json.loads(_SUPPRESSED_PATH.read_text(encoding="utf-8"))
                 self._suppressed = OrderedDict.fromkeys(data.get("ids", []))
-                self._focus_counts = dict(data.get("focus_counts", {}))
             except (json.JSONDecodeError, OSError):
                 pass
 
     def _save_suppressed(self) -> None:
         with _write_lock:
-            _atomic_write(
-                _SUPPRESSED_PATH,
-                json.dumps(
-                    {
-                        "ids": list(self._suppressed),
-                        "focus_counts": self._focus_counts,
-                    },
-                    ensure_ascii=False,
-                ),
-            )
-
-    def register_focus(self, video_id: str) -> None:
-        """Count a focus; the third suppresses the video. Counts stay in memory until a suppression flushes."""
-        if self._private():
-            return
-        self._load_suppressed()
-        with self._suppression_lock:
-            if video_id in self._suppressed:
-                return
-            count = self._focus_counts.get(video_id, 0) + 1
-            self._focus_counts[video_id] = count
-            if count >= 3:
-                self._suppressed[video_id] = None
-                self._save_suppressed()
-                logger.debug("cache.register_focus suppressing %s after %d focuses", video_id, count)
-            self._prune_focus_counts()
-
-    def _prune_focus_counts(self) -> None:
-        """Cap ``_focus_counts`` at 5000: drop suppressed ids first, then the lowest counts."""
-        if len(self._focus_counts) <= 5000:
-            return
-        self._focus_counts = {
-            k: v for k, v in self._focus_counts.items()
-            if k not in self._suppressed
-        }
-        if len(self._focus_counts) <= 5000:
-            return
-        sorted_items = sorted(self._focus_counts.items(), key=lambda x: x[1])
-        keep = sorted_items[len(sorted_items) - 5000:]
-        self._focus_counts = dict(keep)
+            _atomic_write(_SUPPRESSED_PATH, json.dumps({"ids": list(self._suppressed)}, ensure_ascii=False))
 
     def suppress_video(self, video_id: str) -> None:
         """Suppress a video now. Past 2000 suppressed ids the oldest are evicted down to 1500. Local files never are."""

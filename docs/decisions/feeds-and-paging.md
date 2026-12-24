@@ -162,3 +162,7 @@ With YouTube now reachable for agents (rate limited, anonymous), the channel tab
 ## 2026-11-23: the feed cache has a format number
 **Found:** the owner's signed-in Home showed no playlists or Mixes after the playlist work. `scripts/owner/probe-home.py` showed yt-dlp returns them (4 of 60 rows) and a headless Home load with those rows shows all four, so the missing rows came from the Home id list cached before the change (served for up to an hour, plus the quick-start stash).
 **Decision:** `feed_<key>.json` carries `format` (`cache.FEED_FORMAT`); a file with another value counts as missing. Bump the number whenever what a feed may contain changes.
+
+## 2026-12-24: only playing a video hides it from Home
+**Supersedes** the "focused 3+ times" half of "LRU suppression for the home feed" (2026-04-25). Nothing in the app had called the focus counter any more, so highlighting a row three times hid nothing.
+**Decided (owner):** delete the counter rather than wire it up again. Home hides played videos (`Z` shows them). Ids already in `suppressed.json` stay hidden.

@@ -259,31 +259,15 @@ class TestHomeStash:
 
 
 class TestSuppression:
-    def test_register_focus_increments_count(self, temp_cache):
-        temp_cache.register_focus("vid1")
-        assert not temp_cache.is_suppressed("vid1")
-
-        temp_cache.register_focus("vid1")
-        assert not temp_cache.is_suppressed("vid1")
-
-    def test_suppress_after_three_focuses(self, temp_cache):
-        temp_cache.register_focus("vid1")
-        temp_cache.register_focus("vid1")
-        temp_cache.register_focus("vid1")
-        assert temp_cache.is_suppressed("vid1")
-
-    def test_already_suppressed_does_not_increment(self, temp_cache):
-        for _ in range(3):
-            temp_cache.register_focus("vid1")
-        assert temp_cache.is_suppressed("vid1")
-
-        # Additional focus calls are no-ops
-        temp_cache.register_focus("vid1")
-        assert temp_cache.is_suppressed("vid1")
-
     def test_suppress_video_immediately(self, temp_cache):
         temp_cache.suppress_video("imm")
         assert temp_cache.is_suppressed("imm")
+
+    def test_a_file_from_before_the_focus_counts_went_still_hides_its_videos(self, temp_cache):
+        from src import cache
+
+        cache._SUPPRESSED_PATH.write_text('{"ids": ["old"], "focus_counts": {"seen": 2}}', encoding="utf-8")
+        assert temp_cache.is_suppressed("old") and not temp_cache.is_suppressed("seen")
 
 
 class TestClearAll:

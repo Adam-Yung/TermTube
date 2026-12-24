@@ -109,8 +109,6 @@ def test_the_cache_keeps_searches_and_played_videos_off_the_disk_while_incognito
     cache.put_video(_ENTRY)
     cache.put_feed("search_abc", [_ENTRY["id"]])
     cache.suppress_video(_ENTRY["id"])
-    for _ in range(3):
-        cache.register_focus(_ENTRY["id"])
     assert _files(disk) == [] and not cache.is_suppressed(_ENTRY["id"])
     assert cache.get_video(_ENTRY["id"])["title"] == "T"  # still cached in memory
     cache.put_feed("home", [_ENTRY["id"]])  # without its entries on disk the list could not be shown anyway
