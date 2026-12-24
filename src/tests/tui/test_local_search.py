@@ -11,6 +11,9 @@ from src.tests.tui.waits import until
 from src.tui.screens.local_search_modal import LocalSearchModal
 from src.tui.screens.search_modal import SearchModal
 
+# Brackets read as markup, a backslash as an escape; Windows allows no backslash in a name.
+ODD_NAME = "b [_x].mp3" if os.name == "nt" else "a\\b [_x].mp3"
+
 
 @pytest.fixture
 def tree(tmp_path, monkeypatch):
@@ -21,7 +24,7 @@ def tree(tmp_path, monkeypatch):
     (root / ".hidden" / "secret tune.mp3").write_bytes(b"s")
     (root / "clip.mp4").write_bytes(b"c")
     (root / "Song [dQw4w9WgXcQ].mp4").write_bytes(b"s")
-    (root / "a\\b [_x].mp3").write_bytes(b"s")
+    (root / ODD_NAME).write_bytes(b"s")
     monkeypatch.setattr(local_files, "_launch_dir", root)
     monkeypatch.setattr(innertube, "fetch_suggestions", lambda _q: pytest.fail("local search must stay offline"))
     return root
@@ -91,7 +94,7 @@ async def test_names_with_brackets_and_backslashes_show_literally(app, tree, mon
     silence_detail_workers(monkeypatch)
     async with app.run_test(size=(120, 40)) as pilot:
         await open_local(app, pilot)
-        for query, name in (("song", "Song [dQw4w9WgXcQ].mp4"), ("b_x", "a\\b [_x].mp3")):
+        for query, name in (("song", "Song [dQw4w9WgXcQ].mp4"), ("b_x", ODD_NAME)):
             await search_for(app, pilot, query)
             plain = [app.screen._row_text(i, c).plain for i, c in enumerate(app.screen._candidates)]
             assert any(name in row for row in plain), plain
