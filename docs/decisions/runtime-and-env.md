@@ -153,5 +153,6 @@ The other root files stay where they are on purpose:
 - `setup.ps1` ran `-m src.bootstrap` from the caller's folder. It worked from the checkout, which has a `src` of its own, and installed no tools from
   anywhere else, with a warning only. It now runs from the installed copy, and always after the files and the venv are in place; it used to run first
   when an older install existed.
-- `termtube --uninstall` returned the exit code from before the uninstaller ran.
+- `termtube --uninstall` returned the exit code from before the uninstaller ran, and cmd reported a missing batch file, because the uninstaller
+  deletes the launcher that started it. The launcher now ends its own script before it hands over.
 - The pipeline starts both installers from another folder, and on Windows uninstalls at the end.

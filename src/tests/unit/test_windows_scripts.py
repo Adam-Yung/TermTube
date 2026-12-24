@@ -23,7 +23,7 @@ def test_uninstall_reports_whether_the_uninstaller_failed(tmp_path, code):
     (app / "scripts" / "uninstall.ps1").write_text(script, encoding="utf-8")
     result = subprocess.run([str(launcher), "--uninstall"], cwd=tmp_path, capture_output=True, text=True, timeout=60)
     assert "uninstaller ran" in result.stdout and not launcher.exists()
-    assert (result.returncode != 0) == (code != 0), result.stdout + result.stderr
+    assert result.returncode == code and not result.stderr, result.stdout + result.stderr
 
 
 def test_the_bootstrap_runs_from_any_folder(tmp_path):

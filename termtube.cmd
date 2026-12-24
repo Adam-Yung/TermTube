@@ -8,21 +8,16 @@ set "REPO_DIR=%SCRIPT_DIR%"
 set "PYTHONUTF8=1"
 set "PYTHONIOENCODING=utf-8"
 
-rem cmd reads a whole (...) block and fills in its variables before running it, so ERRORLEVEL would be an old value in here.
-rem It is also why this still ends cleanly after the uninstaller has deleted this file.
-if "%~1"=="--uninstall" (
-    if exist "%SCRIPT_DIR%\scripts\uninstall.ps1" (
-        powershell -NoProfile -ExecutionPolicy Bypass -File "%SCRIPT_DIR%\scripts\uninstall.ps1" || exit /b 1
-        exit /b 0
-    )
-    if exist "%LOCALAPPDATA%\Programs\TermTube\scripts\uninstall.ps1" (
-        powershell -NoProfile -ExecutionPolicy Bypass -File "%LOCALAPPDATA%\Programs\TermTube\scripts\uninstall.ps1" || exit /b 1
-        exit /b 0
-    )
-    echo Uninstaller not found.
-    exit /b 1
-)
+if not "%~1"=="--uninstall" goto :find_venv
+set "UNINSTALLER=%SCRIPT_DIR%\scripts\uninstall.ps1"
+if not exist "%UNINSTALLER%" set "UNINSTALLER=%LOCALAPPDATA%\Programs\TermTube\scripts\uninstall.ps1"
+if not exist "%UNINSTALLER%" echo Uninstaller not found.
+if not exist "%UNINSTALLER%" exit /b 1
+rem The uninstaller deletes this file, and cmd fails when it cannot read on. A goto without a label ends the script first;
+rem the rest of the line still runs, and its exit code is the caller's.
+(goto) 2>nul & powershell -NoProfile -ExecutionPolicy Bypass -File "%UNINSTALLER%"
 
+:find_venv
 rem 1. Venv next to this script
 set "PYTHON=%SCRIPT_DIR%\.venv\Scripts\python.exe"
 if exist "%PYTHON%" goto :run
