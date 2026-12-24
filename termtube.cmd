@@ -8,14 +8,16 @@ set "REPO_DIR=%SCRIPT_DIR%"
 set "PYTHONUTF8=1"
 set "PYTHONIOENCODING=utf-8"
 
+rem cmd reads a whole (...) block and fills in its variables before running it, so ERRORLEVEL would be an old value in here.
+rem It is also why this still ends cleanly after the uninstaller has deleted this file.
 if "%~1"=="--uninstall" (
     if exist "%SCRIPT_DIR%\scripts\uninstall.ps1" (
-        powershell -NoProfile -ExecutionPolicy Bypass -File "%SCRIPT_DIR%\scripts\uninstall.ps1"
-        exit /b %ERRORLEVEL%
+        powershell -NoProfile -ExecutionPolicy Bypass -File "%SCRIPT_DIR%\scripts\uninstall.ps1" || exit /b 1
+        exit /b 0
     )
     if exist "%LOCALAPPDATA%\Programs\TermTube\scripts\uninstall.ps1" (
-        powershell -NoProfile -ExecutionPolicy Bypass -File "%LOCALAPPDATA%\Programs\TermTube\scripts\uninstall.ps1"
-        exit /b %ERRORLEVEL%
+        powershell -NoProfile -ExecutionPolicy Bypass -File "%LOCALAPPDATA%\Programs\TermTube\scripts\uninstall.ps1" || exit /b 1
+        exit /b 0
     )
     echo Uninstaller not found.
     exit /b 1

@@ -145,3 +145,13 @@ The other root files stay where they are on purpose:
   by swapping only `src/` and `scripts/` and read `requirements.txt` and `VERSION` at the release root, and their `termtube`
   command is a link to the launcher at the root, so moving any of them would break `termtube --update` for existing users.
 - `requirements-dev.txt`: where Python developers expect it; `scripts/dev-setup.sh` and the pipeline read it.
+
+## 2026-12-24 — The Windows installer works from any folder
+
+**Decided (owner):** fix it and prove it on GitHub's Windows runners.
+
+- `setup.ps1` ran `-m src.bootstrap` from the caller's folder. It worked from the checkout, which has a `src` of its own, and installed no tools from
+  anywhere else, with a warning only. It now runs from the installed copy, and always after the files and the venv are in place; it used to run first
+  when an older install existed.
+- `termtube --uninstall` returned the exit code from before the uninstaller ran.
+- The pipeline starts both installers from another folder, and on Windows uninstalls at the end.

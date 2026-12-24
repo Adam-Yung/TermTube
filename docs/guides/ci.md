@@ -1,6 +1,6 @@
 # Continuous integration: what a green run proves
 
-> Verified: 2026-12-24 06:16 · Sources: `.github/workflows/test.yml`, `.github/workflows/canary.yml`, `scripts/verify.sh`, `scripts/e2e-local.py`, `scripts/smoke-ipc.py`, `scripts/canary-live.py`
+> Verified: 2026-12-24 06:20 · Sources: `.github/workflows/test.yml`, `.github/workflows/canary.yml`, `scripts/verify.sh`, `scripts/e2e-local.py`, `scripts/smoke-ipc.py`, `scripts/canary-live.py`
 
 The pipeline (`.github/workflows/test.yml`) exists so that **green on a platform means TermTube works there**, not just that tests passed. It has
 three layers, each catching what the one before cannot.
@@ -8,7 +8,7 @@ three layers, each catching what the one before cannot.
 | Layer | Job (runs on) | What it runs | What a pass proves |
 |---|---|---|---|
 | 1. Gate | `gate` (ubuntu, macos, windows) | `scripts/verify.sh`: byte-compile, ruff, about 1550 tests (unit and headless TUI in parallel, then the timed tests alone and integration serially), the dead-code check; on Linux also the ratchet and doc gates (`scripts/gate/run.sh`) | The code is consistent, and its logic and layout work against mocks on this OS |
-| 2. Real install | `real app` (ubuntu, macos; windows) | The real installer (`setup.sh --no-prompt`, `setup.ps1 -NoPrompt`), the installed launcher, `scripts/smoke-ipc.py` | The app installs from a clean runner: Python venv, deno, ffmpeg, mpv, the launcher; and a real mpv answers over the IPC socket (Unix) or named pipe (Windows) |
+| 2. Real install | `real app` (ubuntu, macos; windows) | The real installer (`setup.sh --no-prompt`, `setup.ps1 -NoPrompt`), started from a folder outside the checkout, the installed launcher, `scripts/smoke-ipc.py` | The app installs from a clean runner: Python venv, deno, ffmpeg, mpv, the launcher; and a real mpv answers over the IPC socket (Unix) or named pipe (Windows). Windows also uninstalls at the end, through the launcher |
 | 3. Real app | same jobs, last step | `scripts/e2e-local.py` against the **installed** copy, through the installed launcher | The app starts in a real terminal, renders, scans the library, starts and controls real mpv with real keys (play, pause, seek, stop), records history and quits with code 0 |
 
 Layer 3 is hermetic: it needs no YouTube. It plays a generated tone from the Library and seeds the Home feed from the app's own cache, so it

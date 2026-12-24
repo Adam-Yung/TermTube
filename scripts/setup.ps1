@@ -27,7 +27,6 @@ param(
 )
 
 Set-StrictMode -Version Latest
-$script:DeferBootstrap = $false
 $ErrorActionPreference = "Stop"
 
 # Ensure the console can render Unicode box-drawing characters
@@ -396,13 +395,8 @@ function Bootstrap-Dependencies {
     Write-Host ""
 
     $venvPython = Join-Path $AppDir ".venv\Scripts\python.exe"
-    if (-not (Test-Path $venvPython)) {
-        # Venv not set up yet — will bootstrap after venv creation
-        Write-Warn "Python venv not ready yet; dependencies will be installed after venv setup."
-        $script:DeferBootstrap = $true
-        return
-    }
-
+    # `-m src.bootstrap` finds the package in the current folder, so it runs from the installed copy.
+    Push-Location -LiteralPath $AppDir
     try {
         & $venvPython -m src.bootstrap
         if ($LASTEXITCODE -eq 0) {
@@ -413,6 +407,8 @@ function Bootstrap-Dependencies {
     } catch {
         Write-Err "Bootstrap failed: $($_.Exception.Message)"
         Write-Warn "Run 'termtube --update' to retry later."
+    } finally {
+        Pop-Location
     }
 }
 
@@ -485,11 +481,6 @@ function Main {
 
     Write-Info "Platform: Windows / $(if (Test-WinGet) {'winget available'} else {'winget not found'})"
 
-    if (-not $NoDeps) {
-        Write-Header "Binary Dependencies"
-        Bootstrap-Dependencies
-    }
-
     Install-Files
 
     Write-Header "Python Environment"
@@ -498,8 +489,7 @@ function Main {
     $result = Setup-Venv -VenvDir $venvDir -Requirements $requirements
     if (-not $result) { exit 1 }
 
-    # Run deferred bootstrap now that venv is ready
-    if ($script:DeferBootstrap) {
+    if (-not $NoDeps) {
         Write-Header "Binary Dependencies"
         Bootstrap-Dependencies
     }

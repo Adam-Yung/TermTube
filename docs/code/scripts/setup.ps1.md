@@ -7,7 +7,8 @@ Windows installer, counterpart of [setup.sh](setup.sh.md). Code goes to `%LOCALA
 - **Deletion goes through `Remove-PathSafe`**, never `Remove-Item -Recurse -Force` on an install dir. On a junction, `-Recurse -Force` follows the link and deletes the target's contents. `Remove-PathSafe` detects the reparse point and removes only the link.
 - `requirements.txt` is hashed (SHA256 in `<venv>\.requirements.sha256`) and pip is skipped when unchanged, same as `setup.sh`.
 - The old `.venv` is moved to `%LOCALAPPDATA%\TermTube.venv.stash` before the app dir is wiped and restored afterwards, so reinstalling does not cost a 30 to 60 s pip run. If the move fails the venv is recreated.
-- If the venv does not exist when dependencies are due, bootstrap is deferred (`$script:DeferBootstrap`) and run after venv creation.
+- The tools are bootstrapped last, once the new files and the venv are in place, with the installed copy as the current folder: `-m src.bootstrap` looks
+  there for the package, so running it from the caller's folder installed nothing. It ran first when an old venv existed, with that install's old code.
 
 ## Legacy layout
 
@@ -20,6 +21,6 @@ Builds before 2026-05 put code directly in `%LOCALAPPDATA%\TermTube`, which is a
 
 ## Limits
 
-- The test suite does not run it; the Windows CI job installs with `-NoPrompt` (`.github/workflows/test.yml`). Interactive prompts need a manual run on Windows.
+- The test suite runs only `Bootstrap-Dependencies` (`test_windows_scripts.py`, on Windows); the Windows CI job installs with `-NoPrompt`, started from another folder (`.github/workflows/test.yml`). Interactive prompts need a manual run on Windows.
 
 The Desktop shortcut runs `src\terminals.py` ([mirror](../src/terminals.py.md)) under `pythonw.exe`, so no console flashes before the terminal chosen in Settings opens.
