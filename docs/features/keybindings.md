@@ -1,6 +1,7 @@
 # Keybindings
 
 > Verified: 2026-12-09 11:28 · Sources: `src/tui/keymap.py`, `src/tui/screens/help_screen.py`, `src/tui/screens/video_action_modal.py`, `src/tui/screens/watch_modal.py`, `src/tui/screens/queue_screen.py`
+> State: built
 > Serves: `ui`
 > Owns: `src/tui/keymap.py`, `src/tui/screens/help_screen.py`, `src/tui/screens/video_action_modal.py`
 
@@ -95,7 +96,11 @@ Not changed: `F1`–`F6` and `` ` `` (F-keys need `fn` on macOS; the picker cove
 
 ## Rules that must hold
 
-- A key changes in the keymap, this page, the help screen and the action hints together.
+| Rule | Test |
+|---|---|
+| A key changes in the keymap, this page and the help screen together. | `test_every_keymap_key_is_in_the_help_screen_and_the_keybindings_doc`, `test_every_panel_and_menu_key_is_in_the_help_screen` |
+| The action hints change with them. | none yet |
+| No key is bound twice. | `test_no_key_bound_twice` |
 
 ## Limits
 

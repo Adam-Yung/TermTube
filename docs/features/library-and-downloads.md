@@ -1,6 +1,7 @@
 # Downloads and the Library
 
 > Verified: 2026-11-29 15:11 · Sources: `src/downloads.py`, `src/library.py`, `src/library_scan.py`, `src/playlist.py`, `src/history.py`, `src/tui/library_delete.py`, `src/tui/screens/mixins/playlist_tools.py`
+> State: built
 > Serves: `library`
 > Owns: `src/downloads.py`, `src/library*.py`, `src/playlist.py`, `src/history.py`, `src/tui/library_delete.py`, `src/tui/screens/download_*.py`, `src/tui/screens/playlist_modal.py`, `src/tui/screens/name_modal.py`, `src/tui/screens/mixins/library_rail.py`, `src/tui/screens/mixins/list_tools.py`, `src/tui/screens/mixins/playlist_tools.py`, `src/tui/widgets/library_rail.py`
 
@@ -74,8 +75,11 @@ the YouTube source imports its rows. A record of a file from the Local tab keeps
 
 ## Rules that must hold
 
-- Deleting a playlist or an item never deletes a download; Library `D` deletes only inside the download folders, never through a symlink.
-- Downloads never use account cookies.
+| Rule | Test |
+|---|---|
+| Deleting a playlist or an item never deletes a download. | none yet |
+| Library `D` deletes only inside the download folders, never through a symlink. | `test_delete_refuses_symlinks_dotdot_and_outside_paths` |
+| Downloads never use account cookies. | `test_auth_true_call_sites_are_the_known_list` |
 
 ## Limits
 

@@ -96,6 +96,13 @@ def test_a_failure_before_any_row_raises_a_typed_error(fake_ydl, temp_cache):
         cur.take(5, set())
 
 
+def test_a_failed_feed_is_not_cached(fake_ydl, temp_cache):
+    fake_ydl.fail_at, fake_ydl.sticky = 0, True
+    with pytest.raises(RateLimited):
+        ytdlp.fetch_page_batch("u", None, temp_cache, feed_key="home", cursor=FeedCursor("u", None, temp_cache))
+    assert temp_cache.get_feed("home") is None
+
+
 def test_a_failure_after_rows_keeps_them_and_the_next_take_reopens(fake_ydl, temp_cache):
     fake_ydl.fail_at = 7
     cur = FeedCursor("u", None, temp_cache)

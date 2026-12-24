@@ -1,5 +1,6 @@
 """The one config file (.deslop.json) and the repository's files as the gates see them."""
 import json
+import shutil
 from pathlib import Path
 
 import lib
@@ -26,7 +27,7 @@ ANALYZED = ("python", "javascript", "typescript", "rust", "swift", "shell")
 MARKUP = (".html", ".css", ".scss", ".sql")
 TEST_DIRS = {"Tests", "tests", "test", "__tests__", "spec"}
 TEST_NAMES = (".test.js", ".test.mjs", ".test.ts", ".test.tsx", ".spec.js", ".spec.ts", "_test.py", "_test.go", "_spec.rb")
-ALWAYS_OUTSIDE = ["docs", "**/node_modules", "**/__pycache__", "**/.build", "**/target"]
+ALWAYS_OUTSIDE = ["docs"]
 DEFAULTS = {
     "roots": {},
     "exclude": [],
@@ -43,15 +44,22 @@ DEFAULTS = {
     "growth_log": "docs/growth-log.md",
     "scripts_dir": "scripts",
     "scripts_index": "scripts/README.md",
-    "doc_bytes": {"docs/status.md": 12288, "docs/todo.md": 20480},
-    "gates": ["structure", "duplication", "deadcode", "mirror-fresh", "features", "doc-size", "expiry", "growth"],
+    "owner_log": "docs/decisions/gates.md",
+    "skip_rules": [],
+    "guarded": [],
+    "invariant_pattern": "security_?invariant",
+    "doc_bytes": {"AGENTS.md": 8192, "docs/status.md": 12288, "docs/todo.md": 20480},
+    "status_file": "docs/status.md",
+    "decisions_dir": "docs/decisions",
+    "gates": ["gate-changes", "structure", "duplication", "deadcode", "mirror-fresh", "features", "tests-kept", "doc-size",
+              "decisions", "expiry", "growth"],
     "caps": {
         "py_complexity": 10, "py_branches": 12, "py_nesting": 3,
         "js_complexity": 12, "js_depth": 3, "js_function_lines": 60,
         "rust_nesting": 4, "rust_complexity": 15, "rust_function_lines": 60,
-        "swift_complexity": 10, "swift_function_lines": 40,
+        "swift_complexity": 10, "swift_function_lines": 40, "swift_type_lines": 400,
         "file_lines": 400, "comment_block": 3, "header_comment": 12, "clone_tokens": 70,
-        "growth_lines": 300, "handoffs": 1, "dated_plans": 5,
+        "growth_lines": 300, "handoffs": 1, "dated_plans": 5, "decision_digest_bytes": 40960, "review_product_lines": 400,
     },
 }
 
@@ -65,6 +73,7 @@ def merged(given):
         raise lib.GateError(f"{NAME}: unknown key(s): {', '.join(unknown)}")
     out = dict(DEFAULTS, **given)
     out["caps"] = dict(DEFAULTS["caps"], **given.get("caps", {}))
+    out["doc_bytes"] = dict(DEFAULTS["doc_bytes"], **given.get("doc_bytes", {}))
     return out
 
 
@@ -75,7 +84,7 @@ def under(path, roots):
 def is_test(path):
     parts = Path(path).parts
     name = parts[-1]
-    return bool(TEST_DIRS.intersection(parts[:-1])) or name.startswith("test_") or name.endswith(TEST_NAMES)
+    return bool(TEST_DIRS.intersection(parts[:-1])) or name.startswith("test_") or name == "tests.rs" or name.endswith(TEST_NAMES)
 
 
 def suffix_language(path):
@@ -148,9 +157,9 @@ class Repo:
 
     def node_tool(self, name):
         for folder in self.cfg["node_bin"]:
-            path = self.root / folder / name
-            if path.exists():
-                return str(path)
+            found = shutil.which(name, path=str(self.root / folder))  # on Windows: the .cmd, not the sh script
+            if found:
+                return found
         return lib.tool(name)
 
 

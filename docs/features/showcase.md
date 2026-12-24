@@ -1,6 +1,7 @@
 # Showcase: README, demo recordings and website
 
 > Verified: 2026-11-30 17:03 · Sources: `scripts/demo/stage.py`, `scripts/demo/catalog.py`, `scripts/demo/fakes.py`, `scripts/demo/pixelart.py`, `scripts/demo/record.sh`, `website/src/pages/index.astro`, `website/src/components/Install.astro`, `.github/workflows/pages.yml`
+> State: built
 > Serves: `showcase`
 > Owns: `scripts/demo/*.py`, `scripts/demo/record.sh`, `website/astro.config.mjs`, `website/src/styles/global.css`
 
@@ -32,9 +33,11 @@ How to rerecord and what to check: [../guides/demo.md](../guides/demo.md). Why i
 
 ## Rules that must hold
 
-- Nothing real on screen: no account, feed, cookie or real video in any recording or still. New content goes in `catalog.py`.
-- The stage never reaches the network; a function the app gains that reaches YouTube needs a fake in `fakes.py`.
-- The site's install commands and the README's stay the same (`Install.astro` says so at the top).
+| Rule | Test |
+|---|---|
+| Nothing real on screen: no account, feed, cookie or real video in any recording or still. New content goes in `catalog.py`. | `test_every_id_is_unique_and_never_a_real_youtube_id` |
+| The stage never reaches the network; a function the app gains that reaches YouTube needs a fake in `fakes.py`. | `test_stage_guard_refuses_non_local_hosts` |
+| The site's install commands are the README's. | `test_the_site_installs_the_way_the_readme_does` |
 
 ## Limits
 

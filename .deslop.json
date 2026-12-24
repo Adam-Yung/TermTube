@@ -1,5 +1,7 @@
 {
   "exclude": ["scripts/gate"],
-  "gates": ["structure", "duplication", "deadcode", "mirror-fresh", "features", "doc-size", "expiry", "growth"],
+  "gates": ["structure", "duplication", "deadcode", "mirror-fresh", "features", "tests-kept", "doc-size", "decisions", "expiry", "growth"],
+  "invariant_pattern": "never|refus|cookie|incognito|redact|symlink|secret",
+  "owner_log": "docs/decisions/quality.md",
   "baseline_dir": "scripts/gate/baselines"
 }

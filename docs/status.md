@@ -1,6 +1,6 @@
 # Status
 
-**Last updated:** 2026-11-30. Version **v1.0.0**: the README opens with a demo GIF and screenshots, and a website is live on GitHub Pages ([features/showcase.md](features/showcase.md)). Playback start and Linux video were reworked ([decisions/playback.md](decisions/playback.md)). Incognito (`Ctrl+N`) was added. `main` holds the de-slopped code (behaviour unchanged, [decisions/quality.md](decisions/quality.md)). The six pipeline jobs, the real-terminal run and the canary against live YouTube (8 of 8) passed on 2026-11-28.
+Version **v1.0.0**, as of 2026-12-24. The README opens with a demo GIF and screenshots, and a website is live on GitHub Pages ([features/showcase.md](features/showcase.md)). The six pipeline jobs, the real-terminal run and the canary against live YouTube (8 of 8) passed on 2026-11-28. A second de-slop on 2026-12-24 left behaviour unchanged ([decisions/quality.md](decisions/quality.md)).
 
 Next: the owner's live checks ([todo.md](todo.md)).
 
@@ -33,7 +33,7 @@ Next: the owner's live checks ([todo.md](todo.md)).
   Linux has no mpv download: an installed mpv that decodes on the graphics card is linked (the distribution's first), and `sudo` is run only after a yes.
 - One yt-dlp resolve per video serves audio and video, prefetches run one at a time, VP9 or H.264 is preferred over AV1 (`prefer_av1` reverses it), and the video player warns when the processor decodes. nvdec was confirmed on a GeForce GT 1030 with local test clips; playback waits out YouTube's `available_at` hold only while the stream is refused (403). The owner confirmed audio and video work (2026-11-30). Resolve time is not minimal: see [guides/benchmarks.md](guides/benchmarks.md).
 - macOS installs keep the whole `mpv.app`, which stopped video sometimes playing with no window on local clips (0 of 10 fresh files with the new installer code). An existing install changes with `termtube --update` or setup.
-- Quality gate `scripts/verify.sh` (ruff, about 1400 tests run in parallel, dead-code check); ratchet gates in `scripts/gate/` (structure, duplication, dead code, mirror freshness, feature ownership, doc size, expiry, growth) and the doc gate (brief, mirrors, links, page freshness); pipeline and weekly canary ([guides/ci.md](guides/ci.md)).
+- Quality gate `scripts/verify.sh` (ruff, about 1550 tests run in parallel, dead-code check); ratchet and doc gates in `scripts/gate/` ([features/quality.md](features/quality.md)); pipeline and weekly canary ([guides/ci.md](guides/ci.md)).
 
 ## What has been verified
 

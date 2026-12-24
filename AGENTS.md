@@ -30,19 +30,18 @@ This file is the source of truth for how code and docs are written in this repo,
 
 ## The goal
 
-Code is readable end to end by a human without an AI agent. An agent is a butler, not a middleman: when asked "why is this written this
-way", it answers from the docs below, not by guessing from the code.
+Code is readable end to end by a human without an AI agent. An agent is a butler, not a middleman.
 
 ## Project
 
 Native Python TUI for YouTube: `Textual` UI, `yt-dlp` as a library, `mpv` over IPC, `textual-image` / PIL for thumbnails. Cold start must be
-fast, the UI never blocks, and it feels like a terminal program (no fzf/gum).
+fast, the UI never blocks, no fzf/gum.
 
 - **Setup and running:** `docs/guides/setup.md` (install, dev venv, tests, recipes for agents).
-- **Environment:** `venv` only. No conda or mamba. The checkout's `.venv` is separate from the installed app's; install into it only with `scripts/dev-setup.sh` (`docs/guides/environments.md`), never a bare `pip`.
+- **Environment:** `venv` only, no conda. Install into the checkout's `.venv` only with `scripts/dev-setup.sh` (`docs/guides/environments.md`), never a bare `pip`.
 - **Bundled binaries (deno, ffmpeg, mpv)** live in `~/.local/termtube-deps/bin/` (managed by `src/bootstrap.py`) and are always preferred over
   system copies. Never fall back to or prefer the system `PATH` version.
-- **Network I/O** runs in `@work(thread=True, exclusive=True, group=...)` workers and reaches the UI through `self.app.call_from_thread()`.
+- **Network I/O** runs in `@work(thread=True, exclusive=True, group=...)` workers; it reaches the UI through `self.app.call_from_thread()`.
   Components talk through Textual `Message` classes (`src/tui/messages.py`).
 - **Message routing:** `self.app.post_message(msg)` does not reach screens. Use `self.app.screen.post_message(msg)`.
 - **Config** is `~/.config/TermTube/config.yaml`, written only through `Config.save()`. No config file ships in the repo.
@@ -50,42 +49,24 @@ fast, the UI never blocks, and it feels like a terminal program (no fzf/gum).
 
 ## Documentation structure
 
-Distinct places for distinct purposes. `docs/README.md` has the map.
+`docs/README.md` has the map.
 
-- **`docs/features/<name>.md`** — one file per feature, describing its design as it exists today (not a history).
-- **`docs/code/<mirror-of-source-path>.md`** — one file per source file, at the identical relative path: `src/player.py` is documented at
-  `docs/code/src/player.py.md`. This is where "why is this function doing X" is answered when it is too specific for a feature doc.
-  Covered: every file under `src/` except `src/tests/` and empty `__init__.py`, every file under `scripts/` except the vendored `scripts/gate/`, and the launchers
-  `termtube` and `termtube.cmd`.
-- **`docs/decisions/<topic>.md`** — append-only dated log of decisions made during implementation.
+- **`docs/features/<name>.md`** — one file per feature: its design as it exists today.
+- **`docs/code/<mirror-of-source-path>.md`** — one file per source file: the why that is too specific for a feature doc.
+- **`docs/decisions/<topic>.md`** — append-only dated log of decisions (rules below).
 - **`docs/guides/`** — how to run, debug and check the product. **`docs/plans/`** — intent for work not yet built;
   a finished plan is deleted (git keeps it).
-- Top level of `docs/`: `README.md`, `status.md`, `todo.md`, `glossary.md` only.
+- Top level of `docs/`: `README.md`, `status.md`, `todo.md`, `glossary.md`, `brief.md`, `growth-log.md` only.
+
+What a mirror contains, which files have one, feature page format, drift: **`docs/guides/writing-docs.md`**. Read it first.
 
 **Rule for agents:** before answering "why does this code do X", read the file's `docs/code/` mirror and any relevant
-`docs/features/` file. Do not guess from the code alone when a doc exists.
+`docs/features/` file. Do not guess.
 
-**Rule for agents:** when code needs more than a one-line explanation, write that explanation in the `docs/code/` mirror in the *same*
-change. If you cannot, say so; do not leave it silently stale.
+**Rule for agents:** code that needs more than a one-line explanation gets it in its mirror, in the *same* change. If you cannot, say so.
 
-**Doc drift:** a mirror that disagrees with its source, noticed while working on something else, is flagged to the user, not silently fixed,
-unless the fix is trivial and your change depends on it.
-
-**Mechanical checks** (run by `scripts/verify.sh`): `scripts/check-dead-code.py` (no unused imports, no unreferenced function, method or class) and `scripts/gate/run.sh`:
-ratchets that only shrink (structure, duplication, dead code, mirror freshness, doc size, expiry, growth) and the doc gate (brief, a mirror
-per source file, links).
-
-### What a mirror contains
-
-A mirror is not a restatement of the code. Write only what the code cannot say:
-
-- why the file exists and what it owns (one paragraph);
-- invariants, ordering constraints and threading rules a reader would break by accident;
-- platform quirks and workarounds, each with the symptom that caused it;
-- the non-obvious interface: who calls in, who is called, which worker group or message;
-- known limits and sharp edges.
-
-No function-by-function walk-through. If a function is clear from its name and body, it does not appear.
+**Mechanical checks:** `scripts/check-dead-code.py` and `scripts/gate/run.sh` (ratchets that only shrink, and the doc gate), both run by
+`scripts/verify.sh`. Loosening one needs the owner's yes, quoted in `docs/decisions/quality.md`.
 
 ## Comments in code
 
@@ -100,38 +81,30 @@ No function-by-function walk-through. If a function is clear from its name and b
 No AI slop:
 - No hedging ("it's worth noting", "generally speaking").
 - No restating the obvious. No filler transitions or throat-clearing.
-- Active voice, concrete nouns, short sentences.
+- Active voice, short sentences.
 - State the fact; do not narrate how you arrived at it.
 
 ## Function and file size
 
-- When a fix adds another special case to a function that has already collected several, extract before or alongside the fix. The trigger is
-  "this function now has several unrelated concerns", not a line count.
-- A file that has become a dumping ground is split by responsibility, not grown. Screens stay thin: behavior lives in mixins
-  (`src/tui/screens/mixins/`) and plain modules.
+- A fix that adds another special case to a function with several unrelated concerns extracts first. The trigger is the concerns, not a line count.
+- A dumping-ground file is split by responsibility. Screens stay thin: behavior lives in mixins (`src/tui/screens/mixins/`) and plain modules.
 
 ## Reuse (DRY, with a YAGNI guardrail)
 
-- Before writing new logic, check whether it exists. Consolidate real duplication; adapt the existing code to serve both call sites.
-- Do not build an abstraction for reuse that does not exist yet.
-- No dead code: delete deprecated functions, unused parameters and write-only attributes in the same change that orphans them.
+- Before writing new logic, check whether it exists. Consolidate real duplication; no abstraction for reuse that does not exist yet.
+- No dead code: delete deprecated functions, unused parameters and write-only attributes in the change that orphans them.
 
 ## Testing
 
-- **Every feature gets automated tests before it is done.** Manual verification alone does not count.
-- Test behavior, not source text: no `inspect.getsource` assertions.
-- Unit and TUI tests run in parallel (`-n auto`): a test shares no file, socket or process with another. Wait for a state
-  (`src/tests/tui/waits.py`), not for a time. A test that asserts a duration is marked `timing` and runs alone. Integration tests run serially: they drive a real mpv.
-- **Every commit is gated on `scripts/verify.sh`** (unit and TUI tests, dead-code check, gates, ruff, byte-compile), green, run
-  immediately before the commit. If it fails, fix or revert; do not commit past it.
-- Tests never touch the network, the real browser profile, the keychain, or the real `~/.config` / `~/.cache`. Use the fixtures in
-  `src/tests/conftest.py`.
+- **Every feature gets automated tests before it is done.** Test behavior, not source text: no `inspect.getsource` assertions.
+- **Every commit is gated on `scripts/verify.sh`**, green (`GATE-OK`), run immediately before the commit. If it fails, fix or revert.
+- Tests never touch the network, the real browser profile, the keychain, or the real `~/.config` / `~/.cache`: use the fixtures in
+  `src/tests/conftest.py`. How to write one that runs in parallel: [docs/features/quality.md](docs/features/quality.md).
 
 ## Keybindings
 
-`docs/features/keybindings.md` is the only place the keymap is defined in prose; `src/tui/keymap.py` is the only place it is defined in code.
-A new key goes in both, plus the help screen (`src/tui/screens/help_screen.py`) and the action bar hints, in the same change. Rules for
-choosing keys are in the feature doc.
+A new key goes in `src/tui/keymap.py`, `docs/features/keybindings.md` (which has the rules for choosing keys), the help screen
+(`src/tui/screens/help_screen.py`) and the action bar hints, in the same change.
 
 ## Commits / PRs
 
@@ -139,9 +112,8 @@ Small, atomic, reviewable. One logical change per commit. Every commit passes th
 
 ## Decision log (`docs/decisions/`)
 
-One file per topic. Entries are **append-only**: dated `## YYYY-MM-DD — title`, newest at the bottom, never edited or deleted (mark a
-superseded entry by adding a later one that says so). Record decisions made during implementation: a library choice, a tradeoff, a
-reversal.
+One file per topic. Entries are **append-only**: dated `## YYYY-MM-DD — title`, newest at the bottom, never edited or deleted; a later entry
+says when it supersedes one. Record library choices, tradeoffs and reversals.
 
 ## Status snapshot (`docs/status.md`)
 

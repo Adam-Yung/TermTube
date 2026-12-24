@@ -1,9 +1,20 @@
 """JavaScript and TypeScript depth, complexity, length and nested named functions, by eslint (never npx)."""
 import json
+import re
 
 import lib
 
 RULES = ("max-depth", "complexity", "max-lines-per-function", "no-restricted-syntax")
+NAMED = re.compile(r"'([^']+)'")
+NUMBER = re.compile(r"\d+")
+
+
+def violation(path, found):
+    """eslint names the function in some messages only; the first number of a message is the measured value."""
+    name = NAMED.search(found["message"])
+    value = NUMBER.search(NAMED.sub("", found["message"]))
+    return lib.Violation(f"js:{found['ruleId']}", path, found["line"], found["message"],
+                         name.group(1) if name else "", int(value.group()) if value else None)
 
 
 def convert(repo, result):
@@ -11,11 +22,7 @@ def convert(repo, result):
     broken = [m for m in result["messages"] if m.get("fatal")]
     if broken:
         raise lib.GateError(f"{path}:{broken[0].get('line')}: eslint cannot parse it: {broken[0]['message']}")
-    return [
-        lib.Violation(f"js:{m['ruleId']}", path, m["line"], m["message"])
-        for m in result["messages"]
-        if m.get("ruleId") in RULES
-    ]
+    return [violation(path, m) for m in result["messages"] if m.get("ruleId") in RULES]
 
 
 def config_file(repo, files):
@@ -27,7 +34,7 @@ def config_file(repo, files):
         raise lib.GateError(
             f"{len(typed)} TypeScript file(s): set eslint_config in .deslop.json to a flat config with a TypeScript "
             f"parser (`npm install --save-dev typescript-eslint`, {lib.ASK})")
-    return str(lib.SKILL_SCRIPTS / "lint" / "eslint.config.mjs")
+    return str(lib.GATE_DIR / "lint" / "eslint.config.mjs")
 
 
 def limit_rules(caps):

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Dead code ratchet: unused Python, JS/TS and Swift declarations and unreferenced scripts may only shrink.
 
-    check-deadcode.py            fails when a file's count rose, or fell below the baseline
+    check-deadcode.py            fails when a file's count rose, a new one appeared, or one fell below the baseline
     check-deadcode.py --update   lowers the baseline (never raises it)
     check-deadcode.py --rebuild  after files moved or split; refused if a rule's total grew
     check-deadcode.py --init     creates the baseline; refuses to overwrite one
@@ -34,7 +34,7 @@ def check(args):
     if args.list:
         print("\n".join(f"{v.rule}: {v.path}:{v.line}: {v.message}" for v in found))
         return 0
-    return ratchet.apply("dead code", repo.root / repo.cfg["baseline_dir"] / BASELINE, found, args.mode)
+    return ratchet.apply("dead code", repo, {f"{repo.cfg['baseline_dir']}/{BASELINE}": found}, args.mode)
 
 
 def main(argv=None):

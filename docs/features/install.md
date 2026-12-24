@@ -1,6 +1,7 @@
 # Install, update, uninstall
 
 > Verified: 2026-11-30 03:14 · Sources: `scripts/setup.sh`, `scripts/setup.ps1`, `src/bootstrap.py`, `src/linux_mpv.py`, `src/mac_mpv.py`, `src/release_download.py`, `src/updater.py`, `src/plat.py`, `src/deps.py`, `termtube`
+> State: built
 > Serves: `install`
 > Owns: `src/bootstrap.py`, `src/linux_mpv.py`, `src/mac_mpv.py`, `src/release_download.py`, `src/updater.py`, `src/deps.py`, `src/plat.py`, `src/terminals.py`, `scripts/setup*.sh`, `scripts/setup.ps1`, `scripts/uninstall.*`, `scripts/launch-macos.sh`, `termtube`, `termtube.cmd`
 
@@ -31,11 +32,14 @@ tools (`src/deps.py`). A desktop shortcut or macOS app opens TermTube through `s
 
 ## Rules that must hold
 
-- Only the managed bin folder satisfies the dependency check; system copies never do.
-- The installer never runs `sudo` without a yes at a terminal.
-- A `dev` install is never overwritten by the updater. Nothing updates in the background.
-- An interrupted download never replaces a working binary.
-- Uninstall keeps config, history, cache and downloads unless asked to purge; downloads are never removed.
+| Rule | Test |
+|---|---|
+| Only the managed bin folder satisfies the dependency check; system copies never do. | `test_is_tool_installed_looks_only_in_the_bundled_dir`, `test_system_copies_do_not_satisfy_the_check` |
+| The installer never runs `sudo` without a yes at a terminal. | `test_sudo_runs_only_after_a_yes`, `test_an_update_never_asks_for_or_runs_sudo` |
+| A `dev` install is never overwritten by the updater. | `test_nothing_is_downloaded_when_current_or_dev` |
+| Nothing updates in the background. | none yet |
+| An interrupted download never replaces a working binary. | `test_an_interrupted_download_keeps_the_working_binary` |
+| Uninstall keeps config, history, cache and downloads unless asked to purge; downloads are never removed. | `test_uninstall_keeps_config_history_cache_and_downloads`, `test_uninstall_purge_still_keeps_downloads` |
 
 ## Limits
 

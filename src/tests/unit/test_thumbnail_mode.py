@@ -63,3 +63,17 @@ def test_loader_renders_blocks_when_symbols_chosen(tmp_path, monkeypatch):
     vid = "sym" + "x" * 8
     thumb_loader.load_thumbnail(_App(config), _Target(calls), vid, entry={"id": vid}, is_current=lambda: True)
     assert calls == [("ansi", vid, "ART")]
+
+
+@pytest.mark.parametrize("fmt", ["symbols", "auto"])
+def test_a_result_for_a_row_the_cursor_left_is_dropped(tmp_path, monkeypatch, fmt):
+    from src.tui import thumb_loader
+
+    monkeypatch.setattr(thumbnail_widget, "_HAS_TEXTUAL_IMAGE", True)
+    config = Config(path=str(tmp_path / "config.yaml"))
+    config.set("thumbnail_format", fmt)
+    monkeypatch.setattr(thumb_loader.thumbnail, "ensure_thumb_jpeg", lambda *a, **k: None)
+    monkeypatch.setattr(thumb_loader.thumbnail, "render_pil_halfblock", lambda *a, **k: "ART")
+    calls: list[tuple] = []
+    thumb_loader.load_thumbnail(_App(config), _Target(calls), "left" + fmt, is_current=lambda: False)
+    assert calls == []

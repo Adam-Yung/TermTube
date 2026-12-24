@@ -1,6 +1,7 @@
 # Where the data comes from
 
 > Verified: 2026-11-29 23:23 · Sources: `src/ytdlp.py`, `src/innertube.py`, `src/feed_cursor.py`, `src/feed_cache.py`, `src/cache.py`, `src/errors.py`, `src/tui/screens/mixins/feed_loader.py`
+> State: built
 > Serves: `browse`
 > Owns: `src/ytdlp.py`, `src/innertube*.py`, `src/flat_entries.py`, `src/feed_cache.py`, `src/feed_cursor.py`, `src/cache.py`, `src/errors.py`
 
@@ -78,8 +79,11 @@ A failed fetch is a typed error (`src/errors.py`), not an empty list; an honestl
 
 ## Rules that must hold
 
-- InnerTube is anonymous. A faster source keeps the slower one as fallback.
-- A failure is not cached as a feed.
+| Rule | Test |
+|---|---|
+| InnerTube is anonymous. | `test_post_sends_no_cookie_header` |
+| A faster source keeps the slower one as fallback. | `test_ytdlp_search_uses_innertube_then_falls_back`, `test_channel_screen_videos_use_innertube_then_ytdlp` |
+| A failure is not cached as a feed. | `test_a_failed_feed_is_not_cached` |
 
 ## Limits
 

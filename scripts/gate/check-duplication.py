@@ -4,7 +4,7 @@
     check-duplication.py            fails when either number rose, or fell below the baseline
     check-duplication.py --update   lowers the baseline (never raises it)
     check-duplication.py --rebuild  after files moved; refused if either number grew
-    check-duplication.py --init     creates the baseline; refuses to overwrite one
+    check-duplication.py --init     creates the baseline of a repo that has clones; refuses to overwrite one
     check-duplication.py --report   prints the numbers
 """
 import json
@@ -19,6 +19,7 @@ import ratchet
 
 BASELINE = "duplication.json"
 MEASURES = ("clones", "duplicated_lines")
+NOTHING = {"clones": 0, "duplicated_lines": 0, "pairs": {}}
 
 
 def scan(repo):
@@ -80,33 +81,48 @@ def lower(baseline, now):
 def init(path, now):
     if path.exists():
         raise lib.GateError(f"baseline {path.name} exists: --init never overwrites one")
-    ratchet.write_json(path, now)
+    store(path, now)
     print(f"duplication: baseline {now['clones']} clones, {now['duplicated_lines']} duplicated lines")
     return 0
 
 
-def judge(path, now, found, mode):
-    baseline = ratchet.load(path)
+def flat(data):
+    return {"total": {m: data[m] for m in MEASURES}, "pairs": data["pairs"]}
+
+
+def store(path, data):
+    """Nothing allowed is no file."""
+    if data["clones"]:
+        ratchet.write_json(path, data)
+    else:
+        path.unlink(missing_ok=True)
+
+
+def judge(repo, rel, now, found, mode):
+    path = repo.root / rel
+    baseline = ratchet.load(path) or NOTHING
     up = rises(baseline, now, found)
+    down = [] if mode else falls(baseline, now)
     if mode == "update":
-        ratchet.write_json(path, lower(baseline, now))
-        return lib.verdict(up, "duplication (baseline lowered)")
-    if mode == "rebuild":
-        if not up:
-            ratchet.write_json(path, now)
-        return lib.verdict(up, "duplication (baseline rebuilt)")
-    return lib.verdict(up + falls(baseline, now), "duplication")
+        baseline = lower(baseline, now)
+        store(path, baseline)
+    if mode == "rebuild" and not up:
+        baseline = now
+        store(path, baseline)
+    up += ratchet.raised(repo, rel, flat(baseline), flat)
+    label = {"update": " (baseline lowered)", "rebuild": " (baseline rebuilt)"}.get(mode, "")
+    return lib.verdict(up + down, f"duplication{label}")
 
 
 def check(args):
     repo = config.open_repo(args)
-    path = repo.root / repo.cfg["baseline_dir"] / BASELINE
+    rel = f"{repo.cfg['baseline_dir']}/{BASELINE}"
     found = clones(repo)
     now = measure(found)
     if args.mode == "report":
         print(f"duplication:\n  clones: {now['clones']}\n  duplicated lines: {now['duplicated_lines']}")
         return 0
-    return init(path, now) if args.mode == "init" else judge(path, now, found, args.mode)
+    return init(repo.root / rel, now) if args.mode == "init" else judge(repo, rel, now, found, args.mode)
 
 
 def main(argv=None):

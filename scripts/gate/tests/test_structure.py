@@ -1,4 +1,6 @@
 """check-structure.py: every rule fails on a planted violation and passes clean code."""
+import os
+import sys
 import unittest
 
 from support import GateCase, has, has_node
@@ -67,6 +69,16 @@ class Limits(StructureCase):
         self.start({"a.rb": "x = 1\n# one\n# two\n# three\n"}, {"b.rb": header}, unanalyzed_ok=["ruby"])
         self.assertFails(CHECK, "comment-block: a.rb")
 
+    def test_each_spelling_of_a_suppression_counts(self):
+        marks = ("ruff: no" + "qa", "pylint: disable=all", "fmt: off", "no" + "sec", "pyright: ignore", "mypy: ignore-errors")
+        code = "".join(f"x{n} = {n}  # {mark}\n" for n, mark in enumerate(marks))
+        self.start({"a.rb": code}, unanalyzed_ok=["ruby"])
+        self.assertFails(CHECK, f"suppression: a.rb: {len(marks)} (baseline 0)")
+
+    def test_tracked_code_in_a_folder_named_like_build_output_is_judged(self):
+        self.start({"src/target/a.rb": "x = 1\n# a\n# b\n# c\n"}, unanalyzed_ok=["ruby"])
+        self.assertFails(CHECK, "comment-block: src/target/a.rb")
+
     def test_long_file_fails(self):
         self.start({"a.go": repeat(11, "var v{} = 1\n")}, unanalyzed_ok=["go"], caps={"file_lines": 10})
         self.assertFails(CHECK, "file-lines: a.go")
@@ -103,15 +115,21 @@ class Limits(StructureCase):
 
 class Ratchet(StructureCase):
     BAD = "x = 1\n# a\n# b\n# c\n"
+    BASELINE = "scripts/gate/baselines/structure-ruby.json"
+    LOG = "docs/decisions/gates.md"
 
     def setUp(self):
         super().setUp()
         self.start({}, {"a.rb": self.BAD}, unanalyzed_ok=["ruby"])
 
+    def allow(self, path):
+        self.write(self.LOG, f"# Gates\n\n## 2026-01-02: allowed\n\n**Decided (owner):** `{path}` may change.\n")
+
     def test_a_fall_must_be_recorded_and_cannot_come_back(self):
         self.write("a.rb", "x = 1\n")
         self.assertFails(CHECK, "run --update")
         self.assertPasses(CHECK, "--update")
+        self.assertFalse((self.root / self.BASELINE).exists())
         self.write("a.rb", self.BAD)
         self.assertFails(CHECK, "comment-block: a.rb: 1 (baseline 0)")
 
@@ -133,11 +151,63 @@ class Ratchet(StructureCase):
         self.write("b.rb", self.BAD)
         self.assertFails(CHECK, "comment-block: total 2 (baseline 1)", args=("--rebuild",))
 
+    def test_a_rebuilt_baseline_still_needs_the_owners_entry_once_committed(self):
+        self.commit()
+        (self.root / "a.rb").rename(self.root / "moved.rb")
+        self.assertFails(CHECK, "moved.rb: 1 (HEAD has 0)", "Decided (owner)", args=("--rebuild",))
+        self.allow(self.BASELINE)
+        self.assertPasses(CHECK)
+
     def test_report_writes_nothing(self):
-        before = (self.root / "scripts/gate/baselines/structure.json").read_text()
+        before = (self.root / self.BASELINE).read_text()
         self.write("b.rb", self.BAD)
         self.assertPasses(CHECK, "--report")
-        self.assertEqual(before, (self.root / "scripts/gate/baselines/structure.json").read_text())
+        self.assertEqual(before, (self.root / self.BASELINE).read_text())
+
+    def test_a_baseline_raised_by_hand_fails(self):
+        self.commit()
+        self.write("a.rb", self.BAD + "y = 2\n" + self.BAD[6:])
+        self.write(self.BASELINE, '{"comment-block": {"a.rb": 2}}\n')
+        self.assertFails(CHECK, f"{self.BASELINE}: comment-block: a.rb: 2 (HEAD has 1): a baseline never goes up")
+
+    def test_a_baseline_entry_added_by_hand_fails_until_the_owner_allows_it(self):
+        self.commit()
+        self.write("b.rb", self.BAD)
+        self.write(self.BASELINE, '{"comment-block": {"a.rb": 1, "b.rb": 1}}\n')
+        self.assertFails(CHECK, "b.rb: 1 (HEAD has 0)", "Decided (owner)", self.BASELINE)
+        self.allow("docs/code/" + self.BASELINE)
+        self.assertFails(CHECK, "b.rb: 1 (HEAD has 0)")
+        self.allow(self.BASELINE)
+        self.assertPasses(CHECK)
+
+    def test_a_skipped_rule_is_not_judged(self):
+        self.write("b.rb", self.BAD)
+        self.configure(unanalyzed_ok=["ruby"], skip_rules=["comment-*"])
+        self.assertFails(CHECK, "run --update")
+
+
+class Values(StructureCase):
+    def test_a_clean_repo_needs_no_baseline(self):
+        self.configure(unanalyzed_ok=["ruby"])
+        self.write("a.rb", "x = 1\n")
+        self.assertPasses(CHECK)
+        self.write("a.rb", Ratchet.BAD)
+        self.assertFails(CHECK, "comment-block: a.rb: 1 (baseline 0)")
+
+    def test_a_listed_file_that_grows_fails(self):
+        self.start({}, {"a.go": repeat(11, "var v{} = 1\n")}, unanalyzed_ok=["go"], caps={"file_lines": 10})
+        self.write("a.go", repeat(13, "var v{} = 1\n"))
+        self.assertFails(CHECK, "file-lines: a.go: 13 (baseline 11)")
+
+    @unittest.skipUnless(has("ruff"), "ruff not installed")
+    def test_a_listed_function_that_gets_worse_and_a_second_one_fail(self):
+        many = "def many(x):\n" + repeat(14, "    if x == {}:\n        print(x)\n")
+        self.start({}, {"src/b.py": many})
+        self.write("src/b.py", many + "    if x == 99:\n        print(x)\n")
+        self.assertFails(CHECK, "py:C901: src/b.py::many: 16 (baseline 15)")
+        self.write("src/b.py", many + "\n\n" + many.replace("many", "more"))
+        out = self.assertFails(CHECK, "py:C901: src/b.py::more: 15 (baseline 0)")
+        self.assertNotIn("::many", out)
 
 
 @unittest.skipUnless(has_node("eslint"), "eslint not available")
@@ -181,6 +251,12 @@ class Rust(StructureCase):
         code = ("pub fn deep(a: bool) -> u8 {\n    if a { if a { if a { if a { if a { return 1; } } } } }\n    0\n}\n")
         self.start({"crate/src/lib.rs": code}, self.CLEAN)
         self.assertFails(CHECK, "rust:excessive_nesting: crate/src/lib.rs")
+
+    def test_a_windows_clippy_path_is_judged_as_a_repo_path(self):
+        sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the gate's own folder
+        import struct_rust
+        self.assertEqual(struct_rust.repo_path("crate", "src\\lib.rs"), "crate/src/lib.rs")
+        self.assertEqual(struct_rust.repo_path(".", "src/lib.rs"), "src/lib.rs")
 
 
 if __name__ == "__main__":

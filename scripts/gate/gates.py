@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Runs the gates listed under `gates` in .deslop.json.
+"""Runs the gates listed under `gates` in .deslop.json, and always the guard on the gate itself (gate-changes).
 
     gates.py            check; the exit status is the worst of the gates (0 clean, 1 findings, 2 could not run)
     gates.py --report   measure: structure, duplication and dead code counts, and unowned files; writes nothing
@@ -16,8 +16,10 @@ import config
 import lib
 import ratchet
 
-RATCHETS = ("structure", "duplication", "deadcode")
-KNOWN = RATCHETS + ("mirror-fresh", "features", "doc-size", "expiry", "growth")
+# Not a choice of the config: a config that could drop it could drop every other gate unseen.
+ALWAYS = "gate-changes"
+RATCHETS = ("structure", "duplication", "deadcode", "features")
+KNOWN = RATCHETS + ("gate-changes", "mirror-fresh", "tests-kept", "doc-size", "decisions", "expiry", "growth")
 
 
 def passthrough(args):
@@ -32,7 +34,7 @@ def selected(args):
         raise lib.GateError(f"unknown gate(s) in .deslop.json: {', '.join(unknown)}")
     if args.mode:
         return [g for g in gates if g in RATCHETS]
-    return gates
+    return [ALWAYS] + [g for g in gates if g != ALWAYS]
 
 
 def run_gate(name, args):

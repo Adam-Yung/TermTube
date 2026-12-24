@@ -6,8 +6,9 @@ import lib
 
 SAFETY = re.compile(r"^\s*///\s*# Safety\b")
 SUPPRESSION = re.compile(
-    r"(#|//|/\*)\s*(noqa\b|swiftlint:disable|eslint-disable|shellcheck\s+disable=|type:\s*ignore|@ts-ignore|@ts-nocheck|nolint\b)"
-    r"|^\s*#!?\[allow\("
+    r"(#|//|/\*)\s*(noqa\b|swiftlint:disable|eslint-disable|shellcheck\s+disable=|type:\s*ignore|@ts-ignore|@ts-nocheck|nolint\b"
+    r"|(ruff|flake8):\s*noqa|pylint:\s*disable|(pyright|mypy):\s*ignore|fmt:\s*(off|skip)|nosec\b|@ts-expect-error)"
+    r"|^\s*#!?\[(allow|expect)\(|^\s*#!?\[cfg_attr\(.*\ballow\("
 )
 
 
@@ -55,5 +56,5 @@ def violations(repo):
         found += comment_blocks(repo, path, text) + suppressions(path, text)
         count = len(text.splitlines())
         if count > repo.caps["file_lines"]:
-            found.append(lib.Violation("file-lines", path, 1, f"{count} lines, over {repo.caps['file_lines']}"))
+            found.append(lib.Violation("file-lines", path, 1, f"{count} lines, over {repo.caps['file_lines']}", value=count))
     return found

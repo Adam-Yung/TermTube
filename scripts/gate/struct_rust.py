@@ -1,23 +1,28 @@
 """Rust nesting, cognitive complexity and function length: clippy's JSON, counted, never denied in Cargo.toml."""
 import json
 import os
+import posixpath
+import re
 import tempfile
 from pathlib import Path
 
 import lib
 
 LINTS = ("excessive_nesting", "cognitive_complexity", "too_many_lines")
+MEASURED = re.compile(r"\((\d+)/\d+\)")
+FUNCTION = re.compile(r"\bfn\s+(\w+)")
 
 
 def primary(message):
     for span in message["spans"]:
         if span["is_primary"]:
-            return span["file_name"], span["line_start"], span["column_start"]
+            named = FUNCTION.search(" ".join(part["text"] for part in span["text"]))
+            return span["file_name"], span["line_start"], span["column_start"], named.group(1) if named else ""
     return None
 
 
 def parse(line):
-    """(lint, file, line, column, text) of a diagnostic this gate counts, else None."""
+    """(lint, file, line, column, function, text) of a diagnostic this gate counts, else None."""
     if not line.startswith("{"):
         return None
     record = json.loads(line)
@@ -57,8 +62,12 @@ def clippy(repo, folder, conf):
         cmd += ["--force-warn", f"clippy::{lint}"]
     done = lib.run(cmd, repo.root / folder, timeout=900, env=dict(os.environ, CLIPPY_CONF_DIR=conf))
     found = filter(None, map(parse, done.stdout.splitlines()))
-    # clippy names files relative to the workspace it ran in.
-    return {(lint, os.path.normpath(os.path.join(folder, name)), *rest) for lint, name, *rest in found}
+    return {(lint, repo_path(folder, name), *rest) for lint, name, *rest in found}
+
+
+def repo_path(folder, name):
+    """clippy names files relative to the workspace it ran in, with "\\" on Windows: a path the judged files would not match."""
+    return posixpath.normpath(posixpath.join(folder.replace("\\", "/"), name.replace("\\", "/")))
 
 
 def violations(repo):
@@ -70,5 +79,9 @@ def violations(repo):
         # A file built into both the library and its tests reports twice, hence the set.
         found = set().union(*(clippy(repo, folder, conf) for folder in workspaces(repo, files)))
     judged = set(files)
-    return [lib.Violation(f"rust:{lint}", path, line, text)
-            for lint, path, line, _, text in sorted(found) if path in judged]
+    return [violation(*item) for item in sorted(found) if item[1] in judged]
+
+
+def violation(lint, path, line, _, function, text):
+    value = MEASURED.search(text)
+    return lib.Violation(f"rust:{lint}", path, line, text, function, int(value.group(1)) if value else None)

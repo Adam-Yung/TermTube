@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""Structure ratchet: nesting, complexity, length, comment blocks, suppressions and shell warnings may only go down.
+"""Structure ratchet: the nesting, complexity and length of each function and file may only go down.
 
-    check-structure.py            fails when a file's count rose, or fell below the baseline
-    check-structure.py --update   lowers the baseline (never raises it)
+    check-structure.py            fails when a value rose, a new one appeared, or one fell below its baseline
+    check-structure.py --update   lowers the baselines (never raises them)
     check-structure.py --rebuild  after files moved or split; refused if a rule's total grew
-    check-structure.py --init     creates the baseline; refuses to overwrite one
-    check-structure.py --report   prints the counts (the baseline measurement)
+    check-structure.py --init     creates the baselines of a repo that has violations; refuses to overwrite one
+    check-structure.py --report   prints the values (the baseline measurement)
+
+One baseline per language (structure-<language>.json), so two worktrees that fix different languages do not edit the
+same file. No file means nothing is allowed.
 """
+import fnmatch
 import sys
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -18,11 +22,13 @@ import struct_js
 import struct_limits
 import struct_python
 import struct_rust
+import struct_rust_tests
 import struct_shell
 import struct_swift
+import struct_swift_types
 
-RULES = (struct_swift, struct_python, struct_js, struct_rust, struct_shell, struct_limits)
-BASELINE = "structure.json"
+RULES = (struct_swift, struct_swift_types, struct_python, struct_js, struct_rust, struct_rust_tests, struct_shell,
+         struct_limits)
 
 
 def refuse_unanalyzed(repo):
@@ -35,13 +41,31 @@ def refuse_unanalyzed(repo):
                             "in .deslop.json (owner's call) and lint it another way")
 
 
+def baseline(repo, language):
+    return f"{repo.cfg['baseline_dir']}/structure-{language}.json"
+
+
+def by_language(repo, found):
+    """Every baseline that exists gets a part, so a file whose violations are all gone still asks for --update."""
+    folder = repo.root / repo.cfg["baseline_dir"]
+    parts = {f"{repo.cfg['baseline_dir']}/{path.name}": [] for path in sorted(folder.glob("structure-*.json"))}
+    for item in found:
+        parts.setdefault(baseline(repo, repo.language(item.path) or "other"), []).append(item)
+    return parts
+
+
+def skipped(repo, rule):
+    return any(fnmatch.fnmatch(rule, pattern) for pattern in repo.cfg["skip_rules"])
+
+
 def check(args):
     repo = config.open_repo(args)
     refuse_unanalyzed(repo)
     with ThreadPoolExecutor(len(RULES)) as pool:
         results = list(pool.map(lambda rule: rule.violations(repo), RULES))
-    found = sorted((v for result in results for v in result), key=lambda v: (v.path, v.line, v.rule))
-    return ratchet.apply("structure", repo.root / repo.cfg["baseline_dir"] / BASELINE, found, args.mode)
+    found = sorted((v for result in results for v in result if not skipped(repo, v.rule)),
+                   key=lambda v: (v.path, v.line, v.rule))
+    return ratchet.apply("structure", repo, by_language(repo, found), args.mode)
 
 
 def main(argv=None):

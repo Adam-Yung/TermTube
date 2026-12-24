@@ -5,11 +5,12 @@
     docgate.py stamp <page> [--stamp]    # what changed under a page's Sources since Verified; --stamp sets it to now
 
 Config `.framework.json` at the repo root, every key optional (a `*` in a pattern spans directories):
-    {"mirrors":   {"sources": ["src/*.py"], "exclude": ["src/tests/*"]},
+    {"mirrors":   {"sources": ["src/*.py"], "exclude": ["src/tests/*"], "min_lines": 100},
      "freshness": {"folders": ["docs/guides", "docs/features"], "exempt": ["docs/guides/checklist.md"]},
      "links":     {"skip": ["docs/decisions/", "docs/history/"]}}
 
-Checks: docs/brief.md exists; every mirrored source has docs/code/<path>.md and every mirror a source; every `docs/...` path mentioned
+Checks: docs/brief.md exists; every mirrored source of `min_lines` or more (default 0: all) has docs/code/<path>.md and every
+mirror a source; every `docs/...` path mentioned
 exists; every page in the freshness folders has `> Verified: DATE · Sources: `path`, ...` and is not older than its Sources, has no
 placeholder, names only real paths and real script flags, and is listed in docs/README.md.
 Stamp only after re-reading the page against the listed changes: a stamp on an unread page is a lie this gate cannot see.
@@ -32,7 +33,7 @@ DEFAULT_SKIP = ["docs/decisions/", "docs/history/"]
 
 
 def git(root, *args):
-    return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True).stdout.rstrip()
+    return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace").stdout.rstrip()
 
 
 def read(path):
@@ -59,13 +60,18 @@ def check_brief(root, files, config):
     return [] if "docs/brief.md" in files else ["docs/brief.md: missing (mission, non-goals, priorities; see the adopt-framework skill)"]
 
 
+def line_count(root, rel):
+    return len(read(os.path.join(root, rel)).splitlines())
+
+
 def check_mirrors(root, files, config):
     spec = config.get("mirrors") or {}
     if not spec.get("sources"):
         return []
     sources = {f for f in files if matches(f, spec["sources"]) and not matches(f, spec.get("exclude", []))}
     mirrors = {f[len("docs/code/"):-3] for f in files if f.startswith("docs/code/") and f.endswith(".md")}
-    problems = [f"{s}: no doc mirror at docs/code/{s}.md" for s in sorted(sources - mirrors)]
+    required = {s for s in sources if line_count(root, s) >= spec.get("min_lines", 0)}
+    problems = [f"{s}: no doc mirror at docs/code/{s}.md" for s in sorted(required - mirrors)]
     problems += [f"docs/code/{m}.md: mirror without a source file" for m in sorted(mirrors - sources)]
     return problems
 

@@ -23,3 +23,17 @@ Instead the two players share `playback_target`, `watch_url` raises for a local 
 ## 2026-11-30 — TUI tests wait for states, not for fixed times
 
 The pipeline failed again and again on one test or another, each passing on the developer's machine. Running every pause at a tenth of its length reproduced them all at once: 21 of 550 tests slept and then asserted. They now use `waits.until`, which has a 20 s limit and costs nothing when the state is already there; `src/tests/slow_machine.py` keeps the check repeatable. Pauses that give a thing the chance *not* to happen remain, since a longer wait cannot make them fail. Two failures first taken for slowness were app faults (a crash while a screen closed, the copy key blocking on `xclip`).
+
+## 2026-12-24 — gates updated to the current framework; second de-slop
+
+Decided (owner): "Update, allow baselines" for the copies in `scripts/gate/`. Baselines may record what stands today and only shrink.
+
+- `scripts/gate/baselines/untested-rules.json` is new: the rules in feature pages that no test proves yet. Every other rule names its test.
+- The structure, duplication and dead-code baselines were empty and are gone: no file means nothing is allowed.
+- `.deslop.json` adds the `tests-kept` and `decisions` gates, names this file as the owner's log, and sets which test names count as
+  invariants (never, refuse, cookie, incognito, redact, symlink, secret). `scripts/gate/baselines/tests-kept-since` holds the commit before this
+  cleanup: such a test may move, not disappear.
+- Not copied: `review-packet.py`, which needs files of the framework outside the gate folder.
+
+The suite's network guard refused names but not a proxy: with `HTTPS_PROXY` set, tests asked it for `i.ytimg.com`. The guard now turns
+proxies off too, in the tests and on the demo stage.

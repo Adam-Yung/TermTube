@@ -235,3 +235,28 @@ def test_mpv_on_windows_is_found_anywhere_in_the_zip(tmp_path, monkeypatch, serv
     assert bootstrap.TOOLS["mpv"](tmp_path) == "v9"
     assert asked[0].endswith("/mpv-v9-x86_64-pc-windows-msvc.zip")
     assert names(tmp_path) == ["mpv.exe"]
+
+
+class CutOff(Reply):
+    """Announces 8 bytes, sends 4, then ends or raises."""
+
+    def __init__(self, error):
+        super().__init__(b"half")
+        self.headers = {"Content-Length": "8"}
+        self._error = error
+
+    def read(self, size=-1):
+        chunk = super().read(size)
+        if self._error and not chunk:
+            raise self._error
+        return chunk
+
+
+@pytest.mark.parametrize("error", [None, OSError("connection reset")])
+def test_an_interrupted_download_keeps_the_working_binary(tmp_path, monkeypatch, error):
+    reply = CutOff(error)
+    monkeypatch.setattr("urllib.request.urlopen", lambda req, timeout=None: reply)
+    binary = tmp_path / "mpv"
+    binary.write_bytes(b"works")
+    assert release_download.download("https://example.com/mpv", binary, retries=1) is False
+    assert binary.read_bytes() == b"works" and [p.name for p in tmp_path.iterdir()] == ["mpv"]

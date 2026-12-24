@@ -1,6 +1,7 @@
 # Local files
 
 > Verified: 2026-12-09 11:38 · Sources: `src/local_files.py`, `src/local_media.py`, `src/path_match.py`, `src/tui/screens/local_search_modal.py`, `src/tui/screens/mixins/local_tab.py`
+> State: built
 > Serves: `library`, `playback`, `privacy`
 > Owns: `src/local_files.py`, `src/local_media.py`, `src/path_match.py`, `src/tui/screens/local_search_modal.py`, `src/tui/screens/mixins/local_tab.py`
 
@@ -34,12 +35,17 @@ that takes a video id joins the list in `src/tests/unit/test_local_never_online.
 
 ## Rules that must hold
 
-- `ffmpeg` and `ffprobe` come only from the managed tools folder; without them rows have no details and no thumbnail.
-- Only the highlighted row is probed; a listing reads one folder and never recurses. Only the `/` search walks subfolders: breadth-first,
-  at most 20 000 entries and 8 levels, never entering a symlinked folder; the prompt says when a cap stopped it.
-- Paths reach mpv after `--` with `--access-references=no` (a file naming a URL inside is not followed) and ffmpeg as `file:` inputs;
-  titles and probe text drop control characters. Names that do not encode as UTF-8 are not listed; `.ts` is listed only when it is
-  MPEG-TS. Playing a local file never touches the Home suppression list.
+| Rule | Test |
+|---|---|
+| `ffmpeg` and `ffprobe` come only from the managed tools folder; without them rows have no details and no thumbnail. | `test_without_managed_tools_nothing_runs_even_if_path_has_them` |
+| Only the highlighted row is probed; a listing reads one folder and never recurses. | none yet |
+| Only the `/` search walks subfolders: breadth-first, at most 20 000 entries and 8 levels, never entering a symlinked folder; the prompt says when a cap stopped it. | `test_walk_is_breadth_first_and_keeps_only_folders_and_media`, `test_walk_stops_at_the_entry_cap_and_says_so`, `test_walk_does_not_go_below_the_depth_cap`, `test_walk_lists_a_symlinked_folder_but_never_enters_it` |
+| Paths reach mpv after `--` with `--access-references=no`: a file naming a URL inside is not followed. | `test_local_audio_does_not_follow_playlist_references_but_streams_are_unchanged`, `test_local_video_does_not_follow_playlist_references` |
+| ffmpeg and ffprobe get paths as `file:` inputs. | `test_tools_get_the_path_as_a_file_url_after_their_options` |
+| Titles and probe text drop control characters. | `test_hostile_names_keep_the_raw_path_but_show_a_clean_title`, `test_probe_text_drops_terminal_escapes_but_keeps_its_lines` |
+| Names that do not encode as UTF-8 are not listed. | `test_a_path_that_cannot_be_encoded_is_neither_listed_nor_stored` |
+| `.ts` is listed only when it is MPEG-TS. | `test_ts_is_video_only_when_it_is_mpeg_ts` |
+| Playing a local file never touches the Home suppression list. | `test_local_ids_never_enter_the_home_suppression_list` |
 
 ## Limits
 

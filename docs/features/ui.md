@@ -1,6 +1,7 @@
 # The screen: lists, detail panel, actions, themes
 
 > Verified: 2026-11-29 23:23 · Sources: `src/tui/screens/main_screen.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/widgets/video_list.py`, `src/tui/widgets/action_bar.py`, `src/tui/theme.tcss`, `src/tui/layout.py`
+> State: built
 > Serves: `ui`
 > Owns: `src/tui/fmt.py`, `src/tui/layout.py`, `src/tui/views.py`, `src/tui/pages.py`, `src/tui/theme.tcss`, `src/tui/screens/__init__.py`, `src/tui/screens/main_screen.py`, `src/tui/screens/nav_modal.py`, `src/tui/screens/mixins/__init__.py`, `src/tui/screens/mixins/app_pages.py`, `src/tui/screens/mixins/debug_log.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/widgets/__init__.py`, `src/tui/widgets/action_bar.py`, `src/tui/widgets/app_header.py`, `src/tui/widgets/detail_panel.py`, `src/tui/widgets/page_indicator.py`, `src/tui/widgets/video_*.py`, `src/tui/widgets/row_markup.py`, `src/tui/widgets/list_*.py`
 
@@ -25,9 +26,12 @@ decisions in `docs/decisions/ui.md`.
 
 ## Rules that must hold
 
-- The UI thread never blocks on the network or on large file work.
-- Text from outside (titles, errors) is escaped before it is parsed as markup.
-- A key that cannot act says why. Keys are defined in `src/tui/keymap.py` only ([keybindings.md](keybindings.md)).
+| Rule | Test |
+|---|---|
+| The UI thread never blocks on the network or on large file work. | none yet |
+| Text from outside (titles, errors) is escaped before it is parsed as markup. | `test_list_row_shows_the_title_text`, `test_notice_text_with_brackets_is_shown_literally`, `test_an_unexpected_error_text_with_brackets_is_shown_as_text` |
+| A key that cannot act says why. | `test_transport_keys_say_nothing_is_playing`, `test_youtube_actions_answer_with_a_reason_and_are_hidden_from_the_menu` |
+| Keys are defined in `src/tui/keymap.py` only ([keybindings.md](keybindings.md)). | none yet |
 
 ## Limits
 

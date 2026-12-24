@@ -5,8 +5,9 @@ import shutil
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Optional
 
-SKILL_SCRIPTS = Path(__file__).resolve().parent
+GATE_DIR = Path(__file__).resolve().parent
 ASK = "ask the owner before installing"
 HINTS = {
     "ruff": "`brew install ruff` or `pip install ruff`",
@@ -29,6 +30,8 @@ class Violation:
     path: str
     line: int
     message: str
+    symbol: str = ""
+    value: Optional[int] = None
 
 
 def hint(name):
@@ -59,6 +62,17 @@ def git(root, *args, ok=(0,)):
     return run(["git", "-c", "core.quotePath=false", *args], root, timeout=60, ok=ok).stdout
 
 
+def has_head(root):
+    return run(["git", "rev-parse", "-q", "--verify", "HEAD"], root, timeout=60, ok=(0, 1)).returncode == 0
+
+
+def head_text(root, path, ref="HEAD"):
+    """The file as HEAD (or `ref`) has it; None when it does not have it."""
+    if not has_head(root) or not git(root, "ls-tree", "--name-only", ref, "--", path).strip():
+        return None
+    return git(root, "show", f"{ref}:{path}")
+
+
 def read(root, path):
     return (Path(root) / path).read_text(encoding="utf-8", errors="replace")
 
@@ -71,7 +85,7 @@ def glob_pattern(glob):
 
 
 def relative(root, path):
-    full = Path(path)
+    full = Path(str(path).removeprefix("\\\\?\\"))  # jscpd 5 on Windows names files `\\?\C:\...`
     if not full.is_absolute():
         return full.as_posix()
     return full.resolve().relative_to(Path(root).resolve()).as_posix()

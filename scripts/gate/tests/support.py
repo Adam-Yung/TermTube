@@ -80,6 +80,8 @@ class GateCase(unittest.TestCase):
 
     def path_with_only(self, *names):
         """An environment whose PATH holds just these tools: how a missing analyzer looks."""
+        if os.name == "nt":
+            self.skipTest("needs symlinks to a bare tool name; Windows tools are .exe files beside their DLLs")
         made = tempfile.TemporaryDirectory(prefix="deslop-bin.", dir=os.environ.get("DESLOP_TEST_TMP"))
         self.addCleanup(made.cleanup)
         for name in names:

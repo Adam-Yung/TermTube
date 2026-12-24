@@ -1,6 +1,7 @@
 # Browsing: Home, Subscriptions, Search, channels, playlists
 
 > Verified: 2026-12-09 11:38 · Sources: `src/tui/screens/channel_screen.py`, `src/tui/screens/mixins/channel_content.py`, `src/tui/screens/mixins/list_sources.py`, `src/tui/screens/mixins/search_tab.py`, `src/search_stack.py`, `src/channel_pager.py`, `src/channel_bookmarks.py`
+> State: partial
 > Serves: `browse`
 > Owns: `src/channel_*.py`, `src/search_history.py`, `src/search_stack.py`, `src/fuzzy.py`, `src/tui/urls.py`, `src/tui/screens/channel_*.py`, `src/tui/screens/search_modal.py`, `src/tui/screens/prompt_list_modal.py`, `src/tui/screens/sort_modal.py`, `src/tui/screens/empty_feed_modal.py`, `src/tui/screens/ytdlp_update_modal.py`, `src/tui/screens/mixins/channel_*.py`, `src/tui/screens/mixins/feed_*.py`, `src/tui/screens/mixins/list_sources.py`, `src/tui/screens/mixins/search_tab.py`, `src/tui/screens/mixins/subscription_rows.py`, `src/tui/widgets/channel_info_panel.py`
 
@@ -28,10 +29,12 @@ Mirrors under `docs/code/`; decisions in `docs/decisions/feeds-and-paging.md` an
 
 ## Rules that must hold
 
-- A worker's late result never reaches a view the user has left.
-- Rows under the cursor never move behind the user's back (fresh Home rows are only announced).
-- Account feeds are the only calls that use cookies ([accounts-and-cookies.md](accounts-and-cookies.md)).
-- A failed fetch shows its typed message, not an empty list.
+| Rule | Test |
+|---|---|
+| A worker's late result never reaches a view the user has left. | `test_a_tab_switch_drops_a_late_page_and_forgets_the_token`, `test_an_extension_from_before_a_view_change_is_dropped`, `test_a_tab_switch_during_a_load_drops_the_old_result` |
+| Rows under the cursor never move behind the user's back (fresh Home rows are only announced). | `test_the_cursor_row_does_not_move_when_new_items_arrive` |
+| Account feeds are the only calls that use cookies ([accounts-and-cookies.md](accounts-and-cookies.md)). | `test_auth_true_call_sites_are_the_known_list` |
+| A failed fetch shows its typed message, not an empty list. | `test_typed_errors_show_their_message` |
 
 ## Limits
 

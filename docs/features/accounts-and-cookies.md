@@ -1,6 +1,7 @@
 # Accounts, cookies and privacy
 
 > Verified: 2026-11-30 01:50 · Sources: `src/cookies.py`, `src/browsers.py`, `src/ytdlp.py`, `src/logger.py`
+> State: built
 > Serves: `privacy`
 > Owns: `src/cookies.py`, `src/browsers.py`, `src/logger.py`
 
@@ -76,8 +77,13 @@ Design record: `docs/decisions/cookies-and-auth.md`; code: `docs/code/src/cookie
 
 ## Rules that must hold
 
-- Only account feeds get a cookie jar; the list of `auth=True` call sites is pinned by a test.
-- No cookie or secret reaches a log or the disk.
+| Rule | Test |
+|---|---|
+| Only account feeds get a cookie jar; the list of `auth=True` call sites is pinned. | `test_auth_true_call_sites_are_the_known_list` |
+| Only `youtube.com` and `google.com` cookies are kept. | `test_only_youtube_and_google_cookies_stay` |
+| mpv never gets browser cookies. | `test_mpv_is_never_handed_browser_cookies` |
+| No secret reaches a log. | `test_redact_removes_the_secret`, `test_the_file_handler_redacts_message_and_traceback` |
+| No cookie is written to disk. | none yet |
 
 ## Limits
 

@@ -245,7 +245,8 @@ def _resolve_local_only(resolve, host, *args, **kwargs):
 
 @pytest.fixture(autouse=True)
 def no_network(monkeypatch):
-    """Tests never reach the network: only this machine's names resolve."""
+    """Tests never reach the network: only this machine's names resolve, and a proxy (itself local) is not used."""
+    monkeypatch.setenv("no_proxy", "*")
     monkeypatch.setattr(socket, "getaddrinfo", partial(_resolve_local_only, socket.getaddrinfo))
 
 

@@ -6,17 +6,17 @@ One page per feature, grouped by the objectives in [../brief.md](../brief.md). S
 
 | Objective | Page | State |
 |---|---|---|
-| `browse` | [browse](browse.md) | partial: signed-in feeds not verified live |
-| `browse` | [sources](sources.md) | built |
-| `playback` | [playback](playback.md) | partial: video-run keys not checked in a real window |
-| `library` | [library-and-downloads](library-and-downloads.md) | built |
-| `library` | [local-files](local-files.md) | built; thumbnails not seen in a real terminal |
-| `ui` | [ui](ui.md) | built |
-| `ui` | [keybindings](keybindings.md) | built |
-| `ui` | [thumbnails](thumbnails.md) | built |
-| `ui` | [configuration](configuration.md) | built |
-| `ui` | [architecture](architecture.md) (wiring map) | built |
-| `privacy` | [accounts-and-cookies](accounts-and-cookies.md) | built |
-| `install` | [install](install.md) | built |
-| `quality` | [quality](quality.md) | built |
-| `showcase` | [showcase](showcase.md) | built |
+| `browse` | [`browse.md`](browse.md) | partial: signed-in feeds not verified live |
+| `browse` | [`sources.md`](sources.md) | built |
+| `playback` | [`playback.md`](playback.md) | partial: video-run keys not checked in a real window |
+| `library` | [`library-and-downloads.md`](library-and-downloads.md) | built |
+| `library` | [`local-files.md`](local-files.md) | built; thumbnails not seen in a real terminal |
+| `ui` | [`ui.md`](ui.md) | built |
+| `ui` | [`keybindings.md`](keybindings.md) | built |
+| `ui` | [`thumbnails.md`](thumbnails.md) | built |
+| `ui` | [`configuration.md`](configuration.md) | built |
+| `ui` | [`architecture.md`](architecture.md) (wiring map) | built |
+| `privacy` | [`accounts-and-cookies.md`](accounts-and-cookies.md) | built |
+| `install` | [`install.md`](install.md) | built |
+| `quality` | [`quality.md`](quality.md) | built |
+| `showcase` | [`showcase.md`](showcase.md) | built |

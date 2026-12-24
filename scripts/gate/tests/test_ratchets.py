@@ -28,6 +28,12 @@ class Duplication(GateCase):
         self.assertFails(DUP, "clones: 1 (baseline 0)", "web/b.js")
         self.assertFails(DUP, "clones", args=("--rebuild",))
 
+    def test_a_baseline_raised_by_hand_fails(self):
+        self.commit()
+        self.write("web/b.js", BLOCK.format(name="second"))
+        self.assertPasses(DUP, "--init")
+        self.assertFails(DUP, "total: clones: 1 (HEAD has 0)", "a baseline never goes up")
+
 
 class DuplicationWithoutTool(GateCase):
     def test_missing_jscpd_fails_with_the_hint(self):
@@ -88,13 +94,19 @@ class Runner(GateCase):
         self.write("docs/status.md", "x" * 13000)
         self.assertFails(GATES, "doc size: failed", "structure: ok")
 
-    def test_a_missing_baseline_cannot_run(self):
-        self.assertCannotRun(GATES, "create it once with --init")
+    def test_a_clean_repo_passes_without_a_baseline(self):
+        self.assertPasses(GATES)
+        self.write("b.py", "def orphan():\n    return 1\n")
+        self.assertFails(GATES, "py-unused: b.py")
 
     def test_report_measures_without_writing(self):
         out = self.assertPasses(GATES, "--report")
         self.assertIn("structure:", out)
         self.assertFalse((self.root / "scripts/gate/baselines").exists())
+
+    def test_a_config_that_drops_every_gate_still_meets_the_guard_on_the_gate(self):
+        self.configure(gates=[])
+        self.assertFails(GATES, ".deslop.json: changed", "Decided (owner)")
 
     def test_an_unknown_gate_name_cannot_run(self):
         self.configure(gates=["structre"])

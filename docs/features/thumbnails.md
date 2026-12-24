@@ -1,6 +1,7 @@
 # Thumbnails
 
 > Verified: 2026-11-29 19:03 · Sources: `src/ui/thumbnail.py`, `src/thumbnail_http.py`, `src/tui/thumb_loader.py`, `src/tui/widgets/thumbnail_widget.py`
+> State: built
 > Serves: `ui`
 > Owns: `src/ui/thumbnail.py`, `src/thumbnail_http.py`, `src/tui/thumb_loader.py`, `src/tui/widgets/thumbnail_widget.py`, `src/tui/screens/image_warning_modal.py`
 
@@ -33,8 +34,10 @@ Code: `src/ui/thumbnail.py`, `src/tui/thumb_loader.py`, `src/tui/widgets/thumbna
 
 ## Rules that must hold
 
-- Fetch and render happen in a worker; a result for a row the cursor left is dropped.
-- Unverified TLS is used only with `insecure_thumbnails: true`, for public images only.
+| Rule | Test |
+|---|---|
+| Fetch and render happen in a worker; a result for a row the cursor left is dropped. | `test_a_result_for_a_row_the_cursor_left_is_dropped` |
+| Unverified TLS is used only with `insecure_thumbnails: true`, for public images only. | `test_ssl_failure_gives_up_by_default`, `test_insecure_thumbnails_config_is_strict` |
 
 ## Limits
 
