@@ -37,3 +37,8 @@ Decided (owner): "Update, allow baselines" for the copies in `scripts/gate/`. Ba
 
 The suite's network guard refused names but not a proxy: with `HTTPS_PROXY` set, tests asked it for `i.ytimg.com`. The guard now turns
 proxies off too, in the tests and on the demo stage.
+
+## 2026-12-24 — `actions/checkout` and `actions/setup-python` at v7
+
+**Decided (owner):** move both to their newest major in the three workflows. The older majors ran on Node 20, which GitHub is retiring. The
+other actions (Node setup and the Pages steps) were not part of the decision and stay as they are.
