@@ -201,14 +201,12 @@ def exception(msg: str, *args) -> None:
     _log.exception(msg, *args)
 
 
-def file_only(msg: str, *args, level: int = logging.DEBUG) -> None:
+def file_only(msg: str, *args) -> None:
     """Log to the file only, for messages already drawn in the debug window."""
     if not _debug_enabled:
         return
-    if not _log.isEnabledFor(level):
+    if not _log.isEnabledFor(logging.DEBUG):
         return
-    record = _log.makeRecord(
-        "termtube", level, "", 0, msg, args, None
-    )
+    record = _log.makeRecord("termtube", logging.DEBUG, "", 0, msg, args, None)
     setattr(record, _SKIP_TUI_ATTR, True)
     _log.handle(record)

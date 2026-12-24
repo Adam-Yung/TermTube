@@ -8,7 +8,7 @@ from textual.events import Click
 from textual.message import Message
 from textual.widget import Widget
 
-from src.tui.widgets.action_bar import THEME_COLORS
+from src.tui.widgets.action_bar import accent_color
 
 NEW_PLAYLIST = "__new__"
 
@@ -108,7 +108,7 @@ class LibraryRail(Widget, can_focus=True):
 
     def _window_start(self) -> int:
         height = max(self.size.height, 1)
-        return max(0, min(self._cursor - height + 1, len(self._items) - height)) if self._cursor >= height else 0
+        return max(0, min(self._cursor - height + 1, len(self._items) - height))
 
     def on_click(self, event: Click) -> None:
         event.stop()
@@ -130,10 +130,7 @@ class LibraryRail(Widget, can_focus=True):
         return line
 
     def render(self) -> Text:
-        try:
-            accent = THEME_COLORS.get(self.app.config.theme, "#ff6666")
-        except Exception:
-            accent = "#ff6666"
+        accent = accent_color(self)
         width = max(self.size.width, 8)
         if self.narrow:
             item = self.highlighted

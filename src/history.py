@@ -14,10 +14,10 @@ HISTORY_PATH = get_config_dir() / "history.json"
 
 _DEFAULT_MAX = 500
 # What a list row and the detail panel show; everything else (description, formats, sidecar paths) is dropped.
-_KEPT = ("title", "uploader", "channel_id", "duration", "thumbnail", "view_count", "upload_date")
+SLIM_KEYS = ("title", "uploader", "channel_id", "duration", "thumbnail", "view_count", "upload_date")
 
 
-def slim(entry: Entry, vid: str, keys: tuple[str, ...] = _KEPT) -> dict:
+def slim(entry: Entry, vid: str, keys: tuple[str, ...] = SLIM_KEYS) -> dict:
     """The fields of ``entry`` listed in ``keys`` (list row and detail panel by default), keyed by ``vid``."""
     record = {k: entry.get(k) for k in keys}
     record["uploader"] = entry.get("uploader") or entry.get("channel")

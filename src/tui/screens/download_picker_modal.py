@@ -9,11 +9,11 @@ from textual.widgets import ListItem, ListView, Static
 from src.downloads import QUALITY_CHOICES
 from src.strings import text
 from src.tui.fmt import escape_markup
+from src.tui.widgets.action_bar import THEME_COLORS
 
-_VIDEO_DL_QUALITY = QUALITY_CHOICES
 _AUDIO_DL_QUALITY = [
-    ("download_picker_modal.audio_best", "bestaudio/best"),
-    ("download_picker_modal.audio_medium", "bestaudio[abr<=128]/bestaudio/best"),
+    (text("download_picker_modal.audio_best"), "bestaudio/best"),
+    (text("download_picker_modal.audio_medium"), "bestaudio[abr<=128]/bestaudio/best"),
 ]
 
 _TYPE_CHOICES = [("video", "download_picker_modal.type_video"), ("audio", "download_picker_modal.type_audio")]
@@ -57,24 +57,12 @@ class DownloadPickerModal(ModalScreen):
     def on_mount(self) -> None:
         self._render_step1()
 
-    def _theme_color(self) -> str:
-        try:
-            classes = self.app.classes
-            if "theme-amber" in classes:
-                return "#e8820c"
-            if "theme-ocean" in classes:
-                return "#0ea5e9"
-            if "theme-midnight" in classes:
-                return "#a855f7"
-        except Exception:
-            pass
-        return "#ff6666"
-
     def _render_step1(self) -> None:
         lv = self.query_one("#dlpick-list", ListView)
         lv.clear()
         self.query_one("#dlpick-sub", Static).update(text("download_picker_modal.sub_type"))
-        c = self._theme_color()
+        theme = next((name for name in THEME_COLORS if self.app.has_class(f"theme-{name}")), "crimson")
+        c = THEME_COLORS[theme]
         for key, label_key in _TYPE_CHOICES:
             label = text(label_key)
             lv.append(_SelectItem(key, f"[bold {c}]{label}[/bold {c}]"))
@@ -84,11 +72,11 @@ class DownloadPickerModal(ModalScreen):
     def _render_step2(self) -> None:
         lv = self.query_one("#dlpick-list", ListView)
         lv.clear()
-        choices = _AUDIO_DL_QUALITY if self._dl_type == "audio" else _VIDEO_DL_QUALITY
+        choices = _AUDIO_DL_QUALITY if self._dl_type == "audio" else QUALITY_CHOICES
         sub_key = "sub_audio_quality" if self._dl_type == "audio" else "sub_video_quality"
         self.query_one("#dlpick-sub", Static).update(text(f"download_picker_modal.{sub_key}"))
         for label, fmt in choices:
-            lv.append(_SelectItem(fmt, text(label) if label.startswith("download_picker_modal.") else label))
+            lv.append(_SelectItem(fmt, label))
         lv.index = 0
         lv.focus()
 

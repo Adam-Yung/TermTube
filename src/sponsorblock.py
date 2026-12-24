@@ -125,7 +125,7 @@ def _read_cache(video_id: str) -> list[Segment] | None:
             return None
         raw = json.loads(path.read_text(encoding="utf-8"))
         return [Segment(start=s["start"], end=s["end"], category=s["category"]) for s in raw]
-    except (OSError, json.JSONDecodeError, KeyError, TypeError):
+    except (OSError, ValueError, KeyError, TypeError):
         return None
 
 

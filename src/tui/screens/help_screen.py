@@ -10,6 +10,7 @@ from textual.widgets import Static
 
 from src.strings import text
 from src.tui import pages
+from src.tui.widgets.action_bar import THEME_COLORS
 
 _RULE = "[bold #888888]" + "─" * 70 + "[/bold #888888]"
 
@@ -113,6 +114,8 @@ _SECTIONS: list[tuple[str, list[tuple[str, str]]]] = [
     ]),
 ]
 
+_TITLE_COLORS = {**THEME_COLORS, "crimson": "#ff4444"}
+
 _CONFIG_KEYS = [
     ("browser", "config_browser"),
     ("preferred_quality", "config_quality"),
@@ -143,20 +146,8 @@ class HelpScreen(ModalScreen[None]):
         Binding("escape", "close", "Close", show=False),
     ]
 
-    def _get_theme_color(self) -> str:
-        try:
-            theme = self.app.config.theme
-        except Exception:
-            theme = "crimson"
-        return {
-            "crimson": "#ff4444",
-            "amber": "#e8820c",
-            "ocean": "#0ea5e9",
-            "midnight": "#a855f7",
-        }.get(theme, "#ff4444")
-
     def compose(self) -> ComposeResult:
-        color = self._get_theme_color()
+        color = _TITLE_COLORS.get(self.app.config.theme, _TITLE_COLORS["crimson"])
         content = _render_help(color)
 
         with Vertical(id="help-outer"):

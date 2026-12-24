@@ -18,3 +18,5 @@ With the rail focused the target is the playlist under the rail cursor; otherwis
 - Names are asked with `NameModal`; a duplicate name (any case) is a hint and changes nothing.
 
 The `Removal` callbacks are methods; the per-playlist ones are bound with the playlist id, so undo targets the playlist it removed from even after the view changed.
+
+Reviewed: 9005714a

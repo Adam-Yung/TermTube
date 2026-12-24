@@ -9,3 +9,5 @@ The one check mocks cannot give: a real mpv driven through `src.player`, the cod
 - `drive` stops after the first step when mpv never answers: every later step depends on it.
 - Cleanup runs in `finally`: terminate, close the pooled socket, remove the socket file and the temp `input.conf`.
 - Test: `src/tests/integration/test_smoke_ipc.py` runs it when mpv exists (about 3 s), so every gate run on a machine with mpv covers the real IPC.
+
+Reviewed: 6a11edf6

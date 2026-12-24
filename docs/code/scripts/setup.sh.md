@@ -21,3 +21,5 @@ The shortcut step lives in [setup-shortcut.sh](setup-shortcut.sh.md), which this
 ## Limits
 
 - CI runs a full `--no-prompt` install (`.github/workflows/test.yml`); the interactive prompts and the shortcut are checked by hand only.
+
+Reviewed: d5a86a81

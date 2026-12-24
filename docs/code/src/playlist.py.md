@@ -24,3 +24,5 @@ Items are slim snapshots (the same slimmer as history, `history.slim`), so a pla
 - Deleting a playlist or an item never touches downloaded files.
 
 `membership()` returns `{video id: [playlist names]}` in one store read, for the `pl:` filter token.
+
+Reviewed: dad74775

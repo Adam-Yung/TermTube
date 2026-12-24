@@ -250,7 +250,7 @@ class MainScreen(
 
     def _on_help_closed(self, restore_tab: str, _result: None) -> None:
         if restore_tab:
-            self.query_one("#nav-tabs", Tabs).active = restore_tab if restore_tab != "help" else "home"
+            self.query_one("#nav-tabs", Tabs).active = restore_tab
 
     def action_goto_tab(self, tab_id: str) -> None:
         if tab_id == "search":

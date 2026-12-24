@@ -2,9 +2,6 @@
 
 from __future__ import annotations
 
-import socket
-import urllib.error
-
 from src.strings import text
 
 SIGN_IN_MESSAGE = text("errors.sign_in")
@@ -49,15 +46,15 @@ def classify(exc: BaseException | str, *, status: int | None = None) -> SourceEr
     """The typed error for a yt-dlp/HTTP failure, from its text and, when known, the HTTP status."""
     if isinstance(exc, SourceError):
         return exc
-    text = str(exc)
-    low = text.lower()
+    detail = str(exc)
+    low = detail.lower()
     inner = getattr(exc, "exc_info", None)
     inner = inner[1] if inner else exc
     if status == 429 or any(m in low for m in _RATE_MARKERS):
-        return RateLimited(text)
+        return RateLimited(detail)
     if status in (401, 403) or any(m in low for m in _SIGN_IN_MARKERS):
-        return SignInRequired(text)
-    is_net = isinstance(inner, (urllib.error.URLError, socket.error, TimeoutError, ConnectionError))
+        return SignInRequired(detail)
+    is_net = isinstance(inner, OSError)  # URLError, socket errors, timeouts
     if (status is not None and status >= 500) or is_net or any(m in low for m in _NETWORK_MARKERS):
-        return NetworkDown(text)
-    return ExtractionFailed(text)
+        return NetworkDown(detail)
+    return ExtractionFailed(detail)

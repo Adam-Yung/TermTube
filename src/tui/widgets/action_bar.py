@@ -26,7 +26,7 @@ _CHROME = 3  # border top and bottom, and the margin above the grid
 _MAX_ROWS = 5  # grid rows; more entries end in a "…" cell
 
 
-def _queue_hint(queue_len: int, hide_e: bool = False, color: str = "#ff6666", *, has_prev: bool = False) -> str:
+def _queue_hint(queue_len: int, *, hide_e: bool, color: str, has_prev: bool) -> str:
     prev_part = f"[bold {color}]<[/bold {color}] [dim]{text('action_bar.queue_prev')}[/dim]" if has_prev else ""
     e_part = "" if hide_e else f"[bold {color}]e[/bold {color}] [dim]{text('action_bar.queue_add')}[/dim]"
     skip_part = (
@@ -46,6 +46,19 @@ THEME_COLORS = {
     "midnight": "#a855f7",
 }
 _PROGRESS_COLORS = {**THEME_COLORS, "crimson": "#6666ff"}
+_PLAYER_WIDGETS = ("np-title-line", "np-bar-text", "np-time-line", "np-keys", "np-queue-line")
+
+
+def theme_of(widget: Widget) -> str:
+    """The configured theme; crimson for a widget with no app or config around it (isolated widget tests)."""
+    try:
+        return widget.app.config.theme
+    except (RuntimeError, AttributeError):
+        return "crimson"
+
+
+def accent_color(widget: Widget) -> str:
+    return THEME_COLORS.get(theme_of(widget), "#ff6666")
 
 
 class ActionBar(Widget):
@@ -105,23 +118,11 @@ class ActionBar(Widget):
         yield Static("", id="ab-prompt", markup=True)
 
     def on_mount(self) -> None:
-        self.border_title = text("action_bar.title_actions")
         self.render_actions()
-        self.query_one("#ab-prompt").display = False
-        self._update_np_keys()
         self._set_mode_actions()
 
-    def _theme(self) -> str:
-        try:
-            return self.app.config.theme
-        except Exception:
-            return "crimson"
-
-    def _get_theme_color(self) -> str:
-        return THEME_COLORS.get(self._theme(), "#ff6666")
-
     def _get_progress_color(self) -> str:
-        return _PROGRESS_COLORS.get(self._theme(), "#6666ff")
+        return _PROGRESS_COLORS.get(theme_of(self), "#6666ff")
 
     def _action_entries(self) -> list[tuple[str, str]]:
         """Key and label pairs of the grid: what the screen says applies to the current tab and row."""
@@ -145,7 +146,7 @@ class ActionBar(Widget):
         fit = cols * max(1, min(_MAX_ROWS, room))
         if len(entries) > fit:
             entries = [*entries[: fit - 1], ("…", "")]
-        color = self._get_theme_color()
+        color = accent_color(self)
         table = Table.grid(padding=(0, _GAP))
         for _ in range(cols):
             table.add_column()
@@ -175,7 +176,7 @@ class ActionBar(Widget):
         return self._bar.render(pos, dur, width, self._get_progress_color())
 
     def _update_np_keys(self) -> None:
-        color = self._get_theme_color()
+        color = accent_color(self)
         label = {name: f"[dim]{text(f'action_bar.key_{name}')}[/dim]" for name in
                  ("pause", "seek_5", "seek_10", "seek_percent", "stop")}
         keys = (
@@ -201,9 +202,7 @@ class ActionBar(Widget):
         self._playing = False
         self._queue_len = 0
         self._bar.set_segments([])
-        if self._wave_timer is not None:
-            self._wave_timer.stop()
-            self._wave_timer = None
+        self._stop_wave()
         self._set_mode_actions()
 
     def set_player_mode(self, entry: Entry, queue_len: int = 0) -> None:
@@ -223,9 +222,8 @@ class ActionBar(Widget):
     def update_progress(self, pos: float, dur: float, paused: bool) -> None:
         if not self._playing:
             return
-        if dur > 0 and self._wave_timer is not None:
-            self._wave_timer.stop()
-            self._wave_timer = None
+        if dur > 0:
+            self._stop_wave()
         # Skip redraws for sub-half-second drift with unchanged pause state.
         if (
             paused == self._paused
@@ -243,17 +241,20 @@ class ActionBar(Widget):
             return
         self._queue_len = queue_len
         self.query_one("#np-queue-line", Static).update(
-            _queue_hint(queue_len, hide_e=hide_e, color=self._get_theme_color(), has_prev=has_prev)
+            _queue_hint(queue_len, hide_e=hide_e, color=accent_color(self), has_prev=has_prev)
         )
 
     def _animate_wave(self) -> None:
         if self._dur > 0 or not self._playing:
-            if self._wave_timer is not None:
-                self._wave_timer.stop()
-                self._wave_timer = None
+            self._stop_wave()
             return
         self._wave_frame += 1
         self._refresh_player()
+
+    def _stop_wave(self) -> None:
+        if self._wave_timer is not None:
+            self._wave_timer.stop()
+            self._wave_timer = None
 
     def _wave_bar(self, width: int) -> str:
         color = self._get_progress_color()
@@ -278,22 +279,19 @@ class ActionBar(Widget):
         else:
             self._set_mode_actions()
 
-    def _apply_prompt(self) -> None:
+    def _show_only(self, *ids: str) -> None:
         for child in self.children:
-            child.display = child.id == "ab-prompt"
+            child.display = child.id in ids
+
+    def _apply_prompt(self) -> None:
+        self._show_only("ab-prompt")
         self.query_one("#ab-prompt", Static).update(self._prompt or "")
 
     def _set_mode_actions(self) -> None:
         self.styles.height = self._actions_height
         self.post_message(self.HeightChanged())
         self.border_title = text("action_bar.title_actions")
-        self.query_one("#ab-actions").display = True
-        self.query_one("#np-title-line").display = False
-        self.query_one("#np-bar-text").display = False
-        self.query_one("#np-time-line").display = False
-        self.query_one("#np-keys").display = False
-        self.query_one("#np-queue-line").display = False
-        self.query_one("#ab-prompt").display = False
+        self._show_only("ab-actions")
         if self._prompt is not None:
             self._apply_prompt()
 
@@ -301,14 +299,8 @@ class ActionBar(Widget):
         self.styles.height = self._HEIGHT_PLAYER
         self.post_message(self.HeightChanged())
         self.border_title = text("action_bar.title_now_playing")
-        self.query_one("#ab-actions").display = False
-        self.query_one("#np-title-line").display = True
-        self.query_one("#np-bar-text").display = True
-        self.query_one("#np-time-line").display = True
-        self.query_one("#np-keys").display = True
-        self.query_one("#np-queue-line").display = True
+        self._show_only(*_PLAYER_WIDGETS)
         self.query_one("#np-queue-line", Static).update("")
-        self.query_one("#ab-prompt").display = False
         self._update_np_keys()
         self._refresh_player()
         if self._prompt is not None:

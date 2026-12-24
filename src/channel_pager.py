@@ -12,18 +12,14 @@ class ChannelPager:
 
     def __init__(self, cap: int = MAX_ENTRIES) -> None:
         self.cap = cap
-        self.token = ""
-        self.loaded = 0
-        self.fetching = False
-        self._batch = 0
-        self.total: int | None = None  # the playlist's own count, when its header said
+        self.reset()
 
     def reset(self) -> None:
         self.token = ""
         self.loaded = 0
         self.fetching = False
         self._batch = 0
-        self.total = None
+        self.total: int | None = None  # the playlist's own count, when its header said
 
     def start(self, count: int, token: str, total: int | None = None) -> None:
         """The first page arrived with ``count`` entries; ``total`` is the list's own length when it is known."""

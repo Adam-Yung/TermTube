@@ -27,4 +27,4 @@ Downloads and installs the three bundled tools (deno, ffmpeg, mpv) into `~/.loca
 
 - No checksum or signature verification of downloaded archives; trust rests on HTTPS and the upstream release.
 
-Reviewed: d4d96019
+Reviewed: 5b2c857c

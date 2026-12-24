@@ -253,6 +253,10 @@ class TestHomeStash:
         result = temp_cache.get_home_stash()
         assert len(result) == 20  # _STASH_SIZE
 
+    def test_get_empty_when_the_stash_is_not_utf8(self, temp_cache):
+        temp_cache._stash_path.write_bytes(b'{"entries": ["\xff"]}')
+        assert temp_cache.get_home_stash() == []
+
 
 class TestSuppression:
     def test_register_focus_increments_count(self, temp_cache):

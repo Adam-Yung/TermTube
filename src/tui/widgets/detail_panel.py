@@ -151,10 +151,10 @@ class DetailPanel(Widget):
 
     def thumbnail_cell_size(self) -> tuple[int, int]:
         """Cells available for the half-block fallback render."""
-        try:
-            size = self.query_one("#thumbnail").size
-        except Exception:
+        thumb = self._thumbnail()
+        if thumb is None:
             return 38, 20
+        size = thumb.size
         return size.width or max(30, (self.size.width or 80) - 4), size.height or 25
 
     def _thumbnail(self) -> ThumbnailWidget | None:

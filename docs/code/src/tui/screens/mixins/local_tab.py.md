@@ -13,3 +13,5 @@ The Local tab (`F6`) on `MainScreen`: one folder of the disk in the shared list.
   picked file sets `_local_dir` to its folder and `_local_focus` to `file_row_id`, so `_show_local` puts the cursor on it.
 - Row actions that need YouTube are hidden or answer with a reason in `ItemActionsMixin`; folder rows play their files through
   `PlaylistRowsMixin._playlist_source`.
+
+Reviewed: 4988eef2

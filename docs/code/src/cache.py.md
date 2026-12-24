@@ -32,3 +32,5 @@ Disk cache under the platform cache dir: video metadata JSON, feed id lists, sup
 `private` is a callable the app wires to `config.incognito`. While true, `put_video` keeps the entry in memory only, `put_feed` writes nothing (an id
 list without its entries on disk could not be shown), `private_view` gives a copy that stays that way for a search submitted incognito, and `register_focus` and `suppress_video` do nothing: the suppression file is a
 list of what was watched. Account feeds loaded incognito are therefore refetched later.
+
+Reviewed: 0cdc3eb3

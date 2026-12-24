@@ -48,3 +48,5 @@ it returns nothing. A yt-dlp fallback is logged at debug level. Channel info for
 How a flat entry becomes a row is in `src/flat_entries.py`.
 
 The empty-search fallback does not log the query.
+
+Reviewed: 11c286d3

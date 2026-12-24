@@ -48,7 +48,6 @@ def resolve_stream_url(
     video_id: str,
     config,
     format_spec: str = AUDIO_FORMAT,
-    cancel_event: threading.Event | None = None,
 ) -> list[str] | None:
     """Resolve a video ID to direct stream URL(s): one for audio, two (video, audio) for merged formats.
 
@@ -56,15 +55,13 @@ def resolve_stream_url(
     """
     if is_local_id(video_id):
         return None
-    cancel = cancel_event or new_cancel_event()
+    cancel = new_cancel_event()
     opts = base_opts(skip_manifests=False)
     opts['format'] = format_spec
     opts['format_sort'] = codec_sort(config)
 
     logger.debug("resolve_stream_url: video_id=%s format=%s", video_id, format_spec)
     try:
-        if cancel.is_set():
-            return None
         with yt_dlp.YoutubeDL(opts) as ydl:
             info = ydl.extract_info(f"https://www.youtube.com/watch?v={video_id}", download=False)
             if cancel.is_set() or not info:
@@ -77,8 +74,7 @@ def resolve_stream_url(
     except Exception as exc:
         logger.debug("resolve_stream_url failed: %s", exc)
     finally:
-        if cancel_event is None:
-            release_cancel_event(cancel)
+        release_cancel_event(cancel)
     return None
 
 
@@ -113,7 +109,7 @@ def _refused(url: str) -> bool:
     except urllib.error.HTTPError as exc:
         return exc.code == 403
     except OSError:
-        return False
+        pass
     return False
 
 
@@ -175,7 +171,7 @@ def _probe_cdn_ready(url: str, key: str) -> None:
         try:
             _first_byte(url)
             break
-        except (urllib.error.HTTPError, urllib.error.URLError, OSError):
+        except OSError:
             time.sleep(0.5)
     with _cdn_ready_lock:
         ev = _cdn_ready_events.get(key)

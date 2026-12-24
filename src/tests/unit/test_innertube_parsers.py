@@ -214,6 +214,8 @@ def test_post_gives_up_after_one_retry_and_on_http_errors(transport, no_sleep):
     assert innertube._post_json(innertube._BROWSE_URL, {}) is None
     transport.script[:] = [(200, b"not json")]
     assert innertube._post_json(innertube._BROWSE_URL, {}) is None
+    transport.script[:] = [(200, b'{"a": "\xff"}')]
+    assert innertube._post_json(innertube._BROWSE_URL, {}) is None
 
 
 def test_post_retries_a_429_or_5xx_once_after_a_pause(transport, no_sleep):

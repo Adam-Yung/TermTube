@@ -19,3 +19,5 @@ Cursor, page and focus handling for a screen that owns one `VideoListPanel` (`Ma
 A focused widget with `OWNS_NAV_KEYS = True` (the Library rail) is exempt from the focus reclaim, like the filter bar.
 
 `lock_tab_bar` keeps keyboard focus off a tab bar; both tabbed screens call it.
+
+Reviewed: 5a3affc5

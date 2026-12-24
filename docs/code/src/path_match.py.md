@@ -15,3 +15,5 @@ separate list-filter ranking and is reused only for `fold`.
   `matched` covers. `within` (the `matched` of an earlier, shorter query) narrows a search; the caller must drop it when rows were added
   since (`LocalSearchModal._narrow` keeps the row count for that).
 - 20 000 paths rank in about 25 ms; the test allows 100 ms (`test_twenty_thousand_paths_rank_quickly`, marked `timing`).
+
+Reviewed: 0da2d801

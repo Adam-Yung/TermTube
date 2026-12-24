@@ -9,3 +9,5 @@ Shapes yt-dlp's flat listing entries into rows. Split from `src/ytdlp.py`; calle
 - `playlist_row(entry)` is the one place a flat entry becomes a playlist or Mix list row on Home (`_is_playlist`, `_playlist_name`, `url`,
   thumbnail); `FeedCursor(playlists=True)` calls it before `is_playable_video`.
 - `best_thumb_url` is imported inside the functions: `src.ui.thumbnail` imports the cache, which creates its directories at import.
+
+Reviewed: 399e4266

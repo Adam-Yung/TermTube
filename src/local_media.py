@@ -12,7 +12,7 @@ from pathlib import Path
 from src import logger
 from src.entries import Entry
 from src.local_files import clean
-from src.plat import IS_WINDOWS, get_deps_bin, get_popen_kwargs
+from src.plat import get_popen_kwargs, tool_path
 from src.strings import text
 
 _PROBE_TIMEOUT_S = 10
@@ -32,7 +32,7 @@ def clear_cache() -> None:
 
 
 def _tool(name: str) -> str | None:
-    path = get_deps_bin() / (f"{name}.exe" if IS_WINDOWS else name)
+    path = tool_path(name)
     return str(path) if path.exists() else None
 
 
@@ -132,17 +132,17 @@ def _is_cover(stream: dict) -> bool:
     return bool((stream.get("disposition") or {}).get("attached_pic"))
 
 
-def _frame_args(info: dict) -> list[str] | None:
-    """ffmpeg input options picking the image: embedded cover art, else a frame at 3 s (mid-way in a shorter file)."""
+def _frame_args(info: dict) -> tuple[list[str], list[str]] | None:
+    """ffmpeg options before and after ``-i``: embedded cover art, else a frame at 3 s (mid-way in a shorter file)."""
     streams = info.get("streams") or []
     cover = next((s for s in streams if _is_cover(s)), None)
     if cover is not None:
-        return ["-map", f"0:{cover.get('index', 0)}"]
+        return [], ["-map", f"0:{cover.get('index', 0)}"]
     if not any(s.get("codec_type") == "video" for s in streams):
         return None
     duration = _number((info.get("format") or {}).get("duration"))
     at = _FRAME_AT_S if duration > _FRAME_AT_S else duration / 2
-    return ["-ss", f"{at:g}", "-map", "0:v:0"]
+    return ["-ss", f"{at:g}"], ["-map", "0:v:0"]
 
 
 def thumbnail(entry: Entry, dest: Path) -> Path | None:
@@ -152,14 +152,14 @@ def thumbnail(entry: Entry, dest: Path) -> Path | None:
     picked = _frame_args(info) if info else None
     if not picked:
         return None
-    seek = picked[:2] if picked[0] == "-ss" else []
+    seek, stream_map = picked
     tmp = dest.with_name(dest.name + ".part")
     try:
         dest.parent.mkdir(parents=True, exist_ok=True)
     except OSError:
         return None
     cmd = [exe, "-nostdin", "-v", "error", "-y", *seek, "-i", _as_input(entry.get("_local_path", "")),
-           *picked[len(seek):], "-frames:v", "1", "-vf", "scale=480:-2", "-f", "image2", "-c:v", "mjpeg",
+           *stream_map, "-frames:v", "1", "-vf", "scale=480:-2", "-f", "image2", "-c:v", "mjpeg",
            _as_input(str(tmp))]
     if _run(cmd, _FRAME_TIMEOUT_S) is None or not tmp.exists():
         tmp.unlink(missing_ok=True)

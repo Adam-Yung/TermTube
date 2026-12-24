@@ -119,7 +119,7 @@ def _post_once(url: str, payload: dict, timeout: int) -> dict | None:
         return None
     try:
         return json.loads(data)
-    except json.JSONDecodeError as exc:
+    except ValueError as exc:  # bad JSON or bad UTF-8
         logger.debug("innertube POST %s: bad JSON: %s", endpoint, exc)
         return None
 
@@ -142,7 +142,7 @@ def _post_json(url: str, payload: dict, *, timeout: int = 8, strict: bool = Fals
     return None
 
 
-def fetch_video_details(video_id: str, *, timeout: int = 8) -> dict | None:
+def fetch_video_details(video_id: str) -> dict | None:
     """Video metadata from the /player API, shaped like a yt-dlp info dict (``_innertube`` is set). None on failure."""
     if is_local_id(video_id):
         return None
@@ -151,7 +151,7 @@ def fetch_video_details(video_id: str, *, timeout: int = 8) -> dict | None:
         "context": _WEB_CONTEXT,
     }
 
-    data = _post_json(_PLAYER_URL, payload, timeout=timeout)
+    data = _post_json(_PLAYER_URL, payload)
     return video_details(data, video_id) if data else None
 
 
@@ -171,6 +171,9 @@ _TAB_PARSERS: dict[str, Callable[[dict], Entry | None]] = {
 }
 
 
+_BROWSE_TIMEOUT_S = 12  # a page of a channel, playlist or Mix is larger than the other replies
+
+
 class ChannelPage(NamedTuple):
     """One /browse page of a channel tab: its entries and the token for the next page (empty on the last)."""
 
@@ -179,29 +182,29 @@ class ChannelPage(NamedTuple):
     info: dict | None = None  # a playlist's first page: its header (``playlist_info``); None everywhere else
 
 
-def fetch_channel_page(channel_id: str, tab: str = "videos", token: str = "", *, timeout: int = 12) -> ChannelPage:
+def fetch_channel_page(channel_id: str, tab: str = "videos", token: str = "") -> ChannelPage:
     """One page of a channel tab (``CHANNEL_TABS``), or the page ``token`` points at. Empty on any failure."""
     if token:
         payload: dict = {"continuation": token, "context": _WEB_CONTEXT}
     else:
         payload = {"browseId": channel_id, "params": _CHANNEL_TAB_PARAMS[tab], "context": _WEB_CONTEXT}
-    return _browse_page(payload, _TAB_PARSERS[tab], timeout)
+    return _browse_page(payload, _TAB_PARSERS[tab])
 
 
-def fetch_playlist_page(playlist_id: str, token: str = "", *, timeout: int = 12) -> ChannelPage:
+def fetch_playlist_page(playlist_id: str, token: str = "") -> ChannelPage:
     """One page (about 100 videos) of a playlist, or the page ``token`` points at. Empty on failure. [verify live]"""
     if token:
         payload: dict = {"continuation": token, "context": _WEB_CONTEXT}
     else:
         payload = {"browseId": "VL" + playlist_id, "context": _WEB_CONTEXT}
     header = None if token else lambda data: playlist_info(data, playlist_id)
-    return _browse_page(payload, playlist_video, timeout, header)
+    return _browse_page(payload, playlist_video, header)
 
 
 def _browse_page(
-    payload: dict, parse: Callable[[dict], Entry | None], timeout: int, header: Callable[[dict], dict] | None = None
+    payload: dict, parse: Callable[[dict], Entry | None], header: Callable[[dict], dict] | None = None
 ) -> ChannelPage:
-    data = _post_json(_BROWSE_URL, payload, timeout=timeout)
+    data = _post_json(_BROWSE_URL, payload, timeout=_BROWSE_TIMEOUT_S)
     if not data:
         return ChannelPage([])
     try:
@@ -214,12 +217,12 @@ def _browse_page(
     return ChannelPage(entries, next_token(items), header(data) if header else None)
 
 
-def fetch_channel_videos(channel_id: str, *, timeout: int = 12) -> list[VideoEntry]:
+def fetch_channel_videos(channel_id: str) -> list[VideoEntry]:
     """First page of newest-first channel videos (~600 ms for 30). Empty on failure."""
-    return fetch_channel_page(channel_id, "videos", timeout=timeout).entries
+    return fetch_channel_page(channel_id, "videos").entries
 
 
-def fetch_mix_page(playlist_id: str, token: str = "", *, timeout: int = 12) -> ChannelPage:
+def fetch_mix_page(playlist_id: str, token: str = "") -> ChannelPage:
     """One page (about 25 videos) of a Mix (``RD…``): ``browse`` refuses those, ``next`` serves them anonymously.
 
     ``token`` is the watch endpoint of the last video of the page before; a Mix never ends, the caller's cap does.
@@ -227,7 +230,7 @@ def fetch_mix_page(playlist_id: str, token: str = "", *, timeout: int = 12) -> C
     as an ``unavailable`` header. Recorded 2026-11-22 (``innertube_mix_next.json``). [verify live]
     """
     payload = json.loads(token) if token else {"playlistId": playlist_id}
-    data = _post_json(_NEXT_URL, {**payload, "context": _WEB_CONTEXT}, timeout=timeout)
+    data = _post_json(_NEXT_URL, {**payload, "context": _WEB_CONTEXT}, timeout=_BROWSE_TIMEOUT_S)
     return ChannelPage(*mix_page(data, playlist_id, not token))
 
 
@@ -313,12 +316,12 @@ def fetch_channel_info(channel_url: str) -> dict | None:
     return channel_info(data, channel_id)
 
 
-def fetch_channel_playlists(channel_id: str, *, count: int = 80, timeout: int = 12) -> list[PlaylistEntry]:
+def fetch_channel_playlists(channel_id: str, *, count: int = 80) -> list[PlaylistEntry]:
     """Playlists of a channel from /browse, following continuations up to ``count``. Anonymous. Empty on failure."""
     entries: list[PlaylistEntry] = []
     token = ""
     for _ in range(_MAX_PLAYLIST_PAGES):
-        page = fetch_channel_page(channel_id, "playlists", token, timeout=timeout)
+        page = fetch_channel_page(channel_id, "playlists", token)
         entries.extend(page.entries)
         token = page.token
         if len(entries) >= count or not token:
@@ -342,14 +345,14 @@ def parse_suggestions(raw: bytes | str) -> list[str]:
     return [s.strip() for s in items if isinstance(s, str) and s.strip()]
 
 
-def fetch_suggestions(query: str, *, timeout: int = _SUGGEST_TIMEOUT) -> list[str]:
+def fetch_suggestions(query: str) -> list[str]:
     """YouTube search suggestions for ``query`` from Google's anonymous suggest endpoint.
 
     Sends the partial text only: no cookies, no account, certificate-verified TLS. Empty on any failure.
     """
     path = "/complete/search?" + urllib.parse.urlencode({"client": "firefox", "ds": "yt", "q": query})
     reply = _request("GET", _SUGGEST_HOST, path, body=None, headers=_SUGGEST_HEADERS,
-                     timeout=timeout, max_bytes=_SUGGEST_MAX_BYTES)
+                     timeout=_SUGGEST_TIMEOUT, max_bytes=_SUGGEST_MAX_BYTES)
     if reply is None or reply[0] != 200:
         return []
     return parse_suggestions(reply[1])

@@ -1,6 +1,6 @@
 # Install, update, uninstall
 
-> Verified: 2026-11-30 03:14 · Sources: `scripts/setup.sh`, `scripts/setup.ps1`, `src/bootstrap.py`, `src/linux_mpv.py`, `src/mac_mpv.py`, `src/release_download.py`, `src/updater.py`, `src/plat.py`, `src/deps.py`, `termtube`
+> Verified: 2026-12-24 04:30 · Sources: `scripts/setup.sh`, `scripts/setup.ps1`, `src/bootstrap.py`, `src/linux_mpv.py`, `src/mac_mpv.py`, `src/release_download.py`, `src/updater.py`, `src/plat.py`, `src/deps.py`, `termtube`
 > State: built
 > Serves: `install`
 > Owns: `src/bootstrap.py`, `src/linux_mpv.py`, `src/mac_mpv.py`, `src/release_download.py`, `src/updater.py`, `src/deps.py`, `src/plat.py`, `src/terminals.py`, `scripts/setup*.sh`, `scripts/setup.ps1`, `scripts/uninstall.*`, `scripts/launch-macos.sh`, `termtube`, `termtube.cmd`

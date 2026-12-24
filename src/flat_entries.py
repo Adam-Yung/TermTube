@@ -31,7 +31,7 @@ def playlist_row(entry: dict) -> dict | None:
     if not match:
         return None
     playlist_id = match.group(1)
-    row = {k: v for k, v in entry.items() if k not in ("ie_key",)}
+    row = {k: v for k, v in entry.items() if k != "ie_key"}
     row.update(
         id=playlist_id, url=f"https://www.youtube.com/playlist?list={playlist_id}", _is_playlist=True, _type="playlist"
     )

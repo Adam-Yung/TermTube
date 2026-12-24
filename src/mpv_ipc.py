@@ -52,7 +52,7 @@ def _get_persistent_socket(socket_path: str, timeout: float) -> socket.socket | 
             s.connect(socket_path)
             _persistent_sockets[socket_path] = s
             return s
-        except (OSError, ConnectionRefusedError, FileNotFoundError):
+        except OSError:
             return None
 
 
@@ -96,7 +96,7 @@ def _on_socket(socket_path: str, timeout: float, talk: Callable[[socket.socket],
             try:
                 s.settimeout(timeout)
                 return talk(s)
-            except (OSError, BrokenPipeError, ConnectionResetError):
+            except OSError:
                 drop_socket(socket_path)
         return None
 
@@ -270,7 +270,7 @@ def _results_from(handle, names: tuple[str, ...], first_id: int) -> dict[int, di
 def _fetch_pipe(socket_path: str, names: tuple[str, ...], first_id: int) -> dict[int, dict]:
     """Windows: batch the requests in one named-pipe session."""
     try:
-        with _pipe(socket_path, 1.0) as handle:
+        with _pipe(socket_path, _POLL_TIMEOUT) as handle:
             if handle is None:
                 return {}
             import win32file
@@ -281,22 +281,21 @@ def _fetch_pipe(socket_path: str, names: tuple[str, ...], first_id: int) -> dict
         return {}
 
 
+def _fetch(socket_path: str, names: tuple[str, ...], first_id: int) -> dict[int, dict]:
+    """The replies by request id over the platform transport."""
+    fetch = _fetch_pipe if IS_WINDOWS else _fetch_socket
+    return fetch(socket_path, names, first_id)
+
+
 def get_properties(names: tuple[str, ...], *, socket_path: str, first_id: int) -> list[Any]:
     """The values of ``names`` from one batched round trip; None for each one mpv did not give.
 
     ``first_id`` must keep the request ids apart from the poll's 0 to 2, which command replies also carry (0).
     """
-    fetch = _fetch_pipe if IS_WINDOWS else _fetch_socket
-    results = fetch(socket_path, names, first_id)
+    results = _fetch(socket_path, names, first_id)
     return [_reply_value(results, i) for i in range(first_id, first_id + len(names))]
-
-
-def _poll_audio_properties_batched(*, socket_path: str) -> PollResult:
-    return _extract_poll_results(_fetch_socket(socket_path, _POLL_PROPS, 0))
 
 
 def poll(*, socket_path: str) -> PollResult:
     """(time_pos, duration, is_paused) from one batched round trip."""
-    if IS_WINDOWS:
-        return _extract_poll_results(_fetch_pipe(socket_path, _POLL_PROPS, 0))
-    return _poll_audio_properties_batched(socket_path=socket_path)
+    return _extract_poll_results(_fetch(socket_path, _POLL_PROPS, 0))

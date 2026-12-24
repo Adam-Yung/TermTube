@@ -12,7 +12,7 @@ Split from `player.py`. Decisions: `docs/decisions/playback.md`, `docs/decisions
 | Client | stdlib `socket` | `pywin32` (`win32file`, `win32pipe`), imported lazily |
 | Missing client or endpoint | `None` socket, empty reply | `ImportError` or `pywintypes.error`, empty reply |
 
-`IS_WINDOWS` selects the transport inside `send_recv` and `poll`. Callers never branch on it. Every failure ends as an
+`IS_WINDOWS` selects the transport inside `send_recv` and `_fetch` (behind `poll` and `get_properties`). Callers never branch on it. Every failure ends as an
 empty reply, `None`, or `(None, None, False)`: a dead mpv is a normal state, not an exception.
 
 Windows pipes are not pooled: each call opens and closes the handle, and `WaitNamedPipe` covers `ERROR_PIPE_BUSY` while mpv serves another

@@ -1,6 +1,6 @@
 # src/local_media.py
 
-Details and thumbnails of local files for the Local tab, through the managed `ffprobe` and `ffmpeg` in `plat.get_deps_bin()`. A PATH copy
+Details and thumbnails of local files for the Local tab, through the managed `ffprobe` and `ffmpeg` at `plat.tool_path()`. A PATH copy
 is never used (AGENTS.md); without the managed tools a row has no details and the thumbnail placeholder.
 
 - **Callers.** `DetailFocusMixin._local_detail_worker` (`focus` group, highlighted row only) calls `details`; `ui/thumbnail.py`

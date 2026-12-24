@@ -94,14 +94,7 @@ check_prerequisites() {
 
 check_python_version() {
     local py="$1"
-    "$py" -c "
-import sys
-v = sys.version_info
-if (v.major, v.minor) >= (3, 11):
-    sys.exit(0)
-else:
-    sys.exit(1)
-" 2>/dev/null
+    "$py" -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null
 }
 
 find_python() {

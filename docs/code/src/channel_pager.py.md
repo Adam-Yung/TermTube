@@ -8,3 +8,5 @@ Paging state of one channel tab, kept out of `ChannelScreen` so the stop conditi
 - Touched from the UI thread only (`ChannelScreen` applies results through `call_from_thread`); there is no lock.
 
 - `start(count, token, total)` keeps the list's own length when a playlist header gave one; `note()` then reads `first 200 of 1,234 shown` once the cap is reached and the total is larger.
+
+Reviewed: 9221c3dc

@@ -254,9 +254,9 @@ class CutOff(Reply):
 
 @pytest.mark.parametrize("error", [None, OSError("connection reset")])
 def test_an_interrupted_download_keeps_the_working_binary(tmp_path, monkeypatch, error):
-    reply = CutOff(error)
-    monkeypatch.setattr("urllib.request.urlopen", lambda req, timeout=None: reply)
+    monkeypatch.setattr("urllib.request.urlopen", lambda req, timeout=None: CutOff(error))
+    monkeypatch.setattr(release_download.time, "sleep", lambda s: None)
     binary = tmp_path / "mpv"
     binary.write_bytes(b"works")
-    assert release_download.download("https://example.com/mpv", binary, retries=1) is False
+    assert release_download.download("https://example.com/mpv", binary) is False
     assert binary.read_bytes() == b"works" and [p.name for p in tmp_path.iterdir()] == ["mpv"]

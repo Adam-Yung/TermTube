@@ -45,10 +45,6 @@ def wait_for(condition, timeout: float = STEP_TIMEOUT_S, interval: float = 0.2):
     return None
 
 
-def in_range(value: float | None, low: float, high: float) -> bool:
-    return value is not None and low <= value < high
-
-
 def poll(socket_path: str) -> tuple:
     return player.poll_audio_properties(socket_path=socket_path)
 
@@ -77,7 +73,8 @@ def is_playing(socket_path: str) -> bool:
 
 
 def position_within(socket_path: str, low: float, high: float) -> bool:
-    return in_range(position(socket_path), low, high)
+    pos = position(socket_path)
+    return pos is not None and low <= pos < high
 
 
 def send(socket_path: str, *command) -> None:

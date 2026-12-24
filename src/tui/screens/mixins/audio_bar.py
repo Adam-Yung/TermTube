@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from textual.css.query import NoMatches
+
 from src.entries import Entry
 from src.tui.messages import AudioQueueChanged, AudioSegmentsLoaded, AudioTrackChanged, PlayerStateUpdated
 
@@ -28,7 +30,7 @@ class AudioBarMixin:
         """Hide the enqueue hint when the focused row is already playing or queued."""
         try:
             bar = self._detail().action_bar
-        except Exception:
+        except NoMatches:
             return
         audio = self.app.audio
         entry = focused_entry or self._selected_entry()

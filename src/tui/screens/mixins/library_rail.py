@@ -4,6 +4,7 @@ from src import library, playlist
 from src.entries import Entry
 from src.strings import text
 from src.tui.layout import NARROW_BELOW
+from src.tui.screens.mixins.playlist_tools import item_entries
 from src.tui.views import PLAYLIST_VIEW, RAIL_TABS, default_rail_views, playlist_of, tab_of
 from src.tui.widgets.library_rail import NEW_PLAYLIST, LibraryRail, RailItem
 from src.tui.widgets.video_list import FilterBar
@@ -136,8 +137,6 @@ class LibraryRailMixin:
 
     def _collection_entries(self, view: str) -> list[Entry]:
         """Rows of a Library collection or playlist; playlist rows carry their download state."""
-        from src.tui.screens.mixins.playlist_tools import item_entries
-
         pid = playlist_of(view)
         if pid is not None:
             return item_entries(pid, self.app.cache, self.app.config)

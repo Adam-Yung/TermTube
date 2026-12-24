@@ -292,18 +292,10 @@ def _install_and_record(name: str, bin_dir: Path) -> str | None:
     return version
 
 
-def install_tool(name: str, *, force: bool = False) -> bool:
-    """Install one tool; skipped if present unless force. True on success."""
-    if name not in TOOLS:
-        print(f"    [!] Unknown tool: {name}", flush=True)
-        return False
-
+def install_tool(name: str) -> bool:
+    """Download and install one of ``TOOLS``, replacing any copy. True on success."""
     bin_dir = get_deps_bin()
     bin_dir.mkdir(parents=True, exist_ok=True)
-
-    if not force and is_tool_installed(name):
-        return True
-
     return _install_and_record(name, bin_dir) is not None
 
 

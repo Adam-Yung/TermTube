@@ -46,9 +46,14 @@ def get_deps_bin() -> Path:
     return get_deps_dir() / "bin"
 
 
+def tool_path(name: str) -> Path:
+    """Where the managed copy of ``name`` lives, installed or not."""
+    return get_deps_bin() / (f"{name}.exe" if IS_WINDOWS else name)
+
+
 def is_tool_installed(name: str) -> bool:
     """True if the tool exists in the managed bin dir. System PATH copies never count."""
-    return (get_deps_bin() / (f"{name}.exe" if IS_WINDOWS else name)).exists()
+    return tool_path(name).exists()
 
 
 def prune_dir(directory: Path, pattern: str, max_age_days: int | None, max_count: int) -> tuple[int, int]:

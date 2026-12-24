@@ -7,6 +7,7 @@ from pathlib import Path
 
 from rich.text import Text
 from textual.app import ComposeResult
+from textual.css.query import NoMatches
 from textual.widget import Widget
 from textual.widgets import Static
 
@@ -69,20 +70,15 @@ class ThumbnailWidget(Widget):
     def compose(self) -> ComposeResult:
         yield Static(text("thumbnail.none"), id="thumb-status", markup=True)
         if _HAS_TEXTUAL_IMAGE:
-            yield _TIImage(id="thumb-image")
-
-    def on_mount(self) -> None:
-        if _HAS_TEXTUAL_IMAGE:
-            try:
-                self.query_one("#thumb-image").display = False
-            except Exception:
-                pass
+            image = _TIImage(id="thumb-image")
+            image.display = False
+            yield image
 
     def _pixel(self) -> bool:
         """Pixel image mode for this moment; the Settings choice applies from the next thumbnail."""
         try:
             return pixel_images_enabled(self.app.config)
-        except Exception:
+        except (RuntimeError, AttributeError):
             return _HAS_TEXTUAL_IMAGE
 
     def set_video_id(self, video_id: str) -> None:
@@ -114,11 +110,7 @@ class ThumbnailWidget(Widget):
             return
         if self._pixel():
             return
-        if _HAS_TEXTUAL_IMAGE:  # capable terminal, user chose symbols: hide the pixel widget
-            try:
-                self.query_one("#thumb-image").display = False
-            except Exception:
-                pass
+        self._hide_image()  # capable terminal, user chose symbols
         if ansi:
             try:
                 self.query_one("#thumb-status", Static).update(Text.from_ansi(ansi))
@@ -134,8 +126,11 @@ class ThumbnailWidget(Widget):
             self.query_one("#thumb-status").display = True
         except Exception:
             pass
+        self._hide_image()
+
+    def _hide_image(self) -> None:
         if _HAS_TEXTUAL_IMAGE:
             try:
                 self.query_one("#thumb-image").display = False
-            except Exception:
+            except NoMatches:
                 pass

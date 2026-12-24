@@ -115,7 +115,7 @@ def _attempt(url: str, dest: Path, tmp_dest: Path, label: str) -> bool:
     return True
 
 
-def download(url: str, dest: Path, *, desc: str = "", retries: int = _MAX_RETRIES) -> bool:
+def download(url: str, dest: Path, *, desc: str = "") -> bool:
     """Download url to dest with retries. True on success.
 
     Writes a .tmp sibling and os.replace()s it, so an interrupted download never clobbers an existing binary.
@@ -123,9 +123,9 @@ def download(url: str, dest: Path, *, desc: str = "", retries: int = _MAX_RETRIE
     label = desc or url.split("/")[-1]
     tmp_dest = dest.with_suffix(dest.suffix + ".tmp")
 
-    for attempt in range(1, retries + 1):
+    for attempt in range(1, _MAX_RETRIES + 1):
         if attempt > 1:
-            print(f"    Retry {attempt}/{retries}...", flush=True)
+            print(f"    Retry {attempt}/{_MAX_RETRIES}...", flush=True)
             time.sleep(_RETRY_DELAY * attempt)
 
         print(f"    Downloading {label}...", flush=True)
@@ -137,7 +137,7 @@ def download(url: str, dest: Path, *, desc: str = "", retries: int = _MAX_RETRIE
             brief, category = _classify_download_error(exc)
             print(flush=True)
             print(f"    [!] Download failed: {brief}", flush=True)
-            if attempt == retries:
+            if attempt == _MAX_RETRIES:
                 _print_download_guidance(label, brief, category)
 
     return False

@@ -28,7 +28,7 @@ class Refused(ValueError):
 class Field:
     key: str
     label: str
-    kind: str  # bool | choice | text | int | action
+    kind: str  # bool | choice | text | int | action | info
     section: str
     read: Callable[[Config], object] | None = None
     options: list[tuple[str, str]] = field(default_factory=list)
@@ -86,7 +86,7 @@ def parse_int(low: int, high: int, unit: str = "") -> Callable[[str], int]:
 
 
 def parse_categories(text: str) -> list[str]:
-    cats = [c.strip() for c in text.replace(",", " ").split()]
+    cats = text.replace(",", " ").split()
     if not cats:
         raise Refused(t("settings_fields.categories_empty"))
     unknown = [c for c in cats if c not in SB_CATEGORIES]

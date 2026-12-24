@@ -58,7 +58,7 @@ def _offer_bootstrap(missing: list[str]) -> bool:
     all_ok = True
     for tool in missing:
         print(text("deps.installing", tool=tool), flush=True)
-        if install_tool(tool, force=True):
+        if install_tool(tool):
             print("\033[32m" + text("deps.installed", tool=tool) + "\033[0m")
         else:
             print("\033[31m" + text("deps.failed", tool=tool) + "\033[0m")

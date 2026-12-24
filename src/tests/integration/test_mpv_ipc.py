@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from src.mpv_ipc import _poll_audio_properties_batched
+from src.mpv_ipc import poll
 from src.player import (
     poll_audio_properties,
     send_ipc_command,
@@ -193,7 +193,7 @@ class TestPollAudioProperties:
 
         with patch("src.mpv_ipc.IS_WINDOWS", False), \
              patch("src.mpv_ipc._get_persistent_socket", return_value=mock_sock):
-            _poll_audio_properties_batched(socket_path="/tmp/test.sock")
+            poll(socket_path="/tmp/test.sock")
 
         assert mock_sock.sendall.call_count == 1
         payload = mock_sock.sendall.call_args[0][0].decode()
@@ -215,7 +215,7 @@ class TestPollAudioProperties:
 
         with patch("src.mpv_ipc.IS_WINDOWS", False), \
              patch("src.mpv_ipc.socket.socket", return_value=mock_sock):
-            pos, dur, paused = _poll_audio_properties_batched(socket_path="/tmp/test.sock")
+            pos, dur, paused = poll(socket_path="/tmp/test.sock")
 
         assert pos == pytest.approx(22.0)
         assert dur is None

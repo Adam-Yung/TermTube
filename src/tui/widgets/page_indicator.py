@@ -34,22 +34,11 @@ class PageIndicator(Widget):
         self._next_ready: bool = False
         self._note: str = ""
 
-    def update_state(
-        self,
-        *,
-        current: int | None = None,
-        total: int | None = None,
-        next_ready: bool | None = None,
-        note: str | None = None,
-    ) -> None:
-        if current is not None:
-            self._current = current
-        if total is not None:
-            self._total = total
-        if next_ready is not None:
-            self._next_ready = next_ready
-        if note is not None:
-            self._note = note
+    def update_state(self, *, current: int, total: int, next_ready: bool, note: str) -> None:
+        self._current = current
+        self._total = total
+        self._next_ready = next_ready
+        self._note = note
         self.refresh()
 
     def render(self) -> Text:

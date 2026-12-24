@@ -19,3 +19,5 @@ There is no unverified fallback: if neither context builds, `_cached_ssl_context
 `fetch_segments` returns no segments for a local file id (`local_files.is_local_id`) without asking the API.
 
 `store=False` (incognito) fetches without writing the per-video cache file. The request still goes out, as a hash prefix.
+
+Reviewed: 339d757c

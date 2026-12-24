@@ -162,8 +162,7 @@ class TermTubeApp(App, inherit_bindings=False):
 
             sponsorblock.prune_cache()
             try:
-                from src.ui.thumbnail import prune_old_rendered
-                prune_old_rendered(max_age_days=7, max_count=600)
+                thumbnail.prune_old_rendered(max_age_days=7, max_count=600)
             except Exception:
                 pass
         except Exception as exc:

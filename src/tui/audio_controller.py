@@ -116,6 +116,9 @@ class AudioController(AudioQueueMixin, AudioLaunchMixin):
             if screen.id != "_default":
                 screen.post_message(make_message())
 
+    def _broadcast_stopped(self) -> None:
+        self._broadcast(lambda: PlayerStateUpdated(0.0, 0.0, False, playing=False))
+
     def _ipc(self, cmd: dict) -> None:
         if self.is_playing:
             player.send_ipc_command(cmd, socket_path=_socket_for(self._session))
@@ -174,7 +177,7 @@ class AudioController(AudioQueueMixin, AudioLaunchMixin):
             ProcessRegistry.get().unregister(proc)
         self._reset_playback()
         if not keep_player_mode:
-            self._broadcast(lambda: PlayerStateUpdated(0.0, 0.0, False, playing=False))
+            self._broadcast_stopped()
         player.close_persistent_socket(socket_path)
         cleanup_ipc(socket_path)
 
@@ -212,7 +215,7 @@ class AudioController(AudioQueueMixin, AudioLaunchMixin):
             self._advance_queue(entry)
         else:
             self._played.clear()
-            self._broadcast(lambda: PlayerStateUpdated(0.0, 0.0, False, playing=False))
+            self._broadcast_stopped()
             if title:
                 self._app.notify(text("audio_controller.finished", title=escape_markup(title[:50])), timeout=4)
 
@@ -227,7 +230,7 @@ class AudioController(AudioQueueMixin, AudioLaunchMixin):
         shown = text("audio_controller.failed", title=title[:40], detail=detail[:80])
         self._app.notify(escape_markup(shown), severity="error", timeout=8)
         if not self._advance_queue(entry):
-            self._broadcast(lambda: PlayerStateUpdated(0.0, 0.0, False, playing=False))
+            self._broadcast_stopped()
 
     def _poll_tick(self) -> None:
         """Timer callback: start a poll unless the previous one is still waiting on mpv."""

@@ -7,3 +7,5 @@ Next-batch loading for feeds and search (`feed_extend` group), split from the lo
 - `_adopt_loader_session` must run first on the thread, so `_ui` calls made while fetching (opening a cursor, counting hidden rows) are dropped after a view change.
 
 The next batch of a private search frame also uses `Cache.private_view()`.
+
+Reviewed: 96859e27

@@ -38,15 +38,7 @@ class EmptyFeedModal(ModalScreen[str]):
         self.query_one("#emptyfeed-list", ListView).focus()
 
     def on_list_view_selected(self, event: ListView.Selected) -> None:
-        item_id = event.item.id or "emptyfeed-skip"
-        if item_id == "emptyfeed-update":
-            self.dismiss("update")
-        elif item_id == "emptyfeed-refresh":
-            self.dismiss("refresh")
-        elif item_id == "emptyfeed-settings":
-            self.dismiss("settings")
-        else:
-            self.dismiss("skip")
+        self.dismiss(event.item.id.removeprefix("emptyfeed-"))
 
     def action_skip(self) -> None:
         self.dismiss("skip")

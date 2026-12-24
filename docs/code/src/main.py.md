@@ -29,3 +29,5 @@ SIGTERM and SIGHUP go to `shutdown.ExitRequest` (`shutdown.py.md`), which quits 
 - `main()` calls `local_files.capture_launch_dir()` before anything else, so the Local tab opens in the folder TermTube was started from.
 
 `_emergency_cleanup` also discards incognito thumbnails.
+
+Reviewed: e5ff078c

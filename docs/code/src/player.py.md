@@ -60,3 +60,5 @@ the video command otherwise silences mpv completely (`--msg-level=all=no`) and t
 - `source_args`: a file on disk gets `--access-references=no` (audio and video). mpv otherwise follows references inside a local file: a "song.mp3" holding `#EXTM3U` and a URL made it fetch that URL. Stream URLs (`http`, `https`) are unchanged.
 
 `debug_log_path` returns None while the session is incognito.
+
+Reviewed: 8a405db0

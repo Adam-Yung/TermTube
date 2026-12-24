@@ -2,15 +2,12 @@
 # The optional desktop shortcut or macOS app. Sourced by setup.sh, whose variables and print helpers it uses.
 
 install_shortcut() {
-    if [[ "$INTERACTIVE" == true ]]; then
-        echo ""
-        read -r -p "  Install TermTube outside the terminal? (creates a desktop shortcut/app) [Y/n] " reply
-        if [[ "${reply}" =~ ^[Nn]$ ]]; then
-            info "Skipped desktop shortcut."
-            return
-        fi
-    else
-        return 0
+    [[ "$INTERACTIVE" == true ]] || return 0
+    echo ""
+    read -r -p "  Install TermTube outside the terminal? (creates a desktop shortcut/app) [Y/n] " reply
+    if [[ "${reply}" =~ ^[Nn]$ ]]; then
+        info "Skipped desktop shortcut."
+        return
     fi
 
     if [[ "$(uname)" == "Darwin" ]]; then

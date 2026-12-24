@@ -116,10 +116,10 @@ class ChannelScreen(
         self._sync_player_bar()
 
     def _tool_actions(self) -> set[str]:
-        if self._solo:
-            return {"filter", "play_all", "enqueue_all", "save_list"}
-        tools = {"filter", "bookmark"}
-        return tools | {"play_all", "enqueue_all", "save_list"} if self._playlist is not None else tools
+        tools = {"filter"} if self._solo else {"filter", "bookmark"}
+        if self._playlist is not None:
+            tools |= {"play_all", "enqueue_all", "save_list"}
+        return tools
 
     def on_list_view_highlighted(self) -> None:
         self._refresh_actions()
@@ -224,7 +224,7 @@ class ChannelScreen(
             return
         from src.tui.screens.channel_tab_modal import ChannelTabModal
 
-        shown = [(f"ch-tab-{kind}", text(TAB_LABELS[kind])) for kind in TAB_LABELS if kind in self._shown_tabs]
+        shown = [(tab_id, text(TAB_LABELS[TAB_KINDS[tab_id]])) for tab_id in self._tab_ids()]
         self.app.push_screen(ChannelTabModal(self._current_tab, shown), self._on_tab_picked)
 
     def _on_tab_picked(self, tab_id: str | None) -> None:
@@ -273,10 +273,8 @@ class ChannelScreen(
             self._hint(text("channel_screen.no_owner"), "information")
             return
         url = f"https://www.youtube.com/channel/{owner_id}"
-        self.app.push_screen(ChannelScreen(url, name, trail=self._crumbs_for_owner()))
-
-    def _crumbs_for_owner(self) -> list[str]:
-        return [*self._trail, text("channel_screen.playlist_crumb", name=self._display_name())]
+        trail = [*self._trail, text("channel_screen.playlist_crumb", name=self._display_name())]
+        self.app.push_screen(ChannelScreen(url, name, trail=trail))
 
     def action_reload(self) -> None:
         if not self._solo:
@@ -287,10 +285,7 @@ class ChannelScreen(
         if not self._close_filter_if_active() and not self._leave_playlist():
             self.app.pop_screen()
 
-    def _on_main_screen(self, method: str) -> None:
-        """Pop this page and run ``method`` on the main screen beneath it (search results live there)."""
-        self.app.pop_screen()
-        getattr(self.app.screen, method)()
-
     def action_search(self) -> None:
-        self._on_main_screen("_open_search_dialog")
+        """Pop this page first: search results live on the main screen beneath it."""
+        self.app.pop_screen()
+        self.app.screen._open_search_dialog()

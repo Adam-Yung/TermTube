@@ -15,3 +15,5 @@ On success `_on_done` calls `library.finish_download(self._files)` (thumbnail to
 `_on_progress` runs on the download thread: it forwards the phase to the UI unless cancelled and collects error-looking lines either way; the last one is the failure reason.
 
 Incognito does not stop a download: the dialog warns that the file is saved.
+
+Reviewed: e32e64c6

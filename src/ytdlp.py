@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import sys
 import threading
@@ -85,6 +86,7 @@ def cancel_all() -> None:
 _MAX_RETRIES = 1
 _RETRY_DELAY_S = 2.0
 MAX_SEARCH_RESULTS = 200
+_MAX_CHANNEL_PLAYLISTS = 80
 
 FEED_URLS = {
     "home":          "https://www.youtube.com/",
@@ -282,36 +284,29 @@ def fetch_channel_videos(
     cache: Cache,
     *,
     sort: str = "date",
-    count: int = 80,
 ) -> list[VideoEntry]:
     """Video entries from a channel. ``sort`` is ``date`` or ``views``."""
     url = channel_ref.base_url(channel_url) + ("/videos?sort=p" if sort == "views" else "/videos")
     logger.debug("fetch_channel_videos: url=%s sort=%s", url, sort)
     try:
-        return fetch_page_batch(url, config, cache, count=count)
+        return fetch_page_batch(url, config, cache)
     except SourceError as exc:
         logger.debug("fetch_channel_videos: %s", exc.detail)
         return []
 
 
-def fetch_channel_playlists(
-    channel_url: str,
-    config,
-    cache: Cache,
-    *,
-    count: int = 80,
-) -> list[PlaylistEntry]:
+def fetch_channel_playlists(channel_url: str, config, cache: Cache) -> list[PlaylistEntry]:
     url = channel_ref.base_url(channel_url) + "/playlists"
     logger.debug("fetch_channel_playlists: url=%s", url)
 
     results: list[PlaylistEntry] = []
     cancel = new_cancel_event()
     try:
-        with _make_ydl(_flat_opts(count), config) as ydl:
+        with _make_ydl(_flat_opts(_MAX_CHANNEL_PLAYLISTS), config) as ydl:
             info = ydl.extract_info(url, download=False)
             if info is None:
                 return results
-            collect_channel_playlists(results, info, count, cancel)
+            collect_channel_playlists(results, info, _MAX_CHANNEL_PLAYLISTS, cancel)
     except yt_dlp.utils.DownloadError as exc:
         logger.debug("fetch_channel_playlists error: %s", exc)
     finally:
@@ -324,7 +319,7 @@ def fetch_subscribed_channels(config, cache: Cache) -> list[ChannelEntry]:
     cache_key = "subs:channels"
     cached = cache.get_feed(cache_key)
     if cached:
-        entries = [e for cid in cached for e in [cache.get_video_raw(cid)] if e]
+        entries = [e for cid in cached if (e := cache.get_video_raw(cid))]
         if entries:
             for e in entries:
                 e["_is_channel"] = True
@@ -334,20 +329,16 @@ def fetch_subscribed_channels(config, cache: Cache) -> list[ChannelEntry]:
     opts['socket_timeout'] = 60
 
     results: list[ChannelEntry] = []
-    failure: SourceError | None = None
     for attempt in range(2):
         try:
             results = _list_subscribed_channels(opts, config, cache)
-            failure = None
             break
         except yt_dlp.utils.DownloadError as exc:
             logger.debug("fetch_subscribed_channels error: %s", exc)
             failure = classify(exc)
             if attempt or not isinstance(failure, SignInRequired):
-                break
+                raise failure from None
             invalidate()
-    if failure and not results:
-        raise failure
 
     if results:
         cache.put_feed(cache_key, [e["id"] for e in results])
@@ -377,17 +368,8 @@ def _list_subscribed_channels(opts: dict, config, cache: Cache) -> list[ChannelE
     return results
 
 
-_warmup_done = threading.Event()
-
-
 def warmup() -> None:
     """Load yt-dlp's extractor registry (~200-400 ms) off the main thread so the first fetch skips it."""
-    if _warmup_done.is_set():
-        return
-    try:
+    with contextlib.suppress(Exception):
         with yt_dlp.YoutubeDL({'quiet': True, 'no_warnings': True}):
             pass
-    except Exception:
-        pass
-    finally:
-        _warmup_done.set()

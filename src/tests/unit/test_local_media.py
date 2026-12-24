@@ -42,7 +42,7 @@ def tools(tmp_path, monkeypatch):
     for name in ("ffprobe", "ffmpeg"):
         (bin_dir / name).write_bytes(b"")
         (bin_dir / f"{name}.exe").write_bytes(b"")
-    monkeypatch.setattr(local_media, "get_deps_bin", lambda: bin_dir)
+    monkeypatch.setattr("src.plat.get_deps_bin", lambda: bin_dir)
     local_media.clear_cache()
     calls = []
     monkeypatch.setattr(local_media.subprocess, "run", partial(_fake_run, calls))
@@ -97,7 +97,7 @@ def test_audio_without_cover_has_no_thumbnail(tmp_path, tools, monkeypatch):
 
 
 def test_without_managed_tools_nothing_runs_even_if_path_has_them(tmp_path, monkeypatch):
-    monkeypatch.setattr(local_media, "get_deps_bin", lambda: tmp_path / "empty")
+    monkeypatch.setattr("src.plat.get_deps_bin", lambda: tmp_path / "empty")
     monkeypatch.setattr(local_media.subprocess, "run", lambda *a, **k: pytest.fail("ran a tool"))
     local_media.clear_cache()
     entry = media_row(tmp_path)

@@ -18,6 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src import innertube
+from src.tui.urls import watch_url
 
 VIDEOS = ["dQw4w9WgXcQ", "kJQP7kiw5Fk", "9bZkp7q19f0"]
 CHANNEL = "UCuAXFkgsw1L7xaCfnd5JJOw"
@@ -73,11 +74,7 @@ def ytdlp_resolve(video_id: str, fmt: str = "ba/b", client: str | None = None, s
     import yt_dlp
 
     with yt_dlp.YoutubeDL(_stream_opts(fmt, client, skip_manifests)) as ydl:
-        return _resolved(ydl.extract_info(_watch_url(video_id), download=False))
-
-
-def _watch_url(video_id: str) -> str:
-    return f"https://www.youtube.com/watch?v={video_id}"
+        return _resolved(ydl.extract_info(watch_url(video_id), download=False))
 
 
 def _resolve_next(ids, **options) -> bool:
@@ -90,7 +87,7 @@ def _fresh(runs: int, **options):
 
 
 def _extract_next(ydl, ids) -> bool:
-    return _resolved(ydl.extract_info(_watch_url(next(ids)), download=False))
+    return _resolved(ydl.extract_info(watch_url(next(ids)), download=False))
 
 
 def _warmed(runs: int):
@@ -98,7 +95,7 @@ def _warmed(runs: int):
     import yt_dlp
 
     ydl = yt_dlp.YoutubeDL(_stream_opts("ba/b", None, False))
-    ydl.extract_info(_watch_url(VIDEOS[0]), download=False)
+    ydl.extract_info(watch_url(VIDEOS[0]), download=False)
     return partial(_extract_next, ydl, iter(VIDEOS * runs))
 
 
@@ -126,7 +123,7 @@ def main() -> int:
     vid = VIDEOS[0]
     cases = [
         ("rung1 thumbnail GET (i.ytimg.com)", lambda: get(f"https://i.ytimg.com/vi/{vid}/mqdefault.jpg"), runs),
-        ("rung2 oEmbed", lambda: get(OEMBED + urllib.parse.quote(f"https://www.youtube.com/watch?v={vid}")), runs),
+        ("rung2 oEmbed", lambda: get(OEMBED + urllib.parse.quote(watch_url(vid))), runs),
         ("rung3 InnerTube /player", lambda: innertube.fetch_video_details(vid), runs),
         ("rung3 InnerTube /search", search, runs),
         ("rung3 InnerTube /browse channel videos", channel_browse, runs),

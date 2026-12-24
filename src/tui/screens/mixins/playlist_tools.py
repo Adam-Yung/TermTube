@@ -10,8 +10,7 @@ from src.tui.fmt import escape_markup
 from src.tui.screens.mixins.list_tools import Removal
 from src.tui.screens.mixins.playlist_rows import PlaylistLoader
 from src.tui.screens.name_modal import NameModal
-from src.tui.views import PLAYLIST_VIEW as _PLAYLIST_TAB
-from src.tui.views import playlist_of, tab_of
+from src.tui.views import PLAYLIST_VIEW, playlist_of, tab_of
 
 
 def _video_count(count: int) -> str:
@@ -87,7 +86,7 @@ class PlaylistToolsMixin:
         record = self._rail_playlist()
         if record is None:
             return None
-        tracks = playlist_fetch.videos_only(self._collection_entries(_PLAYLIST_TAB + record["id"]))
+        tracks = playlist_fetch.videos_only(self._collection_entries(PLAYLIST_VIEW + record["id"]))
         return lambda: (tracks, "")
 
     def _removal_key(self) -> str:
@@ -103,7 +102,7 @@ class PlaylistToolsMixin:
         """`D` handlers: on the rail, delete the playlist under the cursor; in a playlist, remove items only."""
         out = {"playlists": self._playlists_removal()}
         for pl in playlist.list_playlists():
-            out[_PLAYLIST_TAB + pl["id"]] = self._items_removal(pl["id"])
+            out[PLAYLIST_VIEW + pl["id"]] = self._items_removal(pl["id"])
         return out
 
     def _playlists_removal(self) -> Removal:
@@ -121,12 +120,12 @@ class PlaylistToolsMixin:
     def _restore_playlists(self, records: list[Entry]) -> None:
         for rec in (r["_record"] for r in records):
             if playlist.restore(rec):
-                _sync(self.app, {i["id"] for i in rec["items"]}, [])
+                _sync(self.app, {i["id"] for i in rec["items"]})
 
     def _items_removal(self, pid: str) -> Removal:
         return Removal(
             remove=partial(self._remove_items, pid), restore=partial(self._restore_items, pid),
-            reload=partial(self._collection_entries, _PLAYLIST_TAB + pid),
+            reload=partial(self._collection_entries, PLAYLIST_VIEW + pid),
             noun="video", label=text("playlist_tools.label_this_playlist"),
         )
 
@@ -152,7 +151,7 @@ class PlaylistToolsMixin:
         if record is None:
             self._hint(text("playlist_tools.already_exists", name=name))
             return
-        self._select_collection(_PLAYLIST_TAB + record["id"], focus_list=not self._rail_focused())
+        self._select_collection(PLAYLIST_VIEW + record["id"], focus_list=not self._rail_focused())
 
     def action_playlist_rename(self) -> None:
         pid = self._target_playlist()
@@ -192,14 +191,14 @@ class PlaylistToolsMixin:
             if at is None or not playlist.move_item(pid, entry["id"], at + step):
                 self._hint(text("playlist_tools.at_end" if step > 0 else "playlist_tools.at_top"), "information")
                 return
-            self._list().replace_entries(self._collection_entries(_PLAYLIST_TAB + pid), focus_id=entry["id"])
+            self._list().replace_entries(self._collection_entries(PLAYLIST_VIEW + pid), focus_id=entry["id"])
 
     def _playlist_tracks(self) -> list[Entry]:
         pid = self._target_playlist()
         if pid is None:
             self._hint(text("playlist_tools.open_first"), "information")
             return []
-        tracks = self._collection_entries(_PLAYLIST_TAB + pid)
+        tracks = self._collection_entries(PLAYLIST_VIEW + pid)
         if not tracks:
             self._hint(text("playlist_tools.empty"), "information")
         return tracks

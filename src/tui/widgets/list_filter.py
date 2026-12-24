@@ -71,9 +71,8 @@ class ListFilterMixin:
     def _reset_filter(self) -> None:
         self._filter = ""
         self._filtered_pages = {}
-        if hasattr(self, "_filter_bar"):
-            self._filter_bar.value = ""
-            self._filter_bar.display = False
+        self._filter_bar.value = ""
+        self._filter_bar.display = False
 
     def _apply_filter(self, query: str) -> None:
         if not query:

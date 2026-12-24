@@ -10,6 +10,7 @@ from src.entries import Entry
 from src.innertube_rows import (
     VIDEO_COUNT,
     find_text,
+    last_url,
     panel_video,
     parse_int,
     parse_view_count,
@@ -112,7 +113,7 @@ def playlist_info(data: dict, playlist_id: str) -> dict:
         video_count=parse_view_count(next((t for t in texts if _VIDEO_COUNT_TEXT.match(t)), "")),
         view_count=parse_view_count(next((t for t in texts if _VIEW_COUNT_TEXT.match(t)), "")),
         updated=_playlist_updated(data),
-        thumbnail=thumbs[-1].get("url", "") if thumbs else "",
+        thumbnail=last_url(thumbs),
     )
     return info
 
@@ -210,7 +211,7 @@ def channel_info(data: dict | None, channel_id: str) -> dict | None:
         "channel_id": channel_id,
         "description": meta.get("description", ""),
         "subscriber_count": parse_view_count(find_text(header, _SUBSCRIBERS)),
-        "thumbnail": avatars[-1].get("url", "") if avatars else "",
+        "thumbnail": last_url(avatars),
         "uploader_url": (meta.get("vanityChannelUrl") or "").replace("http://", "https://"),
         "video_count": parse_view_count(find_text(header, VIDEO_COUNT)),
         "joined": find_text(header, _JOINED),

@@ -270,13 +270,12 @@ class ItemActionsMixin(PlaylistRowsMixin):
         )
 
     def _on_download_picked(self, entry: Entry, result: tuple[str, str] | None) -> None:
-        if result is not None:
-            kind, fmt = result
-            self._download(entry, audio_only=kind == "audio", fmt=fmt)
-
-    def _download(self, entry: Entry, *, audio_only: bool, fmt: str) -> None:
+        if result is None:
+            return
         from src.tui.screens.download_modal import DownloadModal
 
+        kind, fmt = result
+        audio_only = kind == "audio"
         title = entry.get("title", entry.get("id", ""))
         key = "item_actions.downloaded_audio" if audio_only else "item_actions.downloaded_video"
         self.app.push_screen(

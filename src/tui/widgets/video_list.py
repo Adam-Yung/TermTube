@@ -172,10 +172,7 @@ class VideoListPanel(ListCursorMixin, ListFilterMixin, ListFooterMixin, Widget):
         self._message.display = False
         self._lv.display = True
         rows = self._render_rows(entries)
-
-        if self._anim.display:
-            self._anim.display = False
-            self._lv.display = True
+        self._anim.display = False
 
         if entries:
             row = rows[-1] if cursor == "last" else rows[0]

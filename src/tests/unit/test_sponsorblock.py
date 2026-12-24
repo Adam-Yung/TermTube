@@ -126,6 +126,9 @@ class TestReadCache:
         result = _read_cache("corrupt_video")
         assert result is None
 
+        cache_file.write_bytes(b"[\xff]")
+        assert _read_cache("corrupt_video") is None
+
 
 # ── _write_cache ──────────────────────────────────────────────────────────────
 

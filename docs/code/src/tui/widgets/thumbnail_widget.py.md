@@ -17,3 +17,5 @@ Shows one thumbnail with two backends, chosen once at import:
 See `docs/decisions/thumbnails.md`.
 
 `MYYOUTUBE_IMAGES=1` is the only override for tmux.
+
+Reviewed: b27d3e27

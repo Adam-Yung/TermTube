@@ -45,3 +45,5 @@ The counters are bumped twice per row on purpose: once on cursor move (cancel ev
 - A local file id gets `_local_detail_worker` (ffprobe through `local_media.details`) instead of the InnerTube worker and takes no prefetch timer. Same `focus` group and session, so it is cancelled the same way.
 
 - A placeholder id (`__…`: folder rows, local playlist rows) shows the thumbnail placeholder at once; no worker would ever replace a "Loading" state there.
+
+Reviewed: c4b9c428

@@ -26,3 +26,5 @@ Process-wide logger named `termtube`. Decisions: [docs/decisions/logging.md](../
 
 `set_private(True)` (incognito) drops every record, because messages carry queries, ids and titles; `player.debug_log_path` then also
 withholds the mpv log file.
+
+Reviewed: 184363dd

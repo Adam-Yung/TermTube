@@ -1,11 +1,13 @@
 # Downloads and the Library
 
-> Verified: 2026-11-29 15:11 · Sources: `src/downloads.py`, `src/library.py`, `src/library_scan.py`, `src/playlist.py`, `src/history.py`, `src/tui/library_delete.py`, `src/tui/screens/mixins/playlist_tools.py`
+> Verified: 2026-12-24 04:30 · Sources: `src/downloads.py`, `src/library.py`, `src/library_scan.py`, `src/playlist.py`, `src/history.py`, `src/tui/library_delete.py`, `src/tui/screens/mixins/playlist_tools.py`
 > State: built
 > Serves: `library`
 > Owns: `src/downloads.py`, `src/library*.py`, `src/playlist.py`, `src/history.py`, `src/tui/library_delete.py`, `src/tui/screens/download_*.py`, `src/tui/screens/playlist_modal.py`, `src/tui/screens/name_modal.py`, `src/tui/screens/mixins/library_rail.py`, `src/tui/screens/mixins/list_tools.py`, `src/tui/screens/mixins/playlist_tools.py`, `src/tui/widgets/library_rail.py`
 
 ## What it does
+
+Downloads a video or its audio, lists everything downloaded, and keeps local playlists and the watch history.
 
 ## Downloading (`d`)
 

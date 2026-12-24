@@ -11,3 +11,5 @@ Startup gate: confirms `deno`, `mpv` and `ffmpeg` exist in the managed bin dir (
 ## Interface
 
 - `check_dependencies()` is called once from `main.py`. `print_cookies_help()` is called for `--browser-help`; its text must stay in step with the browser options in [docs/decisions/cookies-and-auth.md](../../decisions/cookies-and-auth.md).
+
+Reviewed: 61476b8a

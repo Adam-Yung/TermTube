@@ -75,7 +75,6 @@ class WatchModal(ModalScreen[str]):
         self._buffering_since: float = 0.0
         self._skipper = SegmentSkipper()
         self._bar = SegmentBar()
-        self._dur: float = 0.0
         self._poll_timer = None
         self._socket = _run_socket() if position else get_video_ipc_path()
         self._tracker: ProgressTracker | None = None
@@ -132,7 +131,7 @@ class WatchModal(ModalScreen[str]):
 
         urls: list[str] | None = [local_path] if local_path else None  # a local file is played directly, no ytdl
         if not local_path and vid and config:
-            urls = self._resolve_urls(vid, config, fmt)
+            urls = streams.resolve_for_playback(vid, config, fmt, cancelled=lambda: self._stopped)
             if self._stopped:
                 return
 
@@ -152,7 +151,7 @@ class WatchModal(ModalScreen[str]):
         )
         refresh = None
         if not local_path and vid and config:
-            refresh = partial(self._re_resolve, vid, config, fmt)
+            refresh = partial(streams.re_resolve, vid, config, fmt)
         outcome = player_mod.run_mpv_with_retries(
             VideoCommand(build, urls, refresh),
             headless=False,
@@ -160,23 +159,6 @@ class WatchModal(ModalScreen[str]):
             on_spawn=self._on_spawn,
         )
         self._finish(outcome, input_conf, title)
-
-    def _resolve_urls(self, vid: str, config, fmt: str) -> list[str] | None:
-        from src import streams
-
-        urls = streams.resolve_for_playback(
-            vid,
-            config,
-            fmt,
-            cancelled=lambda: self._stopped,
-        )
-        return urls
-
-    @staticmethod
-    def _re_resolve(vid: str, config, fmt: str) -> list[str] | None:
-        from src import streams
-
-        return streams.re_resolve(vid, config, fmt)
 
     def _on_spawn(self, proc: subprocess.Popen[bytes], attempt: int) -> None:
         self._proc = proc
@@ -267,7 +249,6 @@ class WatchModal(ModalScreen[str]):
 
     def _on_position(self, pos: float, dur: float, paused: bool) -> None:
         """Poll thread: record progress, then either skip a sponsor segment or redraw."""
-        self._dur = dur
         if self._tracker:
             self._tracker.tick(pos, dur)
         self._report_software_decoding()

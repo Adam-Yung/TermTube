@@ -12,3 +12,5 @@ Times the ladder rungs from `docs/features/sources.md` and prints p50 and max pe
 - It does not disable TLS verification. Behind a TLS-inspecting proxy the `i.ytimg.com` row fails and shows `ok 0`; that is a result, not a
   bug in the script.
 - A row with `ok` below `n` has failed requests; its timings are of the failures. Check `ok` first.
+
+Reviewed: 3e0fb66c

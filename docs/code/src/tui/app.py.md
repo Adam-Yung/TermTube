@@ -42,3 +42,5 @@ The toggle also switches `logger` and `thumbnail` to private; `Cache` reads the 
 Exit cleanup calls `thumbnail.discard_private()`.
 
 `on_mount` calls `thumbnail.sweep_private()`.
+
+Reviewed: 7984ec9f

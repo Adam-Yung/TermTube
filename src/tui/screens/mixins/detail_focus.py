@@ -150,6 +150,12 @@ class DetailFocusMixin:
             RERENDER_DEBOUNCE_S, lambda: self._kick_thumb(vid, entry)
         )
 
+    def _show_details(self, vid: str, merged: Entry) -> None:
+        """Worker threads only: put ``merged`` on the list row and in the detail panel."""
+        panel = self.query_one(self._LIST_ID, VideoListPanel)
+        self.app.call_from_thread(panel.update_entry_by_id, vid, merged)
+        self.app.call_from_thread(self._detail().refresh_metadata, merged)
+
     @work(thread=True, exclusive=True, group="focus")
     def _detail_worker(self, vid: str, entry: Entry, session: int) -> None:
         from src import innertube
@@ -161,9 +167,7 @@ class DetailFocusMixin:
                 return
             merged = {**entry, **{k: v for k, v in meta.items() if v}}
             self.app.cache.put_video(merged)
-            panel = self.query_one(self._LIST_ID, VideoListPanel)
-            self.app.call_from_thread(panel.update_entry_by_id, vid, merged)
-            self.app.call_from_thread(self._detail().refresh_metadata, merged)
+            self._show_details(vid, merged)
         except Exception as exc:
             logger.debug("detail worker %s: %s", vid, exc)
         finally:
@@ -179,8 +183,7 @@ class DetailFocusMixin:
             merged = {**entry, **local_media.details(entry)}
             if session != self._focus_session:
                 return
-            self.app.call_from_thread(self.query_one(self._LIST_ID, VideoListPanel).update_entry_by_id, vid, merged)
-            self.app.call_from_thread(self._detail().refresh_metadata, merged)
+            self._show_details(vid, merged)
         except Exception as exc:
             logger.debug("local details %s: %s", vid, exc)
         finally:
@@ -202,9 +205,7 @@ class DetailFocusMixin:
                 if value and not merged.get(key):
                     merged[key] = value
             self.app.cache.put_video(merged)
-            panel = self.query_one(self._LIST_ID, VideoListPanel)
-            self.app.call_from_thread(panel.update_entry_by_id, vid, merged)
-            self.app.call_from_thread(self._detail().refresh_metadata, merged)
+            self._show_details(vid, merged)
             self.app.call_from_thread(self._kick_thumb, vid, merged)
         except Exception as exc:
             logger.debug("playlist header %s: %s", vid, exc)

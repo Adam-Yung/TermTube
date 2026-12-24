@@ -29,3 +29,5 @@ The paged list. Entries live in `_pages` (page number to entries, `page_size` = 
 `set_matcher(fn)` swaps how the filter ranks entries (default `fuzzy.rank`); the feed loader sets it per view.
 
 `set_breadcrumb`, `set_empty_message` and `set_error_message` escape their text (a raw exception such as `[youtube] id: ... [/x]` crashed the markup parser) and `set_error_message` cuts it at 400 characters; they hide the list and show `#list-message`, a wrapping Static, so a long message (or the multi-line "Feed loading failed" notice) is not cut to the breadcrumb's single line. `load_page`, `clear_and_set_loading` and `show_next_page_loading` hide it again.
+
+Reviewed: 923d00b2

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from textual.css.query import NoMatches
 from textual.events import Key
 from textual.widgets import Tab, Tabs
 
@@ -97,7 +98,7 @@ class ListNavMixin:
             return
         try:
             panel = self._list()
-        except Exception:
+        except NoMatches:
             return
         if not panel.list_has_focus():
             panel.focus_list()

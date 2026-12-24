@@ -6,8 +6,8 @@ from src import logger
 from src.entries import Entry
 from src.errors import classify
 from src.strings import text
-from src.tui.screens.mixins.feed_rows import BATCH_FETCH_COUNT, SEARCH_FETCH_COUNT, tag_yt
-from src.tui.views import ACCOUNT_VIEWS, PAGED_TABS, feed_key_of
+from src.tui.screens.mixins.feed_rows import BATCH_FETCH_COUNT, SEARCH_FETCH_COUNT
+from src.tui.views import PAGED_TABS, feed_key_of
 from src.tui.widgets.video_list import VideoListPanel
 
 
@@ -15,7 +15,7 @@ class FeedPagingMixin:
     """Fetches the next batch of a feed or search as the user nears the end of what is held.
 
     Needs ``_list``, ``_current_tab``, ``_search``, ``_feed_session``, ``_feed_cursor``, ``_open_cursor``,
-    ``_hide_played``, ``_hidden_ids``, ``_adopt_loader_session``, ``_hint``, ``_worker_start``, ``_worker_end``
+    ``_visible_rows``, ``_hidden_ids``, ``_adopt_loader_session``, ``_hint``, ``_worker_start``, ``_worker_end``
     and ``app``. Runs in the exclusive ``feed_extend`` group.
     """
 
@@ -82,7 +82,7 @@ class FeedPagingMixin:
         config, cache, tab = self.app.config, self.app.cache, self._current_tab
         skip = panel.seen_ids
         if feed_key := feed_key_of(tab):
-            return self._next_feed_batch(feed_key, tab, skip)
+            return self._next_feed_batch(feed_key, skip)
         if tab == "search" and self._search.query:
             count = min(SEARCH_FETCH_COUNT, ytdlp.MAX_SEARCH_RESULTS - len(skip))
             if count <= 0:
@@ -95,7 +95,7 @@ class FeedPagingMixin:
             )
         return []
 
-    def _next_feed_batch(self, feed_key: str, tab: str, skip: set[str]) -> list[Entry]:
+    def _next_feed_batch(self, feed_key: str, skip: set[str]) -> list[Entry]:
         """Up to three takes from the cursor, until one yields a row that is not hidden."""
         cursor = self._feed_cursor or self._open_cursor(feed_key)
         if cursor is None:
@@ -104,11 +104,7 @@ class FeedPagingMixin:
         for _ in range(3):
             got = cursor.take(BATCH_FETCH_COUNT, skip)
             skip = skip | {e["id"] for e in got}
-            if tab in ACCOUNT_VIEWS:
-                got = tag_yt(got)
-            elif tab == "home":
-                got = self._hide_played(got, self._hidden_ids)
-            out += got
+            out += self._visible_rows(feed_key, self._hidden_ids, got)
             if out or cursor.exhausted or cursor.closed:
                 break
         return out

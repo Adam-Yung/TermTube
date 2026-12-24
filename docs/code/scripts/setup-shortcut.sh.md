@@ -16,4 +16,4 @@ The last, optional step of [setup.sh](setup.sh.md): `install_shortcut` asks, the
 
 `_desktop_quote` applies the Desktop Entry quoting rules to each `Exec` argument.
 
-Reviewed: 2ba4fbe6
+Reviewed: 66662f4f

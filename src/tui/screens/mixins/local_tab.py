@@ -16,13 +16,12 @@ _TITLE_MAX = 40
 
 def _ask(entries: list[Entry]) -> tuple[str, dict[str, str]]:
     """The `D` question: the files go for good after one yes (folder rows never reach it)."""
-    files = entries
-    size = fmt_size(sum(e.get("_size") or 0 for e in files)) or text("library_delete.zero_size")
-    if len(files) == 1:
-        title = escape_markup(files[0]["title"][:_TITLE_MAX])
+    size = fmt_size(sum(e.get("_size") or 0 for e in entries)) or text("library_delete.zero_size")
+    if len(entries) == 1:
+        title = escape_markup(entries[0]["title"][:_TITLE_MAX])
         question = text("local_tab.delete_one", title=title, size=size)
     else:
-        question = text("local_tab.delete_many", count=len(files), size=size)
+        question = text("local_tab.delete_many", count=len(entries), size=size)
     return text("list_tools.confirm", question=question), {"y": ""}
 
 

@@ -21,7 +21,6 @@ _FLOOR = 10.0
 @dataclass(frozen=True)
 class Hit:
     index: int
-    score: float
     positions: tuple[int, ...]
 
 
@@ -107,7 +106,7 @@ class PathIndex:
         pool = within if within is not None else range(len(self.paths) if upto is None else upto)
         if not tokens:
             matched = list(pool)
-            return Result([Hit(i, 0.0, ()) for i in matched[:limit]], matched)
+            return Result([Hit(i, ()) for i in matched[:limit]], matched)
         patterns = [(t, _pattern(t)) for t in tokens]
         scored: list[tuple[float, int, list[int]]] = []
         folded = self._folded
@@ -116,5 +115,5 @@ class PathIndex:
             if found is not None:
                 scored.append((found[0], i, found[1]))
         best = heapq.nsmallest(limit, scored, key=lambda s: (-s[0], s[1]))
-        hits = [Hit(i, score, _positions(self.paths[i], folded[i], tokens, starts)) for score, i, starts in best]
+        hits = [Hit(i, _positions(self.paths[i], folded[i], tokens, starts)) for _s, i, starts in best]
         return Result(hits, [i for _s, i, _starts in scored])

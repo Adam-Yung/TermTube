@@ -9,7 +9,7 @@ from textual.widgets import ListItem, ListView, Static
 
 from src.entries import Entry
 from src.tui.fmt import escape_markup
-from src.tui.widgets.action_bar import THEME_COLORS
+from src.tui.widgets.action_bar import accent_color
 from src.tui.widgets.row_markup import row_markup
 
 
@@ -52,7 +52,7 @@ class VideoListItem(ListItem):
         self._cached_markup = self._build_markup()
         try:
             self.query_one(Static).update(self._cached_markup)
-        except Exception:
+        except Exception:  # not composed yet, or its screen is closing
             pass
 
     def compose(self) -> ComposeResult:
@@ -72,9 +72,4 @@ class VideoListItem(ListItem):
         self.post_message(_ItemDoubleClicked(self.entry))
 
     def _build_markup(self) -> str:
-        try:
-            theme = self.app.config.theme
-        except Exception:
-            theme = "crimson"
-        color = THEME_COLORS.get(theme, "#ff6666")
-        return row_markup(self.entry, color, playing=self.playing, marked=self.marked)
+        return row_markup(self.entry, accent_color(self), playing=self.playing, marked=self.marked)

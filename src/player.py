@@ -13,7 +13,14 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from src import logger, mpv_ipc
-from src.plat import IS_WINDOWS, ProcessRegistry, get_deps_bin, get_ipc_path, get_popen_kwargs, install_hint
+from src.plat import (
+    IS_WINDOWS,
+    ProcessRegistry,
+    get_ipc_path,
+    get_popen_kwargs,
+    install_hint,
+    tool_path,
+)
 from src.strings import text
 
 _INPUT_CONF = """\
@@ -101,7 +108,7 @@ def mpv_exe(*, headless: bool = False) -> str | None:
     if headless and IS_WINDOWS:
         return _headless_windows_mpv()
 
-    bundled_mpv = get_deps_bin() / ("mpv.exe" if IS_WINDOWS else "mpv")
+    bundled_mpv = tool_path("mpv")
     if bundled_mpv.exists():
         return str(bundled_mpv)
     which_mpv = shutil.which("mpv")

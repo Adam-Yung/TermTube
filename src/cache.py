@@ -75,15 +75,16 @@ class Cache:
             if len(self._ram_cache) > self._RAM_CACHE_MAX:
                 self._ram_cache.popitem(last=False)
 
+    def _expired(self, data: dict) -> bool:
+        return time.time() - data.get("_cached_at", 0) > self._ttl.get("metadata", 86400)
+
     def get_video(self, video_id: str) -> Entry | None:
         """Cached entry within the ``metadata`` TTL, else None. Checks RAM, then disk."""
         with self._ram_lock:
             if video_id in self._ram_cache:
                 self._ram_cache.move_to_end(video_id)
                 data = self._ram_cache[video_id]
-                age = time.time() - data.get("_cached_at", 0)
-                ttl = self._ttl.get("metadata", 86400)
-                if age <= ttl:
+                if not self._expired(data):
                     return data
                 del self._ram_cache[video_id]
 
@@ -92,9 +93,7 @@ class Cache:
             return None
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
-            age = time.time() - data.get("_cached_at", 0)
-            ttl = self._ttl.get("metadata", 86400)
-            if age > ttl:
+            if self._expired(data):
                 return None
             self._ram_put(video_id, data)
             return data
@@ -273,7 +272,7 @@ class Cache:
             if not isinstance(entries, list):
                 return []
             return entries[: self._STASH_SIZE]
-        except (json.JSONDecodeError, OSError):
+        except (ValueError, OSError):
             return []
 
     def put_home_stash(self, entries: list[Entry]) -> None:

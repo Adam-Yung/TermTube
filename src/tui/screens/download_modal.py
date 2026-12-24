@@ -154,16 +154,10 @@ class DownloadModal(ModalScreen[bool]):
             else:
                 bar.update(progress=pct)
             clean = line.strip()
-            if clean and not clean.startswith("[download]"):
-                self.query_one("#download-status", Static).update(
-                    f"[dim]{clean[:60]}[/dim]"
-                )
-            elif "[download]" in clean:
-                parts = clean.replace("[download]", "").strip()
-                if parts:
-                    self.query_one("#download-status", Static).update(
-                        f"[dim]{parts[:60]}[/dim]"
-                    )
+            if clean.startswith("[download]"):
+                clean = clean.replace("[download]", "").strip()
+            if clean:
+                self.query_one("#download-status", Static).update(f"[dim]{clean[:60]}[/dim]")
         except Exception:
             pass
 

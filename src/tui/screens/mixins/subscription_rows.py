@@ -24,11 +24,9 @@ class SubscriptionRowsMixin:
         if vid:
             detail.set_thumbnail_video_id(vid)
             detail.set_thumbnail_loading()
-        self._load_channel_avatar(vid, entry.get("thumbnail", ""), entry)
-
-    def _load_channel_avatar(self, vid: str, thumb_url: str, entry: Entry) -> None:
         if not vid:
             return
+        thumb_url = entry.get("thumbnail", "")
         if thumb_url:
             self._start_avatar(vid, thumb_url)
         if not entry.get("description") or not thumb_url:

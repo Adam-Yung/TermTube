@@ -18,15 +18,8 @@ class ListCursorMixin:
 
     @property
     def selected_entry(self) -> Entry | None:
-        if self._lv.index is None:
-            return None
-        try:
-            child = self._lv.highlighted_child
-            if isinstance(child, VideoListItem):
-                return child.entry
-        except Exception:
-            pass
-        return None
+        child = self._lv.highlighted_child
+        return child.entry if isinstance(child, VideoListItem) else None
 
     def focus_list(self) -> None:
         self._lv.focus()

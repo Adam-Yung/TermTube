@@ -275,7 +275,7 @@ def _load_config(args: argparse.Namespace):
     from src.config import Config
     config = Config(args.config)
     logger.stage("config loaded")
-    logger.debug("Config loaded from %s", getattr(config, "path", args.config or "default"))
+    logger.debug("Config loaded from %s", config.path)
     return config
 
 

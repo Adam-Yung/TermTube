@@ -12,7 +12,7 @@ def _watch_url(video_id: str) -> str:
     return f"https://www.youtube.com/watch?v={video_id}"
 
 
-def _last_url(images: list[dict]) -> str:
+def last_url(images: list[dict]) -> str:
     """The URL of the last, largest image of a size list; empty when there is none."""
     return images[-1].get("url", "") if images else ""
 
@@ -172,7 +172,7 @@ def video_from_lockup(lvm: dict) -> VideoEntry | None:
         "duration_text": duration_text,
         "view_count": parse_view_count(view_count_text),
         "duration": parse_duration_text(duration_text),
-        "thumbnail": _last_url(sources),
+        "thumbnail": last_url(sources),
         "webpage_url": _watch_url(video_id),
         "_type": "url",
     }
@@ -206,7 +206,7 @@ def short_video(item: dict) -> VideoEntry | None:
         "title": meta.get("primaryText", {}).get("content", ""),
         "view_count_text": views_text,
         "view_count": parse_view_count(views_text),
-        "thumbnail": _last_url(sources),
+        "thumbnail": last_url(sources),
         "webpage_url": _watch_url(video_id),
         "_type": "url",
     }
@@ -224,7 +224,7 @@ def panel_video(pr: dict) -> VideoEntry | None:
         "uploader": name,
         "channel": name,
         "duration": parse_duration_text(text_of(pr.get("lengthText"))),
-        "thumbnail": _last_url(pr.get("thumbnail", {}).get("thumbnails") or []),
+        "thumbnail": last_url(pr.get("thumbnail", {}).get("thumbnails") or []),
         "webpage_url": _watch_url(video_id),
         "_type": "url",
     }
@@ -264,7 +264,7 @@ def playlist_video(item: dict) -> VideoEntry | None:
         "uploader": name,
         "channel": name,
         "duration": parse_int(pv.get("lengthSeconds")),
-        "thumbnail": _last_url(pv.get("thumbnail", {}).get("thumbnails") or []),
+        "thumbnail": last_url(pv.get("thumbnail", {}).get("thumbnails") or []),
         "webpage_url": _watch_url(video_id),
         "_type": "url",
     }
@@ -292,7 +292,7 @@ def _parse_search_video(vr: dict) -> VideoEntry | None:
         "duration": parse_duration_text(text_of(vr.get("lengthText"))),
         "view_count": parse_view_count(text_of(vr.get("viewCountText"))),
         "published_text": text_of(vr.get("publishedTimeText")),
-        "thumbnail": _last_url(thumbs),
+        "thumbnail": last_url(thumbs),
         "is_live": "BADGE_STYLE_TYPE_LIVE_NOW" in badges,
         "webpage_url": _watch_url(video_id),
         "_type": "url",
@@ -313,7 +313,7 @@ def _parse_search_channel(cr: dict) -> ChannelEntry | None:
     return {
         "id": channel_id, "title": name, "channel": name, "channel_id": channel_id, "channel_url": url,
         "uploader": name, "uploader_url": url, "subscriber_count": parse_view_count(subs),
-        "thumbnail": _https(_last_url(thumbs)),
+        "thumbnail": _https(last_url(thumbs)),
         "description": text_of(cr.get("descriptionSnippet")), "_is_channel": True,
     }
 
@@ -327,7 +327,7 @@ def _parse_search_playlist(pr: dict) -> PlaylistEntry | None:
     url = f"https://www.youtube.com/playlist?list={playlist_id}"
     return {
         "id": playlist_id, "title": title, "url": url, "webpage_url": url,
-        "uploader": text_of(pr.get("shortBylineText")), "thumbnail": _https(_last_url(thumbs)),
+        "uploader": text_of(pr.get("shortBylineText")), "thumbnail": _https(last_url(thumbs)),
         "playlist_count": parse_view_count(str(pr.get("videoCount", ""))),
         "_type": "playlist", "_is_playlist": True, "_playlist_name": title,
     }
@@ -339,7 +339,7 @@ def playlist_item(item: dict) -> PlaylistEntry | None:
     playlist_id = lvm.get("contentId", "")
     if lvm.get("contentType") != "LOCKUP_CONTENT_TYPE_PLAYLIST" or not playlist_id:
         return None
-    title = lvm.get("metadata", {}).get("lockupMetadataViewModel", {}).get("title", {}).get("content", "")
+    title = _lockup_details(lvm).get("title", {}).get("content", "")
     thumb = lvm.get("contentImage", {}).get("collectionThumbnailViewModel", {}).get("primaryThumbnail", {})
     thumb = thumb.get("thumbnailViewModel", {})
     sources = thumb.get("image", {}).get("sources") or []
@@ -350,7 +350,7 @@ def playlist_item(item: dict) -> PlaylistEntry | None:
         "title": title or playlist_id,
         "url": url,
         "webpage_url": url,
-        "thumbnail": _last_url(sources),
+        "thumbnail": last_url(sources),
         "playlist_count": parse_view_count(count_text),
         "_type": "playlist",
         "_is_playlist": True,

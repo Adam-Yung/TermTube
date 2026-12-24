@@ -29,3 +29,5 @@ Video playback (`WatchModal`) suspends the app and runs mpv in the foreground (`
 - Local file rows hide `_YOUTUBE_ACTIONS` (download, channel, copy URL, browser, the quality pickers) from the Enter menu and the Actions panel; the keys answer with `local_tab.youtube_only` (`_local_refused`). Folder rows are not videos (`detail_focus.is_video_row`) and get the playlist-row hints with "Open folder".
 
 - `V` and `A` on a local file answer with `local_tab.youtube_only` (a quality is a yt-dlp format). The `..` row offers only Enter.
+
+Reviewed: 55a4329c

@@ -40,11 +40,7 @@ class YtdlpUpdateModal(ModalScreen[str]):
         self.query_one("#ytdlp-update-list", ListView).focus()
 
     def on_list_view_selected(self, event: ListView.Selected) -> None:
-        item_id = event.item.id or "ytdlp-update-skip"
-        if item_id == "ytdlp-update-yes":
-            self.dismiss("update")
-        else:
-            self.dismiss("skip")
+        self.dismiss("update" if event.item.id == "ytdlp-update-yes" else "skip")
 
     def action_dismiss_modal(self) -> None:
         self.dismiss("skip")

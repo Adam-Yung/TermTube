@@ -12,13 +12,12 @@ from typing import Any
 
 from src import logger
 from src.entries import Entry
-from src.history import slim
+from src.history import SLIM_KEYS, slim
 from src.plat import get_config_dir
 from src.store import JsonStore
 
 _PLAYLISTS_PATH = get_config_dir() / "playlists.json"
 _V1_BACKUP_SUFFIX = ".v1"
-_SNAPSHOT_FIELDS = ("title", "uploader", "channel_id", "duration", "thumbnail", "view_count", "upload_date")
 
 
 def _migrate(data: Any, from_version: int) -> dict:
@@ -264,7 +263,7 @@ def _refresh(item: dict, entry: Entry) -> bool:
     """Copy fields ``item`` lacks from ``entry``. True if anything changed."""
     fresh = slim(entry, item["id"])
     changed = False
-    for key in _SNAPSHOT_FIELDS:
+    for key in SLIM_KEYS:
         if fresh.get(key) and not item.get(key):
             item[key], changed = fresh[key], True
     return changed

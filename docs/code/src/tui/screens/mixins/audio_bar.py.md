@@ -7,3 +7,5 @@
 - `_refresh_queue_hint(entry)` hides the enqueue hint when the focused row is already playing or queued. `MainScreen` also calls it from its row-selected handler.
 
 Needs `_detail()` and `_selected_entry()` from `DetailFocusMixin` and `ListNavMixin`.
+
+Reviewed: 4ec048a7

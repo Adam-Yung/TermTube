@@ -5,7 +5,6 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from functools import partial
 
 from src import fuzzy, library
 from src.entries import Entry
@@ -18,10 +17,10 @@ _FIELD_WEIGHTS = {"title": 1.0, "people": 0.5, "tags": 0.3, "description": 0.25}
 
 @dataclass
 class Query:
-    """A parsed query: free-text tokens plus predicates (each takes the entry and the playlist-membership lookup)."""
+    """A parsed query: free-text tokens plus predicates (each takes the entry and {video id: playlist names})."""
 
     free: list[str] = field(default_factory=list)
-    checks: list[Callable[[Entry, Callable[[str], list[str]]], bool]] = field(default_factory=list)
+    checks: list[Callable[[Entry, dict[str, list[str]]], bool]] = field(default_factory=list)
     uses_playlists: bool = False
 
 
@@ -80,7 +79,7 @@ def _check_for(key: str, value: str):
     if key == "by" and folded:
         return lambda e, _pl: folded in _people(e)
     if key == "pl" and folded:
-        return lambda e, pl: any(folded in fuzzy.fold(name) for name in pl(e.get("id", "")))
+        return lambda e, pl: any(folded in fuzzy.fold(name) for name in pl.get(e.get("id", ""), []))
     return None
 
 
@@ -109,10 +108,6 @@ def _fields(entry: Entry) -> list[tuple[str, float]]:
     return [(fuzzy.fold(text), _FIELD_WEIGHTS[name]) for name, text in texts.items()]
 
 
-def _names_for(names: dict[str, list[str]], video_id: str) -> list[str]:
-    return names.get(video_id, [])
-
-
 def rank(entries: list[Entry], text: str, membership: Callable[[], dict[str, list[str]]] | None = None) -> list[Entry]:
     """Entries passing every token and matching all free words, best first. Empty ``text`` returns all of them.
 
@@ -123,11 +118,9 @@ def rank(entries: list[Entry], text: str, membership: Callable[[], dict[str, lis
         return list(entries)
     names = membership() if query.uses_playlists and membership else {}
 
-    playlists = partial(_names_for, names)
-
     scored: list[tuple[float, int, Entry]] = []
     for index, entry in enumerate(entries):
-        if not all(check(entry, playlists) for check in query.checks):
+        if not all(check(entry, names) for check in query.checks):
             continue
         score = fuzzy.score_tokens(query.free, _fields(entry)) if query.free else 1.0
         if score:
