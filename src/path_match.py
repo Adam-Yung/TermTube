@@ -108,12 +108,17 @@ class PathIndex:
             matched = list(pool)
             return Result([Hit(i, ()) for i in matched[:limit]], matched)
         patterns = [(t, _pattern(t)) for t in tokens]
-        scored: list[tuple[float, int, list[int]]] = []
+        # Numbers only: keeping a tuple per match sets off the garbage collector, which took longer than the matching.
+        matched, costs = [], []
         folded = self._folded
         for i in pool:
             found = _score(patterns, folded[i])
             if found is not None:
-                scored.append((found[0], i, found[1]))
-        best = heapq.nsmallest(limit, scored, key=lambda s: (-s[0], s[1]))
-        hits = [Hit(i, _positions(self.paths[i], folded[i], tokens, starts)) for _s, i, starts in best]
-        return Result(hits, [i for _s, i, _starts in scored])
+                matched.append(i)
+                costs.append(-found[0])
+        best = [i for _cost, i in heapq.nsmallest(limit, zip(costs, matched, strict=True))]
+        return Result([self._hit(i, tokens, patterns) for i in best], matched)
+
+    def _hit(self, i: int, tokens: list[str], patterns: list[tuple[str, re.Pattern[str]]]) -> Hit:
+        _total, starts = _score(patterns, self._folded[i]) or (0.0, [])
+        return Hit(i, _positions(self.paths[i], self._folded[i], tokens, starts))

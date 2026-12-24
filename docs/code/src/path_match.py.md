@@ -14,6 +14,8 @@ separate list-filter ranking and is reused only for `fold`.
   grows before the path list. `rank(upto=n)` ranks only the first `n` rows, so a caller that read the row count earlier knows exactly what
   `matched` covers. `within` (the `matched` of an earlier, shorter query) narrows a search; the caller must drop it when rows were added
   since (`LocalSearchModal._narrow` keeps the row count for that).
+- `rank` keeps two lists of numbers, not a tuple per match: with the app loaded, thousands of new tuples set off full garbage collections that
+  took twice as long as the matching. Match starts are worked out again for the best rows only.
 - 20 000 paths rank in about 25 ms; the test allows 100 ms (`test_twenty_thousand_paths_rank_quickly`, marked `timing`).
 
 Reviewed: 0da2d801
