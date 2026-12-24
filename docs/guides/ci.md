@@ -1,6 +1,6 @@
 # Continuous integration: what a green run proves
 
-> Verified: 2026-12-24 04:30 · Sources: `.github/workflows/test.yml`, `.github/workflows/canary.yml`, `scripts/verify.sh`, `scripts/e2e-local.py`, `scripts/smoke-ipc.py`, `scripts/canary-live.py`
+> Verified: 2026-12-24 06:16 · Sources: `.github/workflows/test.yml`, `.github/workflows/canary.yml`, `scripts/verify.sh`, `scripts/e2e-local.py`, `scripts/smoke-ipc.py`, `scripts/canary-live.py`
 
 The pipeline (`.github/workflows/test.yml`) exists so that **green on a platform means TermTube works there**, not just that tests passed. It has
 three layers, each catching what the one before cannot.

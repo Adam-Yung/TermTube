@@ -9,7 +9,7 @@ import pytest
 from src import player
 from src.plat import _ipc_path, cleanup_ipc, get_popen_kwargs, terminate_process
 
-pytestmark = pytest.mark.skipif(player.mpv_exe(headless=True) is None, reason="mpv is not installed")
+pytestmark = pytest.mark.skipif(player.mpv_exe() is None, reason="mpv is not installed")
 
 TONE = "av://lavfi:sine=frequency=440:duration=30"
 
@@ -18,7 +18,7 @@ TONE = "av://lavfi:sine=frequency=440:duration=30"
 def test_a_run_key_ends_mpv_with_its_code(key, code):
     socket_path = _ipc_path(f"termtube-seq-{os.getpid()}-{code}")
     input_conf = player.write_input_conf(sequence=True)
-    exe = player.mpv_exe(headless=True)
+    exe = player.mpv_exe()
     cmd = player.audio_command(exe, input_conf=input_conf, socket_path=socket_path, stream_url=TONE)
     cmd[1:1] = ["--no-config", "--ao=null"]
     proc = subprocess.Popen(
@@ -39,7 +39,7 @@ def test_a_run_key_ends_mpv_with_its_code(key, code):
 
 def test_end_of_file_is_exit_zero():
     input_conf = player.write_input_conf(sequence=True)
-    cmd = [player.mpv_exe(headless=True), "--no-config", "--ao=null", f"--input-conf={input_conf}",
+    cmd = [player.mpv_exe(), "--no-config", "--ao=null", f"--input-conf={input_conf}",
            "--no-input-terminal", "--", "av://lavfi:sine=duration=1"]
     try:
         assert subprocess.run(cmd, capture_output=True, timeout=20).returncode == 0

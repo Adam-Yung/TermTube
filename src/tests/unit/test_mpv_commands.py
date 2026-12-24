@@ -100,3 +100,19 @@ def test_mpv_is_never_handed_browser_cookies(tmp_path):
     for cmd in (audio, video):
         assert not [a for a in cmd if "cookies" in a or a.startswith("--ytdl-raw-options")]
     assert not hasattr(player, "cookie_args_to_ytdl_raw")
+
+
+def test_a_system_mpv_is_never_used(tmp_path, monkeypatch):
+    """Not one on PATH, nor mpv.net on Windows, which opens a window on every audio play."""
+    system, managed = tmp_path / "system", tmp_path / "managed" / "mpv"
+    for exe in (system / "mpv", system / "mpv.exe", system / "Programs" / "mpv.net" / "mpvnet.exe"):
+        exe.parent.mkdir(parents=True, exist_ok=True)
+        exe.write_bytes(b"")
+        exe.chmod(0o755)
+    monkeypatch.setenv("PATH", str(system))
+    monkeypatch.setenv("LOCALAPPDATA", str(system))
+    monkeypatch.setattr(player, "tool_path", lambda name: managed)
+    assert player.mpv_exe() is None
+    managed.parent.mkdir()
+    managed.write_bytes(b"")
+    assert player.mpv_exe() == str(managed)

@@ -10,7 +10,7 @@ from src import player
 
 SCRIPT = Path(__file__).resolve().parents[3] / "scripts" / "smoke-ipc.py"
 
-pytestmark = pytest.mark.skipif(player.mpv_exe(headless=True) is None, reason="mpv is not installed")
+pytestmark = pytest.mark.skipif(player.mpv_exe() is None, reason="mpv is not installed")
 
 
 def test_real_mpv_answers_polls_pauses_seeks_and_quits():

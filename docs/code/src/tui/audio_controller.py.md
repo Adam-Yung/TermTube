@@ -34,7 +34,7 @@ Launch and retry run through `player.run_mpv_with_retries` (`docs/code/src/playe
 3. `_play_with_retries`: up to 3 attempts, 1 s apart. Attempts after the first re-resolve the URL (`streams.re_resolve`), because the usual cause is an expired or rejected CDN URL. mpv's stderr is captured.
 4. Outcome `ok` (exit 0 or 4) means finished; `killed` (3) means stopped by us, no message; `failed` calls `_on_failed`, which shows the first stderr line via `player.friendly_mpv_error` and moves to the next queued track; `stale` only clears the pending flag.
 
-A missing or GUI-only mpv (mpv.net on Windows) is a launch failure, not a retry.
+A missing mpv is a launch failure, not a retry.
 
 ## Progress polling
 

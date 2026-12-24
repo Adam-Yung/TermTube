@@ -348,9 +348,9 @@ _INSTALL_HINTS: dict[str, dict[str, str]] = {
         "linux":   "curl -fsSL https://deno.land/install.sh | sh",
     },
     "mpv": {
-        "windows": text("plat.mpv_windows"),
-        "macos":   "brew install mpv",
-        "linux":   "sudo apt install mpv",
+        "windows": "termtube --update",
+        "macos":   "termtube --update",
+        "linux":   "sudo apt install mpv && termtube --update",
     },
     "ffmpeg": {
         "windows": "winget install Gyan.FFmpeg",

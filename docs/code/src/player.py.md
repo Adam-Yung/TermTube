@@ -12,12 +12,9 @@ Decisions: `docs/decisions/playback.md`, `docs/decisions/concurrency.md`.
 
 ## Executable lookup (`mpv_exe`)
 
-Order: the bundled mpv in `~/.local/termtube-deps/bin/`, then `PATH`, then (Windows only) mpv.net.
-
-With `headless=True` on Windows only the TermTube-bundled `mpv.exe` or a `PATH` `mpv.exe` without an `mpvnet.exe` sibling qualifies. The
-function returns `None` otherwise. Symptom of ignoring this: a visible mpv window pops up on every audio play, because mpv.net ignores
-`--force-window=no`, and its install dir ships an `mpv.exe` stub that redirects to `mpvnet.exe`. See the 2026-05-16 entry in the playback
-log.
+The managed mpv (`plat.tool_path("mpv")`) or None; nothing on `PATH` is looked at, and neither is mpv.net, which opens a window on every audio
+play because it ignores `--force-window=no`. On Linux the managed one is a link to the distribution's mpv (`bootstrap.py.md`). `None` gives the
+notice "mpv was not found", with `termtube --update` as the way to install it.
 
 ## Input config
 

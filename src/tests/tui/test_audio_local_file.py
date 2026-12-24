@@ -20,7 +20,7 @@ async def test_a_local_entry_reaches_mpv_as_a_direct_file(app, tmp_path, monkeyp
     done = threading.Event()
 
     monkeypatch.setattr("src.history.HISTORY_PATH", tmp_path / "history.json")
-    monkeypatch.setattr(player, "mpv_exe", lambda headless=False: "mpv")
+    monkeypatch.setattr(player, "mpv_exe", lambda: "mpv")
     async with app.run_test(size=(100, 30)) as pilot:
         with patch.object(player, "run_mpv_with_retries", partial(_record_run, seen, done)), \
                 patch("src.streams.resolve_for_playback", side_effect=AssertionError("must not resolve a local file")):

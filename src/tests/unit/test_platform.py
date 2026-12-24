@@ -119,19 +119,12 @@ class TestInstallHint:
         assert isinstance(result, str)
         assert len(result) > 0
 
-    def test_known_tool_macos(self, monkeypatch):
-        monkeypatch.setattr("src.plat.IS_WINDOWS", False)
-        monkeypatch.setattr("src.plat.IS_MACOS", True)
-        assert "brew" in install_hint("mpv")
-
-    def test_known_tool_linux(self, monkeypatch):
-        monkeypatch.setattr("src.plat.IS_WINDOWS", False)
-        monkeypatch.setattr("src.plat.IS_MACOS", False)
-        assert "apt" in install_hint("mpv")
-
-    def test_known_tool_windows(self, monkeypatch):
-        monkeypatch.setattr("src.plat.IS_WINDOWS", True)
-        assert "setup.ps1" in install_hint("mpv")
+    @pytest.mark.parametrize("windows, macos", [(True, False), (False, True), (False, False)])
+    def test_the_mpv_hint_always_ends_in_the_managed_copy(self, monkeypatch, windows, macos):
+        """A system mpv alone does not help: only the one in the managed folder is started."""
+        monkeypatch.setattr("src.plat.IS_WINDOWS", windows)
+        monkeypatch.setattr("src.plat.IS_MACOS", macos)
+        assert install_hint("mpv").endswith("termtube --update")
 
     def test_unknown_tool_returns_fallback(self, monkeypatch):
         monkeypatch.setattr("src.plat.IS_WINDOWS", False)

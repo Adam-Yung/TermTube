@@ -42,7 +42,7 @@ def launch(app, monkeypatch, temp_history):
     monkeypatch.setattr("src.tui.audio_controller.fetch_segments_async", lambda *a, **k: sponsorblock)
     monkeypatch.setattr("src.tui.screens.watch_modal.fetch_segments_async", lambda *a, **k: sponsorblock)
     monkeypatch.setattr(player, "run_mpv_with_retries", partial(_run_mpv, seen))
-    monkeypatch.setattr(player, "mpv_exe", lambda **_: "mpv")
+    monkeypatch.setattr(player, "mpv_exe", lambda: "mpv")
     monkeypatch.setattr(streams, "_join_or_resolve", _resolved)
     monkeypatch.setattr(streams, "wait_for_stream_url_ready", lambda *a: None)
     monkeypatch.setattr(app, "notify", lambda message, **_: seen["toasts"].append(message))

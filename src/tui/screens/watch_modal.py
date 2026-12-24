@@ -137,7 +137,7 @@ class WatchModal(ModalScreen[str]):
 
         mpv_exe = player_mod.mpv_exe()
         if not mpv_exe:
-            self._fail_launch(text("watch_modal.mpv_missing", hint=install_hint("mpv")))
+            self._fail_launch(text("player.mpv_missing", hint=install_hint("mpv")))
             return
 
         input_conf = player_mod.write_input_conf(sequence=self._position is not None)

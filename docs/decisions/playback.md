@@ -144,3 +144,10 @@ Video looked pixelated on Ubuntu with Wayland after a kernel update. Not a displ
 
 **Decided (owner):** delete the `ssl_pref` file. It stored which certificate source built first, and the same order is tried again without it, so it
 never changed a request. An old file in the cache folder is ignored. The context is still kept in memory, and there is still no unverified fallback.
+
+## 2026-12-24 — Only the managed mpv is started
+
+**Decided (owner):** remove the fallback to an mpv on `PATH` and to mpv.net. `player.mpv_exe` now follows the bundled-binaries rule in
+`AGENTS.md`, for audio and video. **Supersedes** the lookup order of the 2026-05-16 entry: with no other candidates, the check for mpv.net's fake
+`mpv.exe` has nothing left to guard and is gone. An install whose managed mpv is missing says "mpv was not found" and names `termtube --update`; on Linux that
+links the distribution's mpv.

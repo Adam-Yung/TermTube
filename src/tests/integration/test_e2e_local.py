@@ -16,7 +16,7 @@ SCRIPT = Path(__file__).resolve().parents[3] / "scripts" / "e2e-local.py"
 
 pytestmark = [
     pytest.mark.skipif(sys.platform == "win32", reason="needs pywinpty; run by CI"),
-    pytest.mark.skipif(player.mpv_exe(headless=True) is None, reason="mpv is not installed"),
+    pytest.mark.skipif(player.mpv_exe() is None, reason="mpv is not installed"),
 ]
 
 

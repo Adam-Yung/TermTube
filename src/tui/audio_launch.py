@@ -11,7 +11,7 @@ from functools import partial
 from src import logger, player, streams
 from src.entries import Entry
 from src.errors import SourceError
-from src.plat import IS_WINDOWS, get_audio_ipc_path, install_hint
+from src.plat import get_audio_ipc_path, install_hint
 from src.progress import start_offset
 from src.strings import text
 from src.tui.fmt import escape_markup, fmt_clock
@@ -103,10 +103,9 @@ class AudioLaunchMixin:
             if self._stale(session):
                 self._clear_pending(session)
                 return
-        exe = player.mpv_exe(headless=True)
+        exe = player.mpv_exe()
         if not exe:
-            hint = text("audio_controller.windows_mpv_hint") if IS_WINDOWS else install_hint("mpv")
-            self._launch_failed(session, text("audio_controller.no_mpv", hint=hint))
+            self._launch_failed(session, text("player.mpv_missing", hint=install_hint("mpv")))
             return
 
         input_conf = player.write_input_conf()

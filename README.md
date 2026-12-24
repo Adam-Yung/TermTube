@@ -225,10 +225,9 @@ history and playlists; the steps and the two things to check (download folders, 
 ## Platform notes
 
 - **macOS:** works out of the box; no Homebrew needed. The first cookie read from Chrome or Brave asks for keychain access; Firefox does not.
-- **Linux:** install mpv from your package manager first. Thumbnails as real images need a terminal with Kitty or Sixel graphics (kitty, WezTerm,
+- **Linux:** install mpv from your package manager first; setup links it. Thumbnails as real images need a terminal with Kitty or Sixel graphics (kitty, WezTerm,
   foot, iTerm2 on macOS); other terminals get colour half-block art, which needs 24-bit colour.
-- **Windows:** audio uses a bundled headless `mpv.exe` and named pipes (handled for you). mpv.net is not used for background audio because it always
-  opens a window. Windows Terminal recommended.
+- **Windows:** mpv is installed with TermTube (a copy you already have, or mpv.net, is not used). Windows Terminal recommended.
 - **tmux:** image protocols are off inside tmux (they flicker); you get half-block thumbnails.
 
 What is tested where: the unit and UI tests run on all three systems on every change, and so does a **real-app run** (installer, launcher, real mpv

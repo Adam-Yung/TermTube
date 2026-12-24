@@ -4,17 +4,14 @@ from __future__ import annotations
 
 import json
 import os
-import shutil
 import subprocess
 import tempfile
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
-from pathlib import Path
 
 from src import logger, mpv_ipc
 from src.plat import (
-    IS_WINDOWS,
     ProcessRegistry,
     get_ipc_path,
     get_popen_kwargs,
@@ -72,54 +69,10 @@ def write_input_conf(*, sequence: bool = False) -> str:
     return f.name
 
 
-def _is_real_cli_mpv(path: str) -> bool:
-    """Return True unless `path` is mpv.net's `mpv.exe` shim (detected by a sibling `mpvnet.exe`)."""
-    if not IS_WINDOWS:
-        return True
-    try:
-        parent = Path(path).resolve().parent
-        return not (parent / "mpvnet.exe").exists()
-    except Exception:
-        return True
-
-
-def _headless_windows_mpv() -> str | None:
-    """The bundled mpv.exe, else a PATH one that is not mpv.net's shim."""
-    localappdata = os.environ.get("LOCALAPPDATA", "")
-    termtube_mpv = Path(localappdata) / "termtube-deps" / "bin" / "mpv.exe"
-    exists = termtube_mpv.exists()
-    logger.debug(
-        "mpv probe: LOCALAPPDATA=%r bundled=%s exists=%s",
-        localappdata, str(termtube_mpv), exists,
-    )
-    if exists:
-        return str(termtube_mpv)
-    which = shutil.which("mpv")
-    real = bool(which) and _is_real_cli_mpv(which)
-    logger.debug("mpv probe: shutil.which=%r real_cli=%s", which, real)
-    return which if real else None
-
-
-def mpv_exe(*, headless: bool = False) -> str | None:
-    """Return the mpv executable path, or None.
-
-    `headless=True` on Windows never returns mpv.net or its shim (they always open a window).
-    """
-    if headless and IS_WINDOWS:
-        return _headless_windows_mpv()
-
-    bundled_mpv = tool_path("mpv")
-    if bundled_mpv.exists():
-        return str(bundled_mpv)
-    which_mpv = shutil.which("mpv")
-    if which_mpv:
-        return which_mpv
-    if IS_WINDOWS:
-        mpvnet_dir = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "mpv.net"
-        mpvnet = mpvnet_dir / "mpvnet.exe"
-        if mpvnet.exists():
-            return str(mpvnet)
-    return None
+def mpv_exe() -> str | None:
+    """The managed mpv, or None. A copy on ``PATH`` is never used."""
+    managed = tool_path("mpv")
+    return str(managed) if managed.exists() else None
 
 
 def close_persistent_socket(socket_path: str) -> None:

@@ -54,4 +54,4 @@ Whether a play is private is latched when it starts (`_private`), so leaving inc
 - The poll also runs `watch_decoding.DecodingCheck`, which warns once when mpv decodes on the processor (`watch_decoding.py.md`).
 - No notice is raised while the stream resolves or is held: the dialog's "Buffering…" count shows the wait, and closing the player ends it.
 
-Reviewed: 59034fc5
+Reviewed: cf9a4ef7 only the missing-mpv text key and the mpv_exe call changed

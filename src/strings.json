@@ -217,8 +217,6 @@
     "queued_one": "Queued 1 track.",
     "queued_many": "Queued {count} tracks.",
     "start_failed": "Audio failed to start: {error}",
-    "no_mpv": "No headless mpv found. {hint}",
-    "windows_mpv_hint": "Run 'termtube --update' to install a standalone headless mpv.exe. mpv.net opens a GUI window and cannot be used for background audio.",
     "resuming": "Resuming at {clock}.",
     "next_track": "✓ {title}",
     "finished": "✓ Finished: {title}",
@@ -604,7 +602,6 @@
     "header": "📺  Now playing in mpv",
     "loading": "Loading…",
     "hint": "[dim]Space[/dim] pause  [dim]h/l[/dim] or [dim]\\[ ][/dim] ±5 s  [dim]H/L[/dim] or [dim]{ }[/dim] ±10 s  [dim]0–9[/dim] seek to %  [dim]q[/dim] stop",
-    "mpv_missing": "mpv was not found. Install it with: {hint}",
     "resuming": "Resuming at {time}.",
     "failed": "Video playback failed (exit code {code}).",
     "finished": "Finished: {title}",
@@ -742,8 +739,7 @@
     "none_found": "No terminal found. Set the terminal setting to the full path of one."
   },
   "plat": {
-    "install_manually": "Install {tool} manually.",
-    "mpv_windows": "Re-run setup.ps1 (it bundles a standalone mpv)."
+    "install_manually": "Install {tool} manually."
   },
   "config": {
     "not_a_mapping": "The file must hold a mapping of settings.",

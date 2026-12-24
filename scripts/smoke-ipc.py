@@ -150,7 +150,7 @@ def clean_up(proc: subprocess.Popen, socket_path: str, input_conf: str) -> None:
 
 def main() -> int:
     require = "--require-mpv" in sys.argv
-    exe = player.mpv_exe(headless=True)
+    exe = player.mpv_exe()
     print(f"python {sys.version.split()[0]} on {sys.platform}; mpv: {exe or 'not found'}")
     if not exe:
         print("SKIP: mpv not found" + (" (required)" if require else ""))
