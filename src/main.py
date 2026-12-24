@@ -275,7 +275,7 @@ def _load_config(args: argparse.Namespace):
 def _clear_cache() -> None:
     from src import logger
     from src.cache import Cache
-    cache = Cache({})
+    cache = Cache()
     logger.info("Clearing all cache")
     cache.clear_all()
     print(ui("main.cache_cleared"))

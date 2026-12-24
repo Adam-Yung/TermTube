@@ -1,6 +1,6 @@
 # src/tui/app.py
 
-`TermTubeApp`: the Textual app root. It holds `config` and `cache` for every widget, applies the theme class, pushes `MainScreen`, and
+`TermTubeApp`: the Textual app root. It holds `config` and `cache` for every widget (the cache asks `config.cache_ttl` and `config.incognito` on every use), applies the theme class, pushes `MainScreen`, and
 owns startup warmup and shutdown cleanup. It sets `HORIZONTAL_BREAKPOINTS` from `layout.py` so screens carry `-narrow` / `-wide`. Everything else lives in screens and mixins (`docs/features/architecture.md`).
 
 ## Startup (`on_mount`)

@@ -10,5 +10,4 @@ Open work only. Present state: [status.md](status.md). Plans: [plans/](plans/).
 6. **mpv lookup**: `player.mpv_exe` falls back to `PATH` (and mpv.net on Windows), against the bundled-binaries rule in `AGENTS.md`; the owner decides which is right.
 7. **Windows installer** (found 2026-12-24, needs Windows to prove): `Bootstrap-Dependencies` in `scripts/setup.ps1` runs `-m src.bootstrap` from the
    caller's folder, the fault fixed in `setup.sh`; in `termtube.cmd`, `exit /b %ERRORLEVEL%` inside a block returns the code from before the uninstaller ran.
-8. **Owner decides, behaviour**: one failed fetch ends paging on a channel page without a message (`channel_content.py`); an invalid `cache_ttl` value
-   becomes one hour, not that key's default; a cached video file that is not UTF-8 raises instead of reading as missing.
+8. **Owner decides, behaviour**: one failed fetch ends paging on a channel page without a message (`channel_content.py`).

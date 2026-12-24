@@ -29,7 +29,7 @@ def temp_cache(tmp_path, monkeypatch):
     monkeypatch.setattr("src.cache.CACHE_DIR", tmp_path)
 
     from src.cache import Cache
-    cache = Cache({"metadata": 86400})
+    cache = Cache()
     return cache, video_dir, thumb_dir, playlist_video_dir, playlist_thumb_dir
 
 

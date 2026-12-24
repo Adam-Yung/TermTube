@@ -12,6 +12,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from src import logger
+from src.config import default_cache_ttl
 from src.entries import Entry
 from src.local_files import is_local_id
 from src.plat import atomic_write, get_cache_dir, prune_dir
@@ -49,12 +50,26 @@ def _atomic_write(path: Path, text: str) -> None:
         pass
 
 
+def _read_mapping(path: Path) -> dict | None:
+    """The JSON object in ``path``; None when the file is missing, unreadable or damaged, so it is fetched again."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (ValueError, OSError):  # bad JSON or bad UTF-8
+        return None
+    return data if isinstance(data, dict) else None
+
+
 class Cache:
     _RAM_CACHE_MAX = 64
 
-    def __init__(self, ttl_map: dict[str, int], *, private: Callable[[], bool] = lambda: False) -> None:
-        """While ``private()`` is true, no video, feed or suppression data is written to disk (incognito)."""
-        self._ttl = ttl_map
+    def __init__(
+        self, ttl: Callable[[str], int] = default_cache_ttl, *, private: Callable[[], bool] = lambda: False
+    ) -> None:
+        """``ttl`` gives the seconds a key stays fresh.
+
+        While ``private()`` is true, no video, feed or suppression data is written to disk (incognito).
+        """
+        self._ttl = ttl
         self._private = private
         self._suppressed: OrderedDict[str, None] = OrderedDict()
         self._suppression_loaded = False
@@ -75,7 +90,7 @@ class Cache:
                 self._ram_cache.popitem(last=False)
 
     def _expired(self, data: dict) -> bool:
-        return time.time() - data.get("_cached_at", 0) > self._ttl.get("metadata", 86400)
+        return time.time() - data.get("_cached_at", 0) > self._ttl("metadata")
 
     def get_video(self, video_id: str) -> Entry | None:
         """Cached entry within the ``metadata`` TTL, else None. Checks RAM, then disk."""
@@ -87,17 +102,11 @@ class Cache:
                     return data
                 del self._ram_cache[video_id]
 
-        path = VIDEO_DIR / f"{video_id}.json"
-        if not path.exists():
+        data = _read_mapping(VIDEO_DIR / f"{video_id}.json")
+        if data is None or self._expired(data):
             return None
-        try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-            if self._expired(data):
-                return None
-            self._ram_put(video_id, data)
-            return data
-        except (json.JSONDecodeError, OSError):
-            return None
+        self._ram_put(video_id, data)
+        return data
 
     # Large yt-dlp fields never read back; stripping them cuts a full-fetch entry from ~48 KB to ~2 KB.
     _FAT_FIELDS = frozenset({
@@ -132,26 +141,18 @@ class Cache:
                 self._ram_cache.move_to_end(video_id)
                 return self._ram_cache[video_id]
 
-        path = VIDEO_DIR / f"{video_id}.json"
-        if not path.exists():
-            path = PLAYLIST_VIDEO_DIR / f"{video_id}.json"
-        if not path.exists():
-            return None
-        try:
-            data = json.loads(path.read_text(encoding="utf-8"))
+        data = _read_mapping(VIDEO_DIR / f"{video_id}.json") or _read_mapping(PLAYLIST_VIDEO_DIR / f"{video_id}.json")
+        if data is not None:
             self._ram_put(video_id, data)
-            return data
-        except (json.JSONDecodeError, OSError):
-            return None
+        return data
 
     def _read_feed(self, key: str) -> tuple[dict, float] | None:
-        """The feed file and its age in seconds; None if it is missing, past its TTL (default 1 h) or old-format."""
-        try:
-            data = json.loads((CACHE_DIR / f"feed_{key}.json").read_text(encoding="utf-8"))
-            age = time.time() - data.get("_cached_at", 0)
-        except (json.JSONDecodeError, OSError):
+        """The feed file and its age in seconds; None if it is missing, damaged, past its TTL or old-format."""
+        data = _read_mapping(CACHE_DIR / f"feed_{key}.json")
+        if data is None or data.get("format") != FEED_FORMAT:
             return None
-        if age > self._ttl.get(key, 3600) or data.get("format") != FEED_FORMAT:
+        age = time.time() - data.get("_cached_at", 0)
+        if age > self._ttl("search" if key.startswith("search_") else key):  # one setting for every search
             return None
         return data, age
 
@@ -183,13 +184,8 @@ class Cache:
             if self._suppression_loaded:
                 return
             self._suppression_loaded = True
-            if not _SUPPRESSED_PATH.exists():
-                return
-            try:
-                data = json.loads(_SUPPRESSED_PATH.read_text(encoding="utf-8"))
-                self._suppressed = OrderedDict.fromkeys(data.get("ids", []))
-            except (json.JSONDecodeError, OSError):
-                pass
+            data = _read_mapping(_SUPPRESSED_PATH) or {}
+            self._suppressed = OrderedDict.fromkeys(data.get("ids", []))
 
     def _save_suppressed(self) -> None:
         with _write_lock:
@@ -222,17 +218,8 @@ class Cache:
 
     def get_home_stash(self) -> list[Entry]:
         """The previous session's stashed home entries (first unseen page); [] on any error."""
-        path = self._stash_path
-        if not path.exists():
-            return []
-        try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-            entries = data.get("entries", [])
-            if not isinstance(entries, list):
-                return []
-            return entries[: self._STASH_SIZE]
-        except (ValueError, OSError):
-            return []
+        entries = (_read_mapping(self._stash_path) or {}).get("entries", [])
+        return entries[: self._STASH_SIZE] if isinstance(entries, list) else []
 
     def put_home_stash(self, entries: list[Entry]) -> None:
         """Write up to ``_STASH_SIZE`` entries; the caller backfills so the next boot gets a full page."""

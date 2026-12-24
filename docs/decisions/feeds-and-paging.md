@@ -170,3 +170,11 @@ With YouTube now reachable for agents (rate limited, anonymous), the channel tab
 ## 2026-12-24: two unused parts of the sources code are deleted
 **Decided (owner):** delete `SourceError.retry_after` and the handle, `/c/` and `/user/` forms of `channel_ref.parse`. Only tests read them.
 `channel_ref.channel_id` stays and answers for `/channel/UC…` only. This narrows the `channel_ref.parse` sentence of an earlier entry.
+
+## 2026-12-24: cache times and damaged cache files
+**Decided (owner):** an invalid `cache_ttl` value reads as that key's own default (it was one hour for every key), and a damaged cache file reads as
+missing and is fetched again (bad UTF-8 used to raise).
+
+`Cache` now asks `config.cache_ttl` instead of holding the raw settings, so the check covers every read. **Found on the way:** the
+`cache_ttl.search` setting did nothing: searches are stored as `search_<hash>`, which has no setting, so they stayed for one hour. They now use
+that setting, 30 minutes by default, as the docs already said.

@@ -1,6 +1,6 @@
 # Configuration
 
-> Verified: 2026-12-24 04:30 · Sources: `src/config.py`, `src/tui/settings_fields.py`, `src/tui/screens/settings_modal.py`
+> Verified: 2026-12-24 06:12 · Sources: `src/config.py`, `src/tui/settings_fields.py`, `src/tui/screens/settings_modal.py`
 > State: built
 > Serves: `ui`, `privacy`
 > Owns: `src/config.py`, `src/tui/settings_fields.py`, `src/tui/screens/settings_modal.py`
@@ -36,7 +36,7 @@ History (`history.json`) and local playlists (`playlists.json`) sit next to it. 
 | `sponsorblock.auto_skip` | `true` | seek past a segment automatically |
 | `sponsorblock.categories` | `[sponsor, selfpromo]` | SponsorBlock categories to skip (a non-list reads as the default); values: sponsor, selfpromo, interaction, intro, outro, preview, filler, music_offtopic, poi_highlight |
 | `cache_ttl.home` | `3600` | seconds a cached Home feed stays fresh |
-| `cache_ttl.home_revalidate` | `600` | seconds after which a cached Home feed is shown at once and re-read in the background (a non-integer or negative value means 600; no Settings row) |
+| `cache_ttl.home_revalidate` | `600` | seconds after which a cached Home feed is shown at once and re-read in the background (no Settings row) |
 | `cache_ttl.subscriptions` | `3600` | reserved for a subscription video feed (the Subscriptions tab lists channels, cached with the 1 h default); no Settings row until something reads it |
 | `cache_ttl.yt_history` | `600` | seconds the YouTube history id list stays fresh |
 | `cache_ttl.yt_watchlater` | `600` | seconds the Watch Later id list stays fresh |
@@ -56,6 +56,7 @@ History (`history.json`) and local playlists (`playlists.json`) sit next to it. 
 
 ## Rules
 
+- A `cache_ttl` value that is not a whole number of 0 or more reads as that key's own default.
 - Typed accessors validate (`theme`, `thumbnail_format`, `insecure_thumbnails`, `sponsorblock.categories`, `history`, `history_max`, `rows_per_page`, `prefer_av1`, `resume_playback`); raw `config["x"]` / `config.get` do not.
 - Code changes a setting with `config.set(key, value)` (dotted keys such as `cache_ttl.home` work) and persists it with `config.save()`, which returns False when nothing was written; `config.reload()` re-reads the file. Nothing outside `src/config.py` touches `_data`.
 - Tests construct `Config(path=<tmp file>)`; the default path is the real user config.

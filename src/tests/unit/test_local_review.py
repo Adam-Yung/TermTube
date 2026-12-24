@@ -61,7 +61,7 @@ def test_parent_row_is_flagged(tmp_path):
 
 def test_local_ids_never_enter_the_home_suppression_list(tmp_path, monkeypatch):
     monkeypatch.setattr("src.cache._SUPPRESSED_PATH", tmp_path / "suppressed.json")
-    cache = Cache({})
+    cache = Cache()
     cache.suppress_video("local-0123456789abcdef0123")
     cache.suppress_video("dQw4w9WgXcQ")
     assert cache.is_suppressed("dQw4w9WgXcQ") and not cache.is_suppressed("local-0123456789abcdef0123")

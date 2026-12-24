@@ -16,7 +16,6 @@ _THEMES = ("crimson", "amber", "ocean", "midnight")
 _THUMBNAIL_FORMATS = ("auto", "symbols")
 _DEFAULT_SB_CATEGORIES = ["sponsor", "selfpromo"]
 _SECTIONS = ("cache_ttl", "sponsorblock")
-_TTL_DEFAULTS = {"home_revalidate": 600}
 MIN_ROWS_PER_PAGE, DEFAULT_ROWS_PER_PAGE, MAX_ROWS_PER_PAGE = 10, 20, 50
 
 DEFAULT_CONFIG: dict = {
@@ -57,9 +56,14 @@ DEFAULT_CONFIG: dict = {
 }
 
 
+def default_cache_ttl(key: str) -> int:
+    """The built-in cache time of ``key``; one hour for a feed that has no setting."""
+    return DEFAULT_CONFIG["cache_ttl"].get(key, 3600)
+
+
 class Config:
     def __init__(self, path: str | None = None) -> None:
-        self._data: dict = {section: {} for section in _SECTIONS}
+        self._data: dict = {}
         self.path = Path(path) if path else _DEFAULT_CONFIG_PATH
         # Outside ``_data`` so that no save can write it: incognito ends with the process.
         self.incognito = False
@@ -79,10 +83,7 @@ class Config:
         return loaded
 
     def _apply(self, loaded: dict) -> None:
-        """Replace every setting with defaults overlaid by ``loaded``.
-
-        The two nested sections are updated in place: ``Cache`` holds ``cache_ttl`` by reference.
-        """
+        """Replace every setting with defaults overlaid by ``loaded``; the nested sections are overlaid key by key."""
         data = dict(DEFAULT_CONFIG)
         for section in _SECTIONS:
             data[section] = copy.deepcopy(DEFAULT_CONFIG[section])
@@ -90,12 +91,7 @@ class Config:
                 data[section].update(loaded[section])
         data.update({k: v for k, v in loaded.items() if k not in _SECTIONS})
         data.pop("cookies_file", None)
-        for section in _SECTIONS:
-            self._data[section].clear()
-            self._data[section].update(data.pop(section))
-        for key in [k for k in self._data if k not in _SECTIONS]:
-            del self._data[key]
-        self._data.update(data)
+        self._data = data
 
     def reload(self) -> str | None:
         """Re-read the file. None on success; else a one-line reason, and the settings in memory stay as they were."""
@@ -244,10 +240,11 @@ class Config:
         return True
 
     def cache_ttl(self, key: str) -> int:
+        """Seconds the cache entry ``key`` stays fresh; a value that is not a whole number >= 0 reads as the default."""
         value = self._data["cache_ttl"].get(key)
         if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
             return value
-        return _TTL_DEFAULTS.get(key, 3600)
+        return default_cache_ttl(key)
 
     def __getitem__(self, key: str):
         return self._data[key]

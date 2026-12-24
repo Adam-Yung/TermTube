@@ -5,13 +5,14 @@ Disk cache under the platform cache dir: video metadata JSON, feed id lists, sup
 ## Layout
 
 - `videos/<id>.json`: slim yt-dlp entry plus `_cached_at`. `_FAT_FIELDS` (formats, subtitles, heatmap, ...) are stripped on write: about 48 KB becomes about 2 KB.
-- `feed_<key>.json`: `{ids, format, _cached_at}`; a file whose `format` is not `FEED_FORMAT` (2: Home rows may be playlists and Mixes) counts as missing, so a cache written before that is refetched once; TTL from the `ttl_map` given to `Cache` (default 1 h). Search feeds use key `search_<hash>`.
+- `feed_<key>.json`: `{ids, format, _cached_at}`; a file whose `format` is not `FEED_FORMAT` (2: Home rows may be playlists and Mixes) counts as missing, so a cache written before that is refetched once; the TTL comes from the function given to `Cache` (the app passes `config.cache_ttl`, which validates; the default is the built-in time of the key). Search feeds use key `search_<hash>` and share the `search` time.
 - `feed_home_stash.json`: up to 20 full entries saved at exit so the next boot shows content at once.
 - `playlist_videos/`, `playlist_thumbs/`: copies of playlist members. Pruning only touches `videos/` and `thumbs/`, so a pinned video survives eviction. `pin_video` takes the entry the caller holds (the playlist modal passes the row it was opened on, so a video that is no longer in `videos/` still pins) and strips the fat fields like `put_video`.
 - `suppressed.json`: ids hidden from the home feed.
 
 ## Invariants
 
+- `_read_mapping` is the one reader of these files: missing, unreadable, bad JSON, bad UTF-8 or not an object all read as missing, so the data is fetched again and the file rewritten.
 - Writes go through `_atomic_write` (`plat.atomic_write` with failures swallowed) under one module-wide `_write_lock`, because enrichment threads write concurrently. Readers never see partial files. A write that fails is dropped silently. `get_feed` and `feed_age` share one reader (`_read_feed`), so both apply the same TTL and format rules.
 - A 64-entry in-memory LRU fronts `videos/`. `get_video` honors the `metadata` TTL; `get_video_raw` ignores it and falls back to the pinned copy, which is what feed rebuilds and the library use.
 - Pruning uses file mtime as age. That is valid because `put_video` always rewrites the file.

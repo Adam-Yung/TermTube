@@ -159,7 +159,7 @@ def temp_cache(tmp_path, monkeypatch):
     monkeypatch.setattr("src.cache._SUPPRESSED_PATH", tmp_path / "suppressed.json")
 
     from src.cache import Cache
-    cache = Cache({"home": 3600, "metadata": 86400, "search": 1800, "subscriptions": 3600})
+    cache = Cache()
     return cache
 
 

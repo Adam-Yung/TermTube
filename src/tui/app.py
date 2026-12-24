@@ -38,7 +38,7 @@ class TermTubeApp(App, inherit_bindings=False):
     def __init__(self, config: Config) -> None:
         super().__init__()
         self.config = config
-        self.cache = Cache(config.get("cache_ttl", {}), private=lambda: config.incognito)
+        self.cache = Cache(config.cache_ttl, private=lambda: config.incognito)
         self._housekeeping_done = threading.Event()
         self.audio = AudioController(self)
         self._stall_file = None

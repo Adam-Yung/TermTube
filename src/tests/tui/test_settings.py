@@ -1,6 +1,7 @@
 """Settings modal: sections, navigation, inline editing with refusals, reset, reload from disk, clear actions."""
 
 import sys
+import time
 
 import pytest
 import yaml
@@ -235,14 +236,18 @@ async def test_rows_per_page_is_set_from_the_dialog(app):
         assert "next list load" in status(modal)
 
 
-async def test_cache_ttl_edit_reaches_the_live_cache(app):
+async def test_cache_ttl_edit_reaches_the_live_cache(app, monkeypatch):
     async with app.run_test(size=(110, 50)) as pilot:
         modal = await open_settings(app, pilot)
         goto(modal, "cache_ttl.metadata")
         await pilot.press("enter")
         modal.query_one("#settings-input", Input).value = "120"
         await pilot.press("enter")
-        assert app.cache._ttl["metadata"] == 120
+        app.cache.put_video({"id": "vid00000001", "title": "T"})
+        assert app.cache.get_video("vid00000001")
+        later = time.time() + 121
+        monkeypatch.setattr("src.cache.time.time", lambda: later)
+        assert app.cache.get_video("vid00000001") is None
 
 
 async def test_reload_reads_the_file_and_keeps_unknown_keys(app):
@@ -253,7 +258,7 @@ async def test_reload_reads_the_file_and_keeps_unknown_keys(app):
         goto(modal, "reload")
         await pilot.press("enter")
         assert app.config.theme == "ocean" and app.has_class("theme-ocean")
-        assert app.cache._ttl["home"] == 99 and app.cache._ttl["search"] == 1800
+        assert app.config.cache_ttl("home") == 99 and app.config.cache_ttl("search") == 1800
         assert "Reloaded" in status(modal)
         goto(modal, "history")
         await pilot.press("enter")

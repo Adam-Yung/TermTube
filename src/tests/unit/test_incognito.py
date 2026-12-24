@@ -104,7 +104,7 @@ def _files(root):
 def test_the_cache_keeps_searches_and_played_videos_off_the_disk_while_incognito(config, disk):
     from src.cache import Cache
 
-    cache = Cache({}, private=lambda: config.incognito)
+    cache = Cache(private=lambda: config.incognito)
     config.incognito = True
     cache.put_video(_ENTRY)
     cache.put_feed("search_abc", [_ENTRY["id"]])
@@ -169,7 +169,7 @@ def test_a_search_begun_incognito_writes_nothing_even_after_the_mode_is_left(con
     from src.cache import Cache
     from src.search_stack import SearchStack
 
-    cache = Cache({}, private=lambda: config.incognito)
+    cache = Cache(private=lambda: config.incognito)
     view = cache.private_view()  # what a search submitted while incognito is given
     view.put_video(_ENTRY)
     view.put_feed("search_abc", [_ENTRY["id"]])

@@ -3,6 +3,8 @@
 import json
 import time
 
+import pytest
+
 
 class TestGetVideo:
     def test_fresh_returns_data(self, temp_cache):
@@ -281,3 +283,28 @@ class TestClearAll:
         assert temp_cache.clear_all() == 3
         assert temp_cache.get_video("vid1") is None
         assert temp_cache.clear_all() == 0
+
+
+DAMAGED = [b'{"title": "\xff\xfe"}', b"{not json", b"[]", b""]
+
+
+@pytest.mark.parametrize("content", DAMAGED, ids=["bad-utf8", "bad-json", "not-a-mapping", "empty"])
+def test_a_damaged_cache_file_reads_as_missing(temp_cache, content):
+    from src import cache
+
+    for name in ("videos/v", "feed_home", "suppressed", "feed_home_stash"):
+        (cache.CACHE_DIR / f"{name}.json").write_bytes(content)
+    assert temp_cache.get_video("v") is None and temp_cache.get_video_raw("v") is None
+    assert temp_cache.get_feed("home") is None and temp_cache.feed_age("home") is None
+    assert not temp_cache.is_suppressed("v") and temp_cache.get_home_stash() == []
+    temp_cache.put_video({"id": "v", "title": "again"})
+    assert temp_cache.get_video("v")["title"] == "again"
+
+
+def test_a_search_uses_the_search_time_and_not_the_default_hour(temp_cache):
+    from src import cache
+
+    for key, minutes, fresh in (("search_ab", 29, True), ("search_cd", 31, False), ("home", 31, True)):
+        feed = {"_cached_at": time.time() - minutes * 60, "format": cache.FEED_FORMAT, "ids": ["x"]}
+        (cache.CACHE_DIR / f"feed_{key}.json").write_text(json.dumps(feed), encoding="utf-8")
+        assert temp_cache.is_feed_fresh(key) is fresh, key

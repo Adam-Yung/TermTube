@@ -31,4 +31,4 @@ SIGTERM and SIGHUP go to `shutdown.ExitRequest` (`shutdown.py.md`), which quits 
 
 `_emergency_cleanup` also discards incognito thumbnails.
 
-Reviewed: e5ff078c
+Reviewed: 022d10a5 only the Cache() call of --clear-cache changed

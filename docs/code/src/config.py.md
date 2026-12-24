@@ -6,7 +6,7 @@ The user's settings file, `~/.config/TermTube/config.yaml` (path from `plat.get_
 
 - `Config.save()` is the only writer. It re-reads the file and merges, so keys this version does not know survive a save. Failures are
   logged and swallowed; a read-only config must not crash the UI.
-- `cache_ttl(key)` returns the validated integer (non-negative, not a bool) else the key's default: 3600, or 600 for `home_revalidate`.
+- `cache_ttl(key)` returns the validated integer (non-negative, not a bool) else the key's own default from `DEFAULT_CONFIG` (`default_cache_ttl`; 3600 for a feed with no setting). `Cache` calls it on every read, so a changed setting applies at once.
 - Defaults live in `DEFAULT_CONFIG`. On load, a file value replaces the default key by key. `cache_ttl` and `sponsorblock` merge one level
   deep so a partial override keeps the other defaults.
 - A missing file is created on first construction.
@@ -16,7 +16,7 @@ The user's settings file, `~/.config/TermTube/config.yaml` (path from `plat.get_
   `sponsorblock.categories` to the default list. Raw access (`config["x"]`, `config.get`) does not validate.
 - `cookies_file` from old configs is dropped on load. Auth now uses a browser only (see `docs/decisions/cookies-and-auth.md`).
 - Callers change a setting with `config.set(key, value)` (memory only) and persist with `save()`, which returns False when nothing was written; nothing outside this module touches `_data`. `set`, `get` and `reset` take dotted keys for the two nested sections (`sponsorblock.enabled`, `cache_ttl.home`). The settings modal and the thumbnail warning dialog do this.
-- `reload()` re-reads the file: it returns None and replaces every setting (defaults overlaid by the file, so a key deleted from the file reads as its default), or returns a one-line reason and leaves memory alone (unreadable file, YAML error, a file that is not a mapping, a missing file). `cache_ttl` and `sponsorblock` are updated in place, never rebound: `Cache` holds the same `cache_ttl` dict.
+- `reload()` re-reads the file: it returns None and replaces every setting (defaults overlaid by the file, so a key deleted from the file reads as its default), or returns a one-line reason and leaves memory alone (unreadable file, YAML error, a file that is not a mapping, a missing file).
 
 `incognito` is a plain attribute, off at start and kept outside `_data`, so no save can write it. The settings properties do not fold it in:
 the settings modal reads them and would show, then save, them as off. Each write site checks `incognito` itself.

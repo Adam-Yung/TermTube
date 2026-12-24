@@ -233,17 +233,27 @@ class TestReloadResetAndDottedKeys:
         cfg.sponsorblock_categories.append("intro")
         assert DEFAULT_CONFIG["sponsorblock"]["categories"] == ["sponsor", "selfpromo"]
 
-    def test_reload_replaces_settings_and_keeps_the_ttl_dict_identity(self, tmp_path):
+    @pytest.mark.parametrize("bad", ["soon", -1, True, None, 2.5])
+    def test_an_invalid_cache_time_is_that_keys_own_default(self, tmp_path, bad):
+        from src.config import DEFAULT_CONFIG, Config
+
+        defaults = DEFAULT_CONFIG["cache_ttl"]
+        cfg = Config(path=str(tmp_path / "config.yaml"))
+        for key in defaults:
+            cfg.set(f"cache_ttl.{key}", bad)
+        assert {key: cfg.cache_ttl(key) for key in defaults} == defaults
+        assert cfg.cache_ttl("a feed without a setting") == 3600
+
+    def test_reload_replaces_settings(self, tmp_path):
         from src.config import Config
 
         path = tmp_path / "config.yaml"
         cfg = Config(path=str(path))
-        ttl = cfg.get("cache_ttl")
         cfg.set("theme", "amber")
         path.write_text(yaml.dump({"theme": "ocean", "extra": 1, "cache_ttl": {"home": 5}}), encoding="utf-8")
         assert cfg.reload() is None
         assert cfg.theme == "ocean" and cfg.get("extra") == 1
-        assert cfg.get("cache_ttl") is ttl and ttl["home"] == 5 and ttl["search"] == 1800
+        assert cfg.cache_ttl("home") == 5 and cfg.cache_ttl("search") == 1800
 
     def test_reload_drops_a_key_removed_from_the_file(self, tmp_path):
         from src.config import Config
