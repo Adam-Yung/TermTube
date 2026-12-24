@@ -121,11 +121,16 @@ def details(entry: Entry) -> dict:
     info = _probed(entry)
     if not info:
         return {"description": text("local_media.unreadable")}
-    duration = _number((info.get("format") or {}).get("duration"))
     fields: dict = {"description": _description(info)}
-    if duration:
-        fields["duration"] = int(duration)
+    if seconds := length(entry):
+        fields["duration"] = seconds
     return fields
+
+
+def length(entry: Entry) -> int:
+    """Whole seconds of a file row; 0 when ffprobe is missing or cannot tell."""
+    info = _probed(entry) or {}
+    return int(_number((info.get("format") or {}).get("duration")))
 
 
 def _is_cover(stream: dict) -> bool:

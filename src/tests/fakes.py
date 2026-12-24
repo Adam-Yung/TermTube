@@ -59,9 +59,10 @@ def run_in_threads(target, count: int) -> None:
 
 
 def silence_detail_workers(monkeypatch) -> None:
-    """Stop the detail panel from starting its focus and thumbnail workers."""
+    """Stop the workers that read a row's details: focus and thumbnail, and the lengths on the Local tab."""
     for name in ("_kick_focus", "_kick_thumb", "_kick_prefetch"):
         monkeypatch.setattr(f"src.tui.screens.mixins.detail_focus.DetailFocusMixin.{name}", lambda *a: None)
+    monkeypatch.setattr("src.tui.screens.main_screen.MainScreen._local_lengths_worker", lambda *a: None)
 
 
 def silence_empty_feed_modal(monkeypatch) -> None:

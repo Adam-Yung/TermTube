@@ -1,6 +1,6 @@
 # Architecture: the wiring map
 
-> Verified: 2026-12-24 06:12 · Sources: `src/tui/app.py`, `src/main.py`, `src/tui/screens/main_screen.py`, `src/tui/messages.py`
+> Verified: 2026-12-24 06:18 · Sources: `src/tui/app.py`, `src/main.py`, `src/tui/screens/main_screen.py`, `src/tui/messages.py`
 > State: built
 > Serves: `ui`, `quality`
 > Owns: `src/__init__.py`, `src/main.py`, `src/entries.py`, `src/store.py`, `src/strings.py`, `src/strings.json`, `src/stall_dump.py`, `src/shutdown.py`, `src/tui/__init__.py`, `src/tui/app.py`, `src/tui/messages.py`, `src/ui/__init__.py`
@@ -65,6 +65,7 @@ All are `@work(thread=True, exclusive=True)` unless noted. `exclusive` cancels t
 | Group | Screen | Worker | Purpose |
 |---|---|---|---|
 | `feed_loader` | Main | `_stream_view` | tab load |
+| `local_lengths` | Main | `_local_lengths_worker` | lengths of the files on the Local page in view, one ffprobe at a time |
 | `feed_extend` | Main | `_extend_feed` | next-batch fetch; dropped when `_feed_session` moved on |
 | `focus` | Main, Channel | `_detail_worker` | InnerTube metadata for the highlighted row |
 | `thumb` | Main, Channel | `_thumb_worker` | video thumbnail |
@@ -96,7 +97,7 @@ A worker is handed a number when it starts and drops its result if the counter h
 | `_avatar_session` | `MainScreen` | subscription avatar | cursor move, each avatar launch |
 | `_info_avatar_session` | `ChannelScreen` | info-column avatar | each `_apply_info` only |
 | `_content_session` | `ChannelScreen` | `ch_content` | tab, sort, reload |
-| `_feed_session` | `MainScreen` | result of `_extend_feed` | every tab load (`_start_view`) |
+| `_feed_session` | `MainScreen` | result of `_extend_feed`, Local lengths | every tab load (`_start_view`) |
 | `_session` | `AudioController` | launch, poll, completion, socket path | every audio start |
 
 The channel info avatar must not share a counter the cursor bumps: it does not change with the cursor, and sharing one cancels it mid-load.
@@ -109,6 +110,7 @@ The channel info avatar must not share a counter the cursor bumps: it does not c
 | `VideoListPanel.Selected` | list highlight | bubbles | `on_video_list_panel_selected` (screen) |
 | `VideoListPanel.Activated` | Enter, click on highlighted row, double click | bubbles | `on_video_list_panel_activated` (screen) |
 | `VideoListPanel.PageChangeRequested` | page indicator click | bubbles | `ListNavMixin` |
+| `VideoListPanel.PageShown` | other rows on screen (page, folder, filter, tab) | bubbles | `LocalTabMixin` |
 | `DetailPanel.RerenderRequested` | resize (debounced), screen resume | bubbles | `DetailFocusMixin` |
 
 `self.app.post_message(msg)` never reaches a screen. Use `self.app.screen.post_message(msg)`. When `ChannelScreen` is on top, that is the channel screen; the `MainScreen` below gets nothing and updates its own bar directly.

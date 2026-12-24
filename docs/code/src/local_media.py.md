@@ -3,10 +3,10 @@
 Details and thumbnails of local files for the Local tab, through the managed `ffprobe` and `ffmpeg` at `plat.tool_path()`. A PATH copy
 is never used (AGENTS.md); without the managed tools a row has no details and the thumbnail placeholder.
 
-- **Callers.** `DetailFocusMixin._local_detail_worker` (`focus` group, highlighted row only) calls `details`; `ui/thumbnail.py`
+- **Callers.** `DetailFocusMixin._local_detail_worker` (`focus` group, highlighted row only) calls `details`; `LocalTabMixin._local_lengths_worker` calls `length` for each file on the page in view; `ui/thumbnail.py`
   `_resolve_local_thumb` calls `thumbnail` from the `thumb` worker when no image of the same name sits beside the file. Both run on
   worker threads; each tool call has a timeout (10 s probe, 15 s frame), so a slow or network disk cannot hold a worker forever.
-- **Probe cache.** In memory, 256 entries, keyed by the row id (which changes with size and mtime). Failures are not cached.
+- **Probe cache.** In memory, 256 entries, keyed by the row id (which changes with size and mtime). It is shared by all three callers, so a file is read once whoever asks first. Failures are not cached.
 - **Thumbnail order.** Embedded cover art (`attached_pic` stream) first, then a frame at 3 s, or half way into a file of 3 s or less.
   Audio without art has no thumbnail. The JPEG goes to `<dest>.part` and is renamed, so a killed ffmpeg leaves no half image.
 - **Hostile names.** Inputs and the output are passed as `file:<path>`: a name with a colon, a leading dash or a URL shape is still

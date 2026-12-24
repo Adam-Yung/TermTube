@@ -49,6 +49,9 @@ class VideoListPanel(ListCursorMixin, ListFilterMixin, ListFooterMixin, Widget):
             super().__init__()
             self.direction = direction
 
+    class PageShown(Message):
+        """Other rows were put on screen (another page, folder, filter or tab); see ``shown_entries``."""
+
     def __init__(self, **kwargs) -> None:
         super().__init__(**kwargs)
         self._pages: dict[int, list[Entry]] = {}
@@ -121,6 +124,11 @@ class VideoListPanel(ListCursorMixin, ListFilterMixin, ListFooterMixin, Widget):
         return self._filtered_pages if self._filter else self._pages
 
     @property
+    def shown_entries(self) -> list[Entry]:
+        """The entries of the page on screen, as they are held now."""
+        return list(self._view_pages().get(self._current_page, []))
+
+    @property
     def is_loading(self) -> bool:
         return self._is_loading
 
@@ -184,6 +192,7 @@ class VideoListPanel(ListCursorMixin, ListFilterMixin, ListFooterMixin, Widget):
         if focus:
             self._lv.focus()
         self._update_page_indicator()
+        self.post_message(self.PageShown())
         logger.stage("first rows")
         return True
 

@@ -1,6 +1,6 @@
 # Local files
 
-> Verified: 2026-12-24 06:29 · Sources: `src/local_files.py`, `src/local_media.py`, `src/path_match.py`, `src/tui/screens/local_search_modal.py`, `src/tui/screens/mixins/local_tab.py`
+> Verified: 2026-12-24 06:18 · Sources: `src/local_files.py`, `src/local_media.py`, `src/path_match.py`, `src/tui/screens/local_search_modal.py`, `src/tui/screens/mixins/local_tab.py`
 > State: built
 > Serves: `library`, `playback`, `privacy`
 > Owns: `src/local_files.py`, `src/local_media.py`, `src/path_match.py`, `src/tui/screens/local_search_modal.py`, `src/tui/screens/mixins/local_tab.py`
@@ -11,7 +11,8 @@ The **Local** tab (`F6`) lists the folder TermTube was started in (the home fold
 
 - a `..` row (except at a drive or filesystem root), then the folders, then the audio and video files, each sorted by name; hidden
   entries are left out unless Settings → Display → `local_show_hidden` is on; folder rows show the thumbnail placeholder. `Enter` on a folder opens it, `Backspace` goes up and lands on the folder just left. The path is the breadcrumb.
-- A file row's title is its file name. On the highlighted row, `ffprobe` reads its length, streams (codec, size, frame rate, channels,
+- A file row's title is its file name. `ffprobe` reads the length of every file on the page in view, in the background and one at a time. On
+  the highlighted row it also shows streams (codec, size, frame rate, channels,
   sample rate), tags (title, artist, album, date, genre) and bit rate into the detail panel. The thumbnail is an image of the same name
   beside the file, else the embedded cover art, else a frame at 3 s (half way into a shorter file).
 - Files play as audio (`a`) or video (`v`), queue (`e`), resume and enter History like any row; `p` adds them to a local playlist
@@ -38,7 +39,8 @@ that takes a video id joins the list in `src/tests/unit/test_local_never_online.
 | Rule | Test |
 |---|---|
 | `ffmpeg` and `ffprobe` come only from the managed tools folder; without them rows have no details and no thumbnail. | `test_without_managed_tools_nothing_runs_even_if_path_has_them` |
-| Only the highlighted row is probed; a listing reads one folder and never recurses. | none yet |
+| Lengths are read for the files on the page in view, one at a time, and reading stops when another page or folder is shown. | `test_every_file_on_the_page_gets_its_length_and_other_pages_wait`, `test_reading_lengths_stops_when_the_folder_changes` |
+| A listing reads one folder and never recurses. | `test_folder_tracks_are_the_media_files_directly_inside`, `test_symlinked_folder_is_a_row_and_a_loop_cannot_hang_the_listing` |
 | Only the `/` search walks subfolders: breadth-first, at most 20 000 entries and 8 levels, never entering a symlinked folder; the prompt says when a cap stopped it. | `test_walk_is_breadth_first_and_keeps_only_folders_and_media`, `test_walk_stops_at_the_entry_cap_and_says_so`, `test_walk_does_not_go_below_the_depth_cap`, `test_walk_lists_a_symlinked_folder_but_never_enters_it` |
 | Paths reach mpv after `--` with `--access-references=no`: a file naming a URL inside is not followed. | `test_local_audio_does_not_follow_playlist_references_but_streams_are_unchanged`, `test_local_video_does_not_follow_playlist_references` |
 | ffmpeg and ffprobe get paths as `file:` inputs. | `test_tools_get_the_path_as_a_file_url_after_their_options` |
@@ -49,8 +51,8 @@ that takes a video id joins the list in `src/tests/unit/test_local_never_online.
 
 ## Limits
 
-- Rows that were never highlighted show no length in the list.
-- No recursive play. The `/` search lists folders and media only, and its index lives while the prompt is open (reopen it to see new files).
+- A file whose length ffprobe cannot tell shows none, and is asked again when its page comes back.
+- Playing a folder does not go into its subfolders. The `/` search lists folders and media only, and its index lives while the prompt is open (reopen it to see new files).
 - Images in a real terminal were not looked at; the frame and cover paths are tested against the real managed ffmpeg.
 
 ## How to check it

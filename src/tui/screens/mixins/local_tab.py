@@ -3,6 +3,9 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from textual import work
+from textual.worker import get_current_worker
+
 from src import local_files, logger
 from src.entries import Entry
 from src.strings import text
@@ -28,8 +31,10 @@ def _ask(entries: list[Entry]) -> tuple[str, dict[str, str]]:
 class LocalTabMixin:
     """The Local tab: one folder on disk as rows. Folder rows open in place; Backspace and the `..` row go up.
 
-    The listing runs on the loader thread (``_source_loader`` maps the tab here); file details are probed by
-    ``DetailFocusMixin``. Needs ``_ui``, ``_load_view``, ``_feed_session``, ``_rail_focused`` and ``_hint``.
+    The listing runs on the loader thread (``_source_loader`` maps the tab here). The lengths of the files on the page
+    in view are read here in the background; ``DetailFocusMixin`` reads the highlighted file's other details. Needs
+    ``_ui``, ``_adopt_loader_session``, ``_load_view``, ``_feed_session``, ``_current_tab``, ``_list``,
+    ``_rail_focused`` and ``_hint``.
     """
 
     def _init_local_tab(self) -> None:
@@ -57,6 +62,34 @@ class LocalTabMixin:
         index = next((i for i, e in enumerate(listing.entries) if e["id"] == self._local_focus), 0)
         panel.load_page(index // panel.page_size + 1, focus_id=self._local_focus, focus=not self._rail_focused())
         panel.finish_loading()
+
+    def on_video_list_panel_page_shown(self) -> None:
+        """Read the lengths that the page now in view still lacks."""
+        if self._current_tab != LOCAL_TAB:
+            return
+        rows = [e for e in self._list().shown_entries if local_files.is_local_id(e["id"]) and not e.get("duration")]
+        if rows:
+            self._local_lengths_worker(rows, self._feed_session)
+
+    @work(thread=True, exclusive=True, group="local_lengths")
+    def _local_lengths_worker(self, rows: list[Entry], session: int) -> None:
+        """One ffprobe at a time, in list order; ends at the next file when another page or view is shown."""
+        from src import local_media
+
+        worker = get_current_worker()
+        self._adopt_loader_session(session)
+        for entry in rows:
+            if worker.is_cancelled or session != self._feed_session:
+                return
+            if seconds := local_media.length(entry):
+                self._ui(self._show_local_length, entry["id"], seconds)
+
+    def _show_local_length(self, row_id: str, seconds: int) -> None:
+        """On the row as it is held now: its other details may have arrived meanwhile."""
+        panel = self._list()
+        held = next((e for e in panel.visited_entries() if e["id"] == row_id), None)
+        if held:
+            panel.update_entry_by_id(row_id, {**held, "duration": seconds})
 
     def _open_local_search(self) -> None:
         """``/`` on this tab: fuzzy search under the current folder; the modules load only now."""

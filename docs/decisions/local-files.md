@@ -57,3 +57,12 @@ Settled with it:
 - The match runs on a worker with a sequence number; longer queries rank only the earlier matches unless rows arrived since.
 - Dropped from the plan: a changed action-bar hint for `/` on Local (the help screen and the keybindings page say it). Enter with an empty
   input picks the first listed row, as planned. The ranking test allows 100 ms for 20 000 paths (measured about 25 ms), not the planned 50 ms.
+
+## 2026-12-24: lengths for every file on the page
+**Decided (owner):** show the length of every file on the page in view, not only of rows that were highlighted. Recursive play is dropped from the
+open list, and the hidden-files toggle has existed since 2026-12-08.
+
+**Supersedes** "Probe on focus" of the first entry for lengths; the other details still wait for the cursor. One worker reads the page's files one
+after another and stops when another page or folder is shown, so a large folder costs one page of ffprobe runs and a slow disk never more than one at a
+time. Rejected: the whole folder at once (thousands of processes for rows nobody looks at) and several at a time (competes with the thumbnail
+and with playback on a slow disk).

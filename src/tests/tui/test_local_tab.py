@@ -218,3 +218,57 @@ async def test_the_parent_row_is_not_played_and_quality_keys_answer_with_a_reaso
                 await pilot.press(key)
                 assert "local file" in notify.call_args.args[0]
         assert len(app.screen_stack) == 2
+
+
+def lengths(app):
+    return {e["title"]: e.get("duration") for e in panel_of(app).visited_entries()}
+
+
+def _sized_length(asked, entry):
+    asked.append(entry["title"])
+    return 60 + len(asked)
+
+
+async def test_every_file_on_the_page_gets_its_length_and_other_pages_wait(app, folder, monkeypatch):
+    for n in range(12):
+        (folder / f"tune{n:02d}.mp3").write_bytes(bytes([n]))
+    asked = []
+    monkeypatch.setattr(local_media, "length", partial(_sized_length, asked))
+    monkeypatch.setattr(local_media, "details", lambda entry: {"description": "from the cursor"})
+    app.config.set("rows_per_page", 10)
+    async with app.run_test(size=(120, 40)) as pilot:
+        await open_local(app, pilot)
+        first = ["clip.mp4", "song.flac", *(f"tune{n:02d}.mp3" for n in range(6))]
+        await until(pilot, lambda: all(lengths(app)[t] for t in first))
+        assert asked == first and lengths(app)[".."] is None and lengths(app)["Albums"] is None
+        shown = {c.entry["title"]: c.entry.get("duration") for c in panel_of(app)._lv.children}
+        assert all(shown[t] for t in first)
+        await goto(app, pilot, "clip.mp4")
+        await until(pilot, lambda: (highlighted(app) or {}).get("description") == "from the cursor")
+        await pilot.press("l")
+        await until(pilot, lambda: all(lengths(app)[f"tune{n:02d}.mp3"] for n in range(6, 12)))
+        await pilot.press("h")
+        await settle(app, pilot)
+        assert len(asked) == len(set(asked)) == 14
+
+
+def _blocked_length(asked, started, release, entry):
+    asked.append(entry["title"])
+    started.set()
+    assert release.wait(10)
+    return 99
+
+
+async def test_reading_lengths_stops_when_the_folder_changes(app, folder, monkeypatch):
+    asked, started, release = [], threading.Event(), threading.Event()
+    monkeypatch.setattr(local_media, "length", partial(_blocked_length, asked, started, release))
+    monkeypatch.setattr(local_media, "details", lambda entry: {})
+    async with app.run_test(size=(120, 40)) as pilot:
+        await open_local(app, pilot)
+        await until(pilot, started.is_set)
+        app.screen._open_folder({"_local_path": str(folder / "Albums")})
+        await until(pilot, lambda: titles(app) == ["..", "track.mp3"])
+        release.set()
+        await until(pilot, lambda: lengths(app).get("track.mp3") == 99)
+        await settle(app, pilot)
+        assert asked == ["clip.mp4", "track.mp3"]
