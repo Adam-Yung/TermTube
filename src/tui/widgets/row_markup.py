@@ -90,7 +90,7 @@ def _meta_parts(entry: Entry, theme_color: str) -> list[str]:
     plain = [
         duration,
         fmt_views(entry.get("view_count")),
-        fmt_age(entry.get("upload_date")) or entry.get("published_text", ""),
+        fmt_age(entry.get("upload_date")) or escape_markup(entry.get("published_text", "")),
     ]
     return [
         f"[{theme_color}]{escape_markup(channel)}[/{theme_color}]" if channel else "",

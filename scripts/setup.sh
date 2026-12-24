@@ -242,7 +242,7 @@ bootstrap_deps() {
 
     local args=()
     [[ "$INTERACTIVE" == true ]] || args+=(--no-prompt)
-    "$venv_python" -m src.bootstrap ${args[@]+"${args[@]}"}
+    (cd "$APP_DIR" && "$venv_python" -m src.bootstrap ${args[@]+"${args[@]}"})
     local rc=$?
 
     if [[ $rc -eq 0 ]]; then

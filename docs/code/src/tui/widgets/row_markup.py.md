@@ -13,3 +13,5 @@ History rows (records with `resume_s`, `plays`) add `▶ 2:05 / 10:00` (where pl
 Rows with `_dl` (playlist items) show a download badge: `⬇ video`, `⬇ audio`, `⬇ both` or `☁` for stream only.
 
 Badge priority is the order of `_badge_key`: playing, missing file, playlist, download state, local form, YouTube.
+
+Every text from outside is escaped here, the age YouTube sends (`published_text`) included.

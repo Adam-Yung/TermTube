@@ -29,7 +29,7 @@ decisions in `docs/decisions/ui.md`.
 | Rule | Test |
 |---|---|
 | The UI thread never blocks on the network or on large file work. | none yet |
-| Text from outside (titles, errors) is escaped before it is parsed as markup. | `test_list_row_shows_the_title_text`, `test_notice_text_with_brackets_is_shown_literally`, `test_an_unexpected_error_text_with_brackets_is_shown_as_text` |
+| Text from outside (titles, errors) is escaped before it is parsed as markup. | `test_list_row_shows_the_title_text`, `test_list_row_shows_the_age_text_youtube_sent`, `test_notice_text_with_brackets_is_shown_literally`, `test_an_unexpected_error_text_with_brackets_is_shown_as_text` |
 | A key that cannot act says why. | `test_transport_keys_say_nothing_is_playing`, `test_youtube_actions_answer_with_a_reason_and_are_hidden_from_the_menu` |
 | Keys are defined in `src/tui/keymap.py` only ([keybindings.md](keybindings.md)). | none yet |
 

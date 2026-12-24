@@ -66,3 +66,10 @@ def test_no_terminal_exits_one_without_starting_the_app(monkeypatch, tmp_path):
         main.main()
     # A message as the exit code: Python prints it on stderr and exits with status 1.
     assert "needs a terminal" in exit_info.value.code
+
+
+def test_help_shows_the_config_file_the_app_reads(monkeypatch, capsys, tmp_path):
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    main._print_help()
+    assert str(tmp_path / "TermTube" / "config.yaml") in capsys.readouterr().out

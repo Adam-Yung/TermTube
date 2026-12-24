@@ -6,7 +6,7 @@ import pytest
 
 from src.errors import ExtractionFailed, NetworkDown, RateLimited, SignInRequired
 from src.tests.fakes import silence_detail_workers
-from src.tests.tui.waits import until
+from src.tests.tui.waits import settle, until
 from src.tui.widgets.video_list import VideoListPanel
 
 
@@ -67,3 +67,16 @@ async def test_an_unexpected_error_text_with_brackets_is_shown_as_text(app, monk
                 break
         shown = app.screen._list()._message.render()
     assert "[youtube] abc123: bad [/x]" in str(shown)
+
+
+async def test_an_update_that_finishes_on_another_tab_leaves_its_list_alone(app, temp_history, monkeypatch):
+    monkeypatch.setattr("src.updater.update_ytdlp", lambda **_: True)
+    async with app.run_test() as pilot:
+        await settle(app, pilot)
+        screen = app.screen
+        screen.action_goto_tab("history")
+        await settle(app, pilot)
+        before = screen._list().seen_ids
+        screen._on_update_choice("home", "update")
+        await settle(app, pilot)
+        assert (screen._current_tab, screen._list().seen_ids) == ("history", before)

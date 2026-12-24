@@ -1,6 +1,8 @@
 """The demo stage (scripts/demo): a fictional YouTube answered without the network."""
 
 import socket
+import urllib.error
+import urllib.request
 import wave
 from pathlib import Path
 
@@ -84,3 +86,12 @@ def test_stage_writes_only_inside_its_workdir(monkeypatch, tmp_path):
                          ("src.search_history.SEARCH_HISTORY_PATH", "s.json"), ("src.cache.THUMB_DIR", "thumbs")):
         monkeypatch.setattr(target, workdir / "cfg" / name)
     stage.check_private(workdir)
+
+
+def test_stage_guard_does_not_use_a_proxy(monkeypatch):
+    monkeypatch.setattr(socket, "getaddrinfo", socket.getaddrinfo)  # restored after the test
+    monkeypatch.setenv("no_proxy", "")
+    monkeypatch.setenv("https_proxy", "http://127.0.0.1:9")
+    stage.guard_network()
+    with pytest.raises(urllib.error.URLError, match="demo stage does not use the network"):
+        urllib.request.urlopen("https://example.com", timeout=2)

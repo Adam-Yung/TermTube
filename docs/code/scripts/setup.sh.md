@@ -13,6 +13,8 @@ The shortcut step lives in [setup-shortcut.sh](setup-shortcut.sh.md), which this
 - `VERSION` is written from `git describe --tags --exact-match`, else `dev`. `dev` marks an install the updater never overwrites ([src/updater.py](../src/updater.py.md)).
 - Dependency download failure is not fatal; the user is told to run `termtube --update`.
 
+- `src.bootstrap` runs from the app dir: the launcher's first-run setup can start in any folder, where `-m src.bootstrap` finds no `src`.
+
 ## Quirks
 
 - The macOS app bundle's launcher has no tty when started from Finder, so it runs [launch-macos.sh](launch-macos.sh.md) with the absolute path of `~/.local/bin/termtube`. The Linux `.desktop` entry also uses that absolute path, because a desktop session's `PATH` often lacks `~/.local/bin`.

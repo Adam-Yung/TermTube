@@ -15,7 +15,7 @@ that produces every picture in both.
 
 - **Stage** (`scripts/demo/stage.py`): the real app, started through `src.main`, on a private config and cache with a fictional
   YouTube (`catalog.py`, `fakes.py`) and pixel-art thumbnails (`pixelart.py`). Audio plays through the real mpv from silent local
-  files. A socket guard refuses every host but this machine. No real account, feed, channel or video can appear.
+  files. A socket guard refuses every host but this machine, and any proxy. No real account, feed, channel or video can appear.
 - **Recording** (`scripts/demo/record.sh`): VHS drives the stage in a real terminal from the tapes in `scripts/demo/tapes/`, takes
   the stills, and ffmpeg turns one raw take into the README GIF and the site's WebM and MP4. Thumbnails are half-block art (the
   terminal VHS records has no image protocol), which is the pixel look the site leans on.
@@ -36,7 +36,7 @@ How to rerecord and what to check: [../guides/demo.md](../guides/demo.md). Why i
 | Rule | Test |
 |---|---|
 | Nothing real on screen: no account, feed, cookie or real video in any recording or still. New content goes in `catalog.py`. | `test_every_id_is_unique_and_never_a_real_youtube_id` |
-| The stage never reaches the network; a function the app gains that reaches YouTube needs a fake in `fakes.py`. | `test_stage_guard_refuses_non_local_hosts` |
+| The stage never reaches the network; a function the app gains that reaches YouTube needs a fake in `fakes.py`. | `test_stage_guard_refuses_non_local_hosts`, `test_stage_guard_does_not_use_a_proxy` |
 | The site's install commands are the README's. | `test_the_site_installs_the_way_the_readme_does` |
 
 ## Limits

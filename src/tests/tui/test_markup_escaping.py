@@ -63,3 +63,9 @@ async def test_watch_modal_hint_shows_plain_brackets(app):
 def test_a_backslash_never_swallows_the_next_tag(text):
     out = plain(f"[bold]{escape_markup(text)}[/bold] tail")
     assert out.replace("​", "") == f"{text} tail"
+
+
+def test_list_row_shows_the_age_text_youtube_sent():
+    entry = {"id": "AAAAAAAAAAA", "title": "T", "published_text": "[red]1 day[/red]"}
+    row = plain(VideoListItem(entry)._build_markup())
+    assert "[red]1 day[/red]" in row

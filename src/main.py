@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 
 # Managed tools win over system copies.
-from src.plat import ProcessRegistry, get_deps_bin
+from src.plat import ProcessRegistry, get_config_dir, get_deps_bin
 from src.shutdown import ExitRequest
 from src.strings import text as ui
 
@@ -87,13 +87,6 @@ _HELP_OPTIONS = (
 )
 
 
-def _config_path_shown() -> str:
-    if sys.platform == "win32":
-        appdata = os.environ.get("APPDATA", r"%APPDATA%")
-        return rf"{appdata}\TermTube\config.yaml"
-    return str(Path.home() / ".config" / "TermTube" / "config.yaml")
-
-
 def _print_help() -> None:
     color = _supports_color()
     _print_banner(color)
@@ -109,7 +102,8 @@ def _print_help() -> None:
     print()
 
     print("  " + _c("1", ui("main.paths"), color=color))
-    print(f"    {_c('2', ui('main.config_label'), color=color)}  {_c('36', _config_path_shown(), color=color)}")
+    shown = str(get_config_dir() / "config.yaml")
+    print(f"    {_c('2', ui('main.config_label'), color=color)}  {_c('36', shown, color=color)}")
     print()
 
     print("  " + _c("2", ui("main.browser_setup"), color=color)
@@ -192,7 +186,6 @@ def _migrate_legacy_windows_paths() -> None:
     r"""Move history/playlists from the old ~/.config/TermTube to %APPDATA%\TermTube (Windows only)."""
     if sys.platform != "win32":
         return
-    from src.plat import get_config_dir
     correct = get_config_dir()
     legacy  = Path.home() / ".config" / "TermTube"
     if not legacy.exists():

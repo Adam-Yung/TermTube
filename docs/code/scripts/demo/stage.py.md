@@ -9,7 +9,8 @@ The real TermTube on a fictional YouTube: what the demo recordings and screensho
    (mpv's yt-dlp hook runs in its own process, outside the socket guard, so mpv must never be able to fetch a URL), and points
    `XDG_CONFIG_HOME`, `XDG_RUNTIME_DIR`, `TERMTUBE_CACHE_DIR` and `MPV_HOME` at them. `src` reads these at import, so nothing
    from `src` is imported before this (the same order as `scripts/e2e-local.py`).
-2. `guard_network` replaces `socket.getaddrinfo` so only this machine resolves (the tests' guard in `src/tests/conftest.py`).
+2. `guard_network` replaces `socket.getaddrinfo` so only this machine resolves (the tests' guard in `src/tests/conftest.py`), and sets `no_proxy=*`: a configured
+   proxy would otherwise resolve names on the stage's behalf.
    A seam the fakes miss then fails as if offline instead of fetching something real. It repeats the tests' guard rather than
    sharing it: the stage must not import test code, and a module in `src` used only by tests and this script would be dead
    code in the app.

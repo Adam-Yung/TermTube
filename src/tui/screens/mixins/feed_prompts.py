@@ -34,7 +34,7 @@ class FeedPromptsMixin:
 
     def _on_empty_feed_choice(self, feed_key: str, choice: str) -> None:
         if choice == "update":
-            self._run_ytdlp_update(reload_tab=feed_key)
+            self._run_ytdlp_update(feed_key)
         elif choice == "refresh":
             self._refresh_account(feed_key)
         elif choice == "settings":
@@ -62,20 +62,26 @@ class FeedPromptsMixin:
 
     def _on_update_choice(self, feed_key: str, choice: str) -> None:
         if choice == "update":
-            self._run_ytdlp_update(reload_tab=feed_key)
+            self._run_ytdlp_update(feed_key)
         else:
             self._list().set_error_message(text("main_screen.feed_failed"))
 
     @work(thread=True)
-    def _run_ytdlp_update(self, *, reload_tab: str | None = None) -> None:
+    def _run_ytdlp_update(self, reload_tab: str) -> None:
+        """Update yt-dlp, then reload ``reload_tab`` if it is still the view on screen."""
         from src.updater import update_ytdlp
 
         call = self.app.call_from_thread
         call(self.notify, text("main_screen.updating_ytdlp"), timeout=3)
         if not update_ytdlp(verbose=False):
             call(self.notify, text("main_screen.ytdlp_update_failed"), severity="error", timeout=6)
-        elif reload_tab:
-            call(self.notify, text("main_screen.ytdlp_updated_reloading"), timeout=4)
-            call(self._load_view, reload_tab)
         else:
-            call(self.notify, text("main_screen.ytdlp_updated"), timeout=5)
+            call(self._ytdlp_updated, reload_tab)
+
+    def _ytdlp_updated(self, reload_tab: str) -> None:
+        """UI thread: checks the view and loads in one step, so no tab change can come between."""
+        if reload_tab == self._current_tab:
+            self.notify(text("main_screen.ytdlp_updated_reloading"), timeout=4)
+            self._load_view(reload_tab)
+        else:
+            self.notify(text("main_screen.ytdlp_updated"), timeout=5)

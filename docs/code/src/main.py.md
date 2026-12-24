@@ -21,6 +21,7 @@ SIGTERM and SIGHUP go to `shutdown.ExitRequest` (`shutdown.py.md`), which quits 
 
 ## Quirks and limits
 
+- The help screen shows `plat.get_config_dir()`, so it names the file the app reads when `XDG_CONFIG_HOME` is set.
 - `VERSION` is read at import; a missing file fails startup.
 - `--update` exits 1 when any update step failed.
 - `--test` runs the whole `src/tests` tree, and writes `test_results_<ts>.log` under the temp dir.

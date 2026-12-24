@@ -90,7 +90,8 @@ def _local_only(resolve, host, *args, **kwargs):
 
 
 def guard_network() -> None:
-    """Refuse every host but this machine: anything the fakes missed fails as if offline instead of reaching out."""
+    """Refuse every host but this machine, and any proxy: what the fakes missed fails as if offline."""
+    os.environ["no_proxy"] = "*"
     socket.getaddrinfo = partial(_local_only, socket.getaddrinfo)
 
 
