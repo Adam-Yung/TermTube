@@ -20,10 +20,9 @@ class SourceError(Exception):
 
     message = text("errors.generic")
 
-    def __init__(self, detail: str = "", *, retry_after: float | None = None) -> None:
+    def __init__(self, detail: str = "") -> None:
         super().__init__(detail or self.message)
         self.detail = detail
-        self.retry_after = retry_after
 
 
 class SignInRequired(SourceError):

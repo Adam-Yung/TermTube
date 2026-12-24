@@ -6,38 +6,28 @@ ID = "UCuAXFkgsw1L7xaCfnd5JJOw"
 
 
 @pytest.mark.parametrize(
-    "url, expected",
+    "url",
     [
-        (f"https://www.youtube.com/channel/{ID}", ("id", ID)),
-        (f"https://www.youtube.com/channel/{ID}/videos?view=0", ("id", ID)),
-        (f"https://m.youtube.com/channel/{ID}/", ("id", ID)),
-        ("https://www.youtube.com/@RickAstleyYT", ("handle", "@RickAstleyYT")),
-        ("https://www.youtube.com/@RickAstleyYT/playlists", ("handle", "@RickAstleyYT")),
-        ("https://www.youtube.com/c/Rick", ("c", "Rick")),
-        ("https://www.youtube.com/user/rickastley/videos", ("user", "rickastley")),
-        ("  https://www.youtube.com/@x  ", ("handle", "@x")),
+        f"https://www.youtube.com/channel/{ID}", f"https://www.youtube.com/channel/{ID}/videos?view=0",
+        f"https://m.youtube.com/channel/{ID}/", f"  https://www.youtube.com/channel/{ID}  ",
     ],
 )
-def test_parse_each_url_form(url, expected):
-    assert channel_ref.parse(url) == expected
+def test_channel_id_reads_the_id_form(url):
+    assert channel_ref.channel_id(url) == ID
 
 
 @pytest.mark.parametrize(
     "url",
     [
-        "", "https://www.youtube.com/", "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        "https://www.youtube.com/@RickAstleyYT", "https://www.youtube.com/@RickAstleyYT/playlists",
+        "https://www.youtube.com/c/Rick", "https://www.youtube.com/user/rickastley/videos",
+        "", "not a url", "https://www.youtube.com/", "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
         "https://www.youtube.com/channel/UCshort", "https://www.youtube.com/playlist?list=PLx",
         "https://www.youtube.com/channelx/" + ID,
     ],
 )
-def test_parse_rejects_what_is_not_a_channel(url):
-    assert channel_ref.parse(url) is None
-
-
-def test_channel_id_only_for_the_id_form():
-    assert channel_ref.channel_id(f"https://www.youtube.com/channel/{ID}/videos") == ID
-    assert channel_ref.channel_id("https://www.youtube.com/@RickAstleyYT") is None
-    assert channel_ref.channel_id("not a url") is None
+def test_channel_id_is_none_without_an_id_in_the_url(url):
+    assert channel_ref.channel_id(url) is None
 
 
 def test_is_channel_id():

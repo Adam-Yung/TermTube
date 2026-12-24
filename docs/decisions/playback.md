@@ -139,3 +139,8 @@ Both players joined the SponsorBlock thread for up to 2 s before starting mpv, a
 
 Video looked pixelated on Ubuntu with Wayland after a kernel update. Not a display problem: mpv ran natively on Wayland at the right scale (2560x1440, scale 2). The same VP9 1080p stream, played with TermTube's own command, decoded as corrupt macroblocks with `hwdec-current=vulkan` (what `auto-safe` chose on the GT 1030 with driver 580.178.04) and clean with `--hwdec=nvdec` and `--hwdec=no`. Linux now passes `--hwdec=vaapi,nvdec,vdpau`, which leaves out only the broken `vulkan` and keeps the choice vendor-neutral (mpv cannot exclude one decoder from `auto-safe`); macOS and Windows keep `auto-safe`. Rejected: naming `nvdec` first (tied to this card), `--hwdec=no` (costs the CPU saving above), and `auto-safe` plus a user override (the pixelation would stay the default). Not verified here: `vaapi` on Intel or AMD, which fell back to software on this NVIDIA machine.
 
+
+## 2026-12-24 — No certificate choice on disk for SponsorBlock
+
+**Decided (owner):** delete the `ssl_pref` file. It stored which certificate source built first, and the same order is tried again without it, so it
+never changed a request. An old file in the cache folder is ignored. The context is still kept in memory, and there is still no unverified fallback.

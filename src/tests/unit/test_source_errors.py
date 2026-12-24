@@ -41,7 +41,6 @@ def test_classify_keeps_a_typed_error_and_reads_wrapped_oserrors():
 def test_every_error_has_a_user_message():
     for cls in (SignInRequired, RateLimited, NetworkDown, ExtractionFailed):
         assert cls("d").message and str(cls("d")) == "d"
-        assert cls(retry_after=30).retry_after == 30
 
 
 class _Ydl:

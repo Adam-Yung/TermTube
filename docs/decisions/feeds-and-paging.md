@@ -166,3 +166,7 @@ With YouTube now reachable for agents (rate limited, anonymous), the channel tab
 ## 2026-12-24: only playing a video hides it from Home
 **Supersedes** the "focused 3+ times" half of "LRU suppression for the home feed" (2026-04-25). Nothing in the app had called the focus counter any more, so highlighting a row three times hid nothing.
 **Decided (owner):** delete the counter rather than wire it up again. Home hides played videos (`Z` shows them). Ids already in `suppressed.json` stay hidden.
+
+## 2026-12-24: two unused parts of the sources code are deleted
+**Decided (owner):** delete `SourceError.retry_after` and the handle, `/c/` and `/user/` forms of `channel_ref.parse`. Only tests read them.
+`channel_ref.channel_id` stays and answers for `/channel/UC…` only. This narrows the `channel_ref.parse` sentence of an earlier entry.

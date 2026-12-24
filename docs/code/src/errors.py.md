@@ -1,6 +1,6 @@
 # src/errors.py
 
-Typed source errors. `SourceError` (with `message`, `detail`, `retry_after`) has four subclasses: `SignInRequired`, `RateLimited`, `NetworkDown`, `ExtractionFailed`.
+Typed source errors. `SourceError` (with `message` and `detail`) has four subclasses: `SignInRequired`, `RateLimited`, `NetworkDown`, `ExtractionFailed`.
 
 ## Behavior
 

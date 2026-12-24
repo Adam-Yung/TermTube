@@ -12,7 +12,6 @@ from src.sponsorblock import (
     _cached_ssl_context,
     _get_ssl_context,
     _read_cache,
-    _read_ssl_pref,
     _write_cache,
     fetch_segments,
 )
@@ -313,25 +312,14 @@ class TestHashPrefix:
 
 class TestSSLContext:
     def test_get_ssl_context_returns_context(self):
-        with patch("src.sponsorblock._read_ssl_pref", return_value=None), \
-             patch("src.sponsorblock._write_ssl_pref"):
-            ctx = _get_ssl_context()
-
         import ssl
-        assert isinstance(ctx, ssl.SSLContext)
 
-    def test_no_context_builds_means_none_and_no_unverified_pref(self):
-        with patch("src.sponsorblock._read_ssl_pref", return_value=None), \
-             patch("src.sponsorblock._build_ssl_context", side_effect=Exception("probe failed")), \
-             patch("src.sponsorblock._write_ssl_pref") as write:
+        ctx = _get_ssl_context()
+        assert isinstance(ctx, ssl.SSLContext) and ctx.verify_mode is ssl.CERT_REQUIRED
+
+    def test_no_context_builds_means_none(self):
+        with patch("src.sponsorblock._build_ssl_context", side_effect=Exception("probe failed")):
             assert _get_ssl_context() is None
-        write.assert_not_called()
-
-    def test_an_old_unverified_pref_on_disk_is_ignored(self, tmp_path, monkeypatch):
-        pref = tmp_path / "ssl_pref"
-        pref.write_text("unverified", encoding="utf-8")
-        monkeypatch.setattr("src.sponsorblock._SSL_PREF_PATH", pref)
-        assert _read_ssl_pref() is None
 
     def test_fetch_fails_closed_without_a_context(self, monkeypatch):
         monkeypatch.setattr("src.sponsorblock._ssl_context", None)

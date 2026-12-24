@@ -24,67 +24,28 @@ _CACHE_DIR = get_cache_dir() / "sb"
 _CACHE_TTL = 86400
 _REQUEST_TIMEOUT = 3.0
 _HASH_PREFIX_LEN = 4
-_SSL_PREF_PATH = get_cache_dir() / "ssl_pref"
 
 
 _ssl_context: ssl.SSLContext | None = None
 
 
-def _build_ssl_context(pref: str) -> ssl.SSLContext:
-    if pref == "certifi":
+def _build_ssl_context(source: str) -> ssl.SSLContext:
+    if source == "certifi":
         import certifi
         return ssl.create_default_context(cafile=certifi.where())
     return ssl.create_default_context()
 
 
-def _read_ssl_pref() -> str | None:
-    try:
-        if _SSL_PREF_PATH.exists():
-            pref = _SSL_PREF_PATH.read_text(encoding="utf-8").strip()
-            if pref in ("certifi", "system"):
-                return pref
-    except OSError:
-        pass
-    return None
-
-
-def _write_ssl_pref(pref: str) -> None:
-    try:
-        _SSL_PREF_PATH.parent.mkdir(parents=True, exist_ok=True)
-        _SSL_PREF_PATH.write_text(pref, encoding="utf-8")
-    except OSError:
-        pass
-
-
-def _invalidate_ssl_pref() -> None:
-    """Forget the SSL preference (memory and disk) so the next request re-probes."""
-    global _ssl_context
-    _ssl_context = None
-    try:
-        _SSL_PREF_PATH.unlink(missing_ok=True)
-    except OSError:
-        pass
-
-
 def _get_ssl_context() -> ssl.SSLContext | None:
-    """Verifying SSL context from the disk-cached preference, else the first of certifi, system that builds.
+    """The first verifying SSL context of certifi, system that builds; None when neither does (no unverified fallback).
 
-    Returns None when neither builds: there is no unverified fallback. Probing makes no network call.
+    Building one makes no network call.
     """
-    pref = _read_ssl_pref()
-    if pref:
+    for source in ("certifi", "system"):
         try:
-            return _build_ssl_context(pref)
-        except Exception:
-            pass  # e.g. certifi uninstalled since the preference was written
-
-    for candidate in ("certifi", "system"):
-        try:
-            ctx = _build_ssl_context(candidate)
+            return _build_ssl_context(source)
         except Exception:
             continue
-        _write_ssl_pref(candidate)
-        return ctx
     return None
 
 
@@ -145,12 +106,13 @@ def _do_fetch(url: str, ctx: ssl.SSLContext) -> bytes:
 
 
 def _request(url: str) -> bytes:
-    """GET ``url``; one retry with a re-probed SSL context if the cached preference fails."""
+    """GET ``url``; one retry with a freshly built SSL context after an SSL error."""
+    global _ssl_context
     try:
         return _do_fetch(url, _cached_ssl_context())
     except ssl.SSLError:
-        logger.debug("SponsorBlock: SSL error with cached pref, re-probing")
-        _invalidate_ssl_pref()
+        logger.debug("SponsorBlock: SSL error, retrying with a new context")
+        _ssl_context = None
         return _do_fetch(url, _cached_ssl_context())
 
 
