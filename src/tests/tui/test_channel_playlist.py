@@ -94,7 +94,7 @@ async def test_a_playlist_follows_its_continuation(app, monkeypatch):
     pages = [innertube.ChannelPage(vids("a", 30), "T1"), innertube.ChannelPage(vids("b", 5), "")]
     async with app.run_test(size=(110, 34)) as pilot:
         screen, calls = await open_playlist(app, pilot, monkeypatch, pages)
-        assert calls == [("PLmix", ""), ("PLmix", "T1")] and screen._list().total_pages == 3
+        assert calls == [("PLmix", ""), ("PLmix", "T1")] and screen._list().loaded_count == 35
 
 
 async def test_enqueue_all_play_all_use_every_loaded_video(app, monkeypatch):

@@ -12,10 +12,6 @@ from src import fuzzy
 from src.entries import Entry
 
 
-def paginate(entries: list[Entry], size: int) -> dict[int, list[Entry]]:
-    return {n + 1: entries[i:i + size] for n, i in enumerate(range(0, len(entries), size))}
-
-
 class FilterBar(Input):
     """One-line filter field at the foot of the list. Esc posts ``Cancelled``."""
 
@@ -39,11 +35,12 @@ class FilterBar(Input):
 
 
 class ListFilterMixin:
-    """Filtering for ``VideoListPanel``: while ``_filter`` is set the panel shows ``_filtered_pages``.
+    """Filtering for ``VideoListPanel``: while ``_filter`` is set the panel shows the ranked matches.
 
-    Needs ``_filter``, ``_filtered_pages``, ``_anchor_page``, ``_matcher``, ``_pages``, ``_page_size``,
-    ``_current_page``, ``_is_loading``, ``_lv``, ``_filter_bar``, ``selected_entry``, ``visited_entries``,
-    ``load_page``, ``_page_of``, ``_render_rows`` and ``_update_page_indicator`` from the panel.
+    Needs ``_filter``, ``_anchor``, ``_matcher``, ``_entries``, ``_current_page``, ``_is_loading``, ``_lv``,
+    ``_filter_bar``, ``selected_entry``, ``shown_entries``, ``load_page``, ``_page_holding``, ``_rebuild_filtered``,
+    ``_paginate``, ``_reflow``, ``_render_rows`` and ``_update_page_indicator`` from the panel. The bar takes a row
+    from the list, so every place that shows or hides it cuts the pages again.
     """
 
     @property
@@ -56,21 +53,23 @@ class ListFilterMixin:
 
     def open_filter(self) -> bool:
         """Show the filter bar and focus it. False when there is nothing loaded to filter."""
-        if self._is_loading or not self._pages:
+        if self._is_loading or not self._entries:
             return False
         self._filter_bar.display = True
+        self._reflow()
         self._filter_bar.focus()
         return True
 
     def close_filter(self) -> None:
         """Drop the filter, hide the bar and return focus to the list, the cursor staying on the same video."""
+        self._filter_bar.display = False
         self._drop_filter()
         self._reset_filter()
+        self._reflow()
         self._lv.focus()
 
     def _reset_filter(self) -> None:
         self._filter = ""
-        self._filtered_pages = {}
         self._filter_bar.value = ""
         self._filter_bar.display = False
 
@@ -79,29 +78,24 @@ class ListFilterMixin:
             self._drop_filter()
             return
         if not self._filter:
-            self._anchor_page = self._current_page
+            self._anchor = next(iter(self.shown_entries), None)
         self._filter = query
         self._rebuild_filtered()
-        if self._filtered_pages:
-            self.load_page(1, focus=False)
-        else:
+        self._paginate()
+        if not self.load_page(1, focus=False):
             self._current_page = 1
-            self._render_rows([])
+            self._render_rows(None)
             self._update_page_indicator()
 
     def _drop_filter(self) -> None:
         if not self._filter:
             return
         selected = self.selected_entry
-        sid = selected.get("id") if selected else None
         self._filter = ""
-        self._filtered_pages = {}
-        page = self._page_of(sid) or min(self._anchor_page, max(self._pages, default=1))
-        self.load_page(max(page, 1), focus_id=sid, focus=False)
-
-    def _rebuild_filtered(self) -> None:
-        matched = self._matcher(self.visited_entries(), self._filter)
-        self._filtered_pages = paginate(matched, self._page_size)
+        self._rebuild_filtered()
+        self._paginate()
+        page = self._page_holding(selected) or self._page_holding(self._anchor) or 1
+        self.load_page(page, focus_id=selected.get("id") if selected else None, focus=False)
 
     def on_input_changed(self, event: Input.Changed) -> None:
         event.stop()
@@ -113,6 +107,7 @@ class ListFilterMixin:
         event.stop()
         if not self._filter:
             self._filter_bar.display = False
+            self._reflow()
         self._lv.focus()
 
     def on_filter_bar_cancelled(self, event: FilterBar.Cancelled) -> None:

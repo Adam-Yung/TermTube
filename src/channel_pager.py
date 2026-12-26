@@ -5,6 +5,8 @@ from __future__ import annotations
 from src.entries import Entry
 
 MAX_ENTRIES = 200
+LEAD = 40
+"""Entries left to look at when the next page is fetched."""
 
 
 class ChannelPager:
@@ -29,9 +31,10 @@ class ChannelPager:
         self._batch = count
         self.token = token if count < self.cap else ""
 
-    def wants_more(self, current_page: int, total_pages: int) -> bool:
-        """True to fetch ahead: the second-to-last (or last) held page, a next page exists and the last try worked."""
-        return bool(self.token) and not self.fetching and not self._failed and current_page >= total_pages - 1
+    def wants_more(self, entries_left: int, page_size: int) -> bool:
+        """True to fetch ahead: little is left (two list pages at most), a next page exists, the last try worked."""
+        near_end = entries_left <= max(LEAD, 2 * page_size)
+        return bool(self.token) and not self.fetching and not self._failed and near_end
 
     def begin_fetch(self) -> str:
         self.fetching = True

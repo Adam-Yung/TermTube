@@ -88,17 +88,15 @@ VideoListPanel {
     display: none;
 }
 
+/* A page fills the list exactly, so it never scrolls: src/tui/pagination.py. */
 #list-view {
     height: 1fr;
     background: #0f0f0f;
-    scrollbar-color: #ff4444;
-    scrollbar-background: #1a1a1a;
-    scrollbar-color-hover: #ff6666;
+    overflow-y: hidden;
 }
 
 VideoListItem {
-    padding: 1 2;
-    height: auto;
+    padding: 0 2;
     border-left: thick #0f0f0f;
 }
 
@@ -115,6 +113,16 @@ VideoListItem:hover {
 
 VideoListItem > Static {
     background: transparent;
+    height: 100%;
+    content-align: left middle;
+    text-wrap: nowrap;
+    text-overflow: ellipsis;
+}
+
+HeaderListItem > Static {
+    height: 1;
+    text-wrap: nowrap;
+    text-overflow: ellipsis;
 }
 
 #list-breadcrumb {
@@ -652,7 +660,7 @@ App.theme-amber #playlist-list > ListItem.-highlight,
 App.theme-amber #vaction-list > ListItem.-highlight,
 App.theme-amber #settings-list > ListItem.-highlight,
 App.theme-amber #dlpick-list > ListItem.-highlight { background: #1a0e00; border-left: thick #e8820c; }
-App.theme-amber #list-view, App.theme-amber #video-info { scrollbar-color: #e8820c; scrollbar-color-hover: #ffb84d; }
+App.theme-amber #video-info { scrollbar-color: #e8820c; scrollbar-color-hover: #ffb84d; }
 App.theme-amber #search-input:focus { border: solid #e8820c; }
 App.theme-amber #list-loading-anim, App.theme-amber #search-title, App.theme-amber #download-title, App.theme-amber #quality-title, App.theme-amber #playlist-title,
 App.theme-amber #settings-title, App.theme-amber #nav-title, App.theme-amber #sort-title, App.theme-amber #ch-tab-title, App.theme-amber #dlpick-header, App.theme-amber #video-channel, App.theme-amber #ch-name,
@@ -673,7 +681,7 @@ App.theme-ocean #playlist-list > ListItem.-highlight,
 App.theme-ocean #vaction-list > ListItem.-highlight,
 App.theme-ocean #settings-list > ListItem.-highlight,
 App.theme-ocean #dlpick-list > ListItem.-highlight { background: #001525; border-left: thick #0ea5e9; }
-App.theme-ocean #list-view, App.theme-ocean #video-info { scrollbar-color: #0ea5e9; scrollbar-color-hover: #38bdf8; }
+App.theme-ocean #video-info { scrollbar-color: #0ea5e9; scrollbar-color-hover: #38bdf8; }
 App.theme-ocean #search-input:focus { border: solid #0ea5e9; }
 App.theme-ocean #list-loading-anim, App.theme-ocean #search-title, App.theme-ocean #download-title, App.theme-ocean #quality-title, App.theme-ocean #playlist-title,
 App.theme-ocean #settings-title, App.theme-ocean #nav-title, App.theme-ocean #sort-title, App.theme-ocean #ch-tab-title, App.theme-ocean #dlpick-header, App.theme-ocean #video-channel, App.theme-ocean #ch-name,
@@ -694,7 +702,7 @@ App.theme-midnight #playlist-list > ListItem.-highlight,
 App.theme-midnight #vaction-list > ListItem.-highlight,
 App.theme-midnight #settings-list > ListItem.-highlight,
 App.theme-midnight #dlpick-list > ListItem.-highlight { background: #130a22; border-left: thick #a855f7; }
-App.theme-midnight #list-view, App.theme-midnight #video-info { scrollbar-color: #a855f7; scrollbar-color-hover: #c084fc; }
+App.theme-midnight #video-info { scrollbar-color: #a855f7; scrollbar-color-hover: #c084fc; }
 App.theme-midnight #search-input:focus { border: solid #a855f7; }
 App.theme-midnight #list-loading-anim, App.theme-midnight #search-title, App.theme-midnight #download-title, App.theme-midnight #quality-title, App.theme-midnight #playlist-title,
 App.theme-midnight #settings-title, App.theme-midnight #nav-title, App.theme-midnight #sort-title, App.theme-midnight #ch-tab-title, App.theme-midnight #dlpick-header, App.theme-midnight #video-channel, App.theme-midnight #ch-name,

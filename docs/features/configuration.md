@@ -1,6 +1,6 @@
 # Configuration
 
-> Verified: 2026-12-24 06:12 · Sources: `src/config.py`, `src/tui/settings_fields.py`, `src/tui/screens/settings_modal.py`
+> Verified: 2026-12-26 22:39 · Sources: `src/config.py`, `src/tui/settings_fields.py`, `src/tui/screens/settings_modal.py`
 > State: built
 > Serves: `ui`, `privacy`
 > Owns: `src/config.py`, `src/tui/settings_fields.py`, `src/tui/screens/settings_modal.py`
@@ -50,14 +50,16 @@ History (`history.json`) and local playlists (`playlists.json`) sit next to it. 
 | `prefer_av1` | `false` | pick AV1 when YouTube offers it, for machines that decode it in hardware; off picks VP9 or H.264 at the same resolution and frame rate. Only a literal `true` turns it on. Settings has the toggle |
 | `resume_playback` | `true` | start a video or track where it stopped last time (History rows show `▶ 2:05 / 10:00`); only a literal `false` turns it off. Needs history on. Settings has the toggle |
 | `local_show_hidden` | `false` | the Local tab lists dot files and folders (and the Windows hidden attribute) when `true`; a literal `true` only. Applies at the next Local load |
-| `rows_per_page` | `20` | entries per list page, clamped to 10..50 (a non-integer reads as 20). Applies at the next list load: switch tab, search again or refresh |
+
+There is no key for the length of a list page: it follows the window ([ui.md](ui.md)). A file that still has `rows_per_page` loads as before and
+the key does nothing.
 
 `cache_ttl` and `sponsorblock` merge one level deep: setting one sub-key keeps the other defaults.
 
 ## Rules
 
 - A `cache_ttl` value that is not a whole number of 0 or more reads as that key's own default.
-- Typed accessors validate (`theme`, `thumbnail_format`, `insecure_thumbnails`, `sponsorblock.categories`, `history`, `history_max`, `rows_per_page`, `prefer_av1`, `resume_playback`); raw `config["x"]` / `config.get` do not.
+- Typed accessors validate (`theme`, `thumbnail_format`, `insecure_thumbnails`, `sponsorblock.categories`, `history`, `history_max`, `prefer_av1`, `resume_playback`); raw `config["x"]` / `config.get` do not.
 - Code changes a setting with `config.set(key, value)` (dotted keys such as `cache_ttl.home` work) and persists it with `config.save()`, which returns False when nothing was written; `config.reload()` re-reads the file. Nothing outside `src/config.py` touches `_data`.
 - Tests construct `Config(path=<tmp file>)`; the default path is the real user config.
 - `termtube --clear-cache` removes cached feeds and metadata; it never touches config, history or playlists.

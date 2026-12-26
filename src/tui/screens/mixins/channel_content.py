@@ -60,7 +60,7 @@ class ChannelContentMixin:
             reason = (info or {}).get("unavailable")
             panel.set_empty_message(reason or text("channel_screen.no_content"))
             return
-        panel.add_entries(1, page.entries)
+        panel.add_entries(page.entries)
         panel.load_page(1)
         panel.finish_loading()
         self._pager.start(len(page.entries), page.token, (info or {}).get("video_count"))
@@ -124,9 +124,9 @@ class ChannelContentMixin:
             entry.setdefault("uploader", self._channel_name)
 
     def _maybe_prefetch(self) -> None:
-        """Fetch the next page ahead of the user: on the second-to-last held page, never while filtering."""
+        """Fetch the next page ahead of the user, as the held rows run out; never while filtering."""
         panel = self._list()
-        if not panel.filter_active and self._pager.wants_more(panel.current_page, panel.total_pages):
+        if not panel.filter_active and self._pager.wants_more(panel.entries_left, panel.page_size):
             self._extend(show=False)
 
     def _extend(self, *, show: bool) -> None:

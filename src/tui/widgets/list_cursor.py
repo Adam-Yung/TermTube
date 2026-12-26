@@ -12,7 +12,7 @@ from src.tui.widgets.video_rows import VideoListItem, _ItemClicked, _ItemDoubleC
 class ListCursorMixin:
     """The highlighted row of ``VideoListPanel`` and the messages it posts.
 
-    Needs ``_lv``, ``can_go_prev``, ``can_go_next``, ``Selected``, ``Activated``, ``PageChangeRequested``,
+    Needs ``_lv``, ``_rows``, ``can_go_prev``, ``can_go_next``, ``Selected``, ``Activated``, ``PageChangeRequested``,
     ``post_message`` and ``app`` from the panel.
     """
 
@@ -34,14 +34,12 @@ class ListCursorMixin:
         self._lv.action_cursor_up()
 
     def cursor_first(self) -> None:
-        for i, child in enumerate(self._lv.children):
-            if isinstance(child, VideoListItem):
-                self._lv.index = i
-                return
+        if self._rows:
+            self._lv.index = self._lv.children.index(self._rows[0])
 
     def cursor_last(self) -> None:
-        if len(self._lv):
-            self._lv.index = len(self._lv) - 1
+        if self._rows:
+            self._lv.index = self._lv.children.index(self._rows[-1])
 
     def on__item_clicked(self, msg: _ItemClicked) -> None:
         highlighted = self._lv.highlighted_child

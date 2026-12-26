@@ -247,8 +247,8 @@ async def test_playlist_rows_show_download_badges_and_play_the_local_file(app, l
         assert app.screen._current_tab == f"playlist:{pid}"
         rows = {c.entry["id"]: c for c in panel_of(app)._lv.children if isinstance(c, VideoListItem)}
         assert [rows[k].entry["_dl"] for k in ("v1", "a1", "zzz")] == ["video", "audio", ""]
-        assert "⬇ video" in rows["v1"]._cached_markup and "⬇ audio" in rows["a1"]._cached_markup
-        assert "☁" in rows["zzz"]._cached_markup
+        assert "⬇ video" in rows["v1"].markup() and "⬇ audio" in rows["a1"].markup()
+        assert "☁" in rows["zzz"].markup()
         with patch.object(app.audio, "play_many") as play:
             await pilot.press("P")
         tracks = {t["id"]: t for t in play.call_args.args[0]}

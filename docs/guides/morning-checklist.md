@@ -1,6 +1,6 @@
 # Live checks only a human can do
 
-> Verified: 2026-12-24 06:12 · Sources: `src/tui/keymap.py`, `src/tui/screens/mixins/library_rail.py`, `src/config.py`, `src/tui/settings_fields.py`
+> Verified: 2026-12-26 22:40 · Sources: `src/tui/keymap.py`, `src/tui/screens/mixins/library_rail.py`, `src/config.py`, `src/tui/settings_fields.py`
 
 The tests never touch YouTube, a real browser profile, or a real terminal. These checks cover what they cannot. Each item names the doc that records the assumption. Anything that fails: note the screen and the key, then see the doc.
 
@@ -23,6 +23,7 @@ Checked live on 2026-11-18 and removed from this list: search sort and type filt
 ## Needs a human eye
 
 - [ ] **Layout at 80x24, 100x30 and wide**: Library with the left rail, the Actions panel (no entry repeated from the bottom bar, none cut off), the new-playlist box centered like other dialogs.
+- [ ] **List pages fill the window**: resize the terminal and change its font size on Home and History. The list always ends at the page line, nothing scrolls, and the same video stays selected, without flicker. (`docs/decisions/feeds-and-paging.md`)
 - [ ] **Windows Terminal** looks right (CI covers behaviour only).
 - [ ] **Delete in Library** asks first, then removes the file outright (no trash).
 - [ ] **Playlists**: create, rename, add, remove, reorder; names with brackets or odd spaces.

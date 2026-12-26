@@ -14,7 +14,7 @@ from src.errors import ExtractionFailed, SourceError, classify
 from src.strings import text
 from src.tui.fmt import escape_markup
 from src.tui.screens.mixins.feed_paging import FeedPagingMixin
-from src.tui.screens.mixins.feed_rows import BATCH_FETCH_COUNT, FIRST_BATCH_COUNT, pages_for, tag_yt
+from src.tui.screens.mixins.feed_rows import BATCH_FETCH_COUNT, FIRST_BATCH_COUNT, STASH_COUNT, tag_yt
 from src.tui.screens.mixins.list_sources import ListSourcesMixin, matcher_for
 from src.tui.views import ACCOUNT_VIEWS, CHANNEL_TABS, FEED_TABS
 from src.tui.widgets.video_list import VideoListPanel
@@ -42,29 +42,28 @@ class _ProgressiveFetch:
         self._visible = visible
         self._stash_shown = stash_shown
         self._prefetch = prefetch
-        self._first_page = 2 if stash_shown else 1
         self._shown_ids: set[str] = set()
-        self._pages_used = 0
+        self._batch_shown = False
 
     def on_first_batch(self, entries: list[Entry]) -> None:
         batch = self._visible(entries)
         if not batch:
             return
         self._shown_ids.update(e["id"] for e in batch if e.get("id"))
-        self._pages_used = pages_for(len(batch), self._panel.page_size)
-        self._call(self._panel.add_entries, self._first_page, batch)
+        self._batch_shown = True
+        self._call(self._panel.add_entries, batch)
         if not self._stash_shown:
             self._call(self._panel.load_page, 1)
             self._prefetch(batch[0])
         self._call(self._panel.finish_loading)
 
     def add_rest(self, fetched: list[Entry]) -> None:
-        if self._pages_used:
+        if self._batch_shown:
             rest = [e for e in fetched if e.get("id") not in self._shown_ids]
             if rest:
-                self._call(self._panel.add_entries, self._first_page + self._pages_used, rest)
+                self._call(self._panel.add_entries, rest)
             return
-        self._call(self._panel.add_entries, self._first_page, fetched)
+        self._call(self._panel.add_entries, fetched)
         if not self._stash_shown:
             self._call(self._panel.load_page, 1)
         self._call(self._panel.finish_loading)
@@ -161,8 +160,8 @@ class FeedLoaderMixin(ListSourcesMixin, FeedPagingMixin):
     def _load_feed(self, feed_key: str, panel: VideoListPanel) -> None:
         """Show the stash instantly, then either serve the disk cache or fetch from yt-dlp.
 
-        The stash is page 1 of the last session. Fresh entries start at page 2 so the
-        first screen never changes under the cursor.
+        The stash is the unseen rows of the last session. Fresh entries go after it, so the rows on the
+        first screen never change under the cursor.
         """
         import src.ytdlp as ytdlp
 
@@ -275,7 +274,7 @@ class FeedLoaderMixin(ListSourcesMixin, FeedPagingMixin):
     def _show_cached_feed(
         self, feed_key: str, panel: VideoListPanel, stash_ids: set[str], visible: Visible
     ) -> bool:
-        """Fill pages 2+ from the disk cache when it is fresh. False if there was nothing to show."""
+        """Add the disk cache after the stash when it is fresh. False if there was nothing to show."""
         cache = self.app.cache
         if not cache.is_feed_fresh(feed_key):
             return False
@@ -290,7 +289,7 @@ class FeedLoaderMixin(ListSourcesMixin, FeedPagingMixin):
                 break
         if not entries:
             return False
-        self._ui(panel.add_entries, 2, entries)
+        self._ui(panel.add_entries, entries)
         logger.debug("feed %s: %d cached entries, no network", feed_key, len(entries))
         return True
 
@@ -304,13 +303,13 @@ class FeedLoaderMixin(ListSourcesMixin, FeedPagingMixin):
         streams.request_prefetch(vid, self.app.config)
 
     def _save_feed_stash(self, feed_key: str) -> None:
-        """Keep one page of unseen entries for the next launch, topped up from visited pages."""
+        """Keep the next unseen entries for the next launch, topped up from visited ones."""
         if feed_key != "home":
             return
         try:
             panel = self._list()
             entries = panel.all_unseen_entries()
-            size = panel.page_size
+            size = max(STASH_COUNT, panel.page_size)
             if len(entries) < size:
                 have = {e.get("id") for e in entries}
                 visited = [e for e in panel.visited_entries() if e.get("id") not in have]

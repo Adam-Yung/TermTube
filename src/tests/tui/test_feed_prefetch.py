@@ -1,4 +1,4 @@
-"""Home extension: cursor continuation, second-to-last-page prefetch, one in flight, progress text, typed errors."""
+"""Home extension: cursor continuation, prefetch as the held rows run out, one in flight, progress, typed errors."""
 
 import threading
 
@@ -39,12 +39,12 @@ def _quiet(monkeypatch):
     silence_empty_feed_modal(monkeypatch)
 
 
-async def _setup(app, pilot, pages, cursor):
+async def _setup(app, pilot, count, cursor):
     await settle(app, pilot)  # a late Home load would replace the seeded rows
     screen = app.screen
     panel = screen._list()
     panel.clear_and_set_loading()
-    panel.add_entries(1, _entries(pages * panel.page_size, "seed"))
+    panel.add_entries(_entries(count, "seed"))
     panel.load_page(1)
     panel.finish_loading()
     screen._current_tab = "home"
@@ -52,11 +52,11 @@ async def _setup(app, pilot, pages, cursor):
     return screen, panel
 
 
-async def test_reaching_the_second_to_last_page_prefetches_once(app):
+async def test_a_page_near_the_end_prefetches_once(app):
     gate = threading.Event()
     cursor = _Cursor(gate=gate)
     async with app.run_test(size=(100, 30)) as pilot:
-        screen, panel = await _setup(app, pilot, 3, cursor)
+        screen, panel = await _setup(app, pilot, 45, cursor)
         screen.action_page_next()
         await until(pilot, lambda: panel.current_page == 2)  # a slow machine turns the page late
         assert "loading 80 more" in panel._status_note()
@@ -66,14 +66,14 @@ async def test_reaching_the_second_to_last_page_prefetches_once(app):
         assert len(cursor.calls) == 1 and cursor.calls[0][0] == 80
         gate.set()
         await pilot.pause(0.4)
-        assert panel.total_pages > 3
+        assert panel.loaded_count == 45 + 40
         assert f"{panel.loaded_count} loaded" in panel._status_note()
 
 
 async def test_an_early_page_does_not_prefetch(app):
     cursor = _Cursor()
     async with app.run_test(size=(100, 30)) as pilot:
-        screen, panel = await _setup(app, pilot, 4, cursor)
+        screen, panel = await _setup(app, pilot, 80, cursor)
         screen.action_page_next()
         await pilot.pause(0.2)
         assert panel.current_page == 2 and not cursor.calls
@@ -83,21 +83,21 @@ async def test_paging_past_the_end_while_prefetching_shows_the_new_page(app):
     gate = threading.Event()
     cursor = _Cursor(gate=gate)
     async with app.run_test(size=(100, 30)) as pilot:
-        screen, panel = await _setup(app, pilot, 2, cursor)
-        screen.action_page_next()
+        screen, panel = await _setup(app, pilot, 30, cursor)
+        screen.action_goto_end()
         await pilot.pause(0.2)
         screen.action_page_next()
         await pilot.pause(0.1)
         assert panel.is_loading and len(cursor.calls) == 1
         gate.set()
         await pilot.pause(0.4)
-        assert not panel.is_loading and panel.current_page == 3
+        assert not panel.is_loading and panel.selected_entry["id"] == _entries(1, "x1")[0]["id"]
 
 
 async def test_no_extension_while_a_filter_is_active(app):
     cursor = _Cursor()
     async with app.run_test(size=(100, 30)) as pilot:
-        screen, panel = await _setup(app, pilot, 2, cursor)
+        screen, panel = await _setup(app, pilot, 30, cursor)
         panel._filter = "seed"
         screen._on_page_shown()
         assert not screen._can_extend() and not cursor.calls
@@ -106,7 +106,7 @@ async def test_no_extension_while_a_filter_is_active(app):
 async def test_an_extension_error_is_typed_and_visible(app):
     cursor = _Cursor(error=RateLimited("429"))
     async with app.run_test(size=(100, 30)) as pilot:
-        screen, panel = await _setup(app, pilot, 2, cursor)
+        screen, panel = await _setup(app, pilot, 30, cursor)
         screen.action_page_next()
         await pilot.pause(0.4)
         assert "⚠" in panel._status_note() and "rate" in panel._status_note().lower()
@@ -116,7 +116,7 @@ async def test_an_extension_error_is_typed_and_visible(app):
 async def test_changing_view_closes_the_cursor(app):
     cursor = _Cursor()
     async with app.run_test(size=(100, 30)) as pilot:
-        screen, _panel = await _setup(app, pilot, 2, cursor)
+        screen, _panel = await _setup(app, pilot, 30, cursor)
         screen._load_view("history")
         assert cursor.closed and screen._feed_cursor is None
 
@@ -125,5 +125,5 @@ async def test_an_exhausted_feed_stops_extending(app):
     cursor = _Cursor()
     cursor.exhausted = True
     async with app.run_test(size=(100, 30)) as pilot:
-        screen, _panel = await _setup(app, pilot, 2, cursor)
+        screen, _panel = await _setup(app, pilot, 30, cursor)
         assert not screen._can_extend()

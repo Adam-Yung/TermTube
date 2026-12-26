@@ -59,11 +59,11 @@ async def test_home_journey_load_page_extend_toggle_played_refresh(app, monkeypa
         pages = panel.total_pages
         screen._fetch_next_batch = partial(_more_rows, extended)
         assert pages >= 4
-        for _ in range(pages - 3):  # up to the third-to-last page: nothing is requested yet
+        while panel.entries_left - size > 40:  # plenty left to look at: nothing is requested yet
             await pilot.press("l")
         await pilot.pause()
-        assert panel.current_page == pages - 2 and not extended.is_set()
-        await pilot.press("l")  # the second-to-last page is shown: the feed grows behind it
+        assert panel.current_page > 1 and not extended.is_set()
+        await pilot.press("l")  # forty rows left at most: the feed grows behind the page
         await until(pilot, extended.is_set)
         await settle(app, pilot)
         assert panel.total_pages > pages and shown(app)[-1] == rows("more", 20)[-1]["id"]
@@ -140,7 +140,7 @@ def _goto(modal, key):
     lv.index = list(lv.children).index(row)
 
 
-async def test_settings_journey_theme_rows_per_page_and_suggestions_persist(app, monkeypatch):
+async def test_settings_journey_theme_history_size_and_suggestions_persist(app, monkeypatch):
     from src.config import Config
     from src.tui.screens.settings_modal import SettingsModal
 
@@ -149,8 +149,6 @@ async def test_settings_journey_theme_rows_per_page_and_suggestions_persist(app,
 
     async with app.run_test(size=(110, 50)) as pilot:
         await settle(app, pilot)
-        panel = panel_of(app)
-        size = panel.page_size
         await pilot.press("comma")
         await pilot.pause()
         modal = app.screen
@@ -166,19 +164,16 @@ async def test_settings_journey_theme_rows_per_page_and_suggestions_persist(app,
         await pilot.press("j", "j", "enter")
         await pilot.pause(0.2)
         assert app.config.theme == "ocean" and app.has_class("theme-ocean")
-        _goto(modal, "rows_per_page")
+        _goto(modal, "history_max")
         await pilot.press("enter")
-        modal.query_one("#settings-input", Input).value = "35"
+        modal.query_one("#settings-input", Input).value = "350"
         await pilot.press("enter")
-        assert app.config.rows_per_page == 35 and panel.page_size == size  # applies on the next load
+        assert app.config.history_max == 350
         await pilot.press("escape")
         await pilot.pause()
-        app.screen._load_view("home")
-        await settle(app, pilot)
-        assert panel_of(app).page_size == 35
     saved = yaml.safe_load(app.config.path.read_text(encoding="utf-8"))
     reloaded = Config(path=str(app.config.path))
-    assert saved["rows_per_page"] == 35 and reloaded.rows_per_page == 35 and reloaded.theme == "ocean"
+    assert saved["history_max"] == 350 and reloaded.history_max == 350 and reloaded.theme == "ocean"
     assert reloaded.search_suggestions_enabled is (not before)
 
 
@@ -203,7 +198,7 @@ async def test_history_journey_play_resume_marker_remove_undo_source_switch_impo
         screen = app.screen
         assert screen._current_tab == "history" and shown(app) == [first["id"]]
         row = next(c for c in panel_of(app)._lv.children if isinstance(c, VideoListItem))
-        assert "▶ 1:00 / 2:00" in Content.from_markup(row._build_markup()).plain
+        assert "▶ 1:00 / 2:00" in Content.from_markup(row.markup()).plain
         await pilot.press("D")
         assert screen._pending_remove is not None and history.get(first["id"])
         await pilot.press("y")
@@ -282,7 +277,7 @@ async def test_search_journey_query_sort_type_channel_back_filter(app, monkeypat
         assert screen._search.query == "alpha" and shown(app)[0].startswith("alp")
         await pilot.press("f", "c", "a", "t")
         await pilot.pause()
-        held = [e for page in panel_of(app)._filtered_pages.values() for e in page]
+        held = panel_of(app)._view_entries()
         assert held and all("cat" in e["title"] for e in held) and len(held) < 30
 
 

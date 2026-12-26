@@ -6,7 +6,7 @@ from functools import partial
 from src.entries import Entry
 from src.strings import text
 from src.tui.fmt import fmt_day_group
-from src.tui.screens.mixins.feed_rows import SEARCH_FETCH_COUNT, pages_for
+from src.tui.screens.mixins.feed_rows import SEARCH_FETCH_COUNT
 from src.tui.views import PLAYLIST_VIEW, is_library_view
 from src.tui.widgets.video_list import VideoListPanel
 
@@ -55,7 +55,7 @@ class ListSourcesMixin:
 
     def _show_pages(self, panel: VideoListPanel, entries: list[Entry], *, evict: bool = True) -> None:
         call = self._ui
-        call(lambda: panel.add_entries(1, entries, evict=evict))
+        call(lambda: panel.add_entries(entries, evict=evict))
         call(lambda: panel.load_page(1, focus=not self._rail_focused()))
         call(panel.finish_loading)
 
@@ -115,21 +115,21 @@ class ListSourcesMixin:
             shown_ids = {e.get("id") for e in shown}
             rest = [e for e in entries if e.get("id") not in shown_ids]
             if rest:
-                self._ui(panel.add_entries, 1 + pages_for(len(shown), panel.page_size), rest)
+                self._ui(panel.add_entries, rest)
         if entries:
             self._ui(self._finish_search_load, panel)
 
     def _show_first_results(self, panel: VideoListPanel, shown: list[Entry], entries: list[Entry]) -> None:
         shown.extend(entries)
-        self._ui(panel.add_entries, 1, entries)
+        self._ui(panel.add_entries, entries)
         self._ui(panel.load_page, 1)
         self._ui(panel.finish_loading)
 
     def _finish_search_load(self, panel: VideoListPanel) -> None:
-        """Back to the page and row the user left this search on (when they are held), and the back hint."""
+        """Back to the row the user left this search on (when it is held), else its page, and the back hint."""
         page, focus_id = self._search.take_position()
         if page > 1 or focus_id:
-            panel.load_page(page, focus_id=focus_id)
+            panel.load_page(panel.page_of(focus_id) or page, focus_id=focus_id)
         panel.set_breadcrumb(self._search.breadcrumb())
 
     def _load_collection(self, view: str, panel: VideoListPanel) -> None:

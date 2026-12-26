@@ -10,6 +10,11 @@ from src.tui.screens.mixins.feed_rows import BATCH_FETCH_COUNT, SEARCH_FETCH_COU
 from src.tui.views import PAGED_TABS, feed_key_of
 from src.tui.widgets.video_list import VideoListPanel
 
+_FEED_LEAD = 40
+_SEARCH_LEAD = 20
+"""Entries left to look at when the next batch is fetched, whatever a page holds. A search asks again from the top
+for every batch, so it waits longer."""
+
 
 class FeedPagingMixin:
     """Fetches the next batch of a feed or search as the user nears the end of what is held.
@@ -30,10 +35,11 @@ class FeedPagingMixin:
         return not (cursor is not None and feed_key_of(self._current_tab) and cursor.exhausted)
 
     def _on_page_shown(self) -> None:
-        """Prefetch: a feed grows when the user reaches its second-to-last page, Search at its last."""
+        """Prefetch when little is left: at the latest on a feed's second-to-last page and on Search's last."""
         panel = self._list()
-        lead = 1 if feed_key_of(self._current_tab) else 0
-        if panel.current_page >= panel.total_pages - lead and not panel.is_loading and self._can_extend():
+        feed = feed_key_of(self._current_tab)
+        lead = max(_FEED_LEAD, 2 * panel.page_size) if feed else max(_SEARCH_LEAD, panel.page_size)
+        if panel.entries_left <= lead and not panel.is_loading and self._can_extend():
             self._request_extension(show=False)
 
     def _on_past_last_page(self) -> None:

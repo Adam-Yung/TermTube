@@ -9,9 +9,9 @@ from src.strings import text
 class ListFooterMixin:
     """Multi-row marks and everything the page indicator reports.
 
-    Needs ``_marked``, ``_items_by_id``, ``_pages``, ``_view_pages``, ``_filter``, ``_show_count``, ``_hidden``,
-    ``_played_shown``, ``_notice``, ``_progress``, ``_current_page``, ``total_pages``, ``visited_entries`` and
-    ``_page_indicator`` from the panel.
+    Needs ``_marked``, ``_items_by_id``, ``_view_pages``, ``_view_entries``, ``shown_entries``, ``loaded_count``,
+    ``_filter``, ``_show_count``, ``_hidden``, ``_played_shown``, ``_notice``, ``_progress``, ``_current_page``,
+    ``total_pages``, ``visited_entries`` and ``_page_indicator`` from the panel.
     """
 
     def toggle_mark(self, entry: Entry) -> None:
@@ -23,7 +23,7 @@ class ListFooterMixin:
 
     def mark_page(self) -> None:
         """Mark every row of the shown page; when all are marked already, unmark them."""
-        ids = [e["id"] for e in self._view_pages().get(self._current_page, []) if e.get("id")]
+        ids = [e["id"] for e in self.shown_entries if e.get("id")]
         mark = not all(i in self._marked for i in ids)
         for vid in ids:
             self._set_mark(vid, mark)
@@ -43,8 +43,8 @@ class ListFooterMixin:
         return [e for e in self.visited_entries() if e.get("id") in self._marked]
 
     def _status_note(self) -> str:
-        shown = sum(len(p) for p in self._view_pages().values())
-        total = sum(len(p) for p in self._pages.values())
+        shown = len(self._view_entries())
+        total = self.loaded_count
         parts = []
         if self._filter:
             parts.append(text("video_list.status_matches", shown=shown, total=total))

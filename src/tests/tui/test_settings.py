@@ -144,8 +144,7 @@ async def test_a_valid_directory_is_saved_and_the_input_closes(app, tmp_path):
     ("video_format", "../escape/%(title)s.%(ext)s", "relative path without '..'"),
     ("audio_format", "/abs/%(title)s.%(ext)s", "relative path without '..'"),
     ("video_dir", "relative/dir", "absolute path"),
-    ("rows_per_page", "5", "from 10 to 50"),
-    ("rows_per_page", "many", "whole number"),
+    ("history_max", "many", "whole number"),
     ("history_max", "10", "from 50 to 5000"),
     ("sponsorblock.categories", "sponsor, bogus", "Unknown: bogus"),
     ("cache_ttl.home", "1", "from 60"),
@@ -223,17 +222,6 @@ async def test_backspace_puts_a_row_back_to_its_default(app):
         goto(modal, "sponsorblock.auto_skip")
         await pilot.press("backspace")
         assert app.config.sponsorblock_auto_skip is True
-
-
-async def test_rows_per_page_is_set_from_the_dialog(app):
-    async with app.run_test(size=(110, 50)) as pilot:
-        modal = await open_settings(app, pilot)
-        goto(modal, "rows_per_page")
-        await pilot.press("enter")
-        modal.query_one("#settings-input", Input).value = "35"
-        await pilot.press("enter")
-        assert app.config.rows_per_page == 35 and on_disk(app)["rows_per_page"] == 35
-        assert "next list load" in status(modal)
 
 
 async def test_cache_ttl_edit_reaches_the_live_cache(app, monkeypatch):

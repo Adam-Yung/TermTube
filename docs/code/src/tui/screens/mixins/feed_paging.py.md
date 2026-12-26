@@ -5,6 +5,7 @@ Next-batch loading for feeds and search (`feed_extend` group), split from the lo
 - One extension per view at a time; a second request only makes the pending result show when it lands.
 - Home takes up to three cursor batches until one yields a row not already played.
 - `_extend_feed` is handed the panel, for the reason given in `feed_loader.py.md`.
+- Fetching ahead starts by rows left, the page on screen included: 40 (Search 20), or two pages (Search one) on a screen that shows more. Page numbers would make a small window fetch late and a tall one early. Only a page action asks, never a resize.
 - `_adopt_loader_session` must run first on the thread, so `_ui` calls made while fetching (opening a cursor, counting hidden rows) are dropped after a view change.
 
 The next batch of a private search frame also uses `Cache.private_view()`.

@@ -1,4 +1,4 @@
-"""Channel page paging: continuation tokens, prefetch on the second-to-last page, the cap, tab hiding."""
+"""Channel page paging: continuation tokens, prefetch as the held rows run out, the cap, tab hiding."""
 
 import threading
 from functools import partial
@@ -53,17 +53,17 @@ async def settle(app, pilot):
         await pilot.pause()
 
 
-async def test_first_page_two_pages_long_prefetches_the_next_batch_at_once(app, monkeypatch):
+async def test_a_short_first_batch_prefetches_the_next_one_at_once(app, monkeypatch):
     script = Script(innertube.ChannelPage(videos(30), "T1"), innertube.ChannelPage(videos(30, "w"), "T2"))
     async with app.run_test(size=(110, 34)) as pilot:
         screen = await open_channel(app, pilot, script, monkeypatch)
         panel = screen._list()
         assert script.calls == [("videos", ""), ("videos", "T1")]
-        assert panel.total_pages == 4
+        assert panel.loaded_count == 60
         assert screen._pager.token == "T2"
 
 
-async def test_prefetch_waits_until_the_second_to_last_page(app, monkeypatch):
+async def test_prefetch_waits_until_forty_rows_are_left(app, monkeypatch):
     script = Script(
         innertube.ChannelPage(videos(80), "T1"),
         innertube.ChannelPage(videos(20, "w"), "T2"),
@@ -72,13 +72,14 @@ async def test_prefetch_waits_until_the_second_to_last_page(app, monkeypatch):
     async with app.run_test(size=(110, 34)) as pilot:
         screen = await open_channel(app, pilot, script, monkeypatch)
         panel = screen._list()
-        assert panel.total_pages == 4 and script.calls == [("videos", "")]
-        screen.action_page_next()
-        assert script.calls == [("videos", "")]
+        assert panel.loaded_count == 80 and script.calls == [("videos", "")]
+        while panel.entries_left - panel.page_size > 40:
+            screen.action_page_next()
+            assert script.calls == [("videos", "")]
         screen.action_page_next()
         await settle(app, pilot)
         assert script.calls[-1] == ("videos", "T1")
-        assert panel.total_pages == 5
+        assert panel.loaded_count == 100
 
 
 async def test_a_page_without_a_token_ends_fetching(app, monkeypatch):
@@ -111,12 +112,14 @@ async def test_paging_past_the_last_page_waits_for_the_fetch_and_shows_it(app, m
         screen = app.screen
         await pilot.pause(0.3)
         panel = screen._list()
-        assert screen._pager.fetching and panel.total_pages == 1
+        assert screen._pager.fetching and panel.loaded_count == 20
+        screen.action_goto_end()
         screen.action_page_next()
         assert panel.is_loading
         gate.set()
         await settle(app, pilot)
-        assert panel.current_page == 2 and panel.selected_entry["id"].startswith("w")
+        assert panel.selected_entry["id"] == second.entries[0]["id"]
+        assert panel.selected_entry in panel.shown_entries
 
 
 async def test_a_tab_switch_drops_a_late_page_and_forgets_the_token(app, monkeypatch):
@@ -125,10 +128,10 @@ async def test_a_tab_switch_drops_a_late_page_and_forgets_the_token(app, monkeyp
         screen = await open_channel(app, pilot, script, monkeypatch)
         await app.workers.wait_for_complete()
         panel = screen._list()
-        count = sum(len(p) for p in panel._pages.values())
+        count = panel.loaded_count
         screen._pager.fetching = True
         screen._apply_extension(screen._content_session - 1, innertube.ChannelPage(videos(30, "old"), "T9"), False)
-        assert sum(len(p) for p in panel._pages.values()) == count
+        assert panel.loaded_count == count
         screen._start_content_load()
         assert screen._pager.token == "" and not screen._pager.fetching
 
@@ -197,13 +200,17 @@ async def test_a_failed_next_page_says_why_and_the_next_page_key_tries_again(app
         await settle(app, pilot)
         assert flaky.asked == 1
         # the user asks for the page, which fails again: back on the last page, told why
+        screen.action_goto_end()
+        await settle(app, pilot)
+        assert flaky.asked == 1
+        last = panel.current_page
         screen.action_page_next()
         await settle(app, pilot)
-        assert flaky.asked == 2 and panel.current_page == 1 and not panel.is_loading
+        assert flaky.asked == 2 and panel.current_page == last and not panel.is_loading
         assert hints == [NetworkDown.message]
         screen.action_page_next()
         await settle(app, pilot)
-        assert panel.current_page == 2 and panel.selected_entry["id"].startswith("w")
+        assert panel.selected_entry["id"] == flaky.more.entries[0]["id"]
         assert failed not in panel._status_note()
 
 

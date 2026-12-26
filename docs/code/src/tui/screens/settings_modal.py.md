@@ -9,7 +9,6 @@ Settings in six sections (Playback, Downloads, Data, Account, Display, Config fi
 - Actions need a second `Enter` on the same row to confirm (clear cache, watch history, search history); moving the cursor disarms. "Reload from disk" runs at once: `Config.reload()` returns an error string and leaves memory untouched on a YAML or read failure, and a success re-applies the theme and refreshes every row. Cache clearing runs in the `settings_clear` worker group because it unlinks many files.
 - Theme: swaps the `theme-*` class on the app, then re-renders widgets that baked the accent colour into Rich markup (`VideoListItem`, `ActionBar`); pure TCSS cannot reach those (`theme.tcss.md`). Reload applies it too.
 - `cache_ttl` edits reach the live `Cache` because `Config` mutates its `cache_ttl` dict in place (the cache holds the same object).
-- `rows_per_page` takes effect at the next list load (`VideoListPanel.clear_and_set_loading`); the row's note says so.
 
 Known limit: no `/` search inside Settings yet; the dialog is a single scrolling list of about 26 rows.
 

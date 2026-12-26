@@ -41,8 +41,8 @@ class ListNavMixin:
 
     def action_goto_start(self) -> None:
         panel = self._list()
-        if panel.current_page != 1:
-            panel.load_page(1)
+        if panel.current_page != panel.first_page:
+            panel.load_page(panel.first_page)
         else:
             panel.cursor_first()
 

@@ -44,19 +44,20 @@ async def test_history_shows_day_headers_that_the_cursor_skips(app, seeded):
         kids = children(panel)
         assert isinstance(kids[0], HeaderListItem) and kids[0]._label == "Today"
         labels = [c._label for c in kids if isinstance(c, HeaderListItem)]
-        assert "Yesterday" in labels and len(rows(panel)) == 20
+        assert "Yesterday" in labels and 1 < len(rows(panel)) < panel.page_size
+        last = len(rows(panel)) - 1
         assert cursor_id(panel) == seeded[0]
-        for _ in range(19):
+        for _ in range(last):
             await pilot.press("j")
             await pilot.pause(0.02)
             assert isinstance(panel._lv.highlighted_child, VideoListItem)
-        assert cursor_id(panel) == seeded[19]
+        assert cursor_id(panel) == seeded[last]
         await pilot.press("g")
         await pilot.pause(0.1)
         assert cursor_id(panel) == seeded[0]
         await pilot.press("G")
         await pilot.pause(0.2)
-        assert panel.current_page == 3 and cursor_id(panel) == seeded[-1]
+        assert panel.current_page == panel.total_pages > 1 and cursor_id(panel) == seeded[-1]
         assert panel._page_indicator._note == "45 videos"
 
 
@@ -64,9 +65,10 @@ async def test_paging_and_play_keys_still_work_with_headers(app, seeded):
     async with app.run_test(size=(110, 40)) as pilot:
         await open_history(app, pilot)
         panel = panel_of(app)
+        first = len(rows(panel))
         await pilot.press("l")
         await pilot.pause(0.2)
-        assert panel.current_page == 2 and cursor_id(panel) == seeded[20]
+        assert panel.current_page == 2 and cursor_id(panel) == seeded[first]
         await pilot.press("h")
         await pilot.pause(0.2)
         assert panel.current_page == 1
@@ -80,17 +82,18 @@ async def test_filter_works_on_every_page_and_esc_restores_order_and_cursor(app,
     async with app.run_test(size=(110, 40)) as pilot:
         await open_history(app, pilot)
         panel = panel_of(app)
+        pages, first = panel.total_pages, [r.entry["id"] for r in rows(panel)]
         await pilot.press("f")
         await type_text(pilot, "even")
         assert panel.filter_active and panel._filter_bar.has_focus
-        assert panel.current_page == 1 and panel.total_pages == 2
+        assert panel.current_page == 1 and panel.total_pages == -(-23 // panel.page_size)
         assert not any(isinstance(c, HeaderListItem) for c in children(panel))
         assert all("even" in r.entry["title"] for r in rows(panel))
         assert "23 of 45 match" in panel._page_indicator._note
         await pilot.press("escape")
         await pilot.pause(0.2)
         assert not panel.filter_active and not panel._filter_bar.display
-        assert panel.total_pages == 3 and [r.entry["id"] for r in rows(panel)] == seeded[:20]
+        assert panel.total_pages == pages and [r.entry["id"] for r in rows(panel)] == first == seeded[:len(first)]
 
 
 async def test_clearing_the_filter_keeps_the_cursor_on_the_same_video(app, seeded):
@@ -105,7 +108,7 @@ async def test_clearing_the_filter_keeps_the_cursor_on_the_same_video(app, seede
         await pilot.press("escape")
         await pilot.pause(0.3)
         assert not panel.filter_active
-        assert panel.current_page == 3 and cursor_id(panel) == "id040"
+        assert panel.current_page == panel.page_of("id040") > 1 and cursor_id(panel) == "id040"
 
 
 async def test_enter_keeps_the_filter_and_hands_keys_back_to_the_list(app, seeded):
@@ -123,7 +126,7 @@ async def test_enter_keeps_the_filter_and_hands_keys_back_to_the_list(app, seede
         assert cursor_id(panel) != first and panel._filter_bar.value == "odd"
         await pilot.press("escape")
         await pilot.pause(0.2)
-        assert not panel.filter_active and len(rows(panel)) == 20
+        assert not panel.filter_active and cursor_id(panel) in [r.entry["id"] for r in rows(panel)]
 
 
 async def test_typing_movement_letters_in_the_filter_does_not_move_the_list(app, seeded):
@@ -153,7 +156,7 @@ async def test_marks_toggle_move_down_and_survive_paging(app, seeded):
         await pilot.press("m", "m")
         await pilot.pause(0.1)
         assert cursor_id(panel) == seeded[2] and [r.marked for r in rows(panel)[:3]] == [True, True, False]
-        assert "●" in rows(panel)[0]._cached_markup
+        assert "●" in rows(panel)[0].markup()
         await pilot.press("l")
         await pilot.pause(0.2)
         await pilot.press("h")
@@ -191,7 +194,7 @@ async def test_delete_asks_once_then_removes_and_repages(app, seeded):
         await pilot.pause(0.3)
         assert bar._prompt is None
         assert [e["id"] for e in history.all_entries()] == seeded[1:]
-        assert cursor_id(panel) == seeded[1] and len(rows(panel)) == 20
+        assert cursor_id(panel) == seeded[1] and rows(panel)[0].entry["id"] == seeded[1]
         assert panel._page_indicator._note == "44 videos"
 
 
@@ -214,6 +217,7 @@ async def test_delete_removes_all_marked_rows_across_pages(app, seeded):
         await pilot.press("m", "m")
         await pilot.press("l")
         await pilot.pause(0.2)
+        far = cursor_id(panel)
         await pilot.press("m")
         await pilot.press("D")
         await pilot.pause(0.1)
@@ -221,7 +225,7 @@ async def test_delete_removes_all_marked_rows_across_pages(app, seeded):
         await pilot.press("y")
         await pilot.pause(0.3)
         assert len(history.all_entries()) == 42
-        assert not {seeded[0], seeded[1], seeded[20]} & {e["id"] for e in history.all_entries()}
+        assert not {seeded[0], seeded[1], far} & {e["id"] for e in history.all_entries()}
         assert panel._marked == set()
 
 
@@ -307,7 +311,7 @@ async def test_channel_page_gets_the_filter_but_not_the_list_tools(app, temp_his
             app.push_screen(ChannelScreen("https://www.youtube.com/channel/UCx", "Chan"))
             await pilot.pause(0.3)
         panel = app.screen.query_one("#ch-video-list", VideoListPanel)
-        panel.add_entries(1, [{"id": f"c{i}", "title": f"Upload {i}"} for i in range(30)])
+        panel.add_entries([{"id": f"c{i}", "title": f"Upload {i}"} for i in range(30)])
         panel.load_page(1)
         panel.finish_loading()
         await pilot.pause(0.2)
@@ -321,18 +325,3 @@ async def test_channel_page_gets_the_filter_but_not_the_list_tools(app, temp_his
         await pilot.press("escape")
         await pilot.pause(0.2)
         assert not isinstance(app.screen, ChannelScreen)
-
-
-async def test_rows_per_page_sets_the_page_size_at_the_next_list_load(app, seeded):
-    app.config.set("rows_per_page", 10)
-    async with app.run_test(size=(110, 40)) as pilot:
-        await open_history(app, pilot)
-        panel = panel_of(app)
-        assert panel.page_size == 10 and len(rows(panel)) == 10 and panel.total_pages == 5
-        app.config.set("rows_per_page", 50)
-        assert panel.page_size == 10
-        await pilot.press("f1")
-        await pilot.pause(0.3)
-        await pilot.press("f4")
-        await pilot.pause(0.6)
-        assert panel.page_size == 50 and panel.total_pages == 1

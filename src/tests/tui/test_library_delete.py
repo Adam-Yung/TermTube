@@ -89,7 +89,7 @@ async def test_missing_file_row_is_flagged_blocks_play_and_removes_the_entry(app
     async with app.run_test(size=(120, 40)) as pilot:
         await open_library(app, pilot)
         row = next(c for c in panel_of(app)._lv.children if isinstance(c, VideoListItem))
-        assert row.entry["_missing_file"] and "file missing" in row._build_markup()
+        assert row.entry["_missing_file"] and "file missing" in row.markup()
         with patch.object(app.screen, "_watch") as watch:
             await pilot.press("v")
             await pilot.pause(0.1)

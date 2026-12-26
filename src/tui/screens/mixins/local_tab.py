@@ -58,9 +58,9 @@ class LocalTabMixin:
         if not listing.entries:
             panel.set_empty_message(text("local_tab.empty"))
             return
-        panel.add_entries(1, listing.entries, evict=False)
-        index = next((i for i, e in enumerate(listing.entries) if e["id"] == self._local_focus), 0)
-        panel.load_page(index // panel.page_size + 1, focus_id=self._local_focus, focus=not self._rail_focused())
+        panel.add_entries(listing.entries, evict=False)
+        page = panel.page_of(self._local_focus) or 1
+        panel.load_page(page, focus_id=self._local_focus, focus=not self._rail_focused())
         panel.finish_loading()
 
     def on_video_list_panel_page_shown(self) -> None:

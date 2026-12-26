@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from functools import partial
 from pathlib import Path
 
-from src.config import MAX_ROWS_PER_PAGE, MIN_ROWS_PER_PAGE, Config
+from src.config import Config
 from src.downloads import check_template
 from src.strings import text as t
 from src.terminals import AUTO, detect_installed, usable
@@ -186,8 +186,6 @@ FIELDS: list[Field] = [
     _field("theme", "choice", DISPLAY, lambda c: c.theme, options=THEME_OPTS),
     _field("thumbnail_format", "choice", DISPLAY, lambda c: c.thumbnail_format,
           options=THUMB_OPTS),
-    _field("rows_per_page", "int", DISPLAY, lambda c: c.rows_per_page,
-          parse=parse_int(MIN_ROWS_PER_PAGE, MAX_ROWS_PER_PAGE), note=True),
     _field("local_show_hidden", "bool", DISPLAY, lambda c: c.local_show_hidden, note=True),
     _field("terminal", "choice", DISPLAY, lambda c: c.terminal, parse=parse_terminal, note=True),
 

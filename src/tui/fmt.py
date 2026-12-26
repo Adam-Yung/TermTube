@@ -5,6 +5,8 @@ from __future__ import annotations
 import datetime
 import re
 
+from rich.cells import cell_len, set_cell_size
+
 from src.strings import text
 
 _BACKSLASH_BEFORE_BRACKET = re.compile(r"\\(?=\[|\Z)")
@@ -17,6 +19,13 @@ def escape_markup(text: str) -> str:
     bracket and swallow the tag, and markup cannot spell a literal one there: a zero-width space keeps them apart.
     """
     return _BACKSLASH_BEFORE_BRACKET.sub(lambda m: "\\\u200b", text).replace("[", "\\[")
+
+
+def clip(text: str, cells: int) -> str:
+    """``text`` cut to ``cells`` terminal cells, with an ellipsis when something was cut off."""
+    if cell_len(text) <= cells:
+        return text
+    return set_cell_size(text, cells - 1).rstrip() + "…" if cells > 0 else ""
 
 
 def fmt_clock(secs: int | float) -> str:

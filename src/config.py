@@ -16,7 +16,6 @@ _THEMES = ("crimson", "amber", "ocean", "midnight")
 _THUMBNAIL_FORMATS = ("auto", "symbols")
 _DEFAULT_SB_CATEGORIES = ["sponsor", "selfpromo"]
 _SECTIONS = ("cache_ttl", "sponsorblock")
-MIN_ROWS_PER_PAGE, DEFAULT_ROWS_PER_PAGE, MAX_ROWS_PER_PAGE = 10, 20, 50
 
 DEFAULT_CONFIG: dict = {
     "browser": "auto",
@@ -47,7 +46,6 @@ DEFAULT_CONFIG: dict = {
     "cookie_prewarm": True,
     "prefer_av1": False,
     "resume_playback": True,
-    "rows_per_page": DEFAULT_ROWS_PER_PAGE,
     "history": True,
     "history_max": 500,
     "search_history": True,
@@ -183,10 +181,6 @@ class Config:
     @property
     def history_max(self) -> int:
         return self._clamped("history_max", 500, 50, 5000)
-
-    @property
-    def rows_per_page(self) -> int:
-        return self._clamped("rows_per_page", DEFAULT_ROWS_PER_PAGE, MIN_ROWS_PER_PAGE, MAX_ROWS_PER_PAGE)
 
     @property
     def cookie_prewarm(self) -> bool:

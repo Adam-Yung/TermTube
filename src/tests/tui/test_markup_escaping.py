@@ -25,7 +25,7 @@ def test_escape_round_trips(title):
 
 @pytest.mark.parametrize("title", TITLES)
 def test_list_row_shows_the_title_text(title):
-    row = plain(VideoListItem({"id": "AAAAAAAAAAA", "title": title, "uploader": "Chan [x]"})._build_markup())
+    row = plain(VideoListItem({"id": "AAAAAAAAAAA", "title": title, "uploader": "Chan [x]"}).markup())
     assert "[/bold" not in row and "Chan [x]" in row
     assert row.splitlines()[0].startswith(title[:40])
 
@@ -67,5 +67,5 @@ def test_a_backslash_never_swallows_the_next_tag(text):
 
 def test_list_row_shows_the_age_text_youtube_sent():
     entry = {"id": "AAAAAAAAAAA", "title": "T", "published_text": "[red]1 day[/red]"}
-    row = plain(VideoListItem(entry)._build_markup())
+    row = plain(VideoListItem(entry).markup())
     assert "[red]1 day[/red]" in row

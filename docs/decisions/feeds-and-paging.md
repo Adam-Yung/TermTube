@@ -185,3 +185,21 @@ that setting, 30 minutes by default, as the docs already said.
 `innertube` now raises for a failed later page instead of returning an empty one; a first page still reads as empty, because yt-dlp is tried next.
 The screen keeps the token, marks the footer (the full reason does not fit there; it is shown when the user asks for the page), and does not fetch ahead again until the user asks for the page, so a
 dead network gets one request per key press. Playing or saving a whole playlist now stops with the message instead of using a cut-off list.
+
+## 2026-12-26: a page is what is on screen
+**Decided (owner):** "make the current design smarter in that the amount of videos on one page is as many as is shown. meaning, every page doesn't
+scroll beyond what we can see. that's the whole point of a page right? that means we no longer have fixed 20 videos per page, but it depends on how
+many videos can fit on the pages at that resolution/scale. and we have to enlarge/diminish the size of each entry slightly to accommodate integer
+numbers of videos."
+
+**Supersedes** "20 entries per page" and pages split in memory by a fixed size ([Paged system architecture](#2026-05-10--paged-system-architecture)),
+and the `rows_per_page` setting (10..50, 2026-11): the key, its Settings row and its texts are gone; a config file that still has it loads and keeps it.
+
+- An entry is 4 rows ideally and 3 at least. The count whose height comes closest to 4 wins, and the rows left over go one each to entries spread over
+  the page, so a full page ends exactly at the bottom edge. A short last page keeps those heights instead of stretching.
+- Text never wraps, since a wrapped line would push the page past the edge: the title ends in `…`, metadata drops whole fields.
+- The panel holds one flat list and cuts it again when the height changes; the selected video decides which page is shown. Page numbers therefore change
+  with the window, and everything saved (search position, folder to return to) is saved by video id.
+- Fetching ahead goes by rows left, 40 for feeds and channels and 20 for Search (the same distance as before with pages of 20), or two pages and one page
+  when that is more. The memory bound is 600 entries, the 30 pages of 20 it was.
+- The History day label is repeated on top of each page, because the header it belongs to is not on screen.

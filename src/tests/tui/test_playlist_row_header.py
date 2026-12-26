@@ -44,8 +44,9 @@ async def test_focusing_a_playlist_row_fills_its_thumbnail_and_description(app, 
         screen = app.screen
         panel = screen._list()
         await _wait_for(pilot, lambda: _home_settled(app), lambda: _state(screen))
-        panel.add_entries(2, [dict(ROW)])
-        panel.load_page(2)  # the real cursor: a row focused behind its back loses to the next highlight
+        panel.add_entries([dict(ROW)])
+        # The real cursor: a row focused behind its back loses to the next highlight.
+        panel.load_page(panel.page_of(ROW["id"]), focus_id=ROW["id"])
         await _wait_for(pilot, lambda: _row(panel).get("playlist_count"), lambda: _state(screen))
         merged = _row(panel)
         assert merged["thumbnail"] == info["thumbnail"]

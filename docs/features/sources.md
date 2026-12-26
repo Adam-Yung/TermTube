@@ -1,6 +1,6 @@
 # Where the data comes from
 
-> Verified: 2026-12-24 06:15 · Sources: `src/ytdlp.py`, `src/innertube.py`, `src/feed_cursor.py`, `src/feed_cache.py`, `src/cache.py`, `src/errors.py`, `src/tui/screens/mixins/feed_loader.py`
+> Verified: 2026-12-26 22:39 · Sources: `src/ytdlp.py`, `src/innertube.py`, `src/feed_cursor.py`, `src/feed_cache.py`, `src/cache.py`, `src/errors.py`, `src/tui/screens/mixins/feed_loader.py`
 > State: built
 > Serves: `browse`
 > Owns: `src/ytdlp.py`, `src/innertube*.py`, `src/flat_entries.py`, `src/feed_cache.py`, `src/feed_cursor.py`, `src/cache.py`, `src/errors.py`
@@ -54,8 +54,8 @@ Notes:
   in November 2026, so it is not used. The channel page needs nothing it provided.
 - **InnerTube is undocumented.** A response shape can change without notice; parsers are small, tested on recorded fixtures, and every call falls
   back one step. A weekly canary (`scripts/canary-live.py`, GitHub `canary.yml`) checks the live shapes.
-- The page size is 20 rows (`rows_per_page`). Home fetches 80 at a time and shows the first 15 as they arrive. It fetches the next 80 at the
-  second-to-last page, continuing the same open yt-dlp listing; YouTube history and Watch Later page the same way. The footer shows
+- A page is as many rows as fit the window ([ui.md](ui.md)). Home fetches 80 at a time and shows the first 15 as they arrive. It fetches the
+  next 80 when 40 rows (or two pages, if that is more) are left, continuing the same open yt-dlp listing; YouTube history and Watch Later page the same way. The footer shows
   `loading 80 more…`, then the new total.
 - A Home cache older than `cache_ttl.home_revalidate` (10 min) is shown at once and re-read behind it; new items are announced in the footer as
   `↑ N new · r to refresh`, never inserted under the cursor.

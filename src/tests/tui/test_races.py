@@ -248,7 +248,7 @@ async def test_a_filter_typed_while_an_extension_lands_keeps_the_filtered_view(a
         panel._apply_filter("cat")
         gate.release.set()
         await settle(app, pilot)
-        held = [e for page in panel._filtered_pages.values() for e in page]
+        held = panel._view_entries()
         assert panel.filter_active and held and all("cat" in e["title"] for e in held)
         panel._apply_filter("")
         assert not panel.filter_active

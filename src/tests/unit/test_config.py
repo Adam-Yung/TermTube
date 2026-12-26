@@ -169,15 +169,16 @@ def test_removed_thumbnail_formats_read_back_as_auto(tmp_path):
     assert Config(path=str(path)).thumbnail_format == "symbols"
 
 
-class TestRowsPerPage:
-    def test_default_and_clamp(self, tmp_path):
-        from src.config import Config
+def test_a_file_with_the_removed_rows_per_page_key_still_loads_and_saves(tmp_path):
+    from src.config import Config
 
-        cfg = Config(path=str(tmp_path / "config.yaml"))
-        assert cfg.rows_per_page == 20
-        for raw, want in ((5, 10), (99, 50), (35, 35), ("30", 20), (True, 20), (None, 20)):
-            cfg.set("rows_per_page", raw)
-            assert cfg.rows_per_page == want
+    path = tmp_path / "config.yaml"
+    path.write_text("rows_per_page: 35\ntheme: ocean\n", encoding="utf-8")
+    cfg = Config(path=str(path))
+    assert cfg.theme == "ocean"
+    cfg.set("theme", "amber")
+    cfg.save()
+    assert Config(path=str(path)).theme == "amber"
 
 
 class TestLocalShowHidden:

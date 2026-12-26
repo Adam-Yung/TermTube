@@ -235,9 +235,9 @@ async def test_every_file_on_the_page_gets_its_length_and_other_pages_wait(app, 
     asked = []
     monkeypatch.setattr(local_media, "length", partial(_sized_length, asked))
     monkeypatch.setattr(local_media, "details", lambda entry: {"description": "from the cursor"})
-    app.config.set("rows_per_page", 10)
-    async with app.run_test(size=(120, 40)) as pilot:
+    async with app.run_test(size=(120, 46)) as pilot:
         await open_local(app, pilot)
+        assert panel_of(app).page_size == 10
         first = ["clip.mp4", "song.flac", *(f"tune{n:02d}.mp3" for n in range(6))]
         await until(pilot, lambda: all(lengths(app)[t] for t in first))
         assert asked == first and lengths(app)[".."] is None and lengths(app)["Albums"] is None

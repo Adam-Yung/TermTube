@@ -17,4 +17,4 @@ entries leaving a list.
 `local_search_modal.*` is the Local `/` prompt (title, hint, status line); `help_screen.local_search` is its help row.
 `main.no_terminal` is printed on stderr when `termtube` starts the app without a terminal.
 
-Reviewed: f3d5cc6c keys moved, rules unchanged
+Reviewed: ded3fcc1 two rows_per_page texts removed, rules unchanged

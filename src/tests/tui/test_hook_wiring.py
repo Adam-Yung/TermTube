@@ -55,7 +55,7 @@ async def seed(app, pilot, tab, pages):
     screen = app.screen
     panel = screen._list()
     panel.clear_and_set_loading()
-    panel.add_entries(1, rows(pages * panel.page_size))
+    panel.add_entries(rows(pages * panel.page_size))
     panel.load_page(1)
     panel.finish_loading()
     screen._current_tab = tab
@@ -70,7 +70,7 @@ def test_the_loader_hooks_resolve_to_the_loader_on_the_main_screen():
         assert getattr(ChannelScreen, hook).__qualname__.startswith("ChannelScreen.")
 
 
-async def test_home_asks_for_more_on_the_second_to_last_page_and_past_the_end(app, monkeypatch):
+async def test_home_asks_for_more_at_the_latest_on_the_second_to_last_page_and_past_the_end(app, monkeypatch):
     calls = spy(monkeypatch, FeedLoaderMixin, "_request_extension")
     async with app.run_test(size=(100, 30)) as pilot:
         screen, panel = await seed(app, pilot, "home", 3)
@@ -83,16 +83,16 @@ async def test_home_asks_for_more_on_the_second_to_last_page_and_past_the_end(ap
         assert panel.current_page == 3 and calls[-1] == ((), {"show": True})
 
 
-async def test_search_asks_for_more_only_on_its_last_page(app, monkeypatch):
+async def test_search_asks_for_more_only_when_twenty_rows_are_left(app, monkeypatch):
     calls = spy(monkeypatch, FeedLoaderMixin, "_request_extension")
     async with app.run_test(size=(100, 30)) as pilot:
-        screen, panel = await seed(app, pilot, "search", 3)
+        screen, panel = await seed(app, pilot, "search", 5)
+        while panel.entries_left - panel.page_size > 20:
+            screen.action_page_next()
+            assert calls == []
+        assert panel.current_page > 1
         screen.action_page_next()
-        await reach_page(pilot, panel, 2)
-        assert panel.current_page == 2 and calls == []
-        screen.action_page_next()
-        await reach_page(pilot, panel, 3)
-        assert panel.current_page == 3 and calls == [((), {"show": False})]
+        assert panel.entries_left <= 20 and calls == [((), {"show": False})]
 
 
 @pytest.mark.parametrize("tab", ["subscriptions", "following", "history", "library", "library:audio", "playlist:p1"])
@@ -227,7 +227,7 @@ async def open_channel(app, pilot, pages):
     screen = app.screen
     panel = screen._list()
     panel.clear_and_set_loading()
-    panel.add_entries(1, rows(pages * panel.page_size))
+    panel.add_entries(rows(pages * panel.page_size))
     panel.load_page(1)
     panel.finish_loading()
     return screen, panel

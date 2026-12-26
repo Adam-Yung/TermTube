@@ -22,7 +22,7 @@ def _late_home(screen, started, release, feed_key, panel):
     """A tab load that delivers its rows only after ``release``."""
     started.set()
     release.wait(5)
-    screen._ui(panel.add_entries, 1, _entries(30, "late"))
+    screen._ui(panel.add_entries, _entries(30, "late"))
     screen._ui(panel.load_page, 1)
 
 
@@ -49,7 +49,6 @@ async def test_an_extension_from_before_a_view_change_is_dropped(app):
     async with app.run_test(size=(100, 30)) as pilot:
         screen = app.screen
         panel = screen._list()
-        before = panel.total_pages
         screen._fetch_next_batch = partial(_late_batch, started, release)
         screen._extend_feed(screen._list(), show=False, session=screen._feed_session)
         await pilot.pause(0.1)
@@ -57,18 +56,18 @@ async def test_an_extension_from_before_a_view_change_is_dropped(app):
         screen._feed_session += 1
         release.set()
         await pilot.pause(0.3)
-        assert panel.total_pages == before
+        assert not any(vid.startswith("late") for vid in panel.seen_ids)
 
 
 async def test_an_extension_in_the_current_view_is_applied(app):
     async with app.run_test(size=(100, 30)) as pilot:
         screen = app.screen
         panel = screen._list()
-        before = panel.total_pages
+        before = panel.loaded_count
         screen._fetch_next_batch = lambda _panel: _entries(30, "good")
         screen._extend_feed(screen._list(), show=False, session=screen._feed_session)
         await pilot.pause(0.3)
-        assert panel.total_pages > before
+        assert panel.loaded_count > before
 
 
 async def test_local_lists_are_split_into_pages(app, monkeypatch):
@@ -78,9 +77,9 @@ async def test_local_lists_are_split_into_pages(app, monkeypatch):
     async with app.run_test(size=(100, 30)) as pilot:
         screen = app.screen
         screen._load_view("history")
-        await until(pilot, lambda: screen._list().total_pages == 3 and screen._list().can_go_next())
+        await until(pilot, lambda: screen._list().loaded_count == 45 and screen._list().can_go_next())
         panel = screen._list()
-        assert panel.total_pages == 3
+        assert panel.total_pages == -(-45 // panel.page_size) > 1
         assert panel.can_go_next()
 
 
@@ -91,9 +90,9 @@ async def test_a_long_local_list_keeps_every_page(app, monkeypatch):
     async with app.run_test(size=(100, 30)) as pilot:
         screen = app.screen
         screen._load_view("history")
-        await until(pilot, lambda: screen._list().total_pages == 33)
+        await until(pilot, lambda: screen._list().loaded_count == 650)
         panel = screen._list()
-        assert panel.total_pages == 33
+        assert panel.total_pages == -(-650 // panel.page_size)
         assert panel.load_page(2)
 
 

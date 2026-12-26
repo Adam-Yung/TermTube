@@ -3,14 +3,16 @@
 from __future__ import annotations
 
 from textual.app import ComposeResult
+from textual.content import Content
 from textual.events import Click
 from textual.message import Message
 from textual.widgets import ListItem, ListView, Static
 
 from src.entries import Entry
 from src.tui.fmt import escape_markup
+from src.tui.pagination import IDEAL_ROWS
 from src.tui.widgets.action_bar import accent_color
-from src.tui.widgets.row_markup import row_markup
+from src.tui.widgets.row_markup import NO_LIMIT, row_markup
 
 
 class _ItemClicked(Message):
@@ -36,28 +38,39 @@ class HeaderListItem(ListItem):
         yield Static(f"[bold #888888]{escape_markup(self._label)}[/bold #888888]", markup=True)
 
 
+class _RowText(Static):
+    """The text of a ``VideoListItem``, written for the size it has when it is drawn."""
+
+    @property
+    def visual(self) -> Content:
+        return Content.from_markup(self.parent.markup(self.size.width, self.size.height))
+
+
 class VideoListItem(ListItem):
-    def __init__(self, entry: Entry, *, marked: bool = False, playing: bool = False) -> None:
+    """One entry, ``height`` rows high whatever its text."""
+
+    def __init__(self, entry: Entry, *, height: int = IDEAL_ROWS, marked: bool = False, playing: bool = False) -> None:
         super().__init__()
         self.entry = entry
         self.marked = marked
         self.playing = playing
-        self._cached_markup: str = ""
+        self.styles.height = height
 
     def set_marked(self, marked: bool) -> None:
         self.marked = marked
         self.refresh_markup()
 
     def refresh_markup(self) -> None:
-        self._cached_markup = self._build_markup()
-        try:
-            self.query_one(Static).update(self._cached_markup)
-        except Exception:  # not composed yet, or its screen is closing
-            pass
+        for row in self.query(_RowText):
+            row.refresh()
 
     def compose(self) -> ComposeResult:
-        self._cached_markup = self._build_markup()
-        yield Static(self._cached_markup, markup=True, shrink=True)
+        yield _RowText()
+
+    def markup(self, width: int = NO_LIMIT, height: int = IDEAL_ROWS) -> str:
+        """The row's text for a box of ``width`` by ``height`` cells."""
+        return row_markup(self.entry, accent_color(self), playing=self.playing, marked=self.marked,
+                          width=width, height=height)
 
     def on_click(self, event: Click) -> None:
         event.stop()
@@ -70,6 +83,3 @@ class VideoListItem(ListItem):
         if isinstance(self.parent, ListView):
             self.parent.index = self.parent.children.index(self)
         self.post_message(_ItemDoubleClicked(self.entry))
-
-    def _build_markup(self) -> str:
-        return row_markup(self.entry, accent_color(self), playing=self.playing, marked=self.marked)

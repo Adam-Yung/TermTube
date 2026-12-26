@@ -20,18 +20,22 @@ def fake_search(monkeypatch):
     monkeypatch.setattr("src.ytdlp.fetch_search_batch", _numbered_rows)
 
 
+def _first(panel):
+    return panel.visited_entries()[0]["id"]
+
+
 async def test_backspace_returns_to_the_previous_query_page_and_row(app):
     async with app.run_test(size=(100, 30)) as pilot:
         screen = app.screen
         panel = screen._list()
         screen._show_search_results("alpha")
-        await until(pilot, lambda: len(panel.visited_entries()) == 50 and panel._pages[2][4])
+        await until(pilot, lambda: len(panel.visited_entries()) == 50 and panel.total_pages > 2)
         await settle(app, pilot)
-        target = panel._pages[2][4]["id"]
+        target = panel.visited_entries()[panel.page_size + 4]["id"]
         panel.load_page(2, focus_id=target)
         await until(pilot, lambda: panel.selected_entry["id"] == target)
         screen._show_search_results("beta")
-        await until(pilot, lambda: panel._pages[1][0]["id"].startswith("bet") and "alpha" in panel._breadcrumb.content)
+        await until(pilot, lambda: _first(panel).startswith("bet") and "alpha" in panel._breadcrumb.content)
         await settle(app, pilot)
         assert screen._search.query == "beta"
         assert "alpha" in panel._breadcrumb.content
@@ -167,12 +171,12 @@ async def test_going_back_restores_a_page_beyond_the_first_fifty(app, monkeypatc
         screen._show_search_results("alpha")
         await until(pilot, lambda: len(panel.visited_entries()) == 200)
         await settle(app, pilot)
-        last = max(panel._pages)
-        target = panel._pages[last][0]["id"]
+        last = panel.total_pages
+        target = panel.visited_entries()[panel.page_size * (last - 1)]["id"]
         panel.load_page(last, focus_id=target)
         await until(pilot, lambda: panel.selected_entry["id"] == target)
         screen._show_search_results("beta")
-        await until(pilot, lambda: panel._pages[1][0]["id"].startswith("bet") and len(panel.visited_entries()) == 200)
+        await until(pilot, lambda: _first(panel).startswith("bet") and len(panel.visited_entries()) == 200)
         await settle(app, pilot)
         await pilot.press("backspace")
         await until(pilot, lambda: panel.current_page == last and panel.selected_entry["id"] == target)

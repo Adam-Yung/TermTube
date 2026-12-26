@@ -15,3 +15,5 @@ Rows with `_dl` (playlist items) show a download badge: `⬇ video`, `⬇ audio`
 Badge priority is the order of `_badge_key`: playing, missing file, playlist, download state, local form, YouTube.
 
 Every text from outside is escaped here, the age YouTube sends (`published_text`) included.
+
+**Never wrapped.** `row_markup` gets the width and height of the text and returns no more lines than that, none wider: the row height is fixed, so a wrapped line would hide the next one. The title is cut with `…` and takes a second line only from 5 rows on. The metadata line drops whole fields, least useful first (`_Field.rank`), and is cut only when one field is left. Separators are narrower below 56 cells. Widths are terminal cells (`fmt.clip`), so wide characters count as two.

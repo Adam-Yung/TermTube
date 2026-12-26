@@ -50,7 +50,7 @@ async def test_s_on_local_history_sorts_by_plays_and_time_and_drops_day_headers(
 async def test_history_rows_show_the_resume_point_and_play_count(app, watched_unevenly):
     async with app.run_test(size=(110, 40)) as pilot:
         await open_history(app, pilot)
-        by_id = {r.entry["id"]: r._cached_markup for r in rows(panel_of(app))}
+        by_id = {r.entry["id"]: r.markup() for r in rows(panel_of(app))}
         assert "▶ 2:05 / 10:00" in by_id["bbb"] and "▶" not in by_id["ccc"] and "×2" in by_id["aaa"]
 
 

@@ -1,6 +1,6 @@
 # Local files
 
-> Verified: 2026-12-24 06:18 · Sources: `src/local_files.py`, `src/local_media.py`, `src/path_match.py`, `src/tui/screens/local_search_modal.py`, `src/tui/screens/mixins/local_tab.py`
+> Verified: 2026-12-26 22:39 · Sources: `src/local_files.py`, `src/local_media.py`, `src/path_match.py`, `src/tui/screens/local_search_modal.py`, `src/tui/screens/mixins/local_tab.py`
 > State: built
 > Serves: `library`, `playback`, `privacy`
 > Owns: `src/local_files.py`, `src/local_media.py`, `src/path_match.py`, `src/tui/screens/local_search_modal.py`, `src/tui/screens/mixins/local_tab.py`
@@ -11,7 +11,7 @@ The **Local** tab (`F6`) lists the folder TermTube was started in (the home fold
 
 - a `..` row (except at a drive or filesystem root), then the folders, then the audio and video files, each sorted by name; hidden
   entries are left out unless Settings → Display → `local_show_hidden` is on; folder rows show the thumbnail placeholder. `Enter` on a folder opens it, `Backspace` goes up and lands on the folder just left. The path is the breadcrumb.
-- A file row's title is its file name. `ffprobe` reads the length of every file on the page in view, in the background and one at a time. On
+- A file row's title is its file name. `ffprobe` reads the length of every file on the page in view (a resize that brings other files up included), in the background and one at a time. On
   the highlighted row it also shows streams (codec, size, frame rate, channels,
   sample rate), tags (title, artist, album, date, genre) and bit rate into the detail panel. The thumbnail is an image of the same name
   beside the file, else the embedded cover art, else a frame at 3 s (half way into a shorter file).

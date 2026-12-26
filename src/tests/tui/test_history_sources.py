@@ -180,7 +180,7 @@ async def test_i_outside_the_youtube_source_only_hints(app):
 
 
 def _markup(entry):
-    return VideoListItem({"id": "abcdefghij1", "title": "T", **entry})._build_markup()
+    return VideoListItem({"id": "abcdefghij1", "title": "T", **entry}).markup()
 
 
 def test_yt_badge_on_account_rows_and_imported_rows_only():

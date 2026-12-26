@@ -4,7 +4,7 @@ The Local tab (`F6`) on `MainScreen`: one folder of the disk in the shared list.
 
 - **Loading.** `ListSourcesMixin._source_loader` maps `local` to `_load_local`, which runs on the `feed_loader` thread, so a new tab
   or folder cancels it through `_feed_session` (the listing also polls it per entry). `_show_local` runs on the UI thread and puts the
-  cursor on `_local_focus`: going up lands on the folder just left.
+  cursor on `_local_focus`, on whatever page holds it (`page_of`): going up lands on the folder just left.
 - **Lengths.** `VideoListPanel.PageShown` (posted whenever other rows are put on screen) starts `_local_lengths_worker` for the files that lack a
   length. `exclusive` ends the previous page's run at its next file, and `_feed_session` ends it when the view changed. Only `duration` is set, on the
   row as it is held at that moment: `_kick_focus` skips a row that has a `description`, and the cursor's own details may have arrived meanwhile.

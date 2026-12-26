@@ -1,13 +1,13 @@
 # Browsing: Home, Subscriptions, Search, channels, playlists
 
-> Verified: 2026-12-24 06:15 · Sources: `src/tui/screens/channel_screen.py`, `src/tui/screens/mixins/channel_content.py`, `src/tui/screens/mixins/list_sources.py`, `src/tui/screens/mixins/search_tab.py`, `src/search_stack.py`, `src/channel_pager.py`, `src/channel_bookmarks.py`
+> Verified: 2026-12-26 22:39 · Sources: `src/tui/screens/channel_screen.py`, `src/tui/screens/mixins/channel_content.py`, `src/tui/screens/mixins/list_sources.py`, `src/tui/screens/mixins/search_tab.py`, `src/search_stack.py`, `src/channel_pager.py`, `src/channel_bookmarks.py`
 > State: partial
 > Serves: `browse`
 > Owns: `src/channel_*.py`, `src/search_history.py`, `src/search_stack.py`, `src/fuzzy.py`, `src/tui/urls.py`, `src/tui/screens/channel_*.py`, `src/tui/screens/search_modal.py`, `src/tui/screens/prompt_list_modal.py`, `src/tui/screens/sort_modal.py`, `src/tui/screens/empty_feed_modal.py`, `src/tui/screens/ytdlp_update_modal.py`, `src/tui/screens/mixins/channel_*.py`, `src/tui/screens/mixins/feed_*.py`, `src/tui/screens/mixins/list_sources.py`, `src/tui/screens/mixins/search_tab.py`, `src/tui/screens/mixins/subscription_rows.py`, `src/tui/widgets/channel_info_panel.py`
 
 ## What it does
 
-- **Home** (`F1`): the signed-in feed, extended as you page. Played videos are hidden (`Z` shows them). Playlist and Mix rows appear.
+- **Home** (`F1`): the signed-in feed, extended as you page (how much is on a page: [ui.md](ui.md)). Played videos are hidden (`Z` shows them). Playlist and Mix rows appear.
 - **Subscriptions** (`F2`): the account's channel list, and **Following**, the channels followed locally with `B` (works with `browser: none`).
 - **Search** (`F3`, `/`): results with sort (`s`) and type (`t`), a session stack of 20 searches (Backspace), 100 remembered queries and suggestions.
 - **Channel page**: Videos, Shorts, Live and Playlists tabs, follow, sort, description. A playlist row opens in place.
