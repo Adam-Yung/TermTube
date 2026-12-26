@@ -48,6 +48,8 @@ async def test_a_late_subscription_avatar_is_dropped(app):
     async with app.run_test(size=(120, 36)) as pilot:
         await settle(app, pilot)
         screen = app.screen
-        await screen.query_one("#detail-panel").remove()
-        screen._avatar_worker("UCxxxxxxxxx", _AVATAR_INFO["thumbnail"], screen._avatar_session)
+        detail = screen.query_one("#detail-panel")
+        cells = detail.thumbnail_cell_size()
+        await detail.remove()
+        screen._avatar_worker("UCxxxxxxxxx", _AVATAR_INFO["thumbnail"], screen._avatar_session, detail, cells)
         await settle(app, pilot)

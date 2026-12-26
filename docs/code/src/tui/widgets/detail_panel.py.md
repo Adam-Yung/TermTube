@@ -21,3 +21,5 @@ Library rows show a `#video-file` line: path relative to the download folder and
 `refresh_playlists` shows "In playlists: A, B" for any video that is in a playlist.
 
 Reviewed: 10c03c0f
+
+The redraw asked for after a resize is debounced, and the panel can be cleared meanwhile (a tab change), so `_ask_rerender` looks at the entry when the timer fires.

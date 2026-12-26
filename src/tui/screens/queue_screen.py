@@ -15,7 +15,7 @@ from src.tui.screens.mixins.audio_bar import AudioBarMixin
 from src.tui.screens.mixins.detail_focus import DetailFocusMixin
 from src.tui.screens.mixins.item_actions import ItemActionsMixin
 from src.tui.screens.mixins.list_nav import ListNavMixin
-from src.tui.widgets.detail_panel import DetailPanel
+from src.tui.screens.mixins.look_switch import LookSwitchMixin
 from src.tui.widgets.video_list import VideoListPanel
 
 _TRANSPORT = [
@@ -27,7 +27,9 @@ _TRANSPORT = [
 _LIST_NAV = [b for b in keymap.LIST_NAV if not b.action.startswith("tab_")]  # the page has no tabs
 
 
-class QueueScreen(ListNavMixin, DetailFocusMixin, ItemActionsMixin, AudioBarMixin, AppPagesMixin, Screen):
+class QueueScreen(
+    ListNavMixin, DetailFocusMixin, ItemActionsMixin, AudioBarMixin, AppPagesMixin, LookSwitchMixin, Screen
+):
     """The audio queue as a page: the playing track on top, then the upcoming ones. Edits go through ``app.audio``.
 
     The playing track is shown but cannot be moved or removed (``>`` skips it, ``x`` stops audio).
@@ -36,6 +38,7 @@ class QueueScreen(ListNavMixin, DetailFocusMixin, ItemActionsMixin, AudioBarMixi
 
     _LIST_ID = "#queue-video-list"
     _DETAIL_ID = "#queue-detail-panel"
+    _LIST_WORKERS = frozenset()  # filled from the player, by no worker
 
     BINDINGS = [
         *_LIST_NAV,
@@ -56,11 +59,12 @@ class QueueScreen(ListNavMixin, DetailFocusMixin, ItemActionsMixin, AudioBarMixi
         self._init_detail_focus()
 
     def compose(self) -> ComposeResult:
+        self._init_look()
         with Horizontal(id="queue-main"):
             with Vertical(id="queue-center"):
-                yield VideoListPanel(id="queue-video-list")
+                yield self._new_list(id="queue-video-list")
                 yield Static(text("queue_screen.hint"), id="queue-hint", markup=True)
-            yield DetailPanel(id="queue-detail-panel")
+            yield self._new_detail(id="queue-detail-panel")
         yield Footer()
 
     def on_mount(self) -> None:
@@ -111,6 +115,10 @@ class QueueScreen(ListNavMixin, DetailFocusMixin, ItemActionsMixin, AudioBarMixi
     def on_player_state_updated(self, message: PlayerStateUpdated) -> None:
         if not message.playing:
             self._rebuild()
+
+    def _reload_list(self) -> None:
+        self._shown = None
+        self._rebuild()
 
     def _on_page_shown(self) -> None:
         """The queue is held whole: turning a page loads nothing."""

@@ -22,8 +22,8 @@ from src.tui.screens.mixins.channel_playlist import ChannelPlaylistMixin
 from src.tui.screens.mixins.detail_focus import DetailFocusMixin
 from src.tui.screens.mixins.item_actions import ItemActionsMixin
 from src.tui.screens.mixins.list_nav import ListNavMixin, lock_tab_bar
+from src.tui.screens.mixins.look_switch import LookSwitchMixin
 from src.tui.widgets.channel_info_panel import ChannelInfoPanel
-from src.tui.widgets.detail_panel import DetailPanel
 from src.tui.widgets.video_list import VideoListPanel
 
 _DEFAULT_TABS = ("videos", "playlists")
@@ -43,6 +43,7 @@ class ChannelScreen(
     ChannelHeaderMixin,
     ChannelContentMixin,
     AppPagesMixin,
+    LookSwitchMixin,
     Screen,
 ):
     """One channel: info on the left, its videos or playlists in the middle, detail on the right.
@@ -56,6 +57,7 @@ class ChannelScreen(
 
     _LIST_ID = "#ch-video-list"
     _DETAIL_ID = "#ch-detail-panel"
+    _LIST_WORKERS = frozenset({"ch_content", "ch_extend"})
 
     BINDINGS = [
         *keymap.LIST_NAV,
@@ -91,6 +93,7 @@ class ChannelScreen(
         self._init_detail_focus()
 
     def compose(self) -> ComposeResult:
+        self._init_look()
         with Horizontal(id="ch-main"):
             yield ChannelInfoPanel(id="ch-info-panel")
             with Vertical(id="ch-center"):
@@ -98,8 +101,8 @@ class ChannelScreen(
                     *(Tab(text(TAB_LABELS[kind]), id=f"ch-tab-{kind}") for kind in TAB_LABELS),
                     id="ch-tabs",
                 )
-                yield VideoListPanel(id="ch-video-list")
-            yield DetailPanel(id="ch-detail-panel")
+                yield self._new_list(id="ch-video-list")
+            yield self._new_detail(id="ch-detail-panel")
         yield Footer()
 
     def on_mount(self) -> None:
@@ -166,6 +169,9 @@ class ChannelScreen(
     def action_goto_end(self) -> None:
         super().action_goto_end()
         self._maybe_prefetch()
+
+    def _reload_list(self) -> None:
+        self._start_content_load()
 
     def _on_page_shown(self) -> None:
         """The page-change actions above prefetch themselves."""

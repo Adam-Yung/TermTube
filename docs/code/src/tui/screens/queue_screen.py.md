@@ -9,3 +9,5 @@
 - **Keys.** `keymap.QUEUE_PAGE` plus the transport part of `PLAYBACK` and the row actions without `channel` (`c` clears here). The hint line under the list is always shown, because the Actions panel gives way to the player while audio plays.
 
 Help, Settings and Enter come from `AppPagesMixin` and `ItemActionsMixin`.
+
+The list and detail panels come from `LookSwitchMixin` (`_new_list`, `_new_detail`), which also swaps them when the look changes; `_reload_list` fills a new list that could not take over the rows.

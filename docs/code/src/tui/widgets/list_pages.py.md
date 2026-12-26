@@ -8,3 +8,5 @@ The data half of `VideoListPanel`: one flat list of entries and the pages cut fr
 - **Memory bound.** Over 600 entries, whole pages are dropped from the start, never the page in view nor the two before it, unless the caller passes `evict=False` (local lists, which cannot refetch). Nothing ahead of the cursor is dropped, so a feed read ahead can exceed the bound. `_dropped` keeps the numbers of the pages left, so `first_page` can be above 1. While a filter is on, the page of the entry under the cursor before it (`_anchor`) counts as the one in view.
 - **Home stash.** `_visited` is the end of the furthest page opened, as a position: resizing neither marks rows as seen nor unseen, apart from rows a taller page brings on screen.
 - `entries_left` counts the page on screen too. It decides when to fetch ahead, instead of a page number, which would depend on the height of the window.
+
+`held_state` and `adopt` hand the rows, marks, filter, notes and selected video to the panel of another look (`tui/looks.py`). `_HELD` lists the fields that go along: add a new field there when it says what the panel holds, not how it draws it.

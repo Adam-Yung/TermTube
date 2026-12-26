@@ -185,6 +185,9 @@ class DetailPanel(Widget):
             thumb.set_ansi(vid, ansi)
 
     def on_screen_resume(self, _: ScreenResume) -> None:
+        self._ask_rerender()
+
+    def _ask_rerender(self) -> None:
         if self._last_entry:
             self.post_message(self.RerenderRequested(self._last_entry))
 
@@ -207,9 +210,7 @@ class DetailPanel(Widget):
             return
         if self._resize_timer:
             self._resize_timer.stop()
-        self._resize_timer = self.set_timer(
-            0.15, lambda: self.post_message(self.RerenderRequested(self._last_entry))
-        )
+        self._resize_timer = self.set_timer(0.15, self._ask_rerender)  # by then the panel may have been cleared
 
     def set_channel_mode(self) -> None:
         """Subscriptions tab: hide the action bar; the panel shows channel info."""

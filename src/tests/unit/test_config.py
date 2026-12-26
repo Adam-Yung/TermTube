@@ -192,6 +192,20 @@ class TestLocalShowHidden:
             assert cfg.local_show_hidden is want
 
 
+class TestLook:
+    def test_classic_with_pages_unless_said_otherwise(self, tmp_path):
+        from src.config import Config
+
+        cfg = Config(path=str(tmp_path / "config.yaml"))
+        assert (cfg.look, cfg.pageless) == ("classic", False)
+        for raw, want in (("modern", "modern"), ("Wall", "classic"), (None, "classic")):
+            cfg.set("look", raw)
+            assert cfg.look == want
+        for raw, want in ((True, True), ("true", False)):
+            cfg.set("pageless", raw)
+            assert cfg.pageless is want
+
+
 class TestResolvedBrowser:
     def test_none_and_named_and_auto(self, tmp_path, monkeypatch):
         from src.config import Config

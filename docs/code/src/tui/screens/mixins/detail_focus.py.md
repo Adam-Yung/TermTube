@@ -27,6 +27,8 @@ A worker captures its number at start and passes `is_current=lambda: session == 
 
 The counters are bumped twice per row on purpose: once on cursor move (cancel everything pending), once in `_kick_*` (identify this worker). Do not remove the second bump: a re-render after a resize starts a new worker for the same row and must cancel the old one.
 
+The detail panel and its thumbnail size are read on the UI thread and handed to the worker: a change of look can remove the panel while the worker runs, and a removed widget has no app to ask.
+
 `MainScreen` adds a third counter, `_avatar_session`, for subscription avatars (see `docs/code/src/tui/screens/main_screen.py.md`). `ChannelScreen` keeps its channel-info avatar on `_info_avatar_session`, which a cursor move never touches. The info panel avatar does not change with the cursor; sharing the cursor-bumped counter would cancel it the first time the user moves the cursor while it loads (the cross-worker cancellation race fixed in ccebfaa).
 
 ## Worker groups (all `thread=True, exclusive=True`)

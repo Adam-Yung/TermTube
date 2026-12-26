@@ -36,6 +36,8 @@ DEFAULT_CONFIG: dict = {
     "thumbnail_format": "auto",
     "insecure_thumbnails": False,
     "theme": "crimson",
+    "look": "classic",
+    "pageless": False,
     "terminal": "auto",
     "thumbnail_warning_dismissed": False,
     "sponsorblock": {
@@ -165,6 +167,16 @@ class Config:
     def search_suggestions_enabled(self) -> bool:
         """On unless a literal ``false``: partial search text goes to Google while typing, so this is the opt-out."""
         return self._data.get("search_suggestions") is not False
+
+    @property
+    def look(self) -> str:
+        """``modern`` for the thumbnail grid; anything else is ``classic``."""
+        return "modern" if self._data.get("look") == "modern" else "classic"
+
+    @property
+    def pageless(self) -> bool:
+        """True only for a literal ``true``: the Classic list without pages. Modern does not read it."""
+        return self._data.get("pageless") is True
 
     @property
     def local_show_hidden(self) -> bool:

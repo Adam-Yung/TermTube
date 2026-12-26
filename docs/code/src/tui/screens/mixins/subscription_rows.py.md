@@ -5,3 +5,5 @@ Detail panel content for a channel row. The avatar (`ch_thumb`) draws into the s
 - `_avatar_worker` swallows `NoMatches` and `NoActiveAppError`: the app can quit while the picture loads.
 
 Reviewed: 1b8677bb
+
+`_start_avatar` reads the panel and its size on the UI thread, like `detail_focus._kick_thumb`: a change of look can remove the panel meanwhile.

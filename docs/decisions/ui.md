@@ -111,3 +111,11 @@ The History tab had a `Y` key that cycled its sources, and Subscriptions had `F`
 
 ## 2026-12-08 — `Ctrl+C` quits; `Ctrl+Q` no longer does
 `Ctrl+C` is what people press to leave a terminal program, and Textual's default only showed a "press Ctrl+Q" hint; some editor terminals also swallow `Ctrl+Q`. `keymap.APP` binds `Ctrl+C` to quit with priority, and `TermTubeApp` sets `inherit_bindings=False` so Textual's own `Ctrl+Q` quit and `Ctrl+C` hint are gone: one quit key. Cost: `Ctrl+C` no longer copies in text fields (`Cmd+C` still does on macOS). Rejected: keeping `Ctrl+Q` as an alias (two keys for one thing, and the user asked for a replacement). Supersedes the `Ctrl+Q` part of the 2026-11-27 entry in `playback.md`.
+
+## 2026-12-26 — Looks are panels behind one base, switched in place
+
+The owner wants several list designs kept side by side: "Classic" (the paged list), a pageless variant of it, and a thumbnail grid called "Modern".
+A look is a subclass of `VideoListPanel` plus one of `DetailPanel`; loaders, paging, marks and filter stay in the base and do not know which look is on.
+A change applies when Settings closes, with the rows and the selected video kept, because looks can only be compared on the same videos.
+`pageless` is its own setting and not a third look, as the owner asked: it is a version of Classic. Rejected: one panel that draws all looks (it would
+branch everywhere), and applying a change at the next start.

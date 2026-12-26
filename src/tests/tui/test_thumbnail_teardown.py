@@ -1,7 +1,13 @@
 """A thumbnail worker finishing after its panel is gone must not raise (CI saw WorkerFailed from it)."""
 
+import inspect
 from pathlib import Path
 from unittest.mock import MagicMock
+
+from textual._context import NoActiveAppError
+
+from src.tests.tui.waits import settle
+from src.tui.screens.mixins.detail_focus import DetailFocusMixin
 
 
 async def test_thumbnail_setters_are_no_ops_after_the_widget_is_removed(app):
@@ -24,14 +30,25 @@ async def test_the_setters_still_reach_the_widget_while_it_exists(app):
         assert panel._thumbnail() is not None
 
 
+async def test_a_panel_cleared_right_after_a_resize_asks_for_no_picture(app):
+    async with app.run_test(size=(100, 30)) as pilot:
+        await settle(app, pilot)
+        panel = app.screen._detail()
+        panel.update_basic({"id": "AAAAAAAAAAA", "title": "A"})
+        panel.on_resize(None)
+        panel.clear()
+        await pilot.pause(0.3)  # the debounce of the resize is 0.15 s; the redraw it asked for crashed the app
+        assert panel.last_entry is None and app.is_running
+
+
+class _GoneScreen:
+    """A popped screen: asking it for its app raises."""
+
+    @property
+    def app(self):
+        raise NoActiveAppError
+
+
 def test_the_thumbnail_worker_is_a_no_op_when_its_screen_is_gone():
-    import inspect
-    from types import SimpleNamespace
-
-    from textual.css.query import NoMatches
-
-    from src.tui.screens.mixins.detail_focus import DetailFocusMixin
-
-    host = SimpleNamespace(_detail=MagicMock(side_effect=NoMatches("No nodes match '#detail-panel'")), app=None)
     body = inspect.unwrap(DetailFocusMixin._thumb_worker)
-    assert body(host, "AAAAAAAAAAA", {"id": "AAAAAAAAAAA"}, 0) is None  # raised NoMatches before the fix
+    assert body(_GoneScreen(), "AAAAAAAAAAA", {"id": "AAAAAAAAAAA"}, 0, MagicMock(), (38, 20)) is None

@@ -118,10 +118,11 @@ class DetailFocusMixin:
 
     def _kick_thumb(self, vid: str, entry: Entry) -> None:
         self._thumb_dwell_timer = None
-        if self._detail().current_id != vid:
+        detail = self._detail()
+        if detail.current_id != vid:
             return
         self._thumb_session += 1
-        self._thumb_worker(vid, entry, self._thumb_session)
+        self._thumb_worker(vid, entry, self._thumb_session, detail, detail.thumbnail_cell_size())
 
     def _kick_playlist(self, vid: str, entry: Entry) -> None:
         self._focus_dwell_timer = None
@@ -213,12 +214,13 @@ class DetailFocusMixin:
             self._worker_end()
 
     @work(thread=True, exclusive=True, group="thumb")
-    def _thumb_worker(self, vid: str, entry: Entry, session: int) -> None:
+    def _thumb_worker(
+        self, vid: str, entry: Entry, session: int, detail: DetailPanel, cells: tuple[int, int]
+    ) -> None:
+        """``detail`` is not read here: a change of look can remove it meanwhile, and a removed widget has no app."""
         try:
-            detail = self._detail()
-            cols, rows = detail.thumbnail_cell_size()
             load_thumbnail(
-                self.app, detail, vid, entry=entry, cols=cols, rows=rows,
+                self.app, detail, vid, entry=entry, cols=cells[0], rows=cells[1],
                 is_current=lambda: session == self._thumb_session,
             )
         except (NoMatches, NoActiveAppError):  # the screen was popped or the app is quitting

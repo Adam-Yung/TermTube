@@ -7,6 +7,7 @@ from textual.css.query import NoMatches
 from src import logger
 from src.entries import Entry
 from src.tui.thumb_loader import load_thumbnail
+from src.tui.widgets.detail_panel import DetailPanel
 
 
 class SubscriptionRowsMixin:
@@ -34,15 +35,16 @@ class SubscriptionRowsMixin:
 
     def _start_avatar(self, vid: str, url: str) -> None:
         self._avatar_session += 1
-        self._avatar_worker(vid, url, self._avatar_session)
+        detail = self._detail()
+        self._avatar_worker(vid, url, self._avatar_session, detail, detail.thumbnail_cell_size())
 
     @work(thread=True, exclusive=True, group="ch_thumb")
-    def _avatar_worker(self, vid: str, url: str, session: int) -> None:
+    def _avatar_worker(
+        self, vid: str, url: str, session: int, detail: DetailPanel, cells: tuple[int, int]
+    ) -> None:
         try:
-            detail = self._detail()
-            cols, rows = detail.thumbnail_cell_size()
             load_thumbnail(
-                self.app, detail, vid, url=url, cols=cols, rows=rows,
+                self.app, detail, vid, url=url, cols=cells[0], rows=cells[1],
                 is_current=lambda: session == self._avatar_session,
             )
         except (NoMatches, NoActiveAppError):  # the app is quitting while the picture loads

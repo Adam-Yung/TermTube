@@ -26,12 +26,12 @@ from src.tui.screens.mixins.library_rail import LibraryRailMixin
 from src.tui.screens.mixins.list_nav import ListNavMixin, lock_tab_bar
 from src.tui.screens.mixins.list_tools import ListToolsMixin, Removal
 from src.tui.screens.mixins.local_tab import LOCAL_TAB, LocalTabMixin
+from src.tui.screens.mixins.look_switch import LookSwitchMixin
 from src.tui.screens.mixins.playlist_tools import PlaylistToolsMixin
 from src.tui.screens.mixins.search_tab import SearchTabMixin
 from src.tui.screens.mixins.subscription_rows import SubscriptionRowsMixin
 from src.tui.views import FEED_TABS, RAIL_TABS, feed_key_of, tab_of
 from src.tui.widgets.app_header import AppHeader
-from src.tui.widgets.detail_panel import DetailPanel
 from src.tui.widgets.library_rail import LibraryRail
 from src.tui.widgets.video_list import VideoListPanel
 from src.ui import thumbnail
@@ -72,12 +72,14 @@ class MainScreen(
     LocalTabMixin,
     FeedPromptsMixin,
     AppPagesMixin,
+    LookSwitchMixin,
     Screen,
 ):
     """Tabs, the video list and the detail panel; the action bar mirrors ``app.audio``."""
 
     _LIST_ID = "#video-list-panel"
     _DETAIL_ID = "#detail-panel"
+    _LIST_WORKERS = frozenset({"feed_loader", "feed_extend"})
 
     BINDINGS = [
         *keymap.LIST_NAV,
@@ -175,12 +177,13 @@ class MainScreen(
         return None if self._rail_focused() else super()._selected_entry()
 
     def compose(self) -> ComposeResult:
+        self._init_look()
         yield AppHeader()
         yield Tabs(*[Tab(pages.tab_label(page), id=page) for page in pages.PAGES], id="nav-tabs")
         with Horizontal(id="main-content"):
             yield LibraryRail(id="library-rail")
-            yield VideoListPanel(id="video-list-panel")
-            yield DetailPanel(id="detail-panel")
+            yield self._new_list(id="video-list-panel")
+            yield self._new_detail(id="detail-panel")
         yield RichLog(id="debug-log", highlight=True, markup=True, max_lines=100, wrap=False)
         yield Footer()
 
@@ -242,6 +245,9 @@ class MainScreen(
         rows = panel.marked_entries() or panel.visited_entries()
         added = history.import_entries(rows, self.app.config)
         self.notify(text("main_screen.imported", added=added, total=len(rows)), timeout=5)
+
+    def _reload_list(self) -> None:
+        self._load_view(self._current_tab)
 
     def _show_help(self, *, restore_tab: str = "") -> None:
         from src.tui.screens.help_screen import HelpScreen

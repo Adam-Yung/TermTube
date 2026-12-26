@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+from typing import Any
+
+from textual.widgets import Input
+
 from src import logger
 from src.entries import Entry
 from src.tui.pagination import Page, entry_heights, paginate
@@ -14,6 +18,13 @@ _SCREEN_ROWS = 4
 """Header, tabs and footer of the main screen: a guess at the panel's height before its first layout."""
 
 
+_HELD = (
+    "_entries", "_seen_ids", "_dropped", "_visited", "_anchor", "_marked", "_playing_id", "_filter", "_matcher",
+    "_group_by", "_show_count", "_progress", "_notice", "_hidden", "_played_shown",
+)
+"""The fields that say what the panel holds, as opposed to how it shows it: what one look hands to the next."""
+
+
 def _same(a: Entry, b: Entry) -> bool:
     """The same row, also after one of them was replaced by an enriched copy."""
     return a is b or bool(a.get("id")) and a.get("id") == b.get("id")
@@ -24,7 +35,8 @@ class ListPagesMixin:
 
     ``_entries`` is every loaded entry; ``_filtered`` the ranked matches while ``_filter`` is set. ``_pages`` and
     ``_filtered_pages`` hold only positions, so cutting again for another height loses nothing. Needs ``_filter``,
-    ``_filter_bar``, ``_matcher``, ``_group_by``, ``_current_page``, ``_keep_place``, ``size`` and ``app``.
+    the fields in ``_HELD``, ``_filter_bar``, ``_breadcrumb``, ``_message``, ``_current_page``, ``selected_entry``,
+    ``_show_message``, ``load_page``, ``_keep_place``, ``size`` and ``app``.
     """
 
     def _init_pages(self) -> None:
@@ -174,6 +186,31 @@ class ListPagesMixin:
         self._dropped += cut
         self._visited = max(0, self._visited - cut)
         self._paginate()
+
+    def held_state(self) -> dict[str, Any]:
+        """Everything the panel of another look needs to go on from here (``adopt``)."""
+        state = {name: getattr(self, name) for name in _HELD}
+        message = self._message.content if self._message.display else None
+        return state | {
+            "selected": self.selected_entry, "breadcrumb": self._breadcrumb.content,
+            "message": message, "filter_shown": bool(self._filter_bar.display),
+        }
+
+    def adopt(self, state: dict[str, Any]) -> None:
+        """Go on from the ``held_state`` of a panel of another look: the same rows, marks, filter and selected video."""
+        for name in _HELD:
+            setattr(self, name, state[name])
+        with self._filter_bar.prevent(Input.Changed):
+            self._filter_bar.value = self._filter
+        self._filter_bar.display = state["filter_shown"]
+        self._breadcrumb.update(state["breadcrumb"])
+        self._rebuild_filtered()
+        self._paginate()
+        if state["message"] is not None or not self._view_entries():
+            self._show_message(state["message"] or "")
+            return
+        selected = state["selected"] or {}
+        self.load_page(self._page_holding(selected) or self.first_page, focus_id=selected.get("id"))
 
     def _replace_held(self, vid_id: str, entry: Entry) -> None:
         for i, held in enumerate(self._entries):

@@ -1,6 +1,6 @@
 # Architecture: the wiring map
 
-> Verified: 2026-12-24 06:18 · Sources: `src/tui/app.py`, `src/main.py`, `src/tui/screens/main_screen.py`, `src/tui/messages.py`
+> Verified: 2026-12-26 23:24 · Sources: `src/tui/app.py`, `src/main.py`, `src/tui/screens/main_screen.py`, `src/tui/messages.py`
 > State: built
 > Serves: `ui`, `quality`
 > Owns: `src/__init__.py`, `src/main.py`, `src/entries.py`, `src/store.py`, `src/strings.py`, `src/strings.json`, `src/stall_dump.py`, `src/shutdown.py`, `src/tui/__init__.py`, `src/tui/app.py`, `src/tui/messages.py`, `src/ui/__init__.py`
@@ -17,7 +17,7 @@ How the pieces connect. For why a file is written the way it is, read its mirror
 | Exit | `src/shutdown.py` | SIGHUP, SIGTERM and a lost terminal quit the app, forced after a few seconds |
 | App | `src/tui/app.py` | `TermTubeApp`: config and cache, screen push, housekeeping, warm-ups; with `--debug`, the freeze dump (`src/stall_dump.py`) |
 | Screens | `src/tui/screens/main_screen.py`, `channel_screen.py`, `queue_screen.py` | Compose widgets and mixins; dialogs are the other files in `src/tui/screens/` |
-| Mixins | `src/tui/screens/mixins/` | list navigation and tools, playlist tools and rows, Library rail, detail focus, item actions, feed loading, paging and list sources, search tab, subscription rows, feed dialogs, channel header, content and playlist, Help/Settings pages, audio bar, debug log |
+| Mixins | `src/tui/screens/mixins/` | list navigation and tools, playlist tools and rows, Library rail, detail focus, item actions, feed loading, paging and list sources, search tab, subscription rows, feed dialogs, channel header, content and playlist, Help/Settings pages, audio bar, look switch, debug log |
 | Audio | `src/tui/audio_controller.py` (state, polling, completion), `audio_launch.py` (launch thread), `audio_queue.py` (queue), `segment_skip.py` | `app.audio`: mpv process, queue, polling, SponsorBlock skip |
 | Widgets | `src/tui/widgets/` | list (`video_list.py` with `list_cursor.py`, `list_filter.py`, `list_footer.py`, `video_rows.py`, `row_markup.py`), detail panel, action bar, segment bar, thumbnail, page indicator, header, channel info, Library rail |
 | Keys | `src/tui/keymap.py` | The keymap of the main, channel and queue pages (`docs/features/keybindings.md`) |
