@@ -1,6 +1,6 @@
 # src/browsers.py
 
-Finds browsers installed on this machine that yt-dlp can read cookies from. `src/cookies.py` uses it when `browser` is `auto`; `src/tui/screens/settings_modal.py` uses the lists and labels for the picker. Decision history: `docs/decisions/cookies-and-auth.md` (2026-06-19).
+Finds browsers installed on this machine that yt-dlp can read cookies from. `src/cookies.py` uses it when `browser` is `auto`; `src/tui/settings_fields.py` uses the lists and labels for the picker. Decision history: `docs/decisions/cookies-and-auth.md` (2026-06-19).
 
 ## Design
 

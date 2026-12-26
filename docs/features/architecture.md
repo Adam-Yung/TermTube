@@ -35,7 +35,7 @@ How the pieces connect. For why a file is written the way it is, read its mirror
 | Errors | `src/errors.py` | typed `SourceError` (`SignInRequired`, `RateLimited`, `NetworkDown`, `ExtractionFailed`) from `classify(exc)`; loaders show its message |
 | Search | `src/search_stack.py`, `src/fuzzy.py`, `src/library_query.py` | session stack of searches (Backspace), list-filter ranking, Library `key:value` queries |
 | Progress | `src/progress.py` | turns mpv's polled position into history `resume_s` and `seconds` |
-| Settings | `src/tui/settings_fields.py` | the Settings rows: names, parsing, validation (`SettingsModal` renders them) |
+| Settings | `src/tui/settings_fields.py` | the Settings rows: names, parsing, validation (`SettingsScreen` renders them) |
 | Platform | `src/plat.py` | paths, clipboard, process registry, IPC paths |
 | Install | `src/bootstrap.py`, `src/linux_mpv.py`, `src/mac_mpv.py`, `src/release_download.py`, `src/updater.py` | managed tools and updates ([install.md](install.md)) |
 
@@ -45,7 +45,7 @@ How the pieces connect. For why a file is written the way it is, read its mirror
 MainScreen (PlaylistTools, LibraryRail, ListTools, ListNav, DetailFocus, ItemActions, AudioBar, FeedLoader, DebugLog,
             SearchTab, SubscriptionRows, LocalTab, FeedPrompts, AppPages)
  |- AppHeader, Tabs, LibraryRail, VideoListPanel, DetailPanel (ThumbnailWidget + ActionBar), RichLog
- |- pushes: ChannelScreen, WatchModal, DownloadModal, SearchModal, SettingsModal, QueueScreen, PlaylistModal, HelpScreen, ...
+ |- pushes: ChannelScreen, WatchModal, DownloadModal, SearchModal, SettingsScreen, QueueScreen, PlaylistModal, HelpScreen, ...
 ChannelScreen (ChannelPlaylist, ListNav, DetailFocus, ItemActions, AudioBar, ChannelHeader, ChannelContent, AppPages)
  |- ChannelInfoPanel, Tabs, VideoListPanel, DetailPanel
  |- audio: mirrors app.audio, like MainScreen
@@ -84,7 +84,7 @@ All are `@work(thread=True, exclusive=True)` unless noted. `exclusive` cancels t
 | `playlist_row` | Main, Channel | `_load_playlist_worker` | read a playlist row, then play, queue or start a video run |
 | `suggest` | SearchModal | | search suggestions as you type |
 | `local_walk`, `local_match` | LocalSearchModal | `_walk`, `_rank` | walk the folder tree into the index; rank it for the typed text |
-| `settings_clear` | SettingsModal | | clear-data actions |
+| `settings_clear` | SettingsScreen | | clear-data actions |
 
 ## Session counters
 

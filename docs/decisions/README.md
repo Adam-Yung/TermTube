@@ -13,7 +13,7 @@ Topic files:
 - [logging.md](logging.md): `--debug`, `--level`, stderr policy, TUI log handler.
 - [ui.md](ui.md): notifications and other look-and-feel calls.
 - [quality.md](quality.md): the ratchet gates, where they run, what they do not judge.
-- [config.md](config.md): config location, fzf/gum removal.
+- [config.md](config.md): config location, fzf/gum removal, the Settings page.
 - [local-files.md](local-files.md): the Local tab, local file ids, probing, thumbnails and delete rules.
 - [presentation.md](presentation.md): the demo stage, recordings, README showcase and the website.
 

@@ -10,6 +10,6 @@ class AppPagesMixin:
         self.app.push_screen(HelpScreen())
 
     def action_settings(self) -> None:
-        from src.tui.screens.settings_modal import SettingsModal
+        from src.tui.screens.settings_screen import SettingsScreen
 
-        self.app.push_screen(SettingsModal())
+        self.app.push_screen(SettingsScreen())

@@ -1,6 +1,6 @@
 # Keybindings
 
-> Verified: 2026-12-26 23:24 · Sources: `src/tui/keymap.py`, `src/tui/screens/help_screen.py`, `src/tui/screens/video_action_modal.py`, `src/tui/screens/watch_modal.py`, `src/tui/screens/queue_screen.py`
+> Verified: 2026-12-26 23:58 · Sources: `src/tui/keymap.py`, `src/tui/screens/help_screen.py`, `src/tui/screens/video_action_modal.py`, `src/tui/screens/watch_modal.py`, `src/tui/screens/queue_screen.py`
 > State: built
 > Serves: `ui`
 > Owns: `src/tui/keymap.py`, `src/tui/screens/help_screen.py`, `src/tui/screens/video_action_modal.py`
@@ -70,6 +70,7 @@ Defined in code in `src/tui/keymap.py` (main and channel screens), `src/tui/scre
 | `Z` | Home tab: show or hide the videos already played (the footer says `N hidden`, or `played shown`); a hint on other tabs | |
 | `P` `E` `S` | channel page, inside a playlist (`Enter` on a playlist row opens it): play all / add all to the queue / save as a local playlist | |
 | `/` `,` `?` `q` | work on the channel page too: `/` leaves it first (search results belong to the main screen); `q` opens the queue over it | |
+| `j` `k` `Tab` `h` `l` `H` `L` `Enter` `Space` `Backspace` `/` `Esc` | Settings page: move in the side menu or the settings / change side / previous, next section / change the setting (both) / back to its default / find a setting / leave the field, then the search, then the page | |
 | `↑` `↓` `Enter` `Ctrl+D` | search prompt only: walk the earlier searches / search the highlighted one / forget it | |
 
 ## What changed from the first keymap (2026-11-15)
@@ -104,7 +105,7 @@ Not changed: `F1`–`F6` and `` ` `` (F-keys need `fn` on macOS; the picker cove
 
 ## Limits
 
-- `Z` and `I` each work on one tab only. The video player's keys are bound in `watch_modal.py`, not the keymap.
+- `Z` and `I` each work on one tab only. The video player's keys are bound in `watch_modal.py` and the Settings page's in `settings_screen.py`, not the keymap.
 
 ## How to check it
 

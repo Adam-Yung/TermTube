@@ -11,7 +11,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from src import browsers, cookies
-from src.tui.screens.settings_modal import SettingsModal
+from src.tui.settings_fields import browser_options
 
 REAL_ZEN_DIRS = browsers._zen_dirs  # taken before the suite stubs it out
 
@@ -105,4 +105,4 @@ def test_zen_without_a_profile_reads_nothing(zen):
 
 
 def test_the_settings_picker_offers_zen(zen):
-    assert "zen" in [value for value, _ in SettingsModal._browser_options()]
+    assert "zen" in [value for value, _ in browser_options()]

@@ -9,13 +9,12 @@ from textual.content import Content
 from textual.widgets import Input
 
 from src import history, playlist
-from src.tests.fakes import silence_detail_workers, silence_empty_feed_modal
+from src.tests.fakes import goto_setting, silence_detail_workers, silence_empty_feed_modal
 from src.tests.tui.waits import settle, until
 from src.tui.audio_controller import AudioController
 from src.tui.screens.name_modal import NameModal
 from src.tui.screens.queue_screen import QueueScreen
 from src.tui.screens.search_modal import SearchModal
-from src.tui.screens.settings_modal import _Row
 from src.tui.widgets.video_list import VideoListPanel
 
 
@@ -133,18 +132,11 @@ async def test_quit_journey_flushes_history_and_stops_audio(app, monkeypatch, tm
     assert rows("g", 1)[0]["id"] in on_disk
 
 
-def _goto(modal, key):
-    """Put the settings cursor on the row of ``key``."""
-    lv = modal._list
-    row = next(c for c in lv.children if isinstance(c, _Row) and c.fld.key == key)
-    lv.index = list(lv.children).index(row)
-
-
 async def test_settings_journey_theme_history_size_and_suggestions_persist(app, monkeypatch):
     from src.config import Config
-    from src.tui.screens.settings_modal import SettingsModal
+    from src.tui.screens.settings_screen import SettingsScreen
 
-    monkeypatch.setattr("src.tui.screens.settings_modal.detect_installed_browsers", lambda: [])
+    monkeypatch.setattr("src.tui.settings_fields.detect_installed_browsers", lambda: [])
     monkeypatch.setattr("src.ytdlp.fetch_page_batch", lambda *a, **k: rows("s", 60))
 
     async with app.run_test(size=(110, 50)) as pilot:
@@ -152,21 +144,21 @@ async def test_settings_journey_theme_history_size_and_suggestions_persist(app, 
         await pilot.press("comma")
         await pilot.pause()
         modal = app.screen
-        assert isinstance(modal, SettingsModal)
-        _goto(modal, "search_suggestions")
+        assert isinstance(modal, SettingsScreen)
+        goto_setting(modal, "search_suggestions")
         before = app.config.search_suggestions_enabled
         await pilot.press("enter")
         await pilot.pause()
         assert app.config.search_suggestions_enabled is (not before)
-        _goto(modal, "theme")
+        goto_setting(modal, "theme")
         await pilot.press("enter")
         await pilot.pause(0.2)
         await pilot.press("j", "j", "enter")
         await pilot.pause(0.2)
         assert app.config.theme == "ocean" and app.has_class("theme-ocean")
-        _goto(modal, "history_max")
+        row = goto_setting(modal, "history_max")
         await pilot.press("enter")
-        modal.query_one("#settings-input", Input).value = "350"
+        row.editor.value = "350"
         await pilot.press("enter")
         assert app.config.history_max == 350
         await pilot.press("escape")

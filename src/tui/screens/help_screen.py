@@ -101,6 +101,14 @@ _SECTIONS: list[tuple[str, list[tuple[str, str]]]] = [
         ("Ctrl+N", "incognito"),
         ("Ctrl+C", "quit"),
     ]),
+    ("settings", [
+        ("j / k", "section"),
+        ("Tab  h / l", "pane"),
+        ("H / L", "step"),
+        ("Enter / Space", "change"),
+        ("Backspace", "default"),
+        ("/", "find"),
+    ]),
     ("channel", [
         ("s", "sort"),
         ("r", "reload"),

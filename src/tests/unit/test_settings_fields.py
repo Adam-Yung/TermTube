@@ -91,3 +91,21 @@ def test_terminal_defaults_to_auto_and_ignores_a_non_string(tmp_path):
     assert config.terminal == "auto"
     config.set("terminal", " kitty ")
     assert config.terminal == "kitty"
+
+
+def test_every_setting_explains_itself_and_is_found_by_name_and_key():
+    for fld in FIELDS:
+        assert fld.note or fld.kind == "info"
+        assert fld.label.lower() in fld.searchable and fld.key in fld.searchable
+
+
+def test_a_value_shows_short_and_is_compared_with_its_default(tmp_path):
+    config = Config(path=str(tmp_path / "c.yaml"))
+    assert not any(f.changed(config) for f in FIELDS)
+    quality = next(f for f in FIELDS if f.key == "preferred_quality")
+    config.set("preferred_quality", "1080")
+    assert quality.show(config) == "1080p" and quality.show_default() == "best" and quality.changed(config)
+    config.set("cache_ttl.home", 60)
+    assert [f.key for f in FIELDS if f.changed(config)] == ["preferred_quality", "cache_ttl.home"]
+    config.set("terminal", "/usr/bin/st")
+    assert next(f for f in FIELDS if f.key == "terminal").show(config) == "/usr/bin/st"

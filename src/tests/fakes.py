@@ -77,3 +77,13 @@ def demo_module(name: str):
     if str(DEMO_DIR) not in sys.path:
         sys.path.insert(0, str(DEMO_DIR))
     return importlib.import_module(name)
+
+
+def goto_setting(screen, key: str):
+    """Open the section of the setting ``key`` on the Settings page, with the cursor and the focus on its row."""
+    items = screen.query_one("#settings-list")
+    index, row = next((n, r) for n, r in enumerate(items.children) if r.has_class("settings-row") and r.fld.key == key)
+    screen._show_section(row.fld.section)
+    items.index = index
+    items.focus()
+    return row

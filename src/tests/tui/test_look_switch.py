@@ -5,7 +5,7 @@ import pytest
 from src.tests.tui.waits import settle, until
 from src.tui import looks
 from src.tui.screens.queue_screen import QueueScreen
-from src.tui.screens.settings_modal import SettingsModal
+from src.tui.screens.settings_screen import SettingsScreen
 from src.tui.widgets.detail_panel import DetailPanel
 from src.tui.widgets.video_list import VideoListPanel
 
@@ -28,7 +28,7 @@ def modern(monkeypatch):
 async def _change_look(app, pilot, look: str) -> None:
     screen = app.screen
     await pilot.press("comma")
-    await until(pilot, lambda: isinstance(app.screen, SettingsModal))
+    await until(pilot, lambda: isinstance(app.screen, SettingsScreen))
     app.config.set("look", look)
     await pilot.press("escape")
     await until(pilot, lambda: app.screen is screen and screen._look == look)

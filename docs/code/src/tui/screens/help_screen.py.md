@@ -14,6 +14,8 @@ The jump line's `F1–Fn` range is computed from `tui/pages.py`.
 `Ctrl+N` (incognito) is listed in the app section.
 `Ctrl+C` (quit) sits in the same section; `Ctrl+Q` is not bound.
 
-Reviewed: 6e989177
+
 
 The Local section lists `/` (fuzzy search of the folder tree, `LocalSearchModal`).
+
+Reviewed: 84899ca7 one more section in the table, rules unchanged

@@ -18,7 +18,7 @@ from src.tui.screens.nav_modal import NavModal
 from src.tui.screens.playlist_modal import PlaylistModal
 from src.tui.screens.quality_modal import QualityModal
 from src.tui.screens.search_modal import SearchModal
-from src.tui.screens.settings_modal import SettingsModal
+from src.tui.screens.settings_screen import SettingsScreen
 from src.tui.screens.sort_modal import SortModal
 from src.tui.screens.video_action_modal import VideoActionModal
 from src.tui.screens.watch_modal import WatchModal
@@ -46,7 +46,7 @@ SCENARIOS = [
     Scenario("quality-audio", lambda app: QualityModal(audio_only=True)),
     Scenario("sort", lambda app: SortModal()),
     Scenario("channel-tab", lambda app: ChannelTabModal()),
-    Scenario("settings", lambda app: SettingsModal()),
+    Scenario("settings", lambda app: SettingsScreen(), dialog="#settings-main"),
     Scenario("search", lambda app: SearchModal()),
     Scenario("local-search", lambda app: LocalSearchModal(Path("/nonexistent-termtube-audit"), False)),
     Scenario("nav", lambda app: NavModal()),

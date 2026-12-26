@@ -1,6 +1,6 @@
 # src/tui/theme.tcss
 
-The app stylesheet (`App.CSS_PATH`). Crimson is the base; amber, ocean and midnight are overrides under `App.theme-<name>`, toggled by `SettingsModal`.
+The app stylesheet (`App.CSS_PATH`). Crimson is the base; amber, ocean and midnight are overrides under `App.theme-<name>`, toggled by the Settings page.
 
 - Every themed selector appears once per theme with only the accent, header and highlight colours changed. A new themed widget needs a rule in all three blocks.
 - Every modal is centered by the one `ModalScreen { align: center middle; }` rule. Every dialog box carries `class="dialog"` (`height: auto`, at most 90% of the screen each way, `min-width: 36`, scrolls when it must); a list inside it carries `dialog-list` (`max-height: 50vh`, so the title and hint always stay in the box). A new modal sets those two classes and only its width and colours by id. Layout rules: `docs/decisions/ui.md` (2026-11-18).
@@ -13,5 +13,9 @@ The app stylesheet (`App.CSS_PATH`). Crimson is the base; amber, ocean and midni
 - Every id and class here must appear in `src/**/*.py`, and every type selector must name a real widget (`Scrollbar` is not one: Textual styles scrollbars through `scrollbar-color`); remove a rule with the widget that owned it. `src/tests/unit/test_theme_wiring.py` checks this.
 
 `QueueScreen` (`q`) uses `#queue-main`, `#queue-center`, `#queue-video-list`, `#queue-hint` and `#queue-detail-panel` (`-narrow` shifts width to the detail column). `NameModal` and `YtdlpUpdateModal` take their ids from the playlist and image-warning groups.
+
+The Settings page keeps all its rules in one block at the end of the file, theme overrides included. The bright cursor belongs to the pane with
+the keys (`:focus`); `#settings-menu` selectors repeat it because the id rule for the open section would win otherwise. `#settings-menu` and
+`#settings-list` are `width: 100%`: as `1fr` they would also give up the search field's margins.
 
 `App.incognito` tints the header and footer while incognito is on; it is the only sign on pages without a header.

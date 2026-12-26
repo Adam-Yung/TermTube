@@ -56,6 +56,12 @@ DEFAULT_CONFIG: dict = {
 }
 
 
+def default_setting(key: str) -> object:
+    """The built-in value of ``key``; ``section.name`` reaches into the nested sections. Not to be changed in place."""
+    container, name = _slot_in(DEFAULT_CONFIG, key)
+    return container[name]
+
+
 def default_cache_ttl(key: str) -> int:
     """The built-in cache time of ``key``; one hour for a feed that has no setting."""
     return DEFAULT_CONFIG["cache_ttl"].get(key, 3600)
@@ -267,8 +273,7 @@ class Config:
 
     def reset(self, key: str) -> None:
         """Put one setting back to its default, in memory."""
-        container, name = _slot_in(DEFAULT_CONFIG, key)
-        self.set(key, copy.deepcopy(container[name]))
+        self.set(key, copy.deepcopy(default_setting(key)))
 
 
 def _slot_in(data: dict, key: str) -> tuple[dict, str]:

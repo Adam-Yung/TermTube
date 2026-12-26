@@ -13,8 +13,10 @@ entries leaving a list.
 
 `settings_fields.field_terminal` and `terminal_*` belong to the Settings terminal row; `terminals.unusable` is printed by `src/terminals.py`, outside the UI.
 `terminals.none_found` is printed the same way when no terminal is installed or usable.
+The Settings page builds its keys: `settings_fields.section_*` and `about_*` per section id, `field_*` and `note_*` per setting key with dots
+turned into `_`. A setting without a `note_*` stops the import unless its row says `note=False`. A picker label is `value — explanation`:
+the row shows only what stands before the dash. `settings_screen.hint_*` must fit 78 cells, the footer line of an 80 column terminal.
 `settings_fields.field_local_show_hidden` and `note_local_show_hidden` label the Local hidden-files row.
 `local_search_modal.*` is the Local `/` prompt (title, hint, status line); `help_screen.local_search` is its help row.
 `main.no_terminal` is printed on stderr when `termtube` starts the app without a terminal.
 
-Reviewed: ded3fcc1 two rows_per_page texts removed, rules unchanged

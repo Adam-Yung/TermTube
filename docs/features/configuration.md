@@ -1,9 +1,9 @@
 # Configuration
 
-> Verified: 2026-12-26 23:24 · Sources: `src/config.py`, `src/tui/settings_fields.py`, `src/tui/screens/settings_modal.py`
+> Verified: 2026-12-26 23:58 · Sources: `src/config.py`, `src/tui/settings_fields.py`, `src/tui/screens/settings_screen.py`
 > State: built
 > Serves: `ui`, `privacy`
-> Owns: `src/config.py`, `src/tui/settings_fields.py`, `src/tui/screens/settings_modal.py`
+> Owns: `src/config.py`, `src/tui/settings_fields.py`, `src/tui/screens/settings_screen.py`, `src/tui/screens/mixins/settings_actions.py`, `src/tui/widgets/settings_rows.py`
 
 ## What it does
 
@@ -15,7 +15,19 @@ One YAML file, created with defaults on first run. Nothing ships in the repo.
 | Windows | `%APPDATA%\TermTube\config.yaml` |
 | Elsewhere | `termtube --config FILE` |
 
-History (`history.json`) and local playlists (`playlists.json`) sit next to it. In the app, Settings (`,`) edits nearly every key below, in sections (Playback, Downloads, Data, Account, Display); the file path is shown at the top, and "Reload from disk" re-reads the file after a hand edit (a parse error is reported and the settings in memory stay). A refused value (unwritable directory, a name template with `..`, a number out of range) shows its reason instead of being saved; `Backspace` resets a row to its default. Each choice is saved at once (there is no Save button). Unknown keys in the file are preserved on save. Edit the file freely while the app is closed, or reload it from Settings.
+History (`history.json`) and local playlists (`playlists.json`) sit next to it. Unknown keys in the file are preserved on save. Edit the file freely while the app is closed, or reload it from Settings.
+
+## The Settings page
+
+`,` opens a full page over any other page; `Esc` closes it and returns to exactly where you were. It edits nearly every key below.
+
+- **Side menu**: Appearance, Playback, Files & downloads, History & search, Cache, Account, App. Moving in it (`j` `k`) shows the section at once. `l`, `Enter` or `Tab` goes into the settings, `h` or `Tab` back; `H` `L` change the section from either side. A `•` marks a section with something changed.
+- **A setting** shows its name, its value and a line saying what it does. A value that is not the default names the default beside it; `Backspace` puts it back.
+- `Enter` or `Space` switches, opens a picker, or opens a text field in the row. A refused value (unwritable directory, a name template with `..`, a number out of range) stays in the field with the reason under it.
+- Every change is saved at once (there is no Save button); the row says so. A theme restyles every open page at once.
+- Clearing the cache, the watch history or the search history is red and needs a second `Enter`; moving away cancels.
+- `/` finds a setting by name, explanation or config key, across sections; `Esc` returns to the section.
+- The file path is at the top right. App, "Reload from disk" re-reads the file after a hand edit (a parse error is reported and the settings in memory stay).
 
 ## Keys
 
@@ -45,7 +57,7 @@ History (`history.json`) and local playlists (`playlists.json`) sit next to it. 
 | `cache_ttl.metadata` | `86400` | seconds cached video metadata stays valid |
 | `history` | `true` | `false` records nothing in the local watch history (existing history stays until `--clear-history`); only a literal `false` turns it off |
 | `search_history` | `true` | `false` stops recording searches and hides the history rows in the search prompt (existing queries stay until `--clear-history`); only a literal `false` turns it off |
-| `search_suggestions` | `true` | `false` stops asking Google for search suggestions while you type (the partial text is sent to `suggestqueries.google.com`, anonymously); only a literal `false` turns it off. Settings modal has the toggle |
+| `search_suggestions` | `true` | `false` stops asking Google for search suggestions while you type (the partial text is sent to `suggestqueries.google.com`, anonymously); only a literal `false` turns it off. Settings has the toggle |
 | `history_max` | `500` | most entries kept in the local history; clamped to 50..5000, a non-integer reads as 500 |
 | `prefer_av1` | `false` | pick AV1 when YouTube offers it, for machines that decode it in hardware; off picks VP9 or H.264 at the same resolution and frame rate. Only a literal `true` turns it on. Settings has the toggle |
 | `resume_playback` | `true` | start a video or track where it stopped last time (History rows show `▶ 2:05 / 10:00`); only a literal `false` turns it off. Needs history on. Settings has the toggle |
@@ -71,12 +83,13 @@ Design record: `docs/decisions/config.md`; code: `docs/code/src/config.py.md`.
 
 ## Code
 
-`src/config.py`, `src/tui/settings_fields.py`, `src/tui/screens/settings_modal.py`.
+`src/config.py`, `src/tui/settings_fields.py` (the rows), `src/tui/screens/settings_screen.py` (the page), `src/tui/screens/mixins/settings_actions.py`,
+`src/tui/widgets/settings_rows.py`.
 
 ## Limits
 
-- No search inside Settings. `cache_ttl.subscriptions` is read by nothing.
+- `insecure_thumbnails`, `thumbnail_warning_dismissed` and the other cache times have no row. `cache_ttl.subscriptions` is read by nothing.
 
 ## How to check it
 
-`src/tests/unit/test_config.py`, `src/tests/unit/test_settings_fields.py`, `src/tests/tui/test_settings.py`.
+`src/tests/unit/test_config.py`, `src/tests/unit/test_settings_fields.py`, `src/tests/tui/test_settings.py` (values), `src/tests/tui/test_settings_page.py` (the page).

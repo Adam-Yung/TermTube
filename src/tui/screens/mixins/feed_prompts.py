@@ -38,9 +38,9 @@ class FeedPromptsMixin:
         elif choice == "refresh":
             self._refresh_account(feed_key)
         elif choice == "settings":
-            from src.tui.screens.settings_modal import SettingsModal
+            from src.tui.screens.settings_screen import SettingsScreen
 
-            self.app.push_screen(SettingsModal())
+            self.app.push_screen(SettingsScreen())
 
     def _prewarm_cookies(self) -> None:
         from src import cookies

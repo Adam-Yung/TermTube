@@ -10,7 +10,7 @@ from src.tui.screens.download_modal import DownloadModal
 from src.tui.screens.help_screen import HelpScreen
 from src.tui.screens.main_screen import MainScreen
 from src.tui.screens.search_modal import SearchModal
-from src.tui.screens.settings_modal import SettingsModal
+from src.tui.screens.settings_screen import SettingsScreen
 from src.tui.screens.video_action_modal import VideoActionModal
 
 ENTRY = {"id": "AAAAAAAAAAA", "title": "t"}
@@ -36,7 +36,7 @@ async def test_question_mark_and_comma_open_help_and_settings_over_the_channel_p
         await pilot.pause(0.2)
         await pilot.press("comma")
         await pilot.pause(0.3)
-        assert isinstance(app.screen, SettingsModal) and "ChannelScreen" in names(app)
+        assert isinstance(app.screen, SettingsScreen) and "ChannelScreen" in names(app)
 
 
 async def test_slash_leaves_the_channel_page_and_opens_search(app):

@@ -12,7 +12,7 @@
 - **Redraw while quitting.** Textual counts every widget as detached once the app is exiting and raises on a mount, so `_mount_rows` skips it; a redraw still waiting at quit is dropped.
 - **Page message.** `PageShown` is posted whenever other rows are put on screen, a resize included; the Local tab reads the lengths of `shown_entries` on it. It carries no rows, because they can change before it is handled.
 - **Selection message.** `ListView.Highlighted` becomes `VideoListPanel.Selected` (cursor moved); Enter and double-click become `Activated`. A single click on the highlighted row activates; on another row it only moves the highlight.
-- `update_entry_by_id` swaps an enriched entry into the held list and repaints its row, so metadata that arrives after the row was drawn shows up without reloading the page. `settings_modal.py` also repaints rows (`refresh_markup`) after a theme change.
+- `update_entry_by_id` swaps an enriched entry into the held list and repaints its row, so metadata that arrives after the row was drawn shows up without reloading the page. `settings_actions.py` also repaints rows (`refresh_markup`) after a theme change.
 
 ## Filter, marks, headers
 

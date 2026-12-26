@@ -328,7 +328,7 @@ ModalScreen {
     max-height: 50vh;
 }
 
-#vaction-dialog, #settings-dialog, #dlpick-dialog {
+#vaction-dialog, #dlpick-dialog {
     background: #111118;
 }
 
@@ -358,20 +358,19 @@ ModalScreen {
 #playlist-dialog { width: 50%; }
 #quality-dialog { width: 55%; }
 #vaction-dialog { width: 56; }
-#settings-dialog { width: 60%; height: 80%; }
 #dlpick-dialog { width: 55; }
 
-#search-title, #download-title, #playlist-title, #quality-title, #settings-title {
+#search-title, #download-title, #playlist-title, #quality-title {
     color: #ff4444;
     text-style: bold;
     margin-bottom: 1;
 }
 
-#search-hint, #playlist-hint, #quality-hint, #vaction-hint, #settings-hint, #dlpick-hint {
+#search-hint, #playlist-hint, #quality-hint, #vaction-hint, #dlpick-hint {
     color: #555555;
 }
 
-#settings-hint, #dlpick-hint {
+#dlpick-hint {
     margin-top: 1;
 }
 
@@ -429,12 +428,6 @@ ProgressBar .bar--bar, ProgressBar .bar--complete {
     margin-bottom: 1;
 }
 
-#settings-list {
-    height: 1fr;
-    background: #0a0a12;
-    border: solid #2a2a2a;
-}
-
 #dlpick-list {
     background: #111118;
     border: none;
@@ -450,8 +443,7 @@ ProgressBar .bar--bar, ProgressBar .bar--complete {
     border-left: thick #0d0d0d;
 }
 
-#vaction-list > ListItem,
-#settings-list > ListItem {
+#vaction-list > ListItem {
     padding: 0 1;
     color: #888888;
     border-left: thick #0a0a12;
@@ -460,8 +452,7 @@ ProgressBar .bar--bar, ProgressBar .bar--complete {
 #imgwarn-list > ListItem,
 #emptyfeed-list > ListItem,
 #ytdlp-update-list > ListItem,
-#vaction-list > ListItem,
-#settings-list > ListItem {
+#vaction-list > ListItem {
     height: 1;
 }
 
@@ -474,15 +465,13 @@ ProgressBar .bar--bar, ProgressBar .bar--complete {
 #imgwarn-list > ListItem > Static,
 #emptyfeed-list > ListItem > Static,
 #ytdlp-update-list > ListItem > Static,
-#vaction-list > ListItem > Static,
-#settings-list > ListItem > Static {
+#vaction-list > ListItem > Static {
     background: transparent;
 }
 
 #playlist-list > ListItem.-highlight,
 #quality-list > ListItem.-highlight,
-#vaction-list > ListItem.-highlight,
-#settings-list > ListItem.-highlight {
+#vaction-list > ListItem.-highlight {
     background: #1e0a0a;
     border-left: thick #ff4444;
     color: #ffffff;
@@ -507,7 +496,6 @@ ProgressBar .bar--bar, ProgressBar .bar--complete {
 #emptyfeed-list > ListItem.-highlight > Static,
 #ytdlp-update-list > ListItem.-highlight > Static,
 #vaction-list > ListItem.-highlight > Static,
-#settings-list > ListItem.-highlight > Static,
 #dlpick-list > ListItem.-highlight > Static {
     color: #ffffff;
 }
@@ -605,31 +593,6 @@ ProgressBar .bar--bar, ProgressBar .bar--complete {
     margin-bottom: 1;
 }
 
-#settings-path, #settings-status {
-    color: #888888;
-    height: auto;
-}
-
-#settings-input {
-    margin-top: 1;
-}
-
-#settings-list > ListItem.settings-section {
-    border-left: thick #0a0a12;
-    color: #ff6666;
-    text-style: bold;
-    background: transparent;
-}
-
-#settings-list > ListItem.settings-section:disabled > Static {
-    color: #ff6666;
-    text-style: bold;
-}
-
-#settings-list > ListItem:disabled {
-    opacity: 1;
-}
-
 #dlpick-video-title {
     color: #ffffff;
     text-style: bold;
@@ -647,7 +610,7 @@ ProgressBar .bar--bar, ProgressBar .bar--complete {
     margin-bottom: 1;
 }
 
-/* Crimson is the base above; the other themes override it through an App class set by the settings modal. */
+/* Crimson is the base above; the other themes override it through an App class set by the Settings page. */
 
 App.theme-amber AppHeader { background: #1a0d00; color: #e8820c; }
 App.theme-amber #header-title, App.theme-amber AppHeader #header-status { color: #e8820c; }
@@ -658,12 +621,11 @@ App.theme-amber VideoListItem:hover { background: #141000; }
 App.theme-amber #quality-list > ListItem.-highlight,
 App.theme-amber #playlist-list > ListItem.-highlight,
 App.theme-amber #vaction-list > ListItem.-highlight,
-App.theme-amber #settings-list > ListItem.-highlight,
 App.theme-amber #dlpick-list > ListItem.-highlight { background: #1a0e00; border-left: thick #e8820c; }
 App.theme-amber #video-info { scrollbar-color: #e8820c; scrollbar-color-hover: #ffb84d; }
 App.theme-amber #search-input:focus { border: solid #e8820c; }
 App.theme-amber #list-loading-anim, App.theme-amber #search-title, App.theme-amber #download-title, App.theme-amber #quality-title, App.theme-amber #playlist-title,
-App.theme-amber #settings-title, App.theme-amber #nav-title, App.theme-amber #sort-title, App.theme-amber #ch-tab-title, App.theme-amber #dlpick-header, App.theme-amber #video-channel, App.theme-amber #ch-name,
+App.theme-amber #nav-title, App.theme-amber #sort-title, App.theme-amber #ch-tab-title, App.theme-amber #dlpick-header, App.theme-amber #video-channel, App.theme-amber #ch-name,
 App.theme-amber #watch-dialog #np-header { color: #e8820c; }
 App.theme-amber FooterKey .footer-key--key { color: #e8820c; background: #1a0d00; }
 App.theme-amber #help-outer, App.theme-amber #nav-dialog, App.theme-amber #sort-dialog, App.theme-amber #ch-tab-dialog { border: solid #e8820c; }
@@ -679,12 +641,11 @@ App.theme-ocean VideoListItem:hover { background: #00141c; }
 App.theme-ocean #quality-list > ListItem.-highlight,
 App.theme-ocean #playlist-list > ListItem.-highlight,
 App.theme-ocean #vaction-list > ListItem.-highlight,
-App.theme-ocean #settings-list > ListItem.-highlight,
 App.theme-ocean #dlpick-list > ListItem.-highlight { background: #001525; border-left: thick #0ea5e9; }
 App.theme-ocean #video-info { scrollbar-color: #0ea5e9; scrollbar-color-hover: #38bdf8; }
 App.theme-ocean #search-input:focus { border: solid #0ea5e9; }
 App.theme-ocean #list-loading-anim, App.theme-ocean #search-title, App.theme-ocean #download-title, App.theme-ocean #quality-title, App.theme-ocean #playlist-title,
-App.theme-ocean #settings-title, App.theme-ocean #nav-title, App.theme-ocean #sort-title, App.theme-ocean #ch-tab-title, App.theme-ocean #dlpick-header, App.theme-ocean #video-channel, App.theme-ocean #ch-name,
+App.theme-ocean #nav-title, App.theme-ocean #sort-title, App.theme-ocean #ch-tab-title, App.theme-ocean #dlpick-header, App.theme-ocean #video-channel, App.theme-ocean #ch-name,
 App.theme-ocean #watch-dialog #np-header { color: #0ea5e9; }
 App.theme-ocean FooterKey .footer-key--key { color: #0ea5e9; background: #001622; }
 App.theme-ocean #help-outer, App.theme-ocean #nav-dialog, App.theme-ocean #sort-dialog, App.theme-ocean #ch-tab-dialog { border: solid #0ea5e9; }
@@ -700,12 +661,11 @@ App.theme-midnight VideoListItem:hover { background: #100820; }
 App.theme-midnight #quality-list > ListItem.-highlight,
 App.theme-midnight #playlist-list > ListItem.-highlight,
 App.theme-midnight #vaction-list > ListItem.-highlight,
-App.theme-midnight #settings-list > ListItem.-highlight,
 App.theme-midnight #dlpick-list > ListItem.-highlight { background: #130a22; border-left: thick #a855f7; }
 App.theme-midnight #video-info { scrollbar-color: #a855f7; scrollbar-color-hover: #c084fc; }
 App.theme-midnight #search-input:focus { border: solid #a855f7; }
 App.theme-midnight #list-loading-anim, App.theme-midnight #search-title, App.theme-midnight #download-title, App.theme-midnight #quality-title, App.theme-midnight #playlist-title,
-App.theme-midnight #settings-title, App.theme-midnight #nav-title, App.theme-midnight #sort-title, App.theme-midnight #ch-tab-title, App.theme-midnight #dlpick-header, App.theme-midnight #video-channel, App.theme-midnight #ch-name,
+App.theme-midnight #nav-title, App.theme-midnight #sort-title, App.theme-midnight #ch-tab-title, App.theme-midnight #dlpick-header, App.theme-midnight #video-channel, App.theme-midnight #ch-name,
 App.theme-midnight #watch-dialog #np-header { color: #a855f7; }
 App.theme-midnight FooterKey .footer-key--key { color: #a855f7; background: #0d0018; }
 App.theme-midnight #help-outer, App.theme-midnight #nav-dialog, App.theme-midnight #sort-dialog, App.theme-midnight #ch-tab-dialog { border: solid #a855f7; }
@@ -751,3 +711,77 @@ LibraryRail.-narrow {
     height: 1;
     border-right: none;
 }
+
+/* The Settings page: src/tui/screens/settings_screen.py. */
+#settings-top { height: 1; background: #141414; }
+#settings-title { width: auto; padding: 0 2 0 1; color: #ff4444; text-style: bold; }
+#settings-path { width: 1fr; padding-right: 1; text-align: right; color: #666666; text-wrap: nowrap; text-overflow: ellipsis; }
+#settings-main { height: 1fr; }
+#settings-side { width: 28; border-right: solid #2a2a2a; background: #0f0f0f; }
+Screen.-narrow #settings-side { width: 23; }
+#settings-find { height: 1; margin: 1 1 1 2; background: #1a1a1a; color: #ffffff; }
+#settings-body { width: 1fr; background: #0a0a0a; }
+#settings-no-match { height: auto; padding: 1 3; color: #888888; display: none; }
+Screen.-no-match #settings-no-match { display: block; }
+#settings-hint { height: auto; padding: 0 1; background: #141414; color: #888888; }
+
+.settings-pane {
+    width: 100%;
+    height: 1fr;
+    background: transparent;
+    scrollbar-size-vertical: 1;
+    scrollbar-color: #444444;
+    scrollbar-color-hover: #666666;
+    scrollbar-color-active: #666666;
+    scrollbar-background: #0a0a0a;
+    scrollbar-background-hover: #0a0a0a;
+    scrollbar-background-active: #0a0a0a;
+}
+.settings-pane:focus { background-tint: transparent; }
+#settings-list { max-width: 112; }
+.settings-pane > ListItem { background: transparent; color: #cccccc; }
+.settings-pane > ListItem:disabled { opacity: 1; }
+.settings-pane > ListItem Static { background: transparent; }
+.settings-pane > .settings-item { padding: 0 1; border-left: thick #0f0f0f; }
+.settings-pane > .settings-row {
+    layout: grid;
+    grid-size: 2;
+    grid-columns: 2fr 3fr;
+    grid-rows: auto;
+    grid-gutter: 0 2;
+    border-left: thick #0a0a0a;
+    margin-bottom: 1;
+}
+Screen.-short .settings-pane > .settings-row { margin-bottom: 0; }
+.settings-pane > .settings-item.-hovered { background: #191924; }
+.settings-heading { padding: 1 2; }
+Screen.-short .settings-heading { padding: 0 2 1 2; }
+.settings-heading-title { color: #ff6666; text-style: bold; }
+.settings-heading-about { color: #888888; }
+.settings-label { text-style: bold; }
+.settings-note { column-span: 2; color: #888888; }
+.settings-row.-danger .settings-label { color: #ff8080; }
+.settings-input { display: none; background: #2a2a2a; color: #ffffff; }
+.settings-row.-editing .settings-input { display: block; }
+.settings-row.-editing .settings-value { display: none; }
+
+/* The pane with the keys has the bright cursor; the menu keeps marking the open section, the rows keep none. */
+.settings-pane > .settings-item.-highlight { background: transparent; color: #cccccc; text-style: none; }
+#settings-menu > .settings-item.-highlight { background: #1e1e1e; border-left: thick #555555; color: #ff6666; text-style: bold; }
+#settings-menu:focus > .settings-item.-highlight,
+.settings-pane:focus > .settings-item.-highlight,
+.settings-pane > .settings-item.-editing { background: #1e0a0a; border-left: thick #ff4444; color: #ffffff; }
+.settings-pane:focus > .settings-row.-armed { background: #3a1010; border-left: thick #ddc800; }
+
+App.theme-amber #settings-title, App.theme-amber .settings-heading-title, App.theme-amber #settings-menu > .settings-item.-highlight { color: #e8820c; }
+App.theme-amber #settings-menu:focus > .settings-item.-highlight,
+App.theme-amber .settings-pane:focus > .settings-item.-highlight,
+App.theme-amber .settings-pane > .settings-item.-editing { background: #1a0e00; border-left: thick #e8820c; }
+App.theme-ocean #settings-title, App.theme-ocean .settings-heading-title, App.theme-ocean #settings-menu > .settings-item.-highlight { color: #0ea5e9; }
+App.theme-ocean #settings-menu:focus > .settings-item.-highlight,
+App.theme-ocean .settings-pane:focus > .settings-item.-highlight,
+App.theme-ocean .settings-pane > .settings-item.-editing { background: #001525; border-left: thick #0ea5e9; }
+App.theme-midnight #settings-title, App.theme-midnight .settings-heading-title, App.theme-midnight #settings-menu > .settings-item.-highlight { color: #a855f7; }
+App.theme-midnight #settings-menu:focus > .settings-item.-highlight,
+App.theme-midnight .settings-pane:focus > .settings-item.-highlight,
+App.theme-midnight .settings-pane > .settings-item.-editing { background: #130a22; border-left: thick #a855f7; }
