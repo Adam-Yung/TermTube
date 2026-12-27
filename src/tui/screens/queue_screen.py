@@ -38,6 +38,7 @@ class QueueScreen(
 
     _LIST_ID = "#queue-video-list"
     _DETAIL_ID = "#queue-detail-panel"
+    _CARDS = False  # its order is the point: J and K move a track up and down
     _LIST_WORKERS = frozenset()  # filled from the player, by no worker
 
     BINDINGS = [

@@ -9,3 +9,5 @@ The channel page's left column and breadcrumb. `channel_screen.py.md` describes 
 - `_avatar_worker` swallows `NoMatches` and `NoActiveAppError`: the page can close while the picture loads.
 
 Reviewed: acb0e6ba
+
+`_avatar_worker` is given the size in cells. Reading it in the worker made Textual lay the page out in that thread, where creating a scrollbar fails and closed the app.

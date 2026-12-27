@@ -38,6 +38,15 @@ def pixel_images_enabled(config) -> bool:
     return _HAS_TEXTUAL_IMAGE and config.thumbnail_format != "symbols"
 
 
+def pixel_protocol() -> str:
+    """``kitty`` or ``sixel``: how this terminal takes images; empty when it takes neither."""
+    if not _HAS_TEXTUAL_IMAGE:
+        return ""
+    from textual_image.renderable import SixelImage, TGPImage
+
+    return {SixelImage: "sixel", TGPImage: "kitty"}.get(_AutoRenderable, "")
+
+
 class ThumbnailWidget(Widget):
     """Updates are keyed by id (`set_video_id`); a result for a stale id is dropped."""
 

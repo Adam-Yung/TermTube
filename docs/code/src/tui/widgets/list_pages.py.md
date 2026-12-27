@@ -10,3 +10,5 @@ The data half of `VideoListPanel`: one flat list of entries and the pages cut fr
 - `entries_left` counts the page on screen too. It decides when to fetch ahead, instead of a page number, which would depend on the height of the window.
 
 `held_state` and `adopt` hand the rows, marks, filter, notes and selected video to the panel of another look (`tui/looks.py`). `_HELD` lists the fields that go along: add a new field there when it says what the panel holds, not how it draws it.
+
+`_cut` is the one place that turns entries into pages; the Modern look overrides it (`card_list.py`).

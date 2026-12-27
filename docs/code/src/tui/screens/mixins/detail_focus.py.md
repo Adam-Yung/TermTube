@@ -49,3 +49,5 @@ The detail panel and its thumbnail size are read on the UI thread and handed to 
 - A placeholder id (`__…`: folder rows, local playlist rows) shows the thumbnail placeholder at once; no worker would ever replace a "Loading" state there.
 
 Reviewed: c4b9c428
+
+A detail panel with `HAS_PICTURE = False` (Modern) gets no thumbnail: `_kick_thumb` returns at once.

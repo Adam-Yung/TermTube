@@ -265,7 +265,8 @@ class Cache:
         if capped:
             logger.debug("prune_video_cache_fifo: evicted %d", capped)
 
-    def prune_old_thumbnails(self, max_age_days: int = 7, max_count: int = 300) -> None:
+    def prune_old_thumbnails(self, max_age_days: int = 7, max_count: int = 1200) -> None:
+        """The cap holds some 25 pages of cards with the page after each, about 15 MB of small pictures."""
         expired, capped = prune_dir(THUMB_DIR, "*.jpg", max_age_days, max_count)
         logger.debug("prune_old_thumbnails: %d expired, %d capped", expired, capped)
 

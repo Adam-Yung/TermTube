@@ -24,3 +24,5 @@ player's keys are in `src/tui/screens/watch_modal.py`, not here.
 - `HISTORY_KEYS` (`I` import YouTube rows into local history) is `MainScreen` only; it only hints outside the YouTube source.
 
 - `APP` holds `Ctrl+C` and `Ctrl+N` (incognito). Both are priority bindings so they work over dialogs and inputs.
+
+`CARDS` is bound on `CardGrid`, not on a screen: it takes `h` `j` `k` `l`, the arrows and the page keys only while the cards of the Modern look have the focus, and Classic never sees it.

@@ -25,11 +25,11 @@ def modern(monkeypatch):
     monkeypatch.setitem(looks.PANELS, looks.MODERN, (OtherList, OtherDetail))
 
 
-async def _change_look(app, pilot, look: str) -> None:
+async def _change_look(app, pilot, look: str, *, key: str = "look", value: object = None) -> None:
     screen = app.screen
     await pilot.press("comma")
     await until(pilot, lambda: isinstance(app.screen, SettingsScreen))
-    app.config.set("look", look)
+    app.config.set(key, look if value is None else value)
     await pilot.press("escape")
     await until(pilot, lambda: app.screen is screen and screen._look == look)
     await settle(app, pilot)
@@ -93,15 +93,27 @@ async def test_a_list_still_loading_is_loaded_again(app, modern, mock_all_extern
 
 
 @pytest.mark.asyncio
-async def test_a_page_with_only_a_message_keeps_it(app, modern):
+async def test_a_page_with_only_a_message_keeps_it(app, monkeypatch):
+    monkeypatch.setitem(looks.PANELS, looks.PAGELESS, (OtherList, OtherDetail))
     async with app.run_test(size=(120, 40)) as pilot:
         await until(pilot, lambda: app.screen._list().loaded_count == 10)
         await app.push_screen(QueueScreen())
         await until(pilot, lambda: app.screen._list()._message.display)
         message = str(app.screen._list()._message.content)
-        await _change_look(app, pilot, "modern")
+        await _change_look(app, pilot, "pageless", key="pageless", value=True)
         assert isinstance(app.screen._list(), OtherList)
         assert str(app.screen._list()._message.content) == message
+
+
+@pytest.mark.asyncio
+async def test_the_queue_page_stays_a_list(app):
+    app.config.set("look", "modern")
+    async with app.run_test(size=(120, 40)) as pilot:
+        await until(pilot, lambda: app.screen._list().loaded_count == 10)
+        assert app.screen._look == looks.MODERN
+        await app.push_screen(QueueScreen())
+        await settle(app, pilot)
+        assert app.screen._look == looks.CLASSIC and type(app.screen._list()) is VideoListPanel
 
 
 def test_a_look_that_is_not_built_reads_as_classic(app, monkeypatch):

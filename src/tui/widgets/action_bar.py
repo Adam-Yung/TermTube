@@ -66,6 +66,7 @@ class ActionBar(Widget):
 
     _HEIGHT_ACTIONS = 7
     _HEIGHT_PLAYER = 11
+    _MOST_COLUMNS = _COLUMNS
 
     DEFAULT_CSS = """
     ActionBar {
@@ -129,21 +130,28 @@ class ActionBar(Widget):
         return self.screen.panel_hints()
 
     def _column_count(self, entries: list[tuple[str, str]], width: int) -> int:
-        """The most columns (up to 5) whose widest cells, plus the gaps, fit in ``width``."""
+        """The most columns whose widest cells, plus the gaps, fit in ``width``."""
         cells = [len(f"{key} {label}") for key, label in entries]
-        for cols in range(_COLUMNS, 1, -1):
+        for cols in range(self._MOST_COLUMNS, 1, -1):
             widths = [max(cells[c::cols], default=0) for c in range(cols)]
             if sum(widths) + _GAP * (cols - 1) <= width:
                 return cols
         return 1
+
+    def _most_rows(self) -> int:
+        """Rows the grid may have."""
+        return min(_MAX_ROWS, self.parent.size.height - MIN_INFO_ROWS - _CHROME) if self.parent else _MAX_ROWS
+
+    def _set_height(self, rows: int) -> None:
+        self.styles.height = rows
+        self.post_message(self.HeightChanged())
 
     def render_actions(self) -> None:
         """Lay the grid out for the current width and grow the panel to the rows it needs, so no entry is cut off."""
         entries = self._action_entries()
         width = max(self.content_size.width - _GRID_INDENT, 1)
         cols = self._column_count(entries, width) if self.size.width else _COLUMNS
-        room = self.parent.size.height - MIN_INFO_ROWS - _CHROME if self.parent else _MAX_ROWS
-        fit = cols * max(1, min(_MAX_ROWS, room))
+        fit = cols * max(1, self._most_rows())
         if len(entries) > fit:
             entries = [*entries[: fit - 1], ("…", "")]
         color = accent_color(self)
@@ -163,8 +171,7 @@ class ActionBar(Widget):
         actions = self.query_one("#ab-actions", Static)
         actions.update(table)
         if actions.display:
-            self.styles.height = self._actions_height
-            self.post_message(self.HeightChanged())
+            self._set_height(self._actions_height)
 
     def on_resize(self) -> None:
         self.render_actions()
@@ -288,16 +295,14 @@ class ActionBar(Widget):
         self.query_one("#ab-prompt", Static).update(self._prompt or "")
 
     def _set_mode_actions(self) -> None:
-        self.styles.height = self._actions_height
-        self.post_message(self.HeightChanged())
+        self._set_height(self._actions_height)
         self.border_title = text("action_bar.title_actions")
         self._show_only("ab-actions")
         if self._prompt is not None:
             self._apply_prompt()
 
     def _set_mode_player(self) -> None:
-        self.styles.height = self._HEIGHT_PLAYER
-        self.post_message(self.HeightChanged())
+        self._set_height(self._HEIGHT_PLAYER)
         self.border_title = text("action_bar.title_now_playing")
         self._show_only(*_PLAYER_WIDGETS)
         self.query_one("#np-queue-line", Static).update("")
@@ -316,7 +321,9 @@ class ActionBar(Widget):
         self.query_one("#np-bar-text", Static).update(
             self._text_bar(self._pos, self._dur, inner_w)
         )
+        self.query_one("#np-time-line", Static).update(self._time_line())
 
+    def _time_line(self) -> str:
         if self._dur > 0:
             elapsed = fmt_clock(self._pos)
             total = fmt_clock(self._dur)
@@ -328,4 +335,4 @@ class ActionBar(Widget):
                 text("action_bar.buffering_seconds", seconds=wait_s) if wait_s > 0 else text("action_bar.buffering")
             )
         paused_tag = f"  {text('action_bar.paused_tag')}" if self._paused else ""
-        self.query_one("#np-time-line", Static).update(f"[dim]{time_str}[/dim]{paused_tag}")
+        return f"[dim]{time_str}[/dim]{paused_tag}"

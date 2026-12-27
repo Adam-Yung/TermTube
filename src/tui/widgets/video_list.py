@@ -89,7 +89,7 @@ class VideoListPanel(ListPagesMixin, ListCursorMixin, ListFilterMixin, ListFoote
         yield PageIndicator(id="list-page-indicator")
 
     def on_mount(self) -> None:
-        self._lv = self.query_one("#list-view", ListView)
+        self._lv = self.query_one("#list-view")
         self._anim = self.query_one("#list-loading-anim", LoadingIndicator)
         self._breadcrumb = self.query_one("#list-breadcrumb", Static)
         self._message = self.query_one("#list-message", Static)
@@ -126,16 +126,23 @@ class VideoListPanel(ListPagesMixin, ListCursorMixin, ListFilterMixin, ListFoote
     def _draw(self, page_num: int, wanted: Entry, *, quiet: bool = False) -> None:
         """Put a page on screen with the cursor on ``wanted``. ``quiet``: it was selected already, so say nothing."""
         page = self._view_pages()[page_num]
+        self._show_rows()
+        self._put_rows(page, wanted, quiet)
+        self._page_on_screen(page_num, page)
+
+    def _show_rows(self) -> None:
+        """The rows take the place of the spinner or the message."""
         self._is_loading = False
         self._message.display = False
         self._lv.display = True
         self._anim.display = False
+
+    def _put_rows(self, page: Page, wanted: Entry, quiet: bool) -> None:
         with self._lv.prevent(ListView.Highlighted) if quiet else nullcontext():
             swap = self._render_rows(page)
         self._wanted = wanted
         item = self._rows[next(i for i, row in enumerate(self._rows) if row.entry is wanted)]
         self.call_next(partial(self._place_cursor, item, swap, quiet))
-        self._page_on_screen(page_num, page)
 
     async def _place_cursor(self, item: VideoListItem, swap: list[Awaitable[None]], quiet: bool) -> None:
         """Highlight ``item`` once the rows of the page before are gone: until then they shift its position.

@@ -1,0 +1,6 @@
+# src/tui/card_text.py
+
+The words of the Modern look: the lines under a picture, the labels on it, and the facts in the information area. Plain functions on an entry,
+measured in cells, so that wide characters and emoji end inside the card. `meta` keeps the short fact (age, count or size) whole and cuts the name
+before it. `sign` is what stands in the place of a picture that will not come; it stays empty while the picture may still arrive, so nothing flashes.
+Tests: `src/tests/unit/test_card_text.py`.

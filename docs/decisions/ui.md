@@ -119,3 +119,14 @@ A look is a subclass of `VideoListPanel` plus one of `DetailPanel`; loaders, pag
 A change applies when Settings closes, with the rows and the selected video kept, because looks can only be compared on the same videos.
 `pageless` is its own setting and not a third look, as the owner asked: it is a version of Classic. Rejected: one panel that draws all looks (it would
 branch everywhere), and applying a change at the next start.
+
+## 2026-12-26 — The Modern look: a page is a grid of cards that fills the window
+
+The owner liked the thumbnail grid of the prototypes ("Wall") and named it "Modern" for users; the code says cards.
+- **Pages, not scrolling**, as in Classic. The grid is chosen from the size of the window so that pictures are near 16:9, and leftover cells are spread over the cards. Rejected: a fixed card size, which leaves bands of empty space.
+- **The information area is a quarter of the height** (4 to 13 rows) and has a fixed size. The owner asked for room for the description; a size that followed the text would move the cards with every cursor move.
+- **`h` `j` `k` `l` move by card and turn the page at the edge**; `w`/`W` and `PgDn`/`PgUp` turn whole pages. The cursor comes in on the opposite side, in the same row or column, so the eye follows. Classic keeps its keys. Rejected: `h`/`l` as page keys here too, which leaves no key for the card beside.
+- **The selection is a frame at the sides and a bright title.** A tint would spoil the picture, which is what one looks at.
+- **The queue page stays a list.** Its order is its content and `J`/`K` move an item by one line; in a grid neither can be seen.
+- **Days of the History are labels on cards.** A line per day would break the grid and leave holes.
+- Pages that hold only channels, playlists or folders use low cards, because their pictures say little.

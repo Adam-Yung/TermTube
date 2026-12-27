@@ -1,6 +1,6 @@
 # Keybindings
 
-> Verified: 2026-12-26 23:58 · Sources: `src/tui/keymap.py`, `src/tui/screens/help_screen.py`, `src/tui/screens/video_action_modal.py`, `src/tui/screens/watch_modal.py`, `src/tui/screens/queue_screen.py`
+> Verified: 2026-12-27 00:29 · Sources: `src/tui/keymap.py`, `src/tui/screens/help_screen.py`, `src/tui/screens/video_action_modal.py`, `src/tui/screens/watch_modal.py`, `src/tui/screens/queue_screen.py`
 > State: built
 > Serves: `ui`
 > Owns: `src/tui/keymap.py`, `src/tui/screens/help_screen.py`, `src/tui/screens/video_action_modal.py`
@@ -14,7 +14,8 @@ Defined in code in `src/tui/keymap.py` (main and channel screens), `src/tui/scre
 ## Design rules
 
 1. **hjkl move through whatever you are looking at.** `j`/`k` move the cursor down/up. `h`/`l` move along the other axis: pages in a list,
-   time in the video player. A key never changes meaning with playback state.
+   time in the video player. In the Modern look a page has two axes, so all four move by card and go on to the next page at its edge, and `w`/`W`
+   turn whole pages. A key never changes meaning with playback state.
 2. **Shift widens the move.** `H`/`L` change tab (the next coarser unit than a page); in the video player they seek ±10 s.
    `g`/`G` go to the first/last item of the whole list, as in vim.
 3. **Mnemonic letters for actions, lower case for the default, upper case for "ask me first".** `v` video, `a` audio, `V`/`A` pick the
@@ -35,6 +36,8 @@ Defined in code in `src/tui/keymap.py` (main and channel screens), `src/tui/scre
 |---|---|---|
 | `j` `k` | cursor down / up | |
 | `h` `l` `←` `→` | previous / next page | seek −5 s / +5 s |
+| `h` `j` `k` `l`, arrows (Modern look) | the card left / below / above / right; at the edge of the page, turn it (from the first page `h` goes to the side list) | |
+| `w` `W` `PgDn` `PgUp` (Modern look) | next / previous page, the cursor keeping its place; so does the mouse wheel | |
 | `H` `L` | previous / next tab | seek −10 s / +10 s |
 | `g` `G` | first / last item of the list | |
 | `Enter` | action menu: the row actions below that apply to the row (the menu and the Actions panel are built from `keymap.ROW_ACTIONS`); the panel leaves out the footer keys `/` `r` `,` `?` `q` `Ctrl+C` and lists only what applies to the current tab, focus and row (no download on a playlist row, no `D` on Home, rail tools while the rail has focus; entries that do not fit end in `…`) | |

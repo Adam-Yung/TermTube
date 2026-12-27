@@ -155,7 +155,7 @@ class TermTubeApp(App, inherit_bindings=False):
         try:
             logger.debug("Housekeeping: pruning thumbnails + video JSON + rendered cache")
             self.cache.pin_all_playlist_videos()
-            self.cache.prune_old_thumbnails(max_age_days=7, max_count=300)
+            self.cache.prune_old_thumbnails()
             self.cache.prune_old_videos(max_age_days=3, max_count=400)
             self.cache.prune_old_searches()
             from src import sponsorblock

@@ -1,13 +1,13 @@
 # Thumbnails
 
-> Verified: 2026-12-24 04:30 · Sources: `src/ui/thumbnail.py`, `src/thumbnail_http.py`, `src/tui/thumb_loader.py`, `src/tui/widgets/thumbnail_widget.py`
+> Verified: 2026-12-27 00:29 · Sources: `src/ui/thumbnail.py`, `src/thumbnail_http.py`, `src/tui/thumb_loader.py`, `src/tui/widgets/thumbnail_widget.py`
 > State: built
 > Serves: `ui`
 > Owns: `src/ui/thumbnail.py`, `src/thumbnail_http.py`, `src/tui/thumb_loader.py`, `src/tui/widgets/thumbnail_widget.py`, `src/tui/screens/image_warning_modal.py`
 
 ## What it does
 
-Every video row shows a thumbnail in the detail panel, in one of three ways, chosen once at startup:
+The selected video shows a thumbnail in the detail panel (in the Modern look every video on the page shows one on its card), in one of three ways, chosen once at startup:
 
 1. **Real image** through the terminal's graphics protocol (Kitty or Sixel; kitty, WezTerm, foot, iTerm2, Windows Terminal) using `textual-image`.
 2. **Half-block colour art** (`▀` with a foreground and background colour: two pixel rows per cell) made with Pillow. Needs a 24-bit colour terminal.
@@ -20,6 +20,12 @@ The `thumbnail_format` setting (Settings `,`): `auto` (default) uses a real imag
 a terminal with image support (useful if its graphics render badly). The change applies from the next thumbnail shown.
 
 Local file rows never ask a host: their image is the one of the same name beside the file, else `local_media.thumbnail` (cover art, then a frame) writes the cached JPEG ([local-files.md](local-files.md)).
+
+## Pictures on the cards of the Modern look
+
+A card asks for YouTube's 320 by 180 picture (about 10 KB) and keeps it as `<id>.card.jpg`; if the larger one of the detail panel is on disk it is used instead.
+The page on screen comes first, then the next page, four at a time. Nothing is asked for until a page has been open for 0.15 s, and what waits for a
+page you left is dropped. `src/tui/card_pictures.py` decides this and `src/tui/card_art.py` draws, both in worker threads. The cache keeps 1200 pictures for 7 days.
 
 ## How a thumbnail arrives
 
@@ -38,11 +44,14 @@ Code: `src/ui/thumbnail.py`, `src/tui/thumb_loader.py`, `src/tui/widgets/thumbna
 |---|---|
 | Fetch and render happen in a worker; a result for a row the cursor left is dropped. | `test_a_result_for_a_row_the_cursor_left_is_dropped` |
 | Unverified TLS is used only with `insecure_thumbnails: true`, for public images only. | `test_ssl_failure_gives_up_by_default`, `test_insecure_thumbnails_config_is_strict` |
+| Card pictures: at most four at a time, this page first, nothing for a page that was left, nothing asked for twice. | `test_this_page_first_then_the_next_a_few_at_a_time`, `test_a_page_that_was_left_is_not_loaded` |
+| Moving the cursor sends no picture again; a dialog is never drawn over by one. | `test_a_cursor_move_sends_no_picture_again`, `test_a_dialog_covers_pictures_and_closing_it_brings_them_back` |
 
 ## Limits
 
+- Card pictures as real images (kitty, sixel) have not been seen in a real terminal yet. Sixel takes longest: about 27 ms of work per picture.
 - Image thumbnails on Windows and Linux terminals are not verified.
 
 ## How to check it
 
-`src/tests/unit/test_thumbnail_download.py`, `src/tests/unit/test_thumbnail_files.py`, `src/tests/unit/test_thumbnail_mode.py`, `src/tests/tui/test_thumbnail_teardown.py`.
+`src/tests/unit/test_thumbnail_download.py`, `src/tests/unit/test_thumbnail_files.py`, `src/tests/unit/test_thumbnail_mode.py`, `src/tests/tui/test_thumbnail_teardown.py`, `src/tests/unit/test_card_art.py`, `src/tests/unit/test_card_pictures.py`, `src/tests/tui/test_card_pictures_live.py`.

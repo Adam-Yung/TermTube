@@ -1,6 +1,6 @@
 # Architecture: the wiring map
 
-> Verified: 2026-12-26 23:24 · Sources: `src/tui/app.py`, `src/main.py`, `src/tui/screens/main_screen.py`, `src/tui/messages.py`
+> Verified: 2026-12-27 00:29 · Sources: `src/tui/app.py`, `src/main.py`, `src/tui/screens/main_screen.py`, `src/tui/messages.py`
 > State: built
 > Serves: `ui`, `quality`
 > Owns: `src/__init__.py`, `src/main.py`, `src/entries.py`, `src/store.py`, `src/strings.py`, `src/strings.json`, `src/stall_dump.py`, `src/shutdown.py`, `src/tui/__init__.py`, `src/tui/app.py`, `src/tui/messages.py`, `src/ui/__init__.py`
@@ -19,11 +19,11 @@ How the pieces connect. For why a file is written the way it is, read its mirror
 | Screens | `src/tui/screens/main_screen.py`, `channel_screen.py`, `queue_screen.py` | Compose widgets and mixins; dialogs are the other files in `src/tui/screens/` |
 | Mixins | `src/tui/screens/mixins/` | list navigation and tools, playlist tools and rows, Library rail, detail focus, item actions, feed loading, paging and list sources, search tab, subscription rows, feed dialogs, channel header, content and playlist, Help/Settings pages, audio bar, look switch, debug log |
 | Audio | `src/tui/audio_controller.py` (state, polling, completion), `audio_launch.py` (launch thread), `audio_queue.py` (queue), `segment_skip.py` | `app.audio`: mpv process, queue, polling, SponsorBlock skip |
-| Widgets | `src/tui/widgets/` | list (`video_list.py` with `list_cursor.py`, `list_filter.py`, `list_footer.py`, `video_rows.py`, `row_markup.py`), detail panel, action bar, segment bar, thumbnail, page indicator, header, channel info, Library rail |
+| Widgets | `src/tui/widgets/` | list (`video_list.py` with `list_cursor.py`, `list_filter.py`, `list_footer.py`, `video_rows.py`, `row_markup.py`), detail panel, action bar, segment bar, thumbnail, the cards of the Modern look (`card_*.py`), page indicator, header, channel info, Library rail |
 | Keys | `src/tui/keymap.py` | The keymap of the main, channel and queue pages (`docs/features/keybindings.md`) |
 | Views and URLs | `src/tui/pages.py`, `src/tui/views.py`, `src/tui/urls.py`, `src/tui/screens/channel_tabs.py` | the page list; view ids and their tabs; YouTube page URLs and what a player may open; channel tab ids |
 | Messages | `src/tui/messages.py` | `PlayerStateUpdated`, `AudioTrackChanged`, `AudioQueueChanged`, `AudioSegmentsLoaded`: the audio controller broadcasts them to every screen on the stack |
-| Thumbnails | `src/tui/thumb_loader.py`, `src/ui/thumbnail.py`, `src/thumbnail_http.py` | worker-side loading; validate and half-block render; the HTTP fetch and its TLS contexts |
+| Thumbnails | `src/tui/thumb_loader.py`, `src/tui/card_pictures.py`, `src/tui/card_art.py`, `src/ui/thumbnail.py`, `src/thumbnail_http.py` | worker-side loading; validate and half-block render; the HTTP fetch and its TLS contexts |
 | yt-dlp | `src/ytdlp.py` (opts, feeds, search, channels), `src/flat_entries.py` (flat rows), `src/feed_cache.py` (cached id lists), `src/feed_cursor.py`, `src/cookies.py`, `src/downloads.py`, `src/streams.py` | all extraction; `streams.py` resolves and caches playback URLs |
 | InnerTube | `src/innertube.py` (requests), `src/innertube_pages.py` (replies), `src/innertube_rows.py` (list items) | search, video details, channels, playlists and Mixes without yt-dlp |
 | Playlists (remote) | `src/playlist_fetch.py` | reads a playlist or Mix for the playlist page and for playing from a row |
@@ -69,6 +69,7 @@ All are `@work(thread=True, exclusive=True)` unless noted. `exclusive` cancels t
 | `feed_extend` | Main | `_extend_feed` | next-batch fetch; dropped when `_feed_session` moved on |
 | `focus` | Main, Channel | `_detail_worker` | InnerTube metadata for the highlighted row |
 | `thumb` | Main, Channel | `_thumb_worker` | video thumbnail |
+| `card-pictures` | list panel of the Modern look, up to 4 | `CardPictures._lane` | pictures of the cards |
 | `ch_thumb` | Main | `_avatar_worker` | subscription avatar into the detail panel |
 | `ch_focus` | Main | `_channel_info_worker` | channel info for a subscription row |
 | `ch_thumb` | Channel | `_avatar_worker` | avatar in the info column |

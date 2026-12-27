@@ -35,3 +35,5 @@ list without its entries on disk could not be shown), `private_view` gives a cop
 list of what was watched. Account feeds loaded incognito are therefore refetched later.
 
 Reviewed: 0cdc3eb3
+
+`prune_old_thumbnails` holds the cap on pictures (7 days, 1200 files): the cards of the Modern look need many small ones (`docs/decisions/thumbnails.md`, 2026-12-26).

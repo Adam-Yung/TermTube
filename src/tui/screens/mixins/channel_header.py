@@ -95,15 +95,16 @@ class ChannelHeaderMixin:
         panel.set_avatar_id(avatar_id)
         panel.set_thumbnail_loading()
         self._info_avatar_session += 1
-        self._avatar_worker(avatar_id, url, self._info_avatar_session)
+        self._avatar_worker(avatar_id, url, self._info_avatar_session, panel, panel.avatar_cell_size())
 
     @work(thread=True, exclusive=True, group="ch_thumb")
-    def _avatar_worker(self, avatar_id: str, url: str, session: int) -> None:
+    def _avatar_worker(
+        self, avatar_id: str, url: str, session: int, panel: ChannelInfoPanel, cells: tuple[int, int]
+    ) -> None:
+        """``cells`` comes from the caller: asking a widget for its size here could lay the screen out here."""
         try:
-            panel = self._info_panel()
-            cols, rows = panel.avatar_cell_size()
             load_thumbnail(
-                self.app, panel, avatar_id, url=url, cols=cols, rows=rows,
+                self.app, panel, avatar_id, url=url, cols=cells[0], rows=cells[1],
                 is_current=lambda: session == self._info_avatar_session,
             )
         except (NoMatches, NoActiveAppError):  # the page was closed while the picture loaded

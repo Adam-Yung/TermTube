@@ -7,3 +7,5 @@ Detail panel content for a channel row. The avatar (`ch_thumb`) draws into the s
 Reviewed: 1b8677bb
 
 `_start_avatar` reads the panel and its size on the UI thread, like `detail_focus._kick_thumb`: a change of look can remove the panel meanwhile.
+
+No avatar is loaded for a detail panel without a picture (Modern shows it on the card).

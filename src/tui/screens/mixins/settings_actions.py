@@ -5,6 +5,7 @@ from textual import work
 from src import history, search_history
 from src.strings import text as tr
 from src.tui.widgets.action_bar import ActionBar
+from src.tui.widgets.card_grid import CardGrid
 from src.tui.widgets.settings_rows import BAD, GOOD, SettingRow
 from src.tui.widgets.video_list import VideoListItem
 
@@ -51,5 +52,7 @@ class SettingsActionsMixin:
             screen.update_node_styles(animate=False)
             for item in screen.query(VideoListItem):
                 item.refresh_markup()
+            for grid in screen.query(CardGrid):
+                grid.refresh_theme()
             for bar in screen.query(ActionBar):
                 bar.refresh_theme()

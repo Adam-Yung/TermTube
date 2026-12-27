@@ -32,6 +32,9 @@ class DetailPanel(Widget):
             super().__init__()
             self.entry = entry
 
+    HAS_PICTURE = True
+    """False: the panel shows no thumbnail, so none is loaded for it."""
+
     def __init__(self, **kwargs) -> None:
         super().__init__(**kwargs)
         self._current_id: str = ""

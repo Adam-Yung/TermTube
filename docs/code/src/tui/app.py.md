@@ -18,7 +18,7 @@ owns startup warmup and shutdown cleanup. It sets `HORIZONTAL_BREAKPOINTS` from 
 because a normal quit hits both. `main.py` adds `close_all_sockets` and, through `self.exits` (`shutdown.py.md`), the signal handlers; `on_mount` attaches the running loop to it. Exit paths: `docs/decisions/concurrency.md`.
 
 `on_unmount` then runs housekeeping synchronously if the timer never fired. `_housekeeping_done` makes it run once per process, whichever
-path gets there first. Housekeeping pins playlist videos before pruning; failures are logged, never raised. It prunes thumbnails (7 days, 300), video metadata (3 days, 400), search feeds (14 days, 50), rendered ANSI thumbnails (7 days, 600) and SponsorBlock segment files (past the 24 h TTL, 300).
+path gets there first. Housekeeping pins playlist videos before pruning; failures are logged, never raised. It prunes thumbnails (7 days, 1200), video metadata (3 days, 400), search feeds (14 days, 50), rendered ANSI thumbnails (7 days, 600) and SponsorBlock segment files (past the 24 h TTL, 300).
 
 ## Limits
 

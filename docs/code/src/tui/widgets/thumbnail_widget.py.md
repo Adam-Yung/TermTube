@@ -19,3 +19,5 @@ See `docs/decisions/thumbnails.md`.
 `MYYOUTUBE_IMAGES=1` is the only override for tmux.
 
 Reviewed: b27d3e27
+
+`pixel_protocol()` names the protocol `textual_image` found, for the cards, which encode their pictures themselves (`card_art.py`).

@@ -19,3 +19,5 @@ the keys (`:focus`); `#settings-menu` selectors repeat it because the id rule fo
 `#settings-list` are `width: 100%`: as `1fr` they would also give up the search field's margins.
 
 `App.incognito` tints the header and footer while incognito is on; it is the only sign on pages without a header.
+
+The Modern look is the section at the end, under `Screen.-look-modern` and the `Card*` types. The information area has a share of the height with a floor and a ceiling and never depends on its text, or the cards would move with the cursor.

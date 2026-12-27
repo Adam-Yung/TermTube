@@ -11,3 +11,5 @@
 Help, Settings and Enter come from `AppPagesMixin` and `ItemActionsMixin`.
 
 The list and detail panels come from `LookSwitchMixin` (`_new_list`, `_new_detail`), which also swaps them when the look changes; `_reload_list` fills a new list that could not take over the rows.
+
+The page is a list in every look (`_CARDS = False`): the order is its content, and `J`/`K` move an item by one line.

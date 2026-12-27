@@ -26,6 +26,11 @@ _SECTIONS: list[tuple[str, list[tuple[str, str]]]] = [
         ("Backspace / Esc", "back"),
         (f"F1–F{len(pages.PAGES)}  `", "jump"),
     ]),
+    ("cards", [
+        ("h j k l  ← ↓ ↑ →", "card"),
+        ("w / W  PgDn PgUp", "page"),
+        ("g / G", "ends"),
+    ]),
     ("play", [
         ("v / V", "watch"),
         ("a / A", "audio"),

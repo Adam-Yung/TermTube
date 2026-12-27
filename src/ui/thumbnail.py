@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import re
 import shutil
+import threading
 from pathlib import Path
 
 from src import logger
@@ -128,19 +129,23 @@ def _resolve_local_thumb(video_id: str, entry: Entry) -> Path | None:
 
 
 def _fetch_candidate(video_id: str, url: str, dest: Path, insecure: bool) -> bool:
-    """Download one URL to ``dest``; True when it left a decodable image there."""
+    """Download one URL to ``dest``; True when it left a decodable image there. Nobody sees half a file."""
     from src.thumbnail_http import download_thumbnail
 
+    part = dest.with_name(f".{threading.get_ident()}.{dest.name}")
     try:
-        if not download_thumbnail(url, str(dest), insecure=insecure):
+        if not download_thumbnail(url, str(part), insecure=insecure):
             logger.debug("Thumbnail download failed for %s: %s", video_id, url.split("?")[0])
             return False
-        if validate_thumb(dest):
+        if validate_thumb(part):
+            part.replace(dest)
             logger.debug("Downloaded thumbnail for %s", video_id)
             return True
         logger.debug("Thumbnail for %s is not a decodable image; dropped", video_id)
     except Exception as exc:
         logger.debug("Thumbnail download error for %s: %s", video_id, exc)
+    finally:
+        part.unlink(missing_ok=True)
     return False
 
 
@@ -164,7 +169,6 @@ def download(video_id: str, url: str, *, insecure: bool = False) -> Path | None:
     for candidate in urls:
         if _fetch_candidate(video_id, candidate, dest, insecure):
             return dest
-        dest.unlink(missing_ok=True)
     return None
 
 
@@ -188,6 +192,33 @@ def ensure_thumb_jpeg(
         if result and result.exists():
             return result
     return None
+
+
+def _card_file(video_id: str) -> Path:
+    return _thumb_path(f"{video_id}.card")
+
+
+def has_card_picture(video_id: str) -> bool:
+    """True when a picture good enough for a card is on disk, so that showing it asks nobody."""
+    return _thumb_path(video_id).exists() or _card_file(video_id).exists()
+
+
+def card_picture(video_id: str, entry: Entry, *, insecure: bool = False) -> Path | None:
+    """The picture of a card: the one the detail pane uses when it is on disk, else a small one of its own.
+
+    The small file does not take the place of the other, which would be blurred in the detail pane.
+    """
+    if not video_id or video_id.startswith("__") or entry.get("_is_folder"):
+        return None
+    if (full := _thumb_path(video_id)).exists():
+        return full
+    if (small := _card_file(video_id)).exists():
+        return small
+    if found := _resolve_local_thumb(video_id, entry):
+        return found
+    if is_local_id(video_id):
+        return None
+    return download(f"{video_id}.card", small_thumb_url(entry), insecure=insecure)
 
 
 def validate_thumb(path: Path | None) -> bool:
@@ -293,6 +324,22 @@ def best_thumb_url(entry: Entry) -> str:
     if _VIDEO_ID.fullmatch(vid) and not entry.get("_is_channel"):
         return _YTIMG_URL.format(vid)
     return ""
+
+
+_IN_YTIMG = re.compile(r"//i\d*\.ytimg\.com/(?:vi|vi_webp)/([A-Za-z0-9_-]{11})/")
+_AVATAR_SIZE = re.compile(r"=s\d+(?=-|$)")
+_AVATAR = "=s176"
+
+
+def small_thumb_url(entry: Entry) -> str:
+    """The address of a picture about 320 pixels wide, or of a small avatar; as it is when no smaller one is known.
+
+    Every video has ``mqdefault.jpg``, 320 by 180 and without the signature that ties the listed address to its size.
+    """
+    url = best_thumb_url(entry)
+    if found := _IN_YTIMG.search(url):
+        return _YTIMG_URL.format(found[1])
+    return _AVATAR_SIZE.sub(_AVATAR, url)
 
 
 def prune_old_rendered(max_age_days: int = 7, max_count: int = 600) -> None:

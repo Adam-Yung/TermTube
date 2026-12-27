@@ -14,8 +14,10 @@ terminals where `textual-image` is unavailable. Callers: `src/tui/thumb_loader.p
 ## Files and caches
 
 - JPEGs: `THUMB_DIR/<video_id>.jpg`, shared with `Cache`. `ensure_thumb_jpeg` resolves in order: disk, a thumbnail yt-dlp wrote next to a
-  downloaded file (library entries; copied into the cache), then network via `thumbnail_http.download_thumbnail`. A failed download, or bytes that PIL cannot decode (`validate_thumb`), delete the
-  file so it is not mistaken for a hit. `insecure` is plumbed from `config.insecure_thumbnails` through `thumb_loader`.
+  downloaded file (library entries; copied into the cache), then network via `thumbnail_http.download_thumbnail`. The bytes go to a part file that takes the final name only when PIL can decode them
+  (`validate_thumb`), so a failure leaves nothing that looks like a hit and nobody reads half a file. `insecure` is plumbed from `config.insecure_thumbnails` through `thumb_loader`.
+- `<video_id>.card.jpg`: the small picture of a card in the Modern look (`card_picture`, `small_thumb_url`: YouTube's 320x180 file, or an avatar at 176
+  pixels). It never takes the place of the large file, which the detail panel needs sharp; when the large file is there, a card uses that.
 - Rendered art: `CACHE_DIR/rendered/<id>_<cols>x<rows>_pil.ansi`, so a re-render at the same panel size is a file read. Pruned by
   `prune_old_rendered` (age, then count, through `plat.prune_dir`) from housekeeping.
 - `validate_thumb` fully decodes the image. An HTML error page saved as `.jpg` otherwise reaches `textual-image` and renders as garbage.
@@ -24,7 +26,7 @@ terminals where `textual-image` is unavailable. Callers: `src/tui/thumb_loader.p
 ## Threading
 
 `ensure_thumb_jpeg`, `download` and `render_pil_halfblock` block on disk and network. Call them from a worker thread only. Nothing here
-takes a lock; two workers racing on the same id both download, and the last `write` wins with identical content.
+takes a lock; two workers racing on the same id both download, each to a part file of its own, and the last rename wins with identical content.
 
 ## `best_thumb_url` and the id-derived fallback
 

@@ -48,6 +48,7 @@ OVERRIDES = {
         "_activate_entry": "ChannelPlaylistMixin",
     },
     "QueueScreen": {
+        "_CARDS": "QueueScreen",
         "action_activate": "QueueScreen",
         "panel_hints": "QueueScreen",
         "on_audio_queue_changed": "QueueScreen",

@@ -19,3 +19,5 @@ The jump line's `F1–Fn` range is computed from `tui/pages.py`.
 The Local section lists `/` (fuzzy search of the folder tree, `LocalSearchModal`).
 
 Reviewed: 84899ca7 one more section in the table, rules unchanged
+
+The section "Modern look" lists the keys that differ there; it is always shown, so the help also answers before the look is chosen.

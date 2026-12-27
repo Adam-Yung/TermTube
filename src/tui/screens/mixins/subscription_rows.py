@@ -36,6 +36,8 @@ class SubscriptionRowsMixin:
     def _start_avatar(self, vid: str, url: str) -> None:
         self._avatar_session += 1
         detail = self._detail()
+        if not detail.HAS_PICTURE:
+            return
         self._avatar_worker(vid, url, self._avatar_session, detail, detail.thumbnail_cell_size())
 
     @work(thread=True, exclusive=True, group="ch_thumb")

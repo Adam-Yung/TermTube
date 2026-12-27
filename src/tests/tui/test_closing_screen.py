@@ -38,9 +38,10 @@ async def test_a_late_avatar_is_dropped(app, monkeypatch):
     serve(monkeypatch, innertube.ChannelPage(vids(2), "", INFO))
     async with app.run_test(size=(120, 36)) as pilot:
         screen = await _half_closed_page(app, pilot)
-        screen.query_one("#ch-info-panel").remove()
+        panel = screen.query_one("#ch-info-panel")
+        panel.remove()
         await pilot.pause()
-        screen._avatar_worker("ch_UCx", _AVATAR_INFO["thumbnail"], screen._info_avatar_session)
+        screen._avatar_worker("ch_UCx", _AVATAR_INFO["thumbnail"], screen._info_avatar_session, panel, (20, 10))
         await settle(app, pilot)
 
 

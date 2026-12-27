@@ -6,3 +6,5 @@ Settings sends. So Settings knows nothing about screens, and a screen further do
 - The new panel has the old one's id, so the old one is removed before the new one is mounted. Both happen in one `batch_update`.
 - A worker that is filling the list holds the panel object it started with. Its rows would go to the removed panel, so while one of
   `_LIST_WORKERS` runs (or the list is loading) the view is loaded again through `_reload_list`; otherwise the rows are adopted.
+
+`_CARDS = False` on a screen (the queue page) means that it has no Modern look and shows Classic instead.

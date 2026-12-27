@@ -153,8 +153,12 @@ class ListPagesMixin:
     def _paginate(self) -> None:
         self._height = self._list_height()
         first = 1 + -(-self._dropped // self.page_size)
-        self._pages = dict(enumerate(paginate(self._entries, self._height, self._group_by), first))
-        self._filtered_pages = dict(enumerate(paginate(self._filtered, self._height), 1)) if self._filter else {}
+        self._pages = dict(enumerate(self._cut(self._entries, grouped=True), first))
+        self._filtered_pages = dict(enumerate(self._cut(self._filtered, grouped=False), 1)) if self._filter else {}
+
+    def _cut(self, entries: list[Entry], *, grouped: bool) -> list[Page]:
+        """The pages of ``entries`` for ``_height`` rows; ``grouped``: with the day headers, if the view has any."""
+        return paginate(entries, self._height, self._group_by if grouped else None)
 
     def _rebuild_filtered(self) -> None:
         self._filtered = self._matcher(self._entries, self._filter) if self._filter else []

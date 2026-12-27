@@ -273,6 +273,21 @@
     "videos": "{count} videos",
     "about": "[dim]About[/dim]"
   },
+  "cards": {
+    "file_missing": "⚠ file missing",
+    "in_playlists": "♪ In playlists: {names}",
+    "live": "● LIVE",
+    "playing": "▶ playing",
+    "saved_audio": "⬇ audio",
+    "saved_both": "⬇ both",
+    "saved_video": "⬇ video",
+    "sign_audio": "♪",
+    "sign_folder": "📁",
+    "sign_none": "▶",
+    "sign_parent": "↑",
+    "stopped_at": "stopped at {clock}",
+    "idle_hint": "[dim]h j k l move  ·  w W page  ·  ⏎ actions  ·  v video  ·  a audio  ·  / search[/dim]"
+  },
   "thumbnail": {
     "none": "[dim]▪ No thumbnail[/dim]",
     "loading": "[dim]⏳ Loading…[/dim]"
@@ -455,6 +470,10 @@
     "move_menu": "Open the action menu for the row.",
     "move_back": "Go back (in Library, from the list to the rail; in Search, to the previous results; in Local, to the parent folder).",
     "move_jump": "Jump to a tab / open the tab picker.",
+    "cards_title": "MODERN LOOK  (Settings: Look)",
+    "cards_card": "Move by one card; at the edge of the page, turn it.",
+    "cards_page": "Next / previous page.",
+    "cards_ends": "First / last card of the whole list.",
     "play_title": "PLAY",
     "play_watch": "Watch the video / choose the quality first.",
     "play_audio": "Play the audio / choose the quality first (replaces the current track).",
@@ -641,6 +660,8 @@
     "section_downloads": "Files & downloads",
     "section_account": "Account",
     "section_display": "Appearance",
+    "look_classic": "Classic  — the list with the details beside it (default)",
+    "look_modern": "Modern   — a grid of thumbnails with the details below",
     "theme_crimson": "🔴  Crimson   — deep red accents (default)",
     "theme_amber": "🟠  Amber     — warm orange",
     "theme_ocean": "🔵  Ocean     — cool teal / cyan",
@@ -677,6 +698,7 @@
     "field_browser": "Browser",
     "field_resolved_browser": "In use",
     "field_cookie_prewarm": "Sign in at startup",
+    "field_look": "Look",
     "field_theme": "Theme",
     "field_thumbnail_format": "Thumbnail format",
     "field_local_show_hidden": "Show hidden files",
@@ -723,6 +745,7 @@
     "note_clear_history": "Deletes the watch history and every resume position on this computer. There is no undo.",
     "note_clear_search_history": "Deletes your earlier searches on this computer. There is no undo.",
     "note_browser": "TermTube reads the YouTube sign-in from this browser. It never asks for a password.",
+    "note_look": "Classic: a list with the details beside it. Modern: a grid of thumbnails, where h j k l move by card and w W turn the page. Applies when Settings closes.",
     "note_theme": "The accent colour of the whole app.",
     "note_thumbnail_format": "Real images need a terminal that can draw them; symbols work everywhere."
   },

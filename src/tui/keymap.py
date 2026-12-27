@@ -20,6 +20,16 @@ LIST_NAV = [
     Binding("enter", "activate", show=False),
 ]
 
+CARDS = [
+    Binding("h,left", "step(-1, 0)", show=False),
+    Binding("l,right", "step(1, 0)", show=False),
+    Binding("k,up", "step(0, -1)", show=False),
+    Binding("j,down", "step(0, 1)", show=False),
+    Binding("w,pagedown", "turn(1)", show=False),
+    Binding("W,pageup", "turn(-1)", show=False),
+]
+"""The card grid of the Modern look. It has the focus, so these come before ``LIST_NAV`` and only there."""
+
 PLAYBACK = [
     Binding("v", "watch", show=False),
     Binding("V", "watch_quality", show=False),

@@ -21,6 +21,8 @@ class LookSwitchMixin:
 
     _LIST_WORKERS: frozenset[str]
     _look = looks.CLASSIC
+    _CARDS = True
+    """False: the screen's list is no grid of cards, so it is Classic while the others are Modern."""
 
     def _new_list(self, *, id: str) -> VideoListPanel:
         return looks.PANELS[self._look][0](id=id)
@@ -30,7 +32,7 @@ class LookSwitchMixin:
 
     def _init_look(self) -> None:
         """Called first in ``compose``: the look the panels are made for."""
-        self._set_look(looks.current(self.app.config))
+        self._set_look(looks.current(self.app.config, cards=self._CARDS))
 
     def _set_look(self, look: str) -> None:
         self.remove_class(f"-look-{self._look}")
@@ -38,7 +40,7 @@ class LookSwitchMixin:
         self.add_class(f"-look-{look}")
 
     async def on_screen_resume(self, _: ScreenResume) -> None:
-        look = looks.current(self.app.config)
+        look = looks.current(self.app.config, cards=self._CARDS)
         if look != self._look:
             logger.info("look → %s", look)
             await self._switch_look(look)

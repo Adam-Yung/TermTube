@@ -1,6 +1,6 @@
 # Where the data comes from
 
-> Verified: 2026-12-26 22:39 · Sources: `src/ytdlp.py`, `src/innertube.py`, `src/feed_cursor.py`, `src/feed_cache.py`, `src/cache.py`, `src/errors.py`, `src/tui/screens/mixins/feed_loader.py`
+> Verified: 2026-12-27 00:29 · Sources: `src/ytdlp.py`, `src/innertube.py`, `src/feed_cursor.py`, `src/feed_cache.py`, `src/cache.py`, `src/errors.py`, `src/tui/screens/mixins/feed_loader.py`
 > State: built
 > Serves: `browse`
 > Owns: `src/ytdlp.py`, `src/innertube*.py`, `src/flat_entries.py`, `src/feed_cache.py`, `src/feed_cursor.py`, `src/cache.py`, `src/errors.py`
@@ -41,7 +41,7 @@ yt-dlp variant), it returns every field the UI reads, and the slower one stays w
 | **Stream URLs** (audio, video) | yt-dlp (needs Deno to solve YouTube's JavaScript challenge) | **no, on purpose** | retry, re-resolve | in memory, about 5 h; one resolve gives audio and video, prefetched on focus, one at a time |
 | **Downloads** | yt-dlp, then ffmpeg | no | none | files on disk |
 | **Skip segments** | the SponsorBlock API (`sponsor.ajay.app`), 3 s timeout, sends only the first 4 hex chars of the video id's SHA-256 | no | none (no skipping) | 24 h |
-| **Thumbnails** | `i.ytimg.com`, derived from the video id when a row has none | no | placeholder | JPEGs on disk |
+| **Thumbnails** | `i.ytimg.com`, derived from the video id when a row has none | no | placeholder | JPEGs on disk, 7 days, 1200 at most |
 | **Library, History, Playlists** | your disk | no | | |
 
 Notes:

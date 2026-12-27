@@ -119,7 +119,7 @@ class DetailFocusMixin:
     def _kick_thumb(self, vid: str, entry: Entry) -> None:
         self._thumb_dwell_timer = None
         detail = self._detail()
-        if detail.current_id != vid:
+        if detail.current_id != vid or not detail.HAS_PICTURE:
             return
         self._thumb_session += 1
         self._thumb_worker(vid, entry, self._thumb_session, detail, detail.thumbnail_cell_size())
