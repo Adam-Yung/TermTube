@@ -876,3 +876,8 @@ Screen.-narrow CardInfo > CardBar {
     border-left: none;
     background: #121217;
 }
+
+/* A question takes the rows it needs: one row would cut off its answers. */
+Screen.-narrow CardInfo > CardBar.-asking {
+    height: auto;
+}

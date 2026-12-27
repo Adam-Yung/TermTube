@@ -23,3 +23,5 @@ the keys (`:focus`); `#settings-menu` selectors repeat it because the id rule fo
 `.-look-pageless` drops the right border of the lists, where `PositionRail` stands instead, and gives the rail its accent in each theme.
 
 The Modern look is the section at the end, under `Screen.-look-modern` and the `Card*` types. The information area has a share of the height with a floor and a ceiling and never depends on its text, or the cards would move with the cursor.
+
+Reviewed: 4d72121d one rule lets the narrow Modern bar grow for a question; layout rules hold

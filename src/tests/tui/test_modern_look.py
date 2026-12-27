@@ -204,6 +204,8 @@ async def test_the_player_has_a_place_and_moves_nothing(modern, size):
         await pilot.pause()
         line = modern.screen.query_one("#np-title-line")
         assert "A track" in str(line.content) and line.region.height == 1
+        if size[0] >= 100:
+            assert "Someone" in str(line.content), "whose track is playing"
         assert bar.region.contains_region(line.region) and panel._fit == cards
         if bar.size.height < 4:
             assert "1:01  /  10:00" in str(line.content)
@@ -284,3 +286,24 @@ async def test_a_theme_change_repaints_the_cursor(modern):
         await pilot.pause()
         bar = next(s for s in modern.screen._compositor.render_strips()[panel._lv.region.y + 1] if s.text == "▐")
         assert bar.style.color.triplet.hex == "#0ea5e9"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("size", [(80, 24), (99, 30), (120, 40)], ids=str)
+async def test_a_removal_question_shows_its_answers(modern, size):
+    question = 'Delete "An ordinary length video title that goes" (video 5 B)?   v video / a audio / b both / N cancel'
+    async with modern.run_test(size=size) as pilot:
+        await opened(modern, pilot)
+        bar = modern.screen._detail().action_bar
+        bar.show_prompt(question)
+        await pilot.pause()
+        shown = bar.query_one("#ab-prompt").region.intersection(bar.region)
+        strips = modern.screen._compositor.render_strips()
+        words = " ".join(
+            "".join(part.text for part in strips[y])[shown.x:shown.right] for y in range(shown.y, shown.bottom)
+        )
+        assert "N cancel" in " ".join(words.split())
+        bar.clear_prompt()
+        await pilot.pause()
+        assert not bar.has_class("-asking")
+

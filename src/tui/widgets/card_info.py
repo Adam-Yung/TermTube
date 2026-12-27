@@ -34,12 +34,22 @@ class CardBar(ActionBar):
         super().refresh_theme()
         self.parent.paint()
 
+    def show_prompt(self, markup: str) -> None:
+        self.add_class("-asking")
+        super().show_prompt(markup)
+
+    def clear_prompt(self) -> None:
+        self.remove_class("-asking")
+        super().clear_prompt()
+
     def _refresh_player(self) -> None:
         super()._refresh_player()
         clock = f"  {self._time_line()}" if self.size.height < _FULL_PLAYER_ROWS else ""
         room = self.content_size.width - 2 - Content.from_markup(clock).cell_length
-        title = escape_markup(clip(self._title, max(8, room)))
-        self.query_one("#np-title-line", Static).update(f"[bold white]♪ {title}[/]{clock}")
+        title = clip(self._title, max(8, room))
+        left = room - Content(title).cell_length - len(" · ")
+        channel = f" [dim]· {escape_markup(clip(self._channel, left))}[/]" if self._channel and left > 3 else ""
+        self.query_one("#np-title-line", Static).update(f"[bold white]♪ {escape_markup(title)}[/]{channel}{clock}")
 
 
 class InfoText(Static):
