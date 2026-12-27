@@ -124,7 +124,7 @@ def _kitty(image: Image, cols: int, rows: int, write: Callable[[str], None]) -> 
     last = len(chunks) - 1
     sent = [f"\x1b_Gi={image_id},f=100,q=2,m={int(n < last)};{chunk}\x1b\\" for n, chunk in enumerate(chunks)]
     # one write, so that no frame of the app can land between the pieces
-    write("".join(sent) + f"\x1b_Ga=p,U=1,i={image_id},c={cols},r={rows},q=2\x1b\\")
+    write("".join(map(_through_tmux, [*sent, f"\x1b_Ga=p,U=1,i={image_id},c={cols},r={rows},q=2\x1b\\"])))
     red, green, blue = image_id >> 16, image_id >> 8 & 255, image_id & 255
     style = Style(color=Color.from_rgb(red, green, blue), bgcolor=EMPTY)
     lines = [
@@ -136,7 +136,14 @@ def _kitty(image: Image, cols: int, rows: int, write: Callable[[str], None]) -> 
 
 def kitty_delete(image_id: int) -> str:
     """The message that removes an image and its data from the terminal."""
-    return f"\x1b_Ga=d,d=I,i={image_id},q=2\x1b\\"
+    return _through_tmux(f"\x1b_Ga=d,d=I,i={image_id},q=2\x1b\\")
+
+
+def _through_tmux(message: str) -> str:
+    """tmux swallows a graphics message that is not in its passthrough envelope; elsewhere it stays as it is."""
+    from textual_image._tmux import maybe_tmux_escape
+
+    return maybe_tmux_escape(message)
 
 
 def _sixel(image: Image, cols: int, rows: int) -> str:

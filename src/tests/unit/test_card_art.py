@@ -15,6 +15,12 @@ TRANSMIT = re.compile(r"\x1b_Gi=(\d+),f=100,q=2,m=([01]);([A-Za-z0-9+/=]*)\x1b\\
 PLACE = re.compile(r"\x1b_Ga=p,U=1,i=(\d+),c=(\d+),r=(\d+),q=2\x1b\\")
 
 
+@pytest.fixture(autouse=True)
+def outside_tmux(monkeypatch):
+    """The messages are read bare, also when the tests themselves run inside tmux."""
+    monkeypatch.setattr("textual_image._tmux.IS_TMUX", False)
+
+
 @pytest.fixture
 def photo(tmp_path, monkeypatch):
     monkeypatch.setattr(card_art, "cell_pixels", lambda: (10, 20))
@@ -68,6 +74,15 @@ def test_kitty_gets_the_image_in_one_write_and_cells_that_name_it(photo):
     assert PLACE.findall(sent[0]) == [(str(art.kitty_id), str(COLS), str(ROWS))]
     red, green, blue = next(iter(art.lines[0])).style.color.triplet
     assert red << 16 | green << 8 | blue == art.kitty_id
+
+
+def test_inside_tmux_every_kitty_message_is_wrapped_to_pass_through(photo, monkeypatch):
+    monkeypatch.setattr("textual_image._tmux.IS_TMUX", True)
+    sent = []
+    art = make(photo, card_art.KITTY, sent=sent)
+    for message in (sent[0], card_art.kitty_delete(art.kitty_id)):
+        bare = re.sub(r"\x1bPtmux;(?:\x1b\x1b|[^\x1b])*\x1b\\", "", message)
+        assert message and not bare, "tmux drops what is outside its envelope"
 
 
 def test_a_kitty_cell_keeps_its_place_when_a_label_cuts_the_line(photo):

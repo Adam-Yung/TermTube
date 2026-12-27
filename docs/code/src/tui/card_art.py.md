@@ -5,6 +5,7 @@ Turns a picture file into what the terminal shows on a card. Runs in a worker th
 - Half blocks: two pixels per cell. Works everywhere with 24-bit colour, and in tmux.
 - kitty: the picture is sent once, under an id, and the cells hold placeholder characters that name the id, row and column. Text drawn over a cell
   replaces that part of the picture, and nothing is sent again when the page is redrawn. The id is freed with `kitty_delete`.
+  Inside tmux each kitty message goes in the passthrough envelope, or tmux swallows it and the card stays blank (real images reach tmux only with `MYYOUTUBE_IMAGES=1`).
 - Sixel: the escape sequence is part of the last line of cells and is written after them, because text erases a sixel.
 
 `textual-image`, which the detail panel uses, is not used here: it encodes in the UI thread while drawing, and once per widget and redraw. Two dozen
