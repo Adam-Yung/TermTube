@@ -1,6 +1,6 @@
 # Status
 
-Version **v1.0.0**, as of 2026-12-24. The README opens with a demo GIF and screenshots, and a website is live on GitHub Pages ([features/showcase.md](features/showcase.md)). The six pipeline jobs, the real-terminal run and the canary against live YouTube (8 of 8) passed on 2026-11-28.
+Version **v1.1.0**, as of 2026-12-27. The README opens with a demo GIF and screenshots, and a website is live on GitHub Pages ([features/showcase.md](features/showcase.md)). The six pipeline jobs, the real-terminal run and the canary against live YouTube (8 of 8) passed on 2026-11-28.
 
 Next: the owner's live checks ([todo.md](todo.md)).
 
