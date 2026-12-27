@@ -25,7 +25,7 @@ Type "]" Sleep 400ms
 Type "]" Sleep 1.2s
 Right Sleep 500ms
 Type "e" Sleep 700ms
-Right Sleep 500ms
+Down Sleep 500ms
 Type "e" Sleep 900ms
 Screenshot assets/demo/playing.png
 Type "q" Sleep 2.2s
