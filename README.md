@@ -63,6 +63,7 @@ Setup installs Deno, ffmpeg, mpv and yt-dlp into a folder of its own; on Linux i
 - **Background audio** through a headless mpv: queue (`q` shows, reorders and clears it), pause, seek, SponsorBlock auto-skip. It keeps playing while you browse.
 - **Video** in an mpv window, with progress and controls in the terminal.
 - **Downloads** (video as mp4, audio as mp3) with progress, then a **Library** tab that lists and plays what you downloaded.
+- **A thumbnail grid** with large cards (Settings, Card size, fits more); from 130 columns the video's details and top comments stand beside it.
 - **Thumbnails** as real images (Kitty, Sixel) where the terminal supports it, as colour half-block art everywhere else.
 - **Fast and light:** cached feeds open instantly; metadata comes from YouTube's own web API (InnerTube) in 0.2 to 0.5 s, with yt-dlp as the fallback.
 - **Private by default:** no telemetry, no account login inside the app. Your browser's YouTube cookies are used only for what needs an account (Home, the subscription list, YouTube history and Watch Later), read in the background after start (`cookie_prewarm: false` waits until one is opened), and never leave the process. See [accounts and cookies](docs/features/accounts-and-cookies.md).
