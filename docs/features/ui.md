@@ -1,13 +1,13 @@
 # The screen: lists, detail panel, actions, themes
 
-> Verified: 2026-12-26 20:56 · Sources: `src/tui/screens/main_screen.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/widgets/video_list.py`, `src/tui/widgets/action_bar.py`, `src/tui/theme.tcss`, `src/tui/layout.py`
+> Verified: 2026-12-26 21:07 · Sources: `src/tui/screens/main_screen.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/widgets/video_list.py`, `src/tui/widgets/action_bar.py`, `src/tui/theme.tcss`, `src/tui/layout.py`
 > State: built
 > Serves: `ui`
 > Owns: `src/tui/fmt.py`, `src/tui/layout.py`, `src/tui/pagination.py`, `src/tui/sliding.py`, `src/tui/views.py`, `src/tui/pages.py`, `src/tui/looks.py`, `src/tui/card_*.py`, `src/tui/theme.tcss`, `src/tui/screens/__init__.py`, `src/tui/screens/main_screen.py`, `src/tui/screens/nav_modal.py`, `src/tui/screens/mixins/__init__.py`, `src/tui/screens/mixins/app_pages.py`, `src/tui/screens/mixins/debug_log.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/look_switch.py`, `src/tui/widgets/__init__.py`, `src/tui/widgets/action_bar.py`, `src/tui/widgets/app_header.py`, `src/tui/widgets/detail_panel.py`, `src/tui/widgets/page_indicator.py`, `src/tui/widgets/pageless_list.py`, `src/tui/widgets/position_rail.py`, `src/tui/widgets/video_*.py`, `src/tui/widgets/row_markup.py`, `src/tui/widgets/list_*.py`, `src/tui/widgets/card_*.py`
 
 ## What it does
 
-A header and tab bar, a paged list, and a detail panel (thumbnail, text, then the Actions grid or the audio bar). Library, History and
+A header and tab bar, then the videos: by default a page of thumbnail cards with the details below (Modern, described further down); in Classic a paged list beside a detail panel (thumbnail, text, then the Actions grid or the audio bar). Library, History and
 Subscriptions add a left side list. `Enter` opens an action menu, the backtick key a page picker, `Ctrl+D` the debug log, `,` the Settings page ([configuration.md](configuration.md)). Four themes; a change shows at once on every open page.
 
 In the Classic look a list page is as many videos as fit the window, so a page never scrolls: `h`/`l` show the next ones. Each video takes about 4 rows, a little more
@@ -46,7 +46,7 @@ decisions in `docs/decisions/ui.md`.
 | Rule | Test |
 |---|---|
 | The UI thread never blocks on the network or on large file work. | none yet |
-| Text from outside (titles, errors) is escaped before it is parsed as markup. | `test_list_row_shows_the_title_text`, `test_list_row_shows_the_age_text_youtube_sent`, `test_notice_text_with_brackets_is_shown_literally`, `test_an_unexpected_error_text_with_brackets_is_shown_as_text` |
+| Text from outside (titles, errors) is escaped before it is parsed as markup. | `test_list_row_shows_the_title_text`, `test_list_row_shows_the_age_text_youtube_sent`, `test_notice_text_with_brackets_is_shown_literally`, `test_an_unexpected_error_text_with_brackets_is_shown_as_text`, `test_brackets_from_outside_are_shown_literally` |
 | A list page fits its list exactly: no scrolling, no row cut off, no wrapped text. | `test_every_page_is_exactly_what_is_on_screen`, `test_history_pages_with_day_headers_fit` |
 | A change of height keeps the selected video, the marks and every loaded row, and fetches nothing. | `test_resizing_keeps_the_selected_video_the_marks_and_every_row`, `test_a_resize_near_the_end_of_home_does_not_fetch` |
 | The list without pages fills its height with whole rows, and a screenful skips no video. | `test_the_rows_add_up_to_the_height`, `test_a_screenful_down_and_up_skips_no_video_and_ends_at_both_edges` |

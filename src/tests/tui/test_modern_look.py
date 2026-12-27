@@ -307,3 +307,19 @@ async def test_a_removal_question_shows_its_answers(modern, size):
         await pilot.pause()
         assert not bar.has_class("-asking")
 
+
+
+@pytest.mark.asyncio
+async def test_brackets_from_outside_are_shown_literally(modern, monkeypatch):
+    title, channel = "Lofi [bold] mix [/]", "Girl [live]"
+    row = {"id": "br000000001", "title": title, "uploader": channel, "channel": channel, "duration": 100}
+    monkeypatch.setattr("src.ytdlp.fetch_page_batch", lambda *a, **k: [dict(row)])
+    async with modern.run_test(size=(180, 50)) as pilot:
+        await opened(modern, pilot)
+        bar = modern.screen._detail().action_bar
+        bar.set_player_mode({"title": "A [b] track", "uploader": channel}, queue_len=0)
+        bar.update_progress(1, 600, False)
+        await pilot.pause()
+        screen = "\n".join("".join(part.text for part in strip) for strip in modern.screen._compositor.render_strips())
+        assert screen.count("Lofi [bold] mix [/]") >= 2, "on the card and in the information area"
+        assert f"A [b] track · {channel}" in screen

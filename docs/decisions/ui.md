@@ -148,3 +148,9 @@ Modern; an explicit `look: classic` stays. Classic and Pageless stay selectable.
 Not seen: sixel. In tmux the cards are half-block art, readable by colour and shape only; real images there need the kitty protocol, and the image
 library picks sixel in a tmux built with it, so that is left as it is.
 
+## 2026-12-26 — What the default was checked with
+
+Kitty screenshots of this day's build are in `~/Desktop/TermTube-modern-check-2026-12-26/` on the owner's Mac, outside the repository.
+`scripts/e2e-local.py` passed its 14 steps on macOS with Modern as the default. Sixel was not seen. No release saved `look: classic` for
+anyone: the setting is a day old, and the owner's config has no `look` line, so it opens Modern.
+

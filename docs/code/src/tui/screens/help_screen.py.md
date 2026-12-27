@@ -14,13 +14,9 @@ The jump line's `F1–Fn` range is computed from `tui/pages.py`.
 `Ctrl+N` (incognito) is listed in the app section.
 `Ctrl+C` (quit) sits in the same section; `Ctrl+Q` is not bound.
 
-
-
 The Local section lists `/` (fuzzy search of the folder tree, `LocalSearchModal`).
-
-
 
 The sections "Modern look" (first, as it is the default) and "Pageless design" list the keys that differ there; both are always shown, so the help also answers before
 the look is chosen.
 
-Reviewed: 4bfb7906 Modern section moved before Pageless; mirror says so
+Reviewed: 4bfb7906 only blank lines in the mirror removed
