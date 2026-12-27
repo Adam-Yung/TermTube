@@ -8,3 +8,7 @@ website uses as the video poster and the link-preview image.
   take starts with `termtube` typed at a human speed.
 - No `Hide`, no comment before `Source`, no `Set Shell "bash"`: with any of them, VHS 0.12 lost its terminal connection once
   the app was running ("use of closed network connection").
+- The stage opens in the Modern look, where `Right` moves to the next card. `Down` moves a whole row, and does nothing when the
+  results fit one row.
+
+Reviewed: 2e6284d3 keys and order of the recording adapted to Modern; mirror says so

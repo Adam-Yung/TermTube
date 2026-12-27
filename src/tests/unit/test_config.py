@@ -193,12 +193,13 @@ class TestLocalShowHidden:
 
 
 class TestLook:
-    def test_classic_with_pages_unless_said_otherwise(self, tmp_path):
-        from src.config import Config
+    def test_modern_unless_classic_is_asked_for(self, tmp_path):
+        from src.config import DEFAULT_CONFIG, Config
 
         cfg = Config(path=str(tmp_path / "config.yaml"))
-        assert (cfg.look, cfg.pageless) == ("classic", False)
-        for raw, want in (("modern", "modern"), ("Wall", "classic"), (None, "classic")):
+        assert (cfg.look, cfg.pageless) == ("modern", False)
+        assert DEFAULT_CONFIG["look"] == "modern", "Settings names this as the default"
+        for raw, want in (("classic", "classic"), ("Wall", "modern"), (None, "modern")):
             cfg.set("look", raw)
             assert cfg.look == want
         for raw, want in ((True, True), ("true", False)):

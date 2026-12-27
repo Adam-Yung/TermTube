@@ -267,7 +267,7 @@ def check_start(session: Session, poll) -> bool:
     started = wait_for(partial(answering, poll), 30, session)
     if not step("a: the app starts real mpv and it answers over IPC", started is not None):
         return False
-    step("a: the Now Playing bar is drawn", session.expect("Now playing", mark, 10))
+    step("a: the Now Playing bar is drawn", session.expect("seek%", mark, 10))
     pos0 = started[0]
     session.pump(1.5)
     pos1 = poll()[0]
@@ -296,7 +296,7 @@ def check_stop_and_quit(session: Session, poll) -> None:
     session.send("x")
     gone = wait_for(lambda: poll()[0] is None, 10, session)
     step("x: mpv is stopped", gone is not None)
-    step("x: the action bar returns", session.expect("Actions", mark, 10))
+    step("x: the action bar returns", session.expect("Video actions", mark, 10))
 
     mark = session.mark()
     session.send("F4")

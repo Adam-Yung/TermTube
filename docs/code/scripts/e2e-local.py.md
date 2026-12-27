@@ -18,3 +18,6 @@ The end-to-end check: the real app, in a real pseudo-terminal, playing real audi
 - Each assertion was shown to fail when the matching behaviour is broken (seek disabled, pause disabled, history disabled, stop not killing mpv, an import error at startup). The first version of the seek step passed with seek disabled because the tone advanced 4 s by itself; the threshold and window exist for that reason.
 - Not covered by design: YouTube (see `canary-live.py`), thumbnails (the terminal has no image protocol), the look of the UI.
 - Marks are positions in the raw output, not a screen model: Textual redraws only changed cells, so a step asserts that text appeared after the key, never that text disappeared.
+- The screen checks look for text that both looks draw (`seek%` for the player, `Video actions` for the keys): Modern has no box titles.
+
+Reviewed: a5118dbe two expected texts are look-neutral; mirror says so

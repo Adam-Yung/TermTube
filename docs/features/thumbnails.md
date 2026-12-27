@@ -1,6 +1,6 @@
 # Thumbnails
 
-> Verified: 2026-12-26 20:08 · Sources: `src/ui/thumbnail.py`, `src/thumbnail_http.py`, `src/tui/thumb_loader.py`, `src/tui/widgets/thumbnail_widget.py`
+> Verified: 2026-12-26 20:56 · Sources: `src/ui/thumbnail.py`, `src/thumbnail_http.py`, `src/tui/thumb_loader.py`, `src/tui/widgets/thumbnail_widget.py`
 > State: built
 > Serves: `ui`
 > Owns: `src/ui/thumbnail.py`, `src/thumbnail_http.py`, `src/tui/thumb_loader.py`, `src/tui/widgets/thumbnail_widget.py`, `src/tui/screens/image_warning_modal.py`
@@ -49,7 +49,7 @@ Code: `src/ui/thumbnail.py`, `src/tui/thumb_loader.py`, `src/tui/widgets/thumbna
 
 ## Limits
 
-- Card pictures as real images (kitty, sixel) have not been seen in a real terminal yet. Sixel takes longest: about 27 ms of work per picture.
+- Card pictures were seen as real images in kitty 0.51, also through tmux (2026-12-26); not yet with sixel, which takes longest: about 27 ms of work per picture.
 - Image thumbnails on Windows and Linux terminals are not verified.
 - `MYYOUTUBE_IMAGES=1` inside a tmux built with sixel (tmux 3.8 from Homebrew) picks sixel; in kitty, which has no sixel, the pictures then stay blank in every look.
 

@@ -21,3 +21,5 @@ the row shows only what stands before the dash. `settings_screen.hint_*` must fi
 `main.no_terminal` is printed on stderr when `termtube` starts the app without a terminal.
 
 `page_indicator.position` is the footer of the list without pages. `help_screen.pageless_*` is its help section.
+
+Reviewed: 7462f80a default marker and two help titles changed; wording rules and key notes hold

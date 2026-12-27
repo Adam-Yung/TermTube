@@ -36,7 +36,7 @@ DEFAULT_CONFIG: dict = {
     "thumbnail_format": "auto",
     "insecure_thumbnails": False,
     "theme": "crimson",
-    "look": "classic",
+    "look": "modern",
     "pageless": False,
     "terminal": "auto",
     "thumbnail_warning_dismissed": False,
@@ -176,8 +176,8 @@ class Config:
 
     @property
     def look(self) -> str:
-        """``modern`` for the thumbnail grid; anything else is ``classic``."""
-        return "modern" if self._data.get("look") == "modern" else "classic"
+        """``classic`` for the list with details beside it; anything else is ``modern``, the thumbnail grid."""
+        return "classic" if self._data.get("look") == "classic" else "modern"
 
     @property
     def pageless(self) -> bool:

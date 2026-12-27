@@ -1,6 +1,6 @@
 # Configuration
 
-> Verified: 2026-12-26 20:08 · Sources: `src/config.py`, `src/tui/settings_fields.py`, `src/tui/screens/settings_screen.py`
+> Verified: 2026-12-26 20:56 · Sources: `src/config.py`, `src/tui/settings_fields.py`, `src/tui/screens/settings_screen.py`
 > State: built
 > Serves: `ui`, `privacy`
 > Owns: `src/config.py`, `src/tui/settings_fields.py`, `src/tui/screens/settings_screen.py`, `src/tui/screens/mixins/settings_actions.py`, `src/tui/widgets/settings_rows.py`
@@ -61,7 +61,7 @@ History (`history.json`) and local playlists (`playlists.json`) sit next to it. 
 | `history_max` | `500` | most entries kept in the local history; clamped to 50..5000, a non-integer reads as 500 |
 | `prefer_av1` | `false` | pick AV1 when YouTube offers it, for machines that decode it in hardware; off picks VP9 or H.264 at the same resolution and frame rate. Only a literal `true` turns it on. Settings has the toggle |
 | `resume_playback` | `true` | start a video or track where it stopped last time (History rows show `▶ 2:05 / 10:00`); only a literal `false` turns it off. Needs history on. Settings has the toggle |
-| `look` | `classic` | `classic` is the list with the detail panel beside it; `modern` is a grid of thumbnails with the details below. Settings has the choice (Look); it applies when Settings closes |
+| `look` | `modern` | `modern` is a grid of thumbnails with the details below; `classic`, the only other value, is the list with the detail panel beside it. Settings has the choice (Look); it applies when Settings closes |
 | `pageless` | `false` | Classic as one continuous list instead of pages ([ui.md](ui.md)); a literal `true` only, and only the queue page shows it while `look` is `modern`. Settings has the toggle |
 | `local_show_hidden` | `false` | the Local tab lists dot files and folders (and the Windows hidden attribute) when `true`; a literal `true` only. Applies at the next Local load |
 

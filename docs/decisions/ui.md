@@ -139,3 +139,12 @@ The owner liked the thumbnail grid of the prototypes ("Wall") and named it "Mode
 - **The queue page stays a list.** Its order is its content and `J`/`K` move an item by one line; in a grid neither can be seen.
 - **Days of the History are labels on cards.** A line per day would break the grid and leave holes.
 - Pages that hold only channels, playlists or folders use low cards, because their pictures say little.
+
+## 2026-12-26 — Modern is the default look
+
+The owner asked for it, on condition that screenshots in a real terminal held up. They did, in kitty with real images at 80x24, 90x30, 120x40 and 180x50,
+in all four themes and on every tab, the channel page, dialogs, Settings, filter, marks, remove and undo. A config that does not say `classic` now opens
+Modern; an explicit `look: classic` stays. Classic and Pageless stay selectable. This changes what `h` `j` `k` `l` do for those who never chose a look.
+Not seen: sixel. In tmux the cards are half-block art, readable by colour and shape only; real images there need the kitty protocol, and the image
+library picks sixel in a tmux built with it, so that is left as it is.
+

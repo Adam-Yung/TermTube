@@ -128,7 +128,7 @@ The full install, update and troubleshooting guide, including how to move to ano
 
 Run `termtube`. The tabs are **Home**, **Subscriptions**, **Search**, **History**, **Library**, **Help**. Playlists live in the Library rail.
 
-- Move with `j`/`k`, change page with `h`/`l`, jump to the first or last item with `g`/`G`, change tab with `H`/`L` or `F1`..`F7`.
+- Videos show as a grid of thumbnail cards: move between them with `h` `j` `k` `l`, turn pages with `w`/`W`, jump to the first or last item with `g`/`G`, change tab with `H`/`L` or `F1`..`F7`.
 - `Enter` opens the action menu for the highlighted video; every action also has its own key, shown in the footer and the in-app help (`?`).
 - `/` searches. `a` plays the audio in the background, `v` watches the video, `d` downloads, `c` opens the channel, `p` adds to a playlist.
 - `f` filters the list, `m`/`M` mark rows, `D` removes (then `u` undoes), `q` opens the audio queue, `,` opens settings.
@@ -136,10 +136,12 @@ Run `termtube`. The tabs are **Home**, **Subscriptions**, **Search**, **History*
 
 ### Keys
 
+Settings (`,`), Look, has the Classic list instead of the cards; there `j`/`k` move and `h`/`l` turn pages.
+
 | Move | | Play | |
 |---|---|---|---|
-| `j` `k` | cursor down / up | `a` `A` | audio / choose quality first |
-| `h` `l` (or arrows) | previous / next page | `v` `V` | watch video / choose quality first |
+| `h` `j` `k` `l` (or arrows) | the card left / below / above / right | `a` `A` | audio / choose quality first |
+| `w` `W` | next / previous page | `v` `V` | watch video / choose quality first |
 | `g` `G` | first / last item | `e` | add audio to the queue |
 | `H` `L` | previous / next tab | `>` `<` | next queued track / previous track |
 | `Enter` | action menu | `Space` | pause / resume audio |

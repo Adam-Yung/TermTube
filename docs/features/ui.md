@@ -1,6 +1,6 @@
 # The screen: lists, detail panel, actions, themes
 
-> Verified: 2026-12-26 20:08 · Sources: `src/tui/screens/main_screen.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/widgets/video_list.py`, `src/tui/widgets/action_bar.py`, `src/tui/theme.tcss`, `src/tui/layout.py`
+> Verified: 2026-12-26 20:56 · Sources: `src/tui/screens/main_screen.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/widgets/video_list.py`, `src/tui/widgets/action_bar.py`, `src/tui/theme.tcss`, `src/tui/layout.py`
 > State: built
 > Serves: `ui`
 > Owns: `src/tui/fmt.py`, `src/tui/layout.py`, `src/tui/pagination.py`, `src/tui/sliding.py`, `src/tui/views.py`, `src/tui/pages.py`, `src/tui/looks.py`, `src/tui/card_*.py`, `src/tui/theme.tcss`, `src/tui/screens/__init__.py`, `src/tui/screens/main_screen.py`, `src/tui/screens/nav_modal.py`, `src/tui/screens/mixins/__init__.py`, `src/tui/screens/mixins/app_pages.py`, `src/tui/screens/mixins/debug_log.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/look_switch.py`, `src/tui/widgets/__init__.py`, `src/tui/widgets/action_bar.py`, `src/tui/widgets/app_header.py`, `src/tui/widgets/detail_panel.py`, `src/tui/widgets/page_indicator.py`, `src/tui/widgets/pageless_list.py`, `src/tui/widgets/position_rail.py`, `src/tui/widgets/video_*.py`, `src/tui/widgets/row_markup.py`, `src/tui/widgets/list_*.py`, `src/tui/widgets/card_*.py`
@@ -10,7 +10,7 @@
 A header and tab bar, a paged list, and a detail panel (thumbnail, text, then the Actions grid or the audio bar). Library, History and
 Subscriptions add a left side list. `Enter` opens an action menu, the backtick key a page picker, `Ctrl+D` the debug log, `,` the Settings page ([configuration.md](configuration.md)). Four themes; a change shows at once on every open page.
 
-A list page is as many videos as fit the window, so a page never scrolls: `h`/`l` show the next ones. Each video takes about 4 rows, a little more
+In the Classic look a list page is as many videos as fit the window, so a page never scrolls: `h`/`l` show the next ones. Each video takes about 4 rows, a little more
 or less (3 at least) so that a full page ends at the bottom edge. Resizing the window, the filter bar and the debug log change how many fit; the
 selected video stays selected. Titles and metadata are cut with `…`, never wrapped.
 
@@ -19,7 +19,7 @@ same height on screen and slides to the edges at the start and the end. Unselect
 The footer reads `37 of 120`, a slim rail shows the place, and more videos go on below while you move. History names each day at the right
 of its first video. Keys: [keybindings.md](keybindings.md).
 
-The `look` setting changes how the lists look. **Classic** is the above. **Modern** shows a page as a grid of thumbnail cards over the whole width: 3 by 2
+The `look` setting changes how the lists look. **Classic** is the above. **Modern**, the default, shows a page as a grid of thumbnail cards over the whole width: 3 by 2
 at 80x24, 5 by 3 at 120x40, 6 by 3 at 180x50. The cards always end at the edges and nothing scrolls. Under them are the title in full, channel, views, age,
 length, where you stopped, the playlists it is in and the description, with the keys or the audio player beside them. `h` `j` `k` `l` move by card; the
 keys that differ are in [keybindings.md](keybindings.md). The queue page is a list in both looks, because its order is what it is for.
@@ -62,7 +62,8 @@ decisions in `docs/decisions/ui.md`.
 
 - At 80x24 the Actions panel fits about 8 entries; entries that do not fit end in a `…` cell.
 - A list under 3 rows high shows one video and no day headers.
-- Modern with real images (kitty, sixel) is tested by what is written to the terminal, not seen in one yet. At 80x24 its information area has 4 rows.
+- Modern with real images was seen in kitty 0.51 (2026-12-26), not in a sixel terminal. At 80x24 its information area has 4 rows.
+- In tmux the cards are half-block art (thumbnails.md): shapes and colours show, detail does not.
 - The look in Windows Terminal is not checked.
 
 ## How to check it

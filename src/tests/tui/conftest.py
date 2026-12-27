@@ -56,6 +56,7 @@ def app(mock_all_externals, tmp_path):
     config = Config(path=str(tmp_path / "config.yaml"))
     config._data["thumbnail_warning_dismissed"] = True
     config._data["browser"] = "none"
+    config._data["look"] = "classic"  # these tests read Classic's rows and keys; test_modern_look covers the default
     return TermTubeApp(config)
 
 
