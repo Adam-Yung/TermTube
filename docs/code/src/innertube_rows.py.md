@@ -7,4 +7,4 @@ the text and number parsing that needs. No network. Callers: `src/innertube.py` 
 - Count and duration texts are the localized English ones (`hl: en`); anything else parses to None.
 - Layout notes and fixtures are in `docs/code/src/innertube.py.md`.
 
-Reviewed: 9c808957
+Reviewed: 230687ba _https renamed to https_url so flat_entries can use it; behaviour unchanged

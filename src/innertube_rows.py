@@ -104,7 +104,7 @@ def find_text(node, pattern: re.Pattern) -> str:
     return ""
 
 
-def _https(url: str) -> str:
+def https_url(url: str) -> str:
     return "https:" + url if url.startswith("//") else url
 
 
@@ -313,7 +313,7 @@ def _parse_search_channel(cr: dict) -> ChannelEntry | None:
     return {
         "id": channel_id, "title": name, "channel": name, "channel_id": channel_id, "channel_url": url,
         "uploader": name, "uploader_url": url, "subscriber_count": parse_view_count(subs),
-        "thumbnail": _https(last_url(thumbs)),
+        "thumbnail": https_url(last_url(thumbs)),
         "description": text_of(cr.get("descriptionSnippet")), "_is_channel": True,
     }
 
@@ -327,7 +327,7 @@ def _parse_search_playlist(pr: dict) -> PlaylistEntry | None:
     url = f"https://www.youtube.com/playlist?list={playlist_id}"
     return {
         "id": playlist_id, "title": title, "url": url, "webpage_url": url,
-        "uploader": text_of(pr.get("shortBylineText")), "thumbnail": _https(last_url(thumbs)),
+        "uploader": text_of(pr.get("shortBylineText")), "thumbnail": https_url(last_url(thumbs)),
         "playlist_count": parse_view_count(str(pr.get("videoCount", ""))),
         "_type": "playlist", "_is_playlist": True, "_playlist_name": title,
     }

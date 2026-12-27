@@ -8,6 +8,7 @@ from collections.abc import Callable
 
 from src.cache import Cache
 from src.entries import ChannelEntry, PlaylistEntry, VideoEntry
+from src.innertube_rows import https_url
 
 _VIDEO_ID_RE = re.compile(r'^[A-Za-z0-9_-]{11}$')
 
@@ -137,7 +138,7 @@ def subscribed_channel_row(data: dict | None) -> ChannelEntry | None:
         "uploader": name, "uploader_url": ch_url,
         "subscriber_count": data.get("channel_follower_count"),
         "video_count": data.get("playlist_count"),
-        "thumbnail": data.get("thumbnail") or "",
+        "thumbnail": https_url(_avatar_url(data)),
         "description": data.get("description") or "",
         "_is_channel": True,
     }

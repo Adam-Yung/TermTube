@@ -8,6 +8,7 @@ Shapes yt-dlp's flat listing entries into rows. Split from `src/ytdlp.py`; calle
 - `is_playable_video` accepts only an 11-character video id that is not a playlist or channel row.
 - `playlist_row(entry)` is the one place a flat entry becomes a playlist or Mix list row on Home (`_is_playlist`, `_playlist_name`, `url`,
   thumbnail); `FeedCursor(playlists=True)` calls it before `is_playable_video`.
+- `subscribed_channel_row` takes the avatar from the `thumbnails` list and adds `https:`: a Modern card has no other way to learn it.
 - `best_thumb_url` is imported inside the functions: `src.ui.thumbnail` imports the cache, which creates its directories at import.
 
 Reviewed: 399e4266
