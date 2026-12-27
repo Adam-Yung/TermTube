@@ -234,7 +234,8 @@ async def test_every_file_on_the_page_gets_its_length_and_other_pages_wait(app, 
         (folder / f"tune{n:02d}.mp3").write_bytes(bytes([n]))
     asked = []
     monkeypatch.setattr(local_media, "length", partial(_sized_length, asked))
-    monkeypatch.setattr(local_media, "details", lambda entry: {"description": "from the cursor"})
+    # As the real one, the details carry a length: they may land after the row got its own and must not blank it.
+    monkeypatch.setattr(local_media, "details", lambda entry: {"description": "from the cursor", "duration": 1})
     async with app.run_test(size=(120, 46)) as pilot:
         await open_local(app, pilot)
         assert panel_of(app).page_size == 10
