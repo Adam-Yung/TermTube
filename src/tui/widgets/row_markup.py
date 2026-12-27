@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+from functools import lru_cache
 from typing import NamedTuple
 
 from rich.cells import cell_len
@@ -25,6 +26,7 @@ _ROOMY_WIDTH = 56
 NO_LIMIT = 10_000
 _MIN_FIELD = 8  # cells of a channel name worth showing beside another field
 _TITLE_MAX = 200  # a longer title is cut even where nothing says how wide the row is
+_LABEL_GAP = 2
 _LONG_TITLE_ROWS = 5
 """An entry this high gives a long title a second line and still has a blank one above and below."""
 
@@ -39,23 +41,31 @@ class _Field(NamedTuple):
 
 def row_markup(
     entry: Entry, theme_color: str, *, playing: bool = False, marked: bool = False,
-    width: int = NO_LIMIT, height: int = IDEAL_ROWS,
+    width: int = NO_LIMIT, height: int = IDEAL_ROWS, label: str = "", quiet: bool = False,
 ) -> str:
-    """The lines of a row, none wider than ``width`` cells: title (two lines in a tall entry), then metadata."""
+    """The lines of a row, none wider than ``width`` cells: title (two lines in a tall entry), then metadata.
+
+    A ``label`` ends the title line at the right edge. ``quiet`` dims the channel, for rows with no gap between them,
+    where the titles alone must lead the eye.
+    """
     if entry.get("_is_channel"):
         title, badge, fields = _channel_parts(entry, theme_color)
     else:
         title = entry.get("title") or text("video_list.untitled")
         key = _badge_key(entry, playing)
         badge = text(f"video_list.{key}") if key else ""
-        fields = _meta_fields(entry, theme_color)
+        fields = _meta_fields(entry, f"dim {theme_color}" if quiet else theme_color)
     mark = f"[bold {theme_color}]●[/bold {theme_color}] " if marked else ""
-    lines = _title_lines(title, mark, badge, width, 2 if height >= _LONG_TITLE_ROWS else 1)
+    room = width - (cell_len(label) + _LABEL_GAP if label else 0)
+    lines = _title_lines(title, mark, badge, room, 2 if height >= _LONG_TITLE_ROWS else 1)
+    if label:
+        lines[0] += " " * (room + _LABEL_GAP - _cells(lines[0])) + f"[bold #888888]{escape_markup(label)}[/]"
     if height >= TEXT_ROWS and fields:
         lines.append(_meta_line(fields, width))
     return "\n".join(lines)
 
 
+@lru_cache(maxsize=1024)
 def _cells(markup: str) -> int:
     return Content.from_markup(markup).cell_length
 

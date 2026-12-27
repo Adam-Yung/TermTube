@@ -6,4 +6,6 @@ An arrow is drawn only when that move is possible: `◀` needs a previous page, 
 
 `update_state(note=...)` appends `·  <note>` after the arrows: the panel passes the item count (History), `N of M match` while filtering and `N marked`.
 
+`ARROWS = False` drops the arrows and the click areas, and `_where` gives the text in the middle: the list without pages shows a position there.
+
 Reviewed: c691415d

@@ -1,6 +1,6 @@
 # Keybindings
 
-> Verified: 2026-12-27 00:29 · Sources: `src/tui/keymap.py`, `src/tui/screens/help_screen.py`, `src/tui/screens/video_action_modal.py`, `src/tui/screens/watch_modal.py`, `src/tui/screens/queue_screen.py`
+> Verified: 2026-12-27 00:36 · Sources: `src/tui/keymap.py`, `src/tui/screens/help_screen.py`, `src/tui/screens/video_action_modal.py`, `src/tui/screens/watch_modal.py`, `src/tui/screens/queue_screen.py`
 > State: built
 > Serves: `ui`
 > Owns: `src/tui/keymap.py`, `src/tui/screens/help_screen.py`, `src/tui/screens/video_action_modal.py`
@@ -108,6 +108,8 @@ Not changed: `F1`–`F6` and `` ` `` (F-keys need `fn` on macOS; the picker cove
 
 ## Limits
 
+- With Pageless design on ([ui.md](ui.md)) `h`/`l` move one screenful, `M` marks the videos on screen, `PgUp`/`PgDn` and `Home`/`End` do what
+  `h`/`l` and `g`/`G` do, and the mouse wheel moves the cursor. These extra keys are bound in `pageless_list.py`. Paged Classic is unchanged.
 - `Z` and `I` each work on one tab only. The video player's keys are bound in `watch_modal.py` and the Settings page's in `settings_screen.py`, not the keymap.
 
 ## How to check it

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from functools import lru_cache
+
 from textual.app import ComposeResult
 from textual.content import Content
 from textual.events import Click
@@ -13,6 +15,9 @@ from src.tui.fmt import escape_markup
 from src.tui.pagination import IDEAL_ROWS
 from src.tui.widgets.action_bar import accent_color
 from src.tui.widgets.row_markup import NO_LIMIT, row_markup
+
+_content = lru_cache(maxsize=256)(Content.from_markup)
+"""A list that moves by one entry shows the same texts again, one row further."""
 
 
 class _ItemClicked(Message):
@@ -43,7 +48,7 @@ class _RowText(Static):
 
     @property
     def visual(self) -> Content:
-        return Content.from_markup(self.parent.markup(self.size.width, self.size.height))
+        return _content(self.parent.markup(self.size.width, self.size.height))
 
 
 class VideoListItem(ListItem):
@@ -54,7 +59,21 @@ class VideoListItem(ListItem):
         self.entry = entry
         self.marked = marked
         self.playing = playing
+        self.label = ""
+        self.quiet = False
+        self._height = height
         self.styles.height = height
+
+    def show(self, entry: Entry, *, height: int, label: str, quiet: bool, marked: bool, playing: bool) -> None:
+        """Turn this row into one of another entry; ``label`` and ``quiet`` are those of ``row_markup``."""
+        if height != self._height:
+            self._height = self.styles.height = height
+        state = (label, quiet, marked, playing)
+        if entry is self.entry and state == (self.label, self.quiet, self.marked, self.playing):
+            return
+        self.entry = entry
+        self.label, self.quiet, self.marked, self.playing = state
+        self.refresh_markup()
 
     def set_marked(self, marked: bool) -> None:
         self.marked = marked
@@ -70,7 +89,7 @@ class VideoListItem(ListItem):
     def markup(self, width: int = NO_LIMIT, height: int = IDEAL_ROWS) -> str:
         """The row's text for a box of ``width`` by ``height`` cells."""
         return row_markup(self.entry, accent_color(self), playing=self.playing, marked=self.marked,
-                          width=width, height=height)
+                          width=width, height=height, label=self.label, quiet=self.quiet)
 
     def on_click(self, event: Click) -> None:
         event.stop()

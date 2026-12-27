@@ -21,6 +21,9 @@ class PageIndicator(Widget):
     }
     """
 
+    ARROWS = True
+    """The two halves turn pages when clicked."""
+
     class PrevPage(Message):
         pass
 
@@ -42,17 +45,18 @@ class PageIndicator(Widget):
         self.refresh()
 
     def render(self) -> Text:
+        parts = [part for part in (self._where(), escape_markup(self._note)) if part]
+        return Text.from_markup(f"[dim]{'  ·  '.join(parts)}[/dim]")
+
+    def _where(self) -> str:
         prev_arrow = "◀" if self._current > 1 else "·"
         next_arrow = "▶" if self._next_ready else "·"
-        note = f"  ·  {escape_markup(self._note)}" if self._note else ""
         page = text("page_indicator.page", current=self._current, total=self._total)
-        return Text.from_markup(
-            f"[dim]{prev_arrow}  {page}  {next_arrow}{note}[/dim]"
-        )
+        return f"{prev_arrow}  {page}  {next_arrow}"
 
     def on_click(self, event: Click) -> None:
         width = self.size.width
-        if width <= 0:
+        if width <= 0 or not self.ARROWS:
             return
         mid = width // 2
         if event.x < mid:

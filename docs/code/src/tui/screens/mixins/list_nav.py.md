@@ -21,4 +21,7 @@ A focused widget with `OWNS_NAV_KEYS = True` (the Library rail) is exempt from t
 
 `lock_tab_bar` keeps keyboard focus off a tab bar; both tabbed screens call it.
 
+`h`/`l` ask the panel (`turn_page`), so a list without pages can move by a screenful. `on_video_list_panel_more_wanted` calls the same two hooks
+as `l` does, for lists where `j` can reach unread rows.
+
 Reviewed: 5a3affc5

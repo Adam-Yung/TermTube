@@ -169,7 +169,7 @@ class ChannelContentMixin:
         self._pager.fail()
         panel.set_progress(text("channel_screen.page_failed"))
         if waiting:
-            panel.load_page(panel.total_pages, cursor="last")
+            panel.stop_waiting()
             self._hint(message)
 
     def _apply_extension(self, session: int, page: innertube.ChannelPage, show: bool) -> None:
@@ -183,7 +183,7 @@ class ChannelContentMixin:
         if entries:
             panel.append_pages(entries, show)
         elif show:
-            panel.load_page(panel.total_pages, cursor="last")
+            panel.stop_waiting()
         self._maybe_prefetch()
 
     def _known_id(self) -> str | None:

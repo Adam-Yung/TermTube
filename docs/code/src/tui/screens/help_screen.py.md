@@ -20,4 +20,5 @@ The Local section lists `/` (fuzzy search of the folder tree, `LocalSearchModal`
 
 Reviewed: 84899ca7 one more section in the table, rules unchanged
 
-The section "Modern look" lists the keys that differ there; it is always shown, so the help also answers before the look is chosen.
+The sections "Pageless design" and "Modern look" list the keys that differ there; both are always shown, so the help also answers before
+the look is chosen.

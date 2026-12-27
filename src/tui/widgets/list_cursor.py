@@ -50,10 +50,14 @@ class ListCursorMixin:
         if already_focused:
             self.post_message(self.Activated(msg.entry))
         else:
-            for i, child in enumerate(self._lv.children):
-                if isinstance(child, VideoListItem) and child.entry.get("id") == msg.entry.get("id"):
-                    self._lv.index = i
-                    break
+            self._point_at(msg.entry)
+
+    def _point_at(self, entry: Entry) -> None:
+        """Put the cursor on the row of ``entry``, which is on screen."""
+        for i, child in enumerate(self._lv.children):
+            if isinstance(child, VideoListItem) and child.entry.get("id") == entry.get("id"):
+                self._lv.index = i
+                break
 
     def on__item_double_clicked(self, msg: _ItemDoubleClicked) -> None:
         self.post_message(self.Activated(msg.entry))

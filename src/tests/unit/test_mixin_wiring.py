@@ -43,8 +43,6 @@ OVERRIDES = {
         "_tool_actions": "ChannelScreen",
         "_hidden_menu_actions": "ChannelScreen",
         "action_channel": "ChannelScreen",
-        "action_page_next": "ChannelScreen",
-        "action_goto_end": "ChannelScreen",
         "_activate_entry": "ChannelPlaylistMixin",
     },
     "QueueScreen": {
@@ -58,7 +56,7 @@ OVERRIDES = {
 }
 
 # Hooks whose winning definition may do nothing, with the reason.
-# ChannelScreen has no spinner and prefetches from its own page actions.
+# ChannelScreen has no spinner.
 EMPTY_HOOKS = {
     ("QueueScreen", "_worker_start"): "no header spinner on the queue page",
     ("QueueScreen", "_worker_end"): "no header spinner on the queue page",
@@ -66,7 +64,6 @@ EMPTY_HOOKS = {
     ("QueueScreen", "_on_past_last_page"): "the queue is held whole",
     ("ChannelScreen", "_worker_start"): "no header spinner on a channel page",
     ("ChannelScreen", "_worker_end"): "no header spinner on a channel page",
-    ("ChannelScreen", "_on_page_shown"): "the page actions prefetch themselves",
 }
 
 # The queue page redraws its rows on the messages AudioBarMixin mirrors into the bar; Textual runs both handlers.

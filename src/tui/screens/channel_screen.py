@@ -162,19 +162,11 @@ class ChannelScreen(
         except NoMatches as exc:  # a closing screen loses its widgets before it detaches
             logger.debug("late result for a closing channel page: %s", exc)
 
-    def action_page_next(self) -> None:
-        super().action_page_next()
-        self._maybe_prefetch()
-
-    def action_goto_end(self) -> None:
-        super().action_goto_end()
-        self._maybe_prefetch()
-
     def _reload_list(self) -> None:
         self._start_content_load()
 
     def _on_page_shown(self) -> None:
-        """The page-change actions above prefetch themselves."""
+        self._maybe_prefetch()
 
     def _on_past_last_page(self) -> None:
         self._extend(show=True)

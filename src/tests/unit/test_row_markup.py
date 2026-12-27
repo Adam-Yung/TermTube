@@ -61,3 +61,15 @@ def test_an_entry_of_one_row_shows_the_title():
 ])
 def test_clip(text, cells, want):
     assert clip(text, cells) == want
+
+
+@pytest.mark.parametrize("title", ["Short", "夜の散歩 🎵 " * 12])
+@pytest.mark.parametrize("width", [20, 38, 80])
+def test_a_label_ends_the_title_line_and_the_title_gives_way(title, width):
+    first = lines({**ROW, "title": title}, width, 2, label="Yesterday")[0]
+    assert first.endswith("  Yesterday") and cell_len(first) == width
+
+
+def test_a_quiet_row_dims_the_channel_and_says_the_same():
+    assert row_markup(ROW, "#ff4444", quiet=True) != row_markup(ROW, "#ff4444")
+    assert lines(ROW, 60, 2, quiet=True) == lines(ROW, 60, 2)

@@ -10,6 +10,7 @@ from src.config import Config
 from src.tui.widgets.card_info import CardInfo
 from src.tui.widgets.card_list import CardListPanel
 from src.tui.widgets.detail_panel import DetailPanel
+from src.tui.widgets.pageless_list import PagelessList
 from src.tui.widgets.video_list import VideoListPanel
 
 CLASSIC = "classic"
@@ -18,6 +19,7 @@ MODERN = "modern"
 
 PANELS: dict[str, tuple[type[VideoListPanel], type[DetailPanel]]] = {
     CLASSIC: (VideoListPanel, DetailPanel),
+    PAGELESS: (PagelessList, DetailPanel),
     MODERN: (CardListPanel, CardInfo),
 }
 

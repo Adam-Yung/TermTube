@@ -88,6 +88,14 @@ VideoListPanel {
     display: none;
 }
 
+/* Pageless: the rail stands where the list's border is. */
+.-look-pageless #video-list-panel, .-look-pageless #ch-video-list, .-look-pageless #queue-video-list, .-look-pageless #queue-center { border-right: none; }
+.-look-pageless #queue-hint { border-right: solid #2a2a2a; }
+PositionRail { color: #aa3333; }
+App.theme-amber PositionRail { color: #a05a08; }
+App.theme-ocean PositionRail { color: #0a719f; }
+App.theme-midnight PositionRail { color: #7340a8; }
+
 /* A page fills the list exactly, so it never scrolls: src/tui/pagination.py. */
 #list-view {
     height: 1fr;

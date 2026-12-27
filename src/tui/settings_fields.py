@@ -226,6 +226,7 @@ FIELDS: list[Field] = [
     _field("cookie_prewarm", "bool", ACCOUNT, lambda c: c.cookie_prewarm),
 
     _field("look", "choice", DISPLAY, lambda c: c.look, options=LOOK_OPTS),
+    _field("pageless", "bool", DISPLAY, lambda c: c.pageless),
     _field("theme", "choice", DISPLAY, lambda c: c.theme, options=THEME_OPTS),
     _field("thumbnail_format", "choice", DISPLAY, lambda c: c.thumbnail_format,
           options=THUMB_OPTS),

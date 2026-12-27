@@ -54,6 +54,15 @@ class VideoListPanel(ListPagesMixin, ListCursorMixin, ListFilterMixin, ListFoote
     class PageShown(Message):
         """Other rows were put on screen (another page, folder, filter or tab); see ``shown_entries``."""
 
+    class MoreWanted(Message):
+        """The cursor of a list without pages came a screenful further, or with ``at_end`` onto the last entry."""
+        def __init__(self, *, at_end: bool) -> None:
+            super().__init__()
+            self.at_end = at_end
+
+    LIST_VIEW: type[ListView] = ListView
+    INDICATOR: type[PageIndicator] = PageIndicator
+
     def __init__(self, **kwargs) -> None:
         super().__init__(**kwargs)
         self._init_pages()
@@ -84,9 +93,9 @@ class VideoListPanel(ListPagesMixin, ListCursorMixin, ListFilterMixin, ListFoote
         yield Static("", id="list-breadcrumb", markup=True)
         yield LoadingIndicator(id="list-loading-anim")
         yield Static("", id="list-message", markup=True)
-        yield ListView(id="list-view")
+        yield self.LIST_VIEW(id="list-view")
         yield FilterBar(placeholder=text("video_list.filter_placeholder"), id="list-filter")
-        yield PageIndicator(id="list-page-indicator")
+        yield self.INDICATOR(id="list-page-indicator")
 
     def on_mount(self) -> None:
         self._lv = self.query_one("#list-view")
@@ -248,6 +257,12 @@ class VideoListPanel(ListPagesMixin, ListCursorMixin, ListFilterMixin, ListFoote
             return False
         return self._current_page > 1 and (self._current_page - 1) in self._view_pages()
 
+    def turn_page(self, step: int) -> bool:
+        """The next (1) or previous (-1) page. False when it is not held."""
+        if not (self.can_go_next() if step > 0 else self.can_go_prev()):
+            return False
+        return self.load_page(self._current_page + step)
+
     def clear_and_set_loading(self) -> None:
         """Wipe all pages and show the loading indicator."""
         self._marked.clear()
@@ -286,6 +301,10 @@ class VideoListPanel(ListPagesMixin, ListCursorMixin, ListFilterMixin, ListFoote
         self._message.display = False
         self._lv.display = False
         self._update_page_indicator()
+
+    def stop_waiting(self) -> None:
+        """Nothing came after ``show_next_page_loading``: back to the last entry."""
+        self.load_page(self.total_pages, cursor="last")
 
     def set_breadcrumb(self, text: str) -> None:
         self._breadcrumb.update(f"[dim]{escape_markup(text)}[/dim]")

@@ -7,3 +7,5 @@ Loads and pages the channel page's list. `channel_screen.py.md` describes the pa
 - InnerTube first, yt-dlp as fallback for newest videos and playlists. InnerTube rows carry no channel name, so `_label` fills it.
 - `_maybe_prefetch` fetches ahead when `ChannelPager.wants_more` says so, never while filtering.
 - `_extension_failed` marks the footer with a short text (the typed messages do not fit the narrow list of a playlist page) and returns a waiting user to the last page with the typed message as a hint. Past the last page, `l` asks again.
+
+A fetch that brings nothing ends in `panel.stop_waiting()`; what the list shows then is the panel's decision.

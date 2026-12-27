@@ -129,7 +129,7 @@ class FeedPagingMixin:
             self._pending_show = False
             panel.set_progress(text("feed_loader.error", message=message))
             if was_waiting:
-                panel.load_page(panel.total_pages, cursor="last")
+                panel.stop_waiting()
                 self._hint(message)
 
     def _apply_extension(self, session: int, panel: VideoListPanel, entries: list[Entry], show: bool) -> None:
@@ -139,8 +139,8 @@ class FeedPagingMixin:
         self._pending_show = False
         if not entries:
             if show:
-                panel.load_page(panel.total_pages, cursor="last")
+                panel.stop_waiting()
             return
         panel.append_pages(entries, show)
-        panel.set_progress(text("feed_loader.loaded_count", count=panel.loaded_count))
+        panel.note_extended()
         self._on_page_shown()

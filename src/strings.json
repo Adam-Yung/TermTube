@@ -259,7 +259,8 @@
     "views": "{count:,} views"
   },
   "page_indicator": {
-    "page": "Page {current} / {total}"
+    "page": "Page {current} / {total}",
+    "position": "{current} of {total}"
   },
   "detail_panel": {
     "idle_hint": "[dim]j/k move  ·  h/l page  ·  ⏎ actions  ·  v video  ·  a audio  ·  / search[/dim]",
@@ -470,6 +471,10 @@
     "move_menu": "Open the action menu for the row.",
     "move_back": "Go back (in Library, from the list to the rail; in Search, to the previous results; in Local, to the parent folder).",
     "move_jump": "Jump to a tab / open the tab picker.",
+    "pageless_title": "PAGELESS DESIGN  (Settings: Pageless design)",
+    "pageless_page": "One screenful up / down. The mouse wheel moves the cursor.",
+    "pageless_ends": "First / last item of the whole list.",
+    "pageless_mark": "Mark everything on screen.",
     "cards_title": "MODERN LOOK  (Settings: Look)",
     "cards_card": "Move by one card; at the edge of the page, turn it.",
     "cards_page": "Next / previous page.",
@@ -511,7 +516,7 @@
     "tools_undo": "Undo the last removal (within 30 s).",
     "rail_title": "SIDE LIST (Library, History, Subscriptions)",
     "rail_rail": "Move focus between the side list of sources and the rows. Backspace also goes to the side list.",
-    "rail_rail_nav": "In the side list: move, then Enter shows that source (on + New playlist it creates one). h on the first page also goes there; l goes back.",
+    "rail_rail_nav": "In the side list: move, then Enter shows that source (on + New playlist it creates one). h at the start of the list also goes there; l goes back.",
     "library_title": "LIBRARY TAB",
     "library_filter": "Filter with words and tokens: type:audio dur:<10m by:\"name\" year:2024 pl:name dl:yes",
     "library_playlist_new": "New playlist / rename the highlighted or open playlist.",
@@ -699,6 +704,7 @@
     "field_resolved_browser": "In use",
     "field_cookie_prewarm": "Sign in at startup",
     "field_look": "Look",
+    "field_pageless": "Pageless design",
     "field_theme": "Theme",
     "field_thumbnail_format": "Thumbnail format",
     "field_local_show_hidden": "Show hidden files",
@@ -746,6 +752,7 @@
     "note_clear_search_history": "Deletes your earlier searches on this computer. There is no undo.",
     "note_browser": "TermTube reads the YouTube sign-in from this browser. It never asks for a password.",
     "note_look": "Classic: a list with the details beside it. Modern: a grid of thumbnails, where h j k l move by card and w W turn the page. Applies when Settings closes.",
+    "note_pageless": "One continuous list that moves past the selected video, instead of pages. Part of the Classic look; with Modern only the queue page shows it. Applies when Settings closes.",
     "note_theme": "The accent colour of the whole app.",
     "note_thumbnail_format": "Real images need a terminal that can draw them; symbols work everywhere."
   },

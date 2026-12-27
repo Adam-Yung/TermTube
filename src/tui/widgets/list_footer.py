@@ -42,14 +42,14 @@ class ListFooterMixin:
         """Marked rows of the full set (also those on other pages), in list order."""
         return [e for e in self.visited_entries() if e.get("id") in self._marked]
 
-    def _status_note(self) -> str:
-        shown = len(self._view_entries())
-        total = self.loaded_count
-        parts = []
+    def _status_parts(self) -> list[str]:
+        """How many entries there are, where the view asks for it or a filter hides some."""
         if self._filter:
-            parts.append(text("video_list.status_matches", shown=shown, total=total))
-        elif self._show_count:
-            parts.append(text("video_list.status_total", total=total))
+            return [text("video_list.status_matches", shown=len(self._view_entries()), total=self.loaded_count)]
+        return [text("video_list.status_total", total=self.loaded_count)] if self._show_count else []
+
+    def _status_note(self) -> str:
+        parts = self._status_parts()
         if self._marked:
             parts.append(text("video_list.status_marked", count=len(self._marked)))
         if self._played_shown:
@@ -74,11 +74,18 @@ class ListFooterMixin:
         self._progress = text
         self._update_page_indicator()
 
+    def note_extended(self) -> None:
+        """More arrived: say how many entries there are now."""
+        self.set_progress(text("feed_loader.loaded_count", count=self.loaded_count))
+
+    def _footer_place(self) -> tuple[int, int, bool]:
+        """What the indicator counts: here the page, of how many, and whether the next one is there."""
+        current = max(self._current_page, 1)
+        return current, max(self.total_pages, current), (self._current_page + 1) in self._view_pages()
+
     def _update_page_indicator(self) -> None:
         try:
-            current = max(self._current_page, 1)
-            total = max(self.total_pages, current)
-            next_ready = (self._current_page + 1) in self._view_pages()
+            current, total, next_ready = self._footer_place()
             self._page_indicator.update_state(
                 current=current,
                 total=total,

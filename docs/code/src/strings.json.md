@@ -20,4 +20,4 @@ the row shows only what stands before the dash. `settings_screen.hint_*` must fi
 `local_search_modal.*` is the Local `/` prompt (title, hint, status line); `help_screen.local_search` is its help row.
 `main.no_terminal` is printed on stderr when `termtube` starts the app without a terminal.
 
-Reviewed: 1a9bd1c8 one more section, same rules
+`page_indicator.position` is the footer of the list without pages. `help_screen.pageless_*` is its help section.

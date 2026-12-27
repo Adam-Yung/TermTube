@@ -29,4 +29,9 @@
 
 `set_breadcrumb`, `set_empty_message` and `set_error_message` escape their text (a raw exception such as `[youtube] id: ... [/x]` crashed the markup parser) and `set_error_message` cuts it at 400 characters; they hide the list and show `#list-message`, a wrapping Static, so a long message (or the multi-line "Feed loading failed" notice) is not cut to the breadcrumb's single line. `load_page`, `clear_and_set_loading` and `show_next_page_loading` hide it again.
 
+## What a look may override
+
+`LIST_VIEW` and `INDICATOR` name the widgets composed. `turn_page(step)` is `h`/`l`, `stop_waiting()` ends a wait that brought nothing, and
+`MoreWanted` is how a list that moves by the row asks the screen for more. `pageless_list.py` uses all of them.
+
 `_put_rows` replaces the rows on screen and puts the cursor on the wanted one; the Modern look overrides it. `_show_rows` only switches between the list, the message and the loading line.

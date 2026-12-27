@@ -24,4 +24,6 @@ The table behind the Settings screen: one `Field` per setting (key, label, kind,
 
 `terminal` is a `choice` with a `parse` too: its picker is built from the installed terminals (`terminal_options`), and its last row, `CUSTOM_TERMINAL`, opens the text field, which `parse_terminal` checks with the rule the launcher itself uses (`terminals.usable`).
 
+`pageless` stands under Appearance; its note says that it is for Classic only and applies when Settings closes.
+
 `look` applies when Settings closes, through `LookSwitchMixin`; the row only stores it.

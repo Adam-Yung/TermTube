@@ -120,6 +120,15 @@ A change applies when Settings closes, with the rows and the selected video kept
 `pageless` is its own setting and not a third look, as the owner asked: it is a version of Classic. Rejected: one panel that draws all looks (it would
 branch everywhere), and applying a change at the next start.
 
+## 2026-12-26 — Classic without pages: the list moves, the selected video does not
+
+`pageless` turns Classic's pages into one list. The selected video keeps its place, two fifths down, and slides to the edges only at the ends:
+the eye stays put, and there is no page edge to cross. Unselected rows have two lines and no gap, so 16 videos fit at 120x40 where a page holds 9.
+Rejected: rows that shrink with distance (23 fit, but far rows lose their channel and every row changes shape while moving), shaded alternate rows
+(not visible on this background), day headers on lines of their own (they would move the selected video), a list view that scrolls (it stops at
+half rows, and 600 mounted rows are slow). `h`/`l` move one screenful so that nothing is skipped. Cost: denser rows than Classic's, and a click
+leaves the cursor off its place until the next steps bring it back.
+
 ## 2026-12-26 — The Modern look: a page is a grid of cards that fills the window
 
 The owner liked the thumbnail grid of the prototypes ("Wall") and named it "Modern" for users; the code says cards.

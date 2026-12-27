@@ -101,6 +101,20 @@ async def test_main_screen_layout(main_app, scenario):
     assert not problems, "\n".join(problems)
 
 
+PAGELESS_SCENARIOS = [s for s in MAIN_SCENARIOS if s.name in {"home", "subscriptions", "history", "library-playlist"}]
+
+
+@pytest.mark.parametrize("scenario", PAGELESS_SCENARIOS, ids=lambda s: s.name)
+async def test_main_screen_layout_without_pages(main_app, scenario):
+    main_app.config._data["pageless"] = True
+    async with main_app.run_test(size=MAIN_SIZES[-1]) as pilot:
+        await pilot.pause(0.6)
+        problems = await audit_screen_scenario(
+            main_app, pilot, scenario, MAIN_SIZES, list_id="#video-list-panel", detail_id="#detail-panel", rail=True
+        )
+    assert not problems, "\n".join(problems)
+
+
 CHANNEL_URL = "https://www.youtube.com/channel/UCuAXFkgsw1L7xaCfnd5JJOw"
 LONG_DESC = "\n".join(f"Description line {n} " + "word " * 30 for n in range(1, 12))
 
@@ -143,8 +157,13 @@ CHANNEL_SCENARIOS = [
 ]
 
 
-@pytest.mark.parametrize("scenario", CHANNEL_SCENARIOS, ids=lambda s: s.name)
-async def test_channel_screen_layout(main_app, scenario, monkeypatch):
+@pytest.mark.parametrize(
+    "scenario,pageless",
+    [*((scenario, False) for scenario in CHANNEL_SCENARIOS), (CHANNEL_SCENARIOS[0], True)],
+    ids=lambda value: value.name if isinstance(value, ScreenScenario) else "pageless" if value else "paged",
+)
+async def test_channel_screen_layout(main_app, scenario, pageless, monkeypatch):
+    main_app.config._data["pageless"] = pageless
     for name in ("_load_channel_info", "_start_content_once", "_start_content_load"):
         monkeypatch.setattr(ChannelScreen, name, lambda self: None)
     async with main_app.run_test(size=MAIN_SIZES[-1]) as pilot:
@@ -191,7 +210,9 @@ async def _show_queue(app, pilot, *, entries):
     await pilot.pause(0.5)
 
 
-async def test_queue_page_layout(main_app, monkeypatch):
+@pytest.mark.parametrize("pageless", [False, True], ids=["paged", "pageless"])
+async def test_queue_page_layout(main_app, pageless):
+    main_app.config._data["pageless"] = pageless
     entries = long_entries(60)
     async with main_app.run_test(size=MAIN_SIZES[-1]) as pilot:
         main_app.push_screen(QueueScreen())

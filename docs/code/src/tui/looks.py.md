@@ -8,3 +8,5 @@ maps the name to a list panel and a detail panel. A name without an entry reads 
 To add a look: subclass `VideoListPanel` (and `DetailPanel` if the details change shape), add the pair to `PANELS`, and style it under the screen
 class `-look-<name>`. What the panel holds must stay in the fields listed in `list_pages._HELD`; a look that keeps its own copy of the rows
 loses them when the user changes looks. Decision: `docs/decisions/ui.md` (2026-12-26). Tests: `src/tests/tui/test_look_switch.py`.
+
+`pageless` counts only under Classic and only as a literal `true`; it picks `widgets/pageless_list.py`.

@@ -56,16 +56,13 @@ class ListNavMixin:
             panel.cursor_last()
 
     def action_page_prev(self) -> None:
-        panel = self._list()
-        if panel.can_go_prev():
-            panel.load_page(panel.current_page - 1)
+        self._list().turn_page(-1)
 
     def action_page_next(self) -> None:
         panel = self._list()
         if panel.is_loading:
             return
-        if panel.can_go_next():
-            panel.load_page(panel.current_page + 1)
+        if panel.turn_page(1):
             self._on_page_shown()
         else:
             self._on_past_last_page()
@@ -89,6 +86,12 @@ class ListNavMixin:
             self.action_page_next()
         else:
             self.action_page_prev()
+
+    def on_video_list_panel_more_wanted(self, message: VideoListPanel.MoreWanted) -> None:
+        if message.at_end:
+            self._on_past_last_page()
+        else:
+            self._on_page_shown()
 
     def on_key(self, event: Key) -> None:
         """Pull focus back to the list: DOM changes can leave it on the tab bar."""

@@ -124,8 +124,12 @@ class ListPagesMixin:
     def _page_holding(self, entry: Entry | None) -> int | None:
         if entry is None:
             return None
-        index = next((i for i, held in enumerate(self._view_entries()) if _same(held, entry)), None)
+        index = self._index_of(entry)
         return None if index is None else self._page_at(index)
+
+    def _index_of(self, entry: Entry) -> int | None:
+        """The position of this row in the shown set."""
+        return next((i for i, held in enumerate(self._view_entries()) if _same(held, entry)), None)
 
     def _page_at(self, index: int) -> int | None:
         return next((n for n, page in self._view_pages().items() if index < page.stop), None)

@@ -10,4 +10,6 @@ Next-batch loading for feeds and search (`feed_extend` group), split from the lo
 
 The next batch of a private search frame also uses `Cache.private_view()`.
 
+`panel.stop_waiting()` and `panel.note_extended()` say that a wait is over and that rows arrived; the panel decides what the user sees of it.
+
 Reviewed: 96859e27
