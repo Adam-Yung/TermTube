@@ -45,6 +45,7 @@ def pictures(tmp_path, monkeypatch):
 @pytest.fixture
 def modern(main_app):
     main_app.config.set("look", "modern")
+    main_app.config.set("card_size", "compact")  # the grids the tests count on
     return main_app
 
 

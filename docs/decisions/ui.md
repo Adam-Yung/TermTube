@@ -154,3 +154,9 @@ Kitty screenshots of this day's build are in `~/Desktop/TermTube-modern-check-20
 `scripts/e2e-local.py` passed its 14 steps on macOS with Modern as the default. Sixel was not seen. No release saved `look: classic` for
 anyone: the setting is a day old, and the owner's config has no `look` line, so it opens Modern.
 
+## 2026-12-27 — Comfortable cards are the default, and a setting
+
+The owner asked for fewer, larger cards wherever the window has the room, with a choice in Settings. This supersedes the single card
+width Modern was built with: **Card size** is Comfortable (aim: a fifth of the window, 40 to 48 cells) or Compact (aim: 30, as Modern was
+first built). Comfortable falls back to Compact when it would show fewer than six videos, so small windows are alike in both.
+Rejected: a third, larger size (nobody asked) and a minimum window size as the switch (the grid itself says whether there is room).

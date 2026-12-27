@@ -10,6 +10,11 @@ from typing import NamedTuple, TypeVar
 from src.tui.pagination import Page
 
 IDEAL_WIDTH = 30
+"""The card width aimed at for compact cards: the most videos that still look right."""
+COMFY_WIDTH, WIDEST_COMFY = 40, 48
+"""Comfortable cards aim at a fifth of the window's width, kept between these."""
+COMFY_FEWEST = 6
+"""A window where comfortable cards would show fewer videos than this has no room for them: it gets compact ones."""
 MIN_WIDTH, MAX_WIDTH = 22, 60
 CAPTION, SHORT_CAPTION = 3, 2
 """Text lines under a picture: two of title and one of channel and age; a low card has one line of title."""
@@ -68,14 +73,16 @@ def _edges(total: int, parts: int) -> tuple[int, ...]:
     return tuple(i * total // parts for i in range(parts + 1))
 
 
-def _score(width: int, height: int, cols: int, rows: int, caption: int) -> float:
+def _score(width: int, height: int, cols: int, rows: int, caption: int, ideal_width: float) -> float:
     """How good this grid looks: little of the pictures cropped, cards near the ideal width, many of them."""
     card, picture = width / cols, height / rows - caption
     if picture < MIN_PICTURE:
         return float("-inf")
     ideal = (card - 2) * PICTURE_ASPECT
     shown = min(picture / ideal, ideal / picture)
-    return (shown - 0.5 * abs(log2(card / IDEAL_WIDTH)) + 0.1 * log2(cols * rows)
+    # The wider the cards aimed at, the less a grid gains by squeezing more in.
+    weight = 0.5 + (ideal_width - IDEAL_WIDTH) / 20
+    return (shown - weight * abs(log2(card / ideal_width)) + 0.1 * log2(cols * rows)
             - 0.15 * (rows == 1) - 0.12 * (caption < CAPTION))
 
 
@@ -88,9 +95,21 @@ def _candidates(width: int, height: int) -> Iterable[tuple[int, int, int]]:
                 yield cols, rows, SHORT_CAPTION
 
 
+def _best_grid(width: int, height: int, comfy_window: int) -> tuple[int, int, int]:
+    """Columns, rows and caption lines of the grid that scores best."""
+    if comfy_window:
+        ideal = min(WIDEST_COMFY, max(COMFY_WIDTH, comfy_window / 5))
+        grid = max(_candidates(width, height), key=lambda found: _score(width, height, *found, ideal))
+        if grid[0] * grid[1] >= COMFY_FEWEST:
+            return grid
+    return max(_candidates(width, height), key=lambda found: _score(width, height, *found, IDEAL_WIDTH))
+
+
 @lru_cache(maxsize=64)
-def fit_cards(width: int, height: int, tiles: bool = False) -> CardFit:
+def fit_cards(width: int, height: int, tiles: bool = False, comfy_window: int = 0) -> CardFit:
     """The best grid for a box, its cards stretched by at most a cell each so that they fill it exactly.
+
+    ``comfy_window`` asks for comfortable cards and is the window's width, which the box may be narrower than.
 
     ``tiles`` is for channels and folders, which have no wide picture: short cards, picture left and text right.
     """
@@ -98,7 +117,7 @@ def fit_cards(width: int, height: int, tiles: bool = False) -> CardFit:
     if tiles:
         cols, rows, caption = max(1, round(width / TILE_WIDTH)), max(1, round(height / TILE_HEIGHT)), 0
     else:
-        cols, rows, caption = max(_candidates(width, height), key=lambda grid: _score(width, height, *grid))
+        cols, rows, caption = _best_grid(width, height, comfy_window)
     return CardFit(tiles, caption, _edges(width, cols), _edges(height, rows))
 
 

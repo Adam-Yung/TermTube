@@ -35,6 +35,17 @@ def test_the_grid_of_the_usual_terminals(box, grid):
     assert (fit.cols, fit.rows) == grid
 
 
+@pytest.mark.parametrize(("box", "window", "compact", "comfortable"), [
+    ((80, 14), 80, (3, 2), (3, 2)),  # no room: two videos would be all
+    ((120, 26), 120, (5, 3), (3, 2)),
+    ((120, 45), 160, (4, 4), (3, 3)),
+    ((152, 61), 197, (5, 6), (4, 5)),
+])
+def test_comfortable_cards_are_fewer_where_there_is_room(box, window, compact, comfortable):
+    grids = [fit_cards(*box), fit_cards(*box, comfy_window=window)]
+    assert [(fit.cols, fit.rows) for fit in grids] == [compact, comfortable]
+
+
 @pytest.mark.parametrize("box", [(1, 1), (3, 40), (200, 2), (0, 0)])
 def test_a_tiny_box_still_holds_one_card(box):
     fit = fit_cards(*box)

@@ -44,6 +44,8 @@ class LookSwitchMixin:
         if look != self._look:
             logger.info("look → %s", look)
             await self._switch_look(look)
+        else:
+            self._list()._reflow()  # the card size may have changed
 
     async def _switch_look(self, look: str) -> None:
         """Put the panels of ``look`` where the old ones are, with the same rows and the same video selected."""

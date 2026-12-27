@@ -8,3 +8,5 @@ Settings sends. So Settings knows nothing about screens, and a screen further do
   `_LIST_WORKERS` runs (or the list is loading) the view is loaded again through `_reload_list`; otherwise the rows are adopted.
 
 `_CARDS = False` on a screen (the queue page) means that it has no Modern look and shows Classic instead.
+
+When the look is unchanged the resume still reflows the list, because the card size is a setting too; the panel keeps its selection.

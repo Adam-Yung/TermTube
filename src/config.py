@@ -37,6 +37,7 @@ DEFAULT_CONFIG: dict = {
     "insecure_thumbnails": False,
     "theme": "crimson",
     "look": "modern",
+    "card_size": "comfortable",
     "pageless": False,
     "terminal": "auto",
     "thumbnail_warning_dismissed": False,
@@ -178,6 +179,11 @@ class Config:
     def look(self) -> str:
         """``classic`` for the list with details beside it; anything else is ``modern``, the thumbnail grid."""
         return "classic" if self._data.get("look") == "classic" else "modern"
+
+    @property
+    def card_size(self) -> str:
+        """``compact`` for as many Modern cards as look right; anything else is ``comfortable``, fewer and larger."""
+        return "compact" if self._data.get("card_size") == "compact" else "comfortable"
 
     @property
     def pageless(self) -> bool:

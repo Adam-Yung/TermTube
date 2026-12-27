@@ -7,3 +7,4 @@ cut (`_paginate`, `_cut`), drawn (`_put_rows`, `_render_rows`) and walked throug
 the same row or column on the other side, or the nearest card of a short page. `load_page` reads the note once.
 The breadcrumb, the filter and the page number share one line above the cards; Classic's three lines would cost a row of pictures.
 Tests: `src/tests/tui/test_modern_look.py`.
+The grid is fitted with the window's width as well as the panel's size (`card_fit.py`).

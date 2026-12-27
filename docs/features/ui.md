@@ -19,8 +19,9 @@ same height on screen and slides to the edges at the start and the end. Unselect
 The footer reads `37 of 120`, a slim rail shows the place, and more videos go on below while you move. History names each day at the right
 of its first video. Keys: [keybindings.md](keybindings.md).
 
-The `look` setting changes how the lists look. **Classic** is the above. **Modern**, the default, shows a page as a grid of thumbnail cards over the whole width: 3 by 2
-at 80x24, 5 by 3 at 120x40, 6 by 3 at 180x50. The cards always end at the edges and nothing scrolls. Under them are the title in full, channel, views, age,
+The `look` setting changes how the lists look. **Classic** is the above. **Modern**, the default, shows a page as a grid of thumbnail cards over the whole width: with **Card size**
+Comfortable, the default, 3 by 2 at 80x24 and 120x40; Compact fits more (5 by 3 at 120x40). A comfortable card aims at a fifth of
+the window (40 to 48 cells); where that would show fewer than six videos the cards are compact. The cards always end at the edges and nothing scrolls. Under them are the title in full, channel, views, age,
 length, where you stopped, the playlists it is in and the description, with the keys or the audio player beside them. `h` `j` `k` `l` move by card; the
 keys that differ are in [keybindings.md](keybindings.md). The queue page is a list in both looks, because its order is what it is for.
 

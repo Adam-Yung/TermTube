@@ -66,7 +66,8 @@ class CardListPanel(VideoListPanel):
     def _fit_now(self) -> CardFit:
         tiles = bool(self._entries) and all(e.get("_is_channel") or card_text.is_folder(e) for e in self._entries)
         width = self.size.width or self.app.size.width
-        return fit_cards(width, max(1, self._list_height()), tiles)
+        comfy_window = self.app.size.width if self.app.config.card_size == "comfortable" else 0
+        return fit_cards(width, max(1, self._list_height()), tiles, comfy_window)
 
     def _list_height(self) -> int:
         """Rows for cards. Before the first layout: about what the bars and the information area leave."""

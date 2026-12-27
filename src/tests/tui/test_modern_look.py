@@ -22,6 +22,7 @@ def no_pictures(monkeypatch):
 @pytest.fixture
 def modern(main_app):
     main_app.config.set("look", "modern")
+    main_app.config.set("card_size", "compact")  # the grids the tests count on
     return main_app
 
 
@@ -323,3 +324,21 @@ async def test_brackets_from_outside_are_shown_literally(modern, monkeypatch):
         screen = "\n".join("".join(part.text for part in strip) for strip in modern.screen._compositor.render_strips())
         assert screen.count("Lofi [bold] mix [/]") >= 2, "on the card and in the information area"
         assert f"A [b] track · {channel}" in screen
+
+
+@pytest.mark.asyncio
+async def test_the_card_size_setting_changes_the_grid_when_settings_closes(modern):
+    modern.config.set("card_size", "comfortable")
+    async with modern.run_test(size=(120, 40)) as pilot:
+        panel = await opened(modern, pilot)
+        comfortable, chosen = panel._fit.capacity, panel.selected_entry["id"]
+        await pilot.press("comma")
+        await until(pilot, lambda: isinstance(modern.screen, SettingsScreen))
+        goto_setting(modern.screen, "card_size")
+        await pilot.press("enter")
+        await pilot.pause()
+        await pilot.press("j", "enter")
+        await until(pilot, lambda: modern.config.card_size == "compact")
+        await pilot.press("escape")
+        await until(pilot, lambda: modern.screen._list() is panel and panel._fit.capacity > comfortable)
+        assert panel.selected_entry["id"] == chosen
