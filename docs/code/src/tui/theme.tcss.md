@@ -25,3 +25,5 @@ the keys (`:focus`); `#settings-menu` selectors repeat it because the id rule fo
 The Modern look is the section at the end, under `Screen.-look-modern` and the `Card*` types. The information area has a share of the height with a floor and a ceiling and never depends on its text, or the cards would move with the cursor.
 
 Reviewed: 4d72121d one rule lets the narrow Modern bar grow for a question; layout rules hold
+- Modern under `-inspector`: `CardInfo` docks right with framed boxes. `#card-info` has a fixed height, About and Comments share
+  the rest 1:2, the keys take 30% (6 to 12 rows). No height follows the text.

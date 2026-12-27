@@ -169,6 +169,22 @@ def library() -> list[tuple[int, str]]:
     return [(0, "audio"), (18, "audio"), (8, "audio"), (11, "audio"), (4, "video"), (12, "video")]
 
 
+_COMMENTS = [
+    ("@tidepool", "2 weeks ago", "1.2K", "The part halfway through is why I subscribed. Watched it three times.", True),
+    ("@paperlantern", "5 days ago", "342", "Came for the thumbnail, stayed for the whole thing.", False),
+    ("@slowmornings", "3 days ago", "97", "This is what I put on while cooking now.\nPlease make a longer one.", False),
+    ("@ferryboat", "1 day ago", "41", "Quietly the best thing on my feed this week.", False),
+    ("@kettleon", "20 hours ago", "8", "Where was the second shot filmed? It looks like my old street.", False),
+    ("@marginalia", "6 hours ago", "", "Saving this for the weekend.", False),
+]
+
+
+def comments(video_id: str) -> list[tuple]:
+    """Invented comments, the first one pinned; the same for a video every time."""
+    start = sum(map(ord, video_id)) % (len(_COMMENTS) - 1)
+    return [_COMMENTS[0], *_COMMENTS[1 + start:], *_COMMENTS[1:1 + start]]
+
+
 def segments(duration: float) -> list[tuple[float, float, str]]:
     """SponsorBlock segments for any video: a sponsor read and a self-promotion near the end."""
     return [(duration * 0.12, duration * 0.17, "sponsor"), (duration * 0.86, duration * 0.9, "selfpromo")]

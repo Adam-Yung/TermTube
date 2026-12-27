@@ -1,7 +1,7 @@
 # scripts/demo/catalog.py
 
 The fictional content of the demo: eight channels, 32 videos, history records, local playlists, Library files and
-SponsorBlock segments. Plain data plus small functions that shape it like the app's sources return it
+SponsorBlock segments, and invented comments. Plain data plus small functions that shape it like the app's sources return it
 (`videos`, `channels`, `channel_info`, `search`, `history`).
 
 - Ids are `demo` + seven hex characters of a hash: eleven characters like a YouTube id, stable between runs, never a real one

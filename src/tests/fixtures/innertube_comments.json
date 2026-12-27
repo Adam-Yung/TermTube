@@ -1,0 +1,165 @@
+{
+ "watch": {
+  "contents": {
+   "twoColumnWatchNextResults": {
+    "results": {
+     "results": {
+      "contents": [
+       {
+        "itemSectionRenderer": {
+         "sectionIdentifier": "comment-item-section",
+         "contents": [
+          {
+           "continuationItemRenderer": {
+            "continuationEndpoint": {
+             "continuationCommand": {
+              "token": "TOKEN"
+             }
+            }
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   }
+  }
+ },
+ "watch_off": {
+  "contents": {
+   "twoColumnWatchNextResults": {
+    "results": {
+     "results": {
+      "contents": [
+       {
+        "itemSectionRenderer": {
+         "sectionIdentifier": "comment-item-section",
+         "contents": [
+          {
+           "messageRenderer": {}
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   }
+  }
+ },
+ "page": {
+  "onResponseReceivedEndpoints": [
+   {
+    "reloadContinuationItemsCommand": {
+     "continuationItems": [
+      {
+       "commentsHeaderRenderer": {}
+      }
+     ]
+    }
+   },
+   {
+    "reloadContinuationItemsCommand": {
+     "continuationItems": [
+      {
+       "commentThreadRenderer": {
+        "commentViewModel": {
+         "commentViewModel": {
+          "commentKey": "key0",
+          "pinnedText": "Pinned by @harbor"
+         }
+        }
+       }
+      },
+      {
+       "commentThreadRenderer": {
+        "commentViewModel": {
+         "commentViewModel": {
+          "commentKey": "key1"
+         }
+        }
+       }
+      },
+      {
+       "commentThreadRenderer": {
+        "commentViewModel": {
+         "commentViewModel": {
+          "commentKey": "key2"
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "frameworkUpdates": {
+   "entityBatchUpdate": {
+    "mutations": [
+     {
+      "entityKey": "key0",
+      "payload": {
+       "commentEntityPayload": {
+        "key": "key0",
+        "properties": {
+         "content": {
+          "content": "The bit about the lighthouse got me.\nWatched it twice."
+         },
+         "publishedTime": "2 weeks ago"
+        },
+        "author": {
+         "displayName": "@harborfan"
+        },
+        "toolbar": {
+         "likeCountNotliked": "1.2K"
+        }
+       }
+      }
+     },
+     {
+      "entityKey": "key1",
+      "payload": {
+       "commentEntityPayload": {
+        "key": "key1",
+        "properties": {
+         "content": {
+          "content": "Came for the thumbnail, stayed for the piano."
+         },
+         "publishedTime": "5 days ago"
+        },
+        "author": {
+         "displayName": "@quiet_reader"
+        },
+        "toolbar": {
+         "likeCountNotliked": "88"
+        }
+       }
+      }
+     },
+     {
+      "entityKey": "key2",
+      "payload": {
+       "commentEntityPayload": {
+        "key": "key2",
+        "properties": {
+         "content": {
+          "content": "[bold]not markup[/] and a link https://example.invalid"
+         },
+         "publishedTime": "1 day ago"
+        },
+        "author": {
+         "displayName": "@nightowl"
+        },
+        "toolbar": {
+         "likeCountNotliked": " "
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ }
+}

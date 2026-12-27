@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from rich.cells import cell_len, chop_cells
 
 from src.entries import Entry
+from src.innertube_comments import Comment
 from src.strings import text
 from src.tui.fmt import (
     clip,
@@ -20,6 +23,8 @@ from src.tui.widgets.row_markup import _fmt_watched
 
 _SEP = " · "
 _MUTED, _SOFT = "#9a9aa2", "#c4c4cc"
+_NAME_ROOM = 16
+"""Cells of an author's name kept before anything said about the comment."""
 
 
 def wrap(value: str, width: int, lines: int) -> list[str]:
@@ -47,6 +52,45 @@ def paragraphs(value: str, width: int, lines: int) -> list[str]:
         if len(out) >= lines:
             break
         out += wrap(paragraph, width, lines - len(out))
+    return out
+
+
+def printable(value: str) -> str:
+    """Text from a stranger without control characters; line breaks are kept."""
+    return "".join(c for c in value.replace("\t", " ") if c == "\n" or c.isprintable())
+
+
+def about(value: str, width: int, lines: int) -> list[str]:
+    """A description as ``paragraphs``, without the lines that are only ornament (rules, arrows, boxes)."""
+    words = (line for line in value.splitlines() if any(c.isalnum() for c in line))
+    return paragraphs(printable("\n".join(words)), width, lines)
+
+
+def _about_comment(item: Comment, room: int) -> str:
+    """What follows the author. Where it does not fit, the pin goes first, then the age."""
+    likes = text("cards.comment_likes", likes=item.likes) if item.likes else ""
+    pinned = text("cards.comment_pinned") if item.pinned else ""
+    for parts in ((item.age, likes, pinned), (item.age, likes), (likes,)):
+        rest = "".join(_SEP + part for part in parts if part)
+        if cell_len(rest) <= room:
+            return rest
+    return ""
+
+
+def comment_lines(items: Sequence[Comment], width: int, rows: int, accent: str) -> list[str]:
+    """As many comments as fit, each under its author: up to three lines of text and a gap."""
+    out: list[str] = []
+    for item in items:
+        room = rows - len(out) - 1
+        body = paragraphs(printable(item.text), width, min(3, room))
+        if room < 1 or not body:
+            break
+        author = printable(item.author)
+        rest = _about_comment(item, width - min(cell_len(author), _NAME_ROOM))
+        who = clip(author, max(1, width - cell_len(rest)))
+        out.append(f"[bold {accent}]{escape_markup(who)}[/][{_MUTED}]{escape_markup(rest)}[/]")
+        out += [f"[{_SOFT}]{escape_markup(line)}[/]" for line in body]
+        out.append("")
     return out
 
 
@@ -112,15 +156,23 @@ def meta(entry: Entry, width: int) -> tuple[str, str]:
     return (clip(who, room), fact) if room >= 6 else (clip(who, width), "")
 
 
-def facts(entry: Entry, accent: str) -> str:
-    """The line under the title in the information area, the channel first and a link to its page."""
+def channel_link(entry: Entry, accent: str) -> str:
+    """Who the video is by, a link to the channel page; nothing on a channel's own row."""
+    who = "" if entry.get("_is_channel") else owner(entry)
+    # screen.channel is resolved on the screen, not on this panel.
+    return f"[bold {accent}][@click=screen.channel]{escape_markup(who)}[/][/]" if who else ""
+
+
+def facts(entry: Entry) -> str:
+    """What is known about the video, on one line."""
     size = [subscribers(entry), videos(entry), fmt_duration(entry.get("duration"))]
     reach = [fmt_views(entry.get("view_count")), fmt_age(entry.get("upload_date")) or entry.get("published_text")]
     out = [*_plain(size), *_state(entry), *_plain(reach)]
-    if who := "" if entry.get("_is_channel") else owner(entry):
-        # screen.channel is resolved on the screen, not on this panel.
-        out.insert(0, f"[bold {accent}][@click=screen.channel]{escape_markup(who)}[/][/]")
-    return f"[{_MUTED}]{_SEP}[/]".join(out)
+    return joined(out)
+
+
+def joined(parts: Sequence[str]) -> str:
+    return f"[{_MUTED}]{_SEP}[/]".join(part for part in parts if part)
 
 
 def _plain(parts: list[str | None]) -> list[str]:

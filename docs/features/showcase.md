@@ -1,6 +1,6 @@
 # Showcase: README, demo recordings and website
 
-> Verified: 2026-12-26 20:56 · Sources: `scripts/demo/stage.py`, `scripts/demo/catalog.py`, `scripts/demo/fakes.py`, `scripts/demo/pixelart.py`, `scripts/demo/record.sh`, `website/src/pages/index.astro`, `website/src/components/Install.astro`, `.github/workflows/pages.yml`
+> Verified: 2026-12-27 01:25 · Sources: `scripts/demo/stage.py`, `scripts/demo/catalog.py`, `scripts/demo/fakes.py`, `scripts/demo/pixelart.py`, `scripts/demo/record.sh`, `website/src/pages/index.astro`, `website/src/components/Install.astro`, `.github/workflows/pages.yml`
 > State: built
 > Serves: `showcase`
 > Owns: `scripts/demo/*.py`, `scripts/demo/record.sh`, `website/astro.config.mjs`, `website/src/styles/global.css`
@@ -15,7 +15,7 @@ that produces every picture in both.
 
 - **Stage** (`scripts/demo/stage.py`): the real app, started through `src.main`, on a private config and cache with a fictional
   YouTube (`catalog.py`, `fakes.py`) and pixel-art thumbnails (`pixelart.py`). Audio plays through the real mpv from silent local
-  files. A socket guard refuses every host but this machine, and any proxy. No real account, feed, channel or video can appear.
+  files. A socket guard refuses every host but this machine, and any proxy. No real account, feed, channel or video can appear. Comments are invented too.
 - **Recording** (`scripts/demo/record.sh`): VHS drives the stage in a real terminal from the tapes in `scripts/demo/tapes/`, takes
   the stills, and ffmpeg turns one raw take into the README GIF and the site's WebM and MP4. Thumbnails are half-block art (the
   terminal VHS records has no image protocol), which is the pixel look the site leans on.

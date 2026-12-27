@@ -14,6 +14,7 @@ from textual.app import App
 from src import logger, stall_dump, store
 from src.cache import Cache
 from src.config import Config
+from src.innertube_comments import CommentStore
 from src.strings import text
 from src.tui import keymap
 from src.tui.audio_controller import AudioController
@@ -39,6 +40,7 @@ class TermTubeApp(App, inherit_bindings=False):
         super().__init__()
         self.config = config
         self.cache = Cache(config.cache_ttl, private=lambda: config.incognito)
+        self.comments = CommentStore()
         self._housekeeping_done = threading.Event()
         self.audio = AudioController(self)
         self._stall_file = None

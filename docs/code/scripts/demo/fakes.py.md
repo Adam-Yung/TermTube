@@ -1,7 +1,7 @@
 # scripts/demo/fakes.py
 
 Replacements for every function the app calls to reach YouTube, answered from `catalog.py`. `install` sets them on the
-modules the app calls through (`ytdlp`, `innertube`, `streams`, `sponsorblock`, `cookies`, and `feed_loader.resolve_browser`).
+modules the app calls through (`ytdlp`, `innertube`, `innertube_comments`, `streams`, `sponsorblock`, `cookies`, and `feed_loader.resolve_browser`).
 
 - Each fake accepts the real function's arguments and ignores the ones it does not need, so the app's code around it runs unchanged.
 - `install(put=...)`: the stage uses plain `setattr`; tests pass `monkeypatch.setattr` so the replacements end with the test.

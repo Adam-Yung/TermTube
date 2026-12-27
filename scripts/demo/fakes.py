@@ -57,6 +57,12 @@ def _video_details(video_id, **_ignored):
     return {k: v for k, v in video.items() if not k.startswith("_")} if video else None
 
 
+def _comments(video_id, **_ignored):
+    from src.innertube_comments import Comment, Comments
+
+    return Comments("ok", tuple(Comment(*row) for row in catalog.comments(video_id)))
+
+
 def _suggestions(query, **_ignored):
     typed = query.lower()
     titles = [v["title"].lower() for v in _videos.values()]
@@ -103,7 +109,7 @@ def install(videos: list[dict], streams: Path, put=setattr) -> None:
     ``put`` sets one attribute: tests pass ``monkeypatch.setattr`` so the replacements end with the test.
     """
     global _streams
-    from src import cookies, innertube, sponsorblock, ytdlp
+    from src import cookies, innertube, innertube_comments, sponsorblock, ytdlp
     from src import streams as stream_urls
     from src.tui.screens.mixins import feed_loader, item_actions
 
@@ -115,7 +121,8 @@ def install(videos: list[dict], streams: Path, put=setattr) -> None:
         (ytdlp, "fetch_subscribed_channels", _subscribed_channels),
         (innertube, "fetch_channel_info", _channel_info), (innertube, "resolve_channel_id", _channel_id),
         (innertube, "fetch_channel_page", _channel_page), (innertube, "fetch_playlist_page", _empty_page),
-        (innertube, "fetch_video_details", _video_details), (innertube, "fetch_suggestions", _suggestions),
+        (innertube, "fetch_video_details", _video_details), (innertube_comments, "fetch_comments", _comments),
+        (innertube, "fetch_suggestions", _suggestions),
         (stream_urls, "request_prefetch", _nothing), (stream_urls, "resolve_for_playback", _audio_for),
         (stream_urls, "re_resolve", _audio_for), (sponsorblock, "fetch_segments", _segments),
         (cookies, "prewarm", _nothing),

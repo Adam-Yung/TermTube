@@ -154,9 +154,20 @@ Kitty screenshots of this day's build are in `~/Desktop/TermTube-modern-check-20
 `scripts/e2e-local.py` passed its 14 steps on macOS with Modern as the default. Sixel was not seen. No release saved `look: classic` for
 anyone: the setting is a day old, and the owner's config has no `look` line, so it opens Modern.
 
+## 2026-12-27 — Wide windows put the details beside the cards, with comments; cards grow with the window
+
+The owner found 7 by 5 cards too many and the area below hard to read, chose the framed side column from three mock-ups, and asked for
+the spare height to hold comments. This supersedes "the information area is a quarter of the height" (2026-12-26) from 130 columns; under
+it the area stays below, since a column beside it would leave the cards too narrow.
+- **The wanted card width is a fifth of the window**, 30 to 48 cells, instead of a fixed 30. Rejected: a card count to aim at (a second
+  rule for small windows) and a zoom setting (the owner asked for no hardcoded or manual choice).
+- **Frames take their height from the window**, never from the text.
+- **Comments cost two anonymous requests**, so they are asked only for a video the cursor rests on, kept in memory only, never retried,
+  and dropped for the session after a 429. Rejected: yt-dlp (slow) and channel information (it repeats what the card says).
+
 ## 2026-12-27 — Comfortable cards are the default, and a setting
 
 The owner asked for fewer, larger cards wherever the window has the room, with a choice in Settings. This supersedes the single card
-width Modern was built with: **Card size** is Comfortable (aim: a fifth of the window, 40 to 48 cells) or Compact (aim: 30, as Modern was
+width of the entry above: **Card size** is Comfortable (aim: a fifth of the window, 40 to 48 cells) or Compact (aim: 30, as Modern was
 first built). Comfortable falls back to Compact when it would show fewer than six videos, so small windows are alike in both.
 Rejected: a third, larger size (nobody asked) and a minimum window size as the switch (the grid itself says whether there is room).

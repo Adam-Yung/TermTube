@@ -2,7 +2,7 @@
 
 import pytest
 
-from src import innertube, sponsorblock, streams
+from src import innertube, innertube_comments, sponsorblock, streams
 from src.tui.urls import playback_target, watch_url
 from src.ui import thumbnail
 
@@ -24,11 +24,12 @@ def no_requests(monkeypatch):
 @pytest.mark.parametrize("call,answer", [
     (lambda: streams.resolve_stream_url(LOCAL, None, "ba/b"), None),
     (lambda: innertube.fetch_video_details(LOCAL), None),
+    (lambda: innertube_comments.fetch_comments(LOCAL).state, "error"),
     (lambda: sponsorblock.fetch_segments(LOCAL), []),
     (lambda: thumbnail.download(LOCAL, URL), None),
     (lambda: playback_target({"id": LOCAL}), None),
     (lambda: playback_target({"id": LOCAL, "_local_path": "/v/a.mp4"}), "/v/a.mp4"),
-], ids=["streams", "details", "sponsorblock", "thumbnail", "no-path", "path"])
+], ids=["streams", "details", "comments", "sponsorblock", "thumbnail", "no-path", "path"])
 def test_a_local_id_stays_on_this_machine(no_requests, call, answer):
     assert call() == answer
 

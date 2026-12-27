@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 import pytest
 
-from src import innertube
+from src import innertube, innertube_comments
 
 FIXTURES = Path(__file__).parent.parent / "fixtures"
 
@@ -254,6 +254,12 @@ def test_post_connections_are_per_thread(transport):
 def test_post_sends_no_cookie_header(transport):
     transport.script[:] = [(200, b"{}")]
     innertube._post_json(innertube._BROWSE_URL, {})
+    assert not any(k.lower() in ("cookie", "authorization") for k in transport.instances[0].requests[0][2])
+
+
+def test_comments_send_no_cookie_header(transport):
+    transport.script[:] = [(200, b"{}")]
+    innertube_comments.fetch_comments("abcdefghijk")
     assert not any(k.lower() in ("cookie", "authorization") for k in transport.instances[0].requests[0][2])
 
 

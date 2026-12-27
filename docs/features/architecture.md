@@ -1,6 +1,6 @@
 # Architecture: the wiring map
 
-> Verified: 2026-12-27 00:23 · Sources: `src/tui/app.py`, `src/main.py`, `src/tui/screens/main_screen.py`, `src/tui/messages.py`
+> Verified: 2026-12-27 01:43 · Sources: `src/tui/app.py`, `src/main.py`, `src/tui/screens/main_screen.py`, `src/tui/messages.py`
 > State: built
 > Serves: `ui`, `quality`
 > Owns: `src/__init__.py`, `src/main.py`, `src/entries.py`, `src/store.py`, `src/strings.py`, `src/strings.json`, `src/stall_dump.py`, `src/shutdown.py`, `src/tui/__init__.py`, `src/tui/app.py`, `src/tui/messages.py`, `src/ui/__init__.py`
@@ -69,6 +69,7 @@ All are `@work(thread=True, exclusive=True)` unless noted. `exclusive` cancels t
 | `feed_extend` | Main | `_extend_feed` | next-batch fetch; dropped when `_feed_session` moved on |
 | `focus` | Main, Channel | `_detail_worker` | InnerTube metadata for the highlighted row |
 | `thumb` | Main, Channel | `_thumb_worker` | video thumbnail |
+| `comments` | Main, Channel | `_comments_worker` | top comments for the framed column of the Modern look |
 | `card-pictures` | list panel of the Modern look, up to 4 | `CardPictures._lane` | pictures of the cards |
 | `ch_thumb` | Main | `_avatar_worker` | subscription avatar into the detail panel |
 | `ch_focus` | Main | `_channel_info_worker` | channel info for a subscription row |
@@ -113,6 +114,7 @@ The channel info avatar must not share a counter the cursor bumps: it does not c
 | `VideoListPanel.PageChangeRequested` | page indicator click | bubbles | `ListNavMixin` |
 | `VideoListPanel.PageShown` | other rows on screen (page, folder, filter, tab) | bubbles | `LocalTabMixin` |
 | `DetailPanel.RerenderRequested` | resize (debounced), screen resume | bubbles | `DetailFocusMixin` |
+| `CardInfo.CommentsWanted` | the Comments frame, on a video it has none for | bubbles | `CommentsMixin` (a base of `DetailFocusMixin`), after 0.6 s |
 
 `self.app.post_message(msg)` never reaches a screen. Use `self.app.screen.post_message(msg)`. When `ChannelScreen` is on top, that is the channel screen; the `MainScreen` below gets nothing and updates its own bar directly.
 
@@ -129,7 +131,7 @@ The channel info avatar must not share a counter the cursor bumps: it does not c
 | Local | `local_files.list_folder` (one folder, no network); details and thumbnails from the managed ffprobe/ffmpeg (`local_media`) | folder rows open in place; local ids are refused by every network module ([local-files.md](local-files.md)) |
 | Channel and playlist pages | `fetch_channel_info`, `innertube.fetch_channel_page` / `fetch_playlist_page` (token kept in `ChannelPager`) or yt-dlp | pushed `ChannelScreen` |
 
-Cursor move on a video row: `update_basic` immediately; 100 ms later the metadata worker (skipped if the entry has a description); 150 ms later the thumbnail worker.
+Cursor move on a video row: `update_basic` immediately; 100 ms later the metadata worker (skipped if the entry has a description); 150 ms later the thumbnail worker. Where the Comments frame shows, the comments worker follows at 0.6 s.
 
 ## Thumbnail pipeline
 

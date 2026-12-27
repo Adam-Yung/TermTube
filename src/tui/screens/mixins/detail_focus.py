@@ -8,6 +8,7 @@ from textual.timer import Timer
 from src import logger
 from src.entries import Entry
 from src.local_files import is_local_id
+from src.tui.screens.mixins.comments import CommentsMixin
 from src.tui.thumb_loader import load_thumbnail
 from src.tui.widgets.detail_panel import DetailPanel
 from src.tui.widgets.video_list import VideoListPanel
@@ -35,7 +36,7 @@ def is_video_row(entry: Entry | None) -> bool:
     return bool(entry) and not any(entry.get(k) for k in ("_is_playlist", "_is_channel", "_is_folder"))
 
 
-class DetailFocusMixin:
+class DetailFocusMixin(CommentsMixin):
     """Fills the detail panel for the row under the cursor.
 
     A cursor move only paints the cheap fields. The metadata fetch and the thumbnail
@@ -54,6 +55,7 @@ class DetailFocusMixin:
         self._focus_dwell_timer: Timer | None = None
         self._thumb_dwell_timer: Timer | None = None
         self._prefetch_dwell_timer: Timer | None = None
+        self._comments_timer: Timer | None = None
         self._focus_session = 0
         self._thumb_session = 0
 
@@ -107,6 +109,7 @@ class DetailFocusMixin:
             streams.request_prefetch(vid, self.app.config)
 
     def _cancel_pending_focus_and_thumb(self) -> None:
+        self._cancel_comments()
         for timer in (self._focus_dwell_timer, self._thumb_dwell_timer, self._prefetch_dwell_timer):
             if timer is not None:
                 timer.stop()

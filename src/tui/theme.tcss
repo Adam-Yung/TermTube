@@ -620,6 +620,8 @@ ProgressBar .bar--bar, ProgressBar .bar--complete {
 
 /* Crimson is the base above; the other themes override it through an App class set by the Settings page. */
 
+App.theme-amber Screen.-inspector #card-info, App.theme-amber Screen.-inspector #card-about,
+App.theme-amber Screen.-inspector #card-comments, App.theme-amber Screen.-inspector CardInfo > CardBar { border: round #5c3a10; }
 App.theme-amber AppHeader { background: #1a0d00; color: #e8820c; }
 App.theme-amber #header-title, App.theme-amber AppHeader #header-status { color: #e8820c; }
 App.theme-amber Tab.-active { color: #e8820c; background: #1e1800; }
@@ -640,6 +642,8 @@ App.theme-amber #help-outer, App.theme-amber #nav-dialog, App.theme-amber #sort-
 App.theme-amber #watch-dialog { background: #1a0d00; border: solid #e8820c; }
 App.theme-amber ProgressBar .bar--bar, App.theme-amber ProgressBar .bar--complete { color: #e8820c; }
 
+App.theme-ocean Screen.-inspector #card-info, App.theme-ocean Screen.-inspector #card-about,
+App.theme-ocean Screen.-inspector #card-comments, App.theme-ocean Screen.-inspector CardInfo > CardBar { border: round #104258; }
 App.theme-ocean AppHeader { background: #001622; color: #0ea5e9; }
 App.theme-ocean #header-title, App.theme-ocean AppHeader #header-status { color: #0ea5e9; }
 App.theme-ocean Tab.-active { color: #0ea5e9; background: #001520; }
@@ -660,6 +664,8 @@ App.theme-ocean #help-outer, App.theme-ocean #nav-dialog, App.theme-ocean #sort-
 App.theme-ocean #watch-dialog { background: #001622; border: solid #0ea5e9; }
 App.theme-ocean ProgressBar .bar--bar, App.theme-ocean ProgressBar .bar--complete { color: #0ea5e9; }
 
+App.theme-midnight Screen.-inspector #card-info, App.theme-midnight Screen.-inspector #card-about,
+App.theme-midnight Screen.-inspector #card-comments, App.theme-midnight Screen.-inspector CardInfo > CardBar { border: round #3f2360; }
 App.theme-midnight AppHeader { background: #0d0018; color: #a855f7; }
 App.theme-midnight #header-title, App.theme-midnight AppHeader #header-status { color: #a855f7; }
 App.theme-midnight Tab.-active { color: #a855f7; background: #0e0020; }
@@ -875,6 +881,67 @@ Screen.-narrow CardInfo > CardBar {
     min-height: 1;
     border-left: none;
     background: #121217;
+}
+
+CardInfo > #card-about, CardInfo > #card-comments {
+    display: none;
+}
+
+/* Wide windows: the information stands beside the cards, in frames whose heights follow the window alone. */
+Screen.-inspector CardInfo, Screen.-look-modern.-inspector #ch-detail-panel {
+    dock: right;
+    layout: vertical;
+    width: 23%;
+    min-width: 40;
+    max-width: 54;
+    height: 100%;
+    max-height: 100%;
+    background: #0f0f0f;
+    padding: 0 1 0 0;
+}
+
+Screen.-inspector #card-info, Screen.-inspector #card-about, Screen.-inspector #card-comments,
+Screen.-inspector CardInfo > CardBar {
+    width: 100%;
+    padding: 0 1;
+    background: #15151a;
+    border: round #5a2f2f;
+    border-title-color: #c4c4cc;
+    text-wrap: nowrap;
+    text-overflow: ellipsis;
+}
+
+Screen.-inspector #card-info {
+    height: 9;
+}
+
+Screen.-inspector #card-about {
+    display: block;
+    height: 1fr;
+}
+
+Screen.-inspector #card-comments {
+    display: block;
+    height: 2fr;
+}
+
+Screen.-inspector CardInfo.-no-comments > #card-comments {
+    display: none;
+}
+
+Screen.-inspector CardInfo > CardBar {
+    height: 30%;
+    min-height: 8;
+    max-height: 12;
+}
+
+Screen.-inspector CardBar > #ab-actions, Screen.-inspector CardBar > #ab-prompt {
+    margin: 0;
+}
+
+Screen.-inspector CardBar > #np-keys, Screen.-inspector CardBar > #np-queue-line {
+    height: auto;
+    text-wrap: wrap;
 }
 
 /* A question takes the rows it needs: one row would cut off its answers. */

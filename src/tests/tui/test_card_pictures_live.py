@@ -42,13 +42,6 @@ def pictures(tmp_path, monkeypatch):
     source.gate.set()
 
 
-@pytest.fixture
-def modern(main_app):
-    main_app.config.set("look", "modern")
-    main_app.config.set("card_size", "compact")  # the grids the tests count on
-    return main_app
-
-
 def drawn(panel) -> bool:
     shown = panel._lv.query(CardPicture)[:len(panel._rows)]
     return all(picture._art is not None for picture in shown)

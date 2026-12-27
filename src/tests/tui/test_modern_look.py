@@ -13,17 +13,7 @@ from src.tui.widgets.card_list import CardListPanel
 SIZES = [(80, 24), (100, 30), (120, 40), (180, 50), (61, 19), (137, 33)]
 
 
-@pytest.fixture(autouse=True)
-def no_pictures(monkeypatch):
-    """Every picture is missing: none of these tests is about them."""
-    monkeypatch.setattr("src.ui.thumbnail.card_picture", lambda *a, **k: None)
-
-
-@pytest.fixture
-def modern(main_app):
-    main_app.config.set("look", "modern")
-    main_app.config.set("card_size", "compact")  # the grids the tests count on
-    return main_app
+pytestmark = pytest.mark.usefixtures("no_pictures")
 
 
 async def opened(app, pilot, tab: str | None = None) -> CardListPanel:
@@ -195,7 +185,7 @@ async def test_a_history_day_is_named_on_its_first_card(modern):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("size", [(120, 40), (80, 24)], ids=str)
+@pytest.mark.parametrize("size", [(160, 50), (120, 40), (80, 24)], ids=str)
 async def test_the_player_has_a_place_and_moves_nothing(modern, size):
     async with modern.run_test(size=size) as pilot:
         panel = await opened(modern, pilot)
@@ -290,7 +280,7 @@ async def test_a_theme_change_repaints_the_cursor(modern):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("size", [(80, 24), (99, 30), (120, 40)], ids=str)
+@pytest.mark.parametrize("size", [(80, 24), (99, 30), (120, 40), (160, 50)], ids=str)
 async def test_a_removal_question_shows_its_answers(modern, size):
     question = 'Delete "An ordinary length video title that goes" (video 5 B)?   v video / a audio / b both / N cancel'
     async with modern.run_test(size=size) as pilot:

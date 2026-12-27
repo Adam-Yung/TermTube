@@ -64,19 +64,20 @@ class RowAction(NamedTuple):
     icon: str
     label: str
     bar: str | None
+    group: str  # where the framed Actions panel lists it: play, save or go
 
 
 ROW_ACTIONS = [
-    RowAction("watch", "▶", text("keymap.row_watch"), text("keymap.row_watch_bar")),
-    RowAction("watch_quality", "▶·", text("keymap.row_watch_quality"), None),
-    RowAction("audio", "♪", text("keymap.row_audio"), text("keymap.row_audio_bar")),
-    RowAction("audio_quality", "♪·", text("keymap.row_audio_quality"), None),
-    RowAction("audio_enqueue", "♪+", text("keymap.row_audio_enqueue"), None),
-    RowAction("download", "↓", text("keymap.row_download"), text("keymap.row_download_bar")),
-    RowAction("channel", "📺", text("keymap.row_channel"), text("keymap.row_channel_bar")),
-    RowAction("copy_url", "⎘", text("keymap.row_copy_url"), text("keymap.row_copy_url_bar")),
-    RowAction("playlist", "+", text("keymap.row_playlist"), text("keymap.row_playlist_bar")),
-    RowAction("browser", "🌐", text("keymap.row_browser"), text("keymap.row_browser_bar")),
+    RowAction("watch", "▶", text("keymap.row_watch"), text("keymap.row_watch_bar"), "play"),
+    RowAction("watch_quality", "▶·", text("keymap.row_watch_quality"), None, "play"),
+    RowAction("audio", "♪", text("keymap.row_audio"), text("keymap.row_audio_bar"), "play"),
+    RowAction("audio_quality", "♪·", text("keymap.row_audio_quality"), None, "play"),
+    RowAction("audio_enqueue", "♪+", text("keymap.row_audio_enqueue"), None, "play"),
+    RowAction("download", "↓", text("keymap.row_download"), text("keymap.row_download_bar"), "save"),
+    RowAction("channel", "📺", text("keymap.row_channel"), text("keymap.row_channel_bar"), "go"),
+    RowAction("copy_url", "⎘", text("keymap.row_copy_url"), text("keymap.row_copy_url_bar"), "save"),
+    RowAction("playlist", "+", text("keymap.row_playlist"), text("keymap.row_playlist_bar"), "save"),
+    RowAction("browser", "🌐", text("keymap.row_browser"), text("keymap.row_browser_bar"), "go"),
 ]
 
 
@@ -183,6 +184,13 @@ PANEL_TOOLS = [
     PanelTool(("save_list",), text("keymap.tool_save_list")),
     PanelTool(("bookmark",), text("keymap.tool_bookmark")),
 ]
+
+
+def group_of(key: str) -> str:
+    """The group of an Actions panel entry, by its key; what is no row action and not Enter is a list tool."""
+    if key == "⏎":
+        return "go"
+    return next((row.group for row in ROW_ACTIONS if key_of(row.action) == key), "list")
 
 
 def tool_hints(applicable: set[str]) -> list[tuple[str, str]]:

@@ -22,4 +22,6 @@ the row shows only what stands before the dash. `settings_screen.hint_*` must fi
 
 `page_indicator.position` is the footer of the list without pages. `help_screen.pageless_*` is its help section.
 
-Reviewed: 95157752 only new setting labels; the structure it describes is unchanged
+Reviewed: 7462f80a default marker and two help titles changed; wording rules and key notes hold
+
+`cards.frame_*` title the framed boxes of the Modern look, `cards.group_*` head the rows of keys, `cards.comment*` belong to comments.

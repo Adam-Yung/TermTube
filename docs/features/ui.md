@@ -1,9 +1,9 @@
 # The screen: lists, detail panel, actions, themes
 
-> Verified: 2026-12-26 21:07 · Sources: `src/tui/screens/main_screen.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/widgets/video_list.py`, `src/tui/widgets/action_bar.py`, `src/tui/theme.tcss`, `src/tui/layout.py`
+> Verified: 2026-12-27 01:43 · Sources: `src/tui/screens/main_screen.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/widgets/video_list.py`, `src/tui/widgets/action_bar.py`, `src/tui/theme.tcss`, `src/tui/layout.py`
 > State: built
 > Serves: `ui`
-> Owns: `src/tui/fmt.py`, `src/tui/layout.py`, `src/tui/pagination.py`, `src/tui/sliding.py`, `src/tui/views.py`, `src/tui/pages.py`, `src/tui/looks.py`, `src/tui/card_*.py`, `src/tui/theme.tcss`, `src/tui/screens/__init__.py`, `src/tui/screens/main_screen.py`, `src/tui/screens/nav_modal.py`, `src/tui/screens/mixins/__init__.py`, `src/tui/screens/mixins/app_pages.py`, `src/tui/screens/mixins/debug_log.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/look_switch.py`, `src/tui/widgets/__init__.py`, `src/tui/widgets/action_bar.py`, `src/tui/widgets/app_header.py`, `src/tui/widgets/detail_panel.py`, `src/tui/widgets/page_indicator.py`, `src/tui/widgets/pageless_list.py`, `src/tui/widgets/position_rail.py`, `src/tui/widgets/video_*.py`, `src/tui/widgets/row_markup.py`, `src/tui/widgets/list_*.py`, `src/tui/widgets/card_*.py`
+> Owns: `src/tui/fmt.py`, `src/tui/layout.py`, `src/tui/pagination.py`, `src/tui/sliding.py`, `src/tui/views.py`, `src/tui/pages.py`, `src/tui/looks.py`, `src/tui/card_*.py`, `src/tui/theme.tcss`, `src/tui/screens/__init__.py`, `src/tui/screens/main_screen.py`, `src/tui/screens/nav_modal.py`, `src/tui/screens/mixins/__init__.py`, `src/tui/screens/mixins/app_pages.py`, `src/tui/screens/mixins/comments.py`, `src/tui/screens/mixins/debug_log.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/look_switch.py`, `src/tui/widgets/__init__.py`, `src/tui/widgets/action_bar.py`, `src/tui/widgets/app_header.py`, `src/tui/widgets/detail_panel.py`, `src/tui/widgets/page_indicator.py`, `src/tui/widgets/pageless_list.py`, `src/tui/widgets/position_rail.py`, `src/tui/widgets/video_*.py`, `src/tui/widgets/row_markup.py`, `src/tui/widgets/list_*.py`, `src/tui/widgets/card_*.py`
 
 ## What it does
 
@@ -19,10 +19,16 @@ same height on screen and slides to the edges at the start and the end. Unselect
 The footer reads `37 of 120`, a slim rail shows the place, and more videos go on below while you move. History names each day at the right
 of its first video. Keys: [keybindings.md](keybindings.md).
 
-The `look` setting changes how the lists look. **Classic** is the above. **Modern**, the default, shows a page as a grid of thumbnail cards over the whole width: with **Card size**
-Comfortable, the default, 3 by 2 at 80x24 and 120x40; Compact fits more (5 by 3 at 120x40). A comfortable card aims at a fifth of
-the window (40 to 48 cells); where that would show fewer than six videos the cards are compact. The cards always end at the edges and nothing scrolls. Under them are the title in full, channel, views, age,
-length, where you stopped, the playlists it is in and the description, with the keys or the audio player beside them. `h` `j` `k` `l` move by card; the
+The `look` setting changes how the lists look. **Classic** is the above. **Modern**, the default, shows a page as a grid of thumbnail cards: with **Card size** Comfortable,
+the default, 3 by 2 at 80x24 and 120x40 and 3 by 3 at 160x50; Compact fits more (5 by 3 at 120x40). The cards always end at the edges and nothing scrolls. Under them are the title in full, channel, views, age,
+length, where you stopped, the playlists it is in and the description, with the keys or the audio player beside them.
+
+From 130 columns the same stands to the right of the cards instead, in four frames: **Video** (title, channel, facts), **About** (the
+description without lines that are only ornament), **Comments** (the top ones, read when the cursor rests on a video) and **Actions**
+(keys by purpose, or the audio player). A comfortable card aims at a fifth of the window (40 to 48 cells), so at 197x66 a page is 4 by 5;
+where that would show fewer than six videos the cards are compact.
+
+`h` `j` `k` `l` move by card; the
 keys that differ are in [keybindings.md](keybindings.md). The queue page is a list in both looks, because its order is what it is for.
 
 While incognito (`Ctrl+N`) the header reads "Incognito" and the header and footer are tinted.
@@ -34,7 +40,7 @@ filter, marks and footer and never fetches; `pagination.py` works out the pages 
 `ActionBar` shows what the screen's `panel_hints()` says applies. `layout.py` and `theme.tcss` set the widths and the narrow layout.
 `looks.py` says which list and detail panel the `look` and `pageless` settings mean; `LookSwitchMixin` swaps them in place, with the same rows and
 selected video, when Settings closes. `PagelessList` is Classic's list drawn as a moving window (`sliding.py`).
-Modern is `CardListPanel` and `CardInfo`, with the arithmetic in `card_fit.py`; its pictures are described in [thumbnails.md](thumbnails.md).
+Modern is `CardListPanel` and `CardInfo`, with the arithmetic in `card_fit.py` and comments read by `CommentsMixin`; its pictures are described in [thumbnails.md](thumbnails.md).
 
 ## Code
 
@@ -47,7 +53,7 @@ decisions in `docs/decisions/ui.md`.
 | Rule | Test |
 |---|---|
 | The UI thread never blocks on the network or on large file work. | none yet |
-| Text from outside (titles, errors) is escaped before it is parsed as markup. | `test_list_row_shows_the_title_text`, `test_list_row_shows_the_age_text_youtube_sent`, `test_notice_text_with_brackets_is_shown_literally`, `test_an_unexpected_error_text_with_brackets_is_shown_as_text`, `test_brackets_from_outside_are_shown_literally` |
+| Text from outside (titles, errors) is escaped before it is parsed as markup. | `test_list_row_shows_the_title_text`, `test_list_row_shows_the_age_text_youtube_sent`, `test_notice_text_with_brackets_is_shown_literally`, `test_an_unexpected_error_text_with_brackets_is_shown_as_text`, `test_brackets_from_outside_are_shown_literally`, `test_comments_are_cut_to_whole_ones_with_their_text_shown_as_it_is`, `test_a_wide_window_frames_the_details_beside_the_cards` |
 | A list page fits its list exactly: no scrolling, no row cut off, no wrapped text. | `test_every_page_is_exactly_what_is_on_screen`, `test_history_pages_with_day_headers_fit` |
 | A change of height keeps the selected video, the marks and every loaded row, and fetches nothing. | `test_resizing_keeps_the_selected_video_the_marks_and_every_row`, `test_a_resize_near_the_end_of_home_does_not_fetch` |
 | The list without pages fills its height with whole rows, and a screenful skips no video. | `test_the_rows_add_up_to_the_height`, `test_a_screenful_down_and_up_skips_no_video_and_ends_at_both_edges` |
@@ -55,7 +61,8 @@ decisions in `docs/decisions/ui.md`.
 | A theme change restyles the pages underneath Settings too. | `test_a_theme_change_restyles_this_page_and_the_one_underneath` |
 | In Modern a page fills its box exactly and every picture and word is inside its card. | `test_every_page_fills_its_box`, `test_the_cards_fill_the_box_and_differ_by_a_cell_at_most` |
 | Changing looks or the window's size keeps the selected video, the marks and the rows. | `test_there_and_back_through_settings_keeps_what_was_chosen`, `test_a_resize_keeps_the_video_and_every_row` |
-| In Modern, details that arrive late and the audio player move nothing. | `test_details_that_arrive_late_move_no_line`, `test_the_player_has_a_place_and_moves_nothing` |
+| In Modern, details that arrive late, comments and the audio player move nothing. | `test_details_that_arrive_late_move_no_line`, `test_the_player_has_a_place_and_moves_nothing`, `test_late_comments_move_nothing_and_narrowing_puts_the_details_below` |
+| Comments are asked for only where the cursor rests, and never again after a rate limit. | `test_comments_are_asked_only_where_the_cursor_rests_and_never_after_a_rate_limit` |
 | A key that cannot act says why. | `test_transport_keys_say_nothing_is_playing`, `test_youtube_actions_answer_with_a_reason_and_are_hidden_from_the_menu` |
 | Keys are defined in `src/tui/keymap.py` only ([keybindings.md](keybindings.md)). | none yet |
 
@@ -69,4 +76,4 @@ decisions in `docs/decisions/ui.md`.
 
 ## How to check it
 
-`src/tests/unit/test_pagination.py`, `src/tests/unit/test_row_markup.py`, `src/tests/tui/test_page_fit.py`, `src/tests/unit/test_sliding.py`, `src/tests/tui/test_pageless_list.py`, `src/tests/tui/test_pageless_views.py`, `src/tests/tui/test_layout_audit.py`, `src/tests/tui/test_screen_layout_audit.py`, `src/tests/tui/test_row_actions.py`, `src/tests/tui/test_markup_escaping.py`, `src/tests/unit/test_theme_wiring.py`, `src/tests/tui/test_modern_look.py`, `src/tests/unit/test_card_fit.py`, `src/tests/unit/test_card_text.py`.
+`src/tests/unit/test_pagination.py`, `src/tests/unit/test_row_markup.py`, `src/tests/tui/test_page_fit.py`, `src/tests/unit/test_sliding.py`, `src/tests/tui/test_pageless_list.py`, `src/tests/tui/test_pageless_views.py`, `src/tests/tui/test_layout_audit.py`, `src/tests/tui/test_screen_layout_audit.py`, `src/tests/tui/test_row_actions.py`, `src/tests/tui/test_markup_escaping.py`, `src/tests/unit/test_theme_wiring.py`, `src/tests/tui/test_modern_look.py`, `src/tests/tui/test_modern_inspector.py`, `src/tests/unit/test_comments_parser.py`, `src/tests/unit/test_card_fit.py`, `src/tests/unit/test_card_text.py`.

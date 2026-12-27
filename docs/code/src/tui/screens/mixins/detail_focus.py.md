@@ -51,3 +51,5 @@ The detail panel and its thumbnail size are read on the UI thread and handed to 
 Reviewed: c4b9c428
 
 A detail panel with `HAS_PICTURE = False` (Modern) gets no thumbnail: `_kick_thumb` returns at once.
+
+Comments are `CommentsMixin`'s (`comments.py`), a base of this mixin, so that cancelling a row's work cancels theirs.

@@ -6,6 +6,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from src import history, playlist
+from src.innertube_comments import Comments
 from src.tests.fakes import silence_detail_workers, silence_empty_feed_modal
 from src.tests.tui.layout_data import LONG, long_channels, long_entries
 from src.tui.audio_controller import AudioController
@@ -25,6 +26,7 @@ def mock_all_externals(tmp_path, monkeypatch):
     monkeypatch.setattr("src.cache._SUPPRESSED_PATH", tmp_path / "suppressed.json")
     monkeypatch.setattr("src.search_history.SEARCH_HISTORY_PATH", tmp_path / "search_history.json")
     monkeypatch.setattr("src.innertube.fetch_suggestions", lambda query, **_: [])
+    monkeypatch.setattr("src.innertube_comments.fetch_comments", lambda video_id: Comments("ok"))
     # A focused row queues a resolve on a thread that outlives its test, and with it the network guard.
     monkeypatch.setattr("src.streams.resolve_stream_url", lambda *a, **k: None)
     (tmp_path / "videos").mkdir(exist_ok=True)
@@ -106,3 +108,17 @@ def main_app(app, fake_data):
     for i in range(3):
         playlist.create(f"Playlist number {i}", long_entries(4))
     return app
+
+
+@pytest.fixture
+def no_pictures(monkeypatch):
+    """Every picture is missing, for tests that are not about them."""
+    monkeypatch.setattr("src.ui.thumbnail.card_picture", lambda *a, **k: None)
+
+
+@pytest.fixture
+def modern(main_app):
+    """The Modern look with compact cards, whose grids the tests count on."""
+    main_app.config.set("look", "modern")
+    main_app.config.set("card_size", "compact")
+    return main_app

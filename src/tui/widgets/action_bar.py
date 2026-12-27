@@ -186,14 +186,19 @@ class ActionBar(Widget):
         color = accent_color(self)
         label = {name: f"[dim]{text(f'action_bar.key_{name}')}[/dim]" for name in
                  ("pause", "seek_5", "seek_10", "seek_percent", "stop")}
+        half = self._seek_break()
         keys = (
             f"[bold {color}]⎵[/bold {color}] {label['pause']}  "
             f"[bold {color}]\\[[/bold {color}][dim]/[/dim][bold {color}]][/bold {color}] {label['seek_5']}  "
-            f"[bold {color}]{{[/bold {color}][dim]/[/dim][bold {color}]}}[/bold {color}] {label['seek_10']}  "
+            f"[bold {color}]{{[/bold {color}][dim]/[/dim][bold {color}]}}[/bold {color}] {label['seek_10']}{half}"
             f"[bold {color}]0[/bold {color}][dim]–[/dim][bold {color}]9[/bold {color}] {label['seek_percent']}  "
             f"[bold {color}]x[/bold {color}] {label['stop']}"
         )
         self.query_one("#np-keys", Static).update(keys)
+
+    def _seek_break(self) -> str:
+        """What separates the two halves of the player's keys."""
+        return "  "
 
     def set_segments(self, segments: list[Segment]) -> None:
         self._bar.set_segments(segments)

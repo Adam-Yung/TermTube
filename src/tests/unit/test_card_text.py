@@ -3,6 +3,7 @@
 import pytest
 from rich.cells import cell_len
 
+from src.innertube_comments import Comment
 from src.tui import card_text
 
 TITLES = [
@@ -52,9 +53,28 @@ def test_the_corner_of_a_picture_says_the_length_the_place_reached_or_the_count(
 
 
 def test_the_facts_name_the_channel_first_and_escape_it():
-    facts = card_text.facts({"uploader": "[red]x", "duration": 60, "plays": 3, "resume_s": 5}, "#ffffff")
+    entry = {"uploader": "[red]x", "duration": 60, "plays": 3, "resume_s": 5}
+    facts = card_text.joined([card_text.channel_link(entry, "#ffffff"), card_text.facts(entry)])
     assert facts.index("screen.channel") < facts.index("1:00") < facts.index("stopped at 0:05") < facts.index("×3")
     assert "\\[red]x" in facts
+
+
+def test_a_description_drops_ornament_lines_and_keeps_every_script():
+    assert card_text.about("◣◣◣\nTV アニメ\n──────\n絶望\x1b\nplain", 20, 5) == ["TV アニメ", "絶望", "plain"]
+
+
+def test_a_long_comment_header_keeps_the_name():
+    pinned = Comment("@tidepool_listener", "2 weeks ago (edited)", "1.2K", "words", True)
+    header = card_text.comment_lines([pinned], 40, 3, "#ffffff")[0]
+    assert "@tidepool_listen" in header and "▲ 1.2K" in header and "pinned" not in header
+
+
+def test_comments_are_cut_to_whole_ones_with_their_text_shown_as_it_is():
+    comments = [Comment("@a", "1d ago", "5", "one two [bold]x\x07", True), Comment("@b", "2d ago", "", "three")]
+    lines = card_text.comment_lines(comments, 40, 4, "#ffffff")
+    assert "@a" in lines[0] and "▲ 5" in lines[0] and "pinned" in lines[0]
+    assert "one two \\[bold]x" in lines[1] and "\x07" not in lines[1]
+    assert len(lines) == 3, "the second does not fit: a name without its words is not shown"
 
 
 def test_the_sign_waits_until_it_is_known_that_no_picture_comes():

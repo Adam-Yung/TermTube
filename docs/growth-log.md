@@ -10,3 +10,4 @@ A line per change that adds more than 300 net source lines.
 - 2026-12-26 +403 (ui): list pages cut to the window's height: the page arithmetic (`pagination.py`), the panel's held list split off (`list_pages.py`) and row text that never wraps
 - 2026-12-26 +451 (ui): Classic without pages: the window arithmetic (`sliding.py`), its list (`pageless_list.py`) and rail; the paged list only gained hooks
 - 2026-12-26 +1446 (ui): the Modern look: a grid of thumbnail cards with its arithmetic, picture queue, half-block, kitty and sixel drawing, keys and information area; no other code could draw many pictures without holding up the UI thread
+- 2026-12-27 +398 (ui): the framed column beside the Modern cards and its comments: a new request and parser (`innertube_comments.py`), the dwell and worker for it, and keys listed by purpose; nothing read comments before; then the Card size setting (comfortable or compact)
