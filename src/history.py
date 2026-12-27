@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import time
 from functools import partial
 
@@ -67,8 +68,10 @@ def _put_first(data: list, record: dict, limit: int) -> bool:
     previous = next((e for e in data if e.get("id") == vid), None)
     if previous and not record["duration"]:
         record["duration"] = previous.get("duration")
+    newest = next((e.get("watched_at") for e in data if e.get("watched_at")), 0)
     record.update(
-        watched_at=time.time(),
+        # Never the same time twice: Windows' clock steps by about 16 ms, and `restore` sorts by this.
+        watched_at=max(time.time(), math.nextafter(newest, math.inf)),
         plays=(previous.get("plays", 1) if previous else 0) + 1,
         seconds=previous.get("seconds", 0) if previous else 0,
         resume_s=previous.get("resume_s") if previous else None,

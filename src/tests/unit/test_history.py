@@ -101,6 +101,17 @@ class TestRemoveAndClear:
         history.restore(removed)
         assert [e["id"] for e in history.all_entries()] == ["c", "b", "a"]
 
+    def test_restore_puts_a_record_back_in_place_when_the_clock_does_not_move(self, temp_history, monkeypatch):
+        """Windows ticks about every 16 ms: videos recorded together read the same time."""
+        from src import history
+
+        monkeypatch.setattr("src.history.time.time", lambda: 1_700_000_000.0)
+        for vid in ("aaa", "bbb", "ccc", "ddd"):
+            history.add({"id": vid, "title": vid})
+        before = [e["id"] for e in history.all_entries()]
+        history.restore(history.remove_many(["ccc"]))
+        assert [e["id"] for e in history.all_entries()] == before
+
     def test_restore_keeps_the_newer_record_of_a_video_watched_since(self, temp_history):
         history.add({"id": "a"})
         removed = history.remove_many(["a"])

@@ -64,10 +64,14 @@ def fit_problems(panel) -> list[str]:
 
 
 async def fits(pilot, panel):
-    """Wait for the layout to follow, then hold the page to the rule."""
-    await until(pilot, lambda: panel.selected_entry and not fit_problems(panel))
-    await pilot.pause()
-    assert fit_problems(panel) == []
+    """Wait for the layout to follow, then hold the page to the rule.
+
+    Twice: a slow machine delivers a resize after the first check passed, and new rows have no size for one refresh.
+    """
+    for _ in range(2):
+        await until(pilot, lambda: panel.selected_entry and not fit_problems(panel))
+        await pilot.pause()
+    await until(pilot, lambda: not fit_problems(panel))
 
 
 async def seeded(app, pilot, count=100):

@@ -10,6 +10,7 @@ from src import innertube
 from src.errors import NetworkDown
 from src.strings import text
 from src.tests.fakes import silence_detail_workers
+from src.tests.tui.waits import settle
 from src.tui.screens.channel_screen import ChannelScreen
 
 URL = "https://www.youtube.com/channel/UCuAXFkgsw1L7xaCfnd5JJOw"
@@ -45,12 +46,6 @@ async def open_channel(app, pilot, script, monkeypatch):
     screen = app.screen
     await settle(app, pilot)
     return screen
-
-
-async def settle(app, pilot):
-    for _ in range(2):
-        await app.workers.wait_for_complete()
-        await pilot.pause()
 
 
 async def test_a_short_first_batch_prefetches_the_next_one_at_once(app, monkeypatch):
@@ -126,7 +121,7 @@ async def test_a_tab_switch_drops_a_late_page_and_forgets_the_token(app, monkeyp
     script = Script(innertube.ChannelPage(videos(30), "T1"), innertube.ChannelPage(videos(30, "late"), "T2"))
     async with app.run_test(size=(110, 34)) as pilot:
         screen = await open_channel(app, pilot, script, monkeypatch)
-        await app.workers.wait_for_complete()
+        await settle(app, pilot)
         panel = screen._list()
         count = panel.loaded_count
         screen._pager.fetching = True
