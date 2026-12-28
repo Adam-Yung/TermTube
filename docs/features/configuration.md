@@ -1,6 +1,6 @@
 # Configuration
 
-> Verified: 2026-12-27 22:28 · Sources: `src/config.py`, `src/tui/settings_fields.py`, `src/tui/screens/settings_screen.py`
+> Verified: 2026-12-28 02:11 · Sources: `src/config.py`, `src/tui/settings_fields.py`, `src/tui/screens/settings_screen.py`
 > State: built
 > Serves: `ui`, `privacy`
 > Owns: `src/config.py`, `src/tui/settings_fields.py`, `src/tui/screens/settings_screen.py`, `src/tui/screens/mixins/settings_actions.py`, `src/tui/widgets/settings_rows.py`

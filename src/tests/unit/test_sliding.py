@@ -2,7 +2,7 @@
 
 import pytest
 
-from src.tui.sliding import frame_for, thumb
+from src.tui.sliding import first_row, frame_for, thumb
 
 HEIGHTS = range(1, 121)
 COUNTS = (1, 2, 7, 16, 17, 40, 120)
@@ -62,3 +62,22 @@ def test_the_thumb_touches_an_end_only_when_the_list_does(height, size, count):
 
 def test_no_thumb_when_everything_is_on_screen():
     assert thumb(0, 7, 7, 33) == thumb(0, 0, 0, 33) == (0, 0)
+
+
+@pytest.mark.parametrize("shown,allowed", [(1, {0}), (2, {0}), (3, {1}), (4, {1, 2}), (5, {1, 2, 3})])
+def test_a_walk_down_and_up_the_grid_keeps_the_selection_off_the_outer_rows(shown, allowed):
+    count, first = 20, 0
+    for row in [*range(count), *reversed(range(count))]:
+        first = first_row(row, first, shown, count)
+        assert 0 <= first <= count - shown and first <= row < first + shown
+        if 0 < first < count - shown:
+            assert row - first in allowed
+
+
+def test_the_grid_does_not_move_while_the_selection_is_inside_its_rows():
+    assert first_row(3, 1, 4, 20) == 1 and first_row(2, 1, 4, 20) == 1
+    assert first_row(4, 1, 4, 20) == 2 and first_row(1, 1, 4, 20) == 0
+
+
+def test_a_list_shorter_than_the_grid_starts_at_its_top():
+    assert first_row(1, 0, 4, 2) == 0

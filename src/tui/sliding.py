@@ -1,4 +1,4 @@
-"""The rows of a list without pages: how many fit a height, and where the selected one stands. No Textual."""
+"""Where the window of a sliding list stands: line rows of Classic without pages, card rows of Modern. No Textual."""
 
 from __future__ import annotations
 
@@ -43,6 +43,15 @@ def frame_for(height: int) -> Frame:
         return Frame(1, height)
     selected = (IDEAL_ROWS if height >= _ROOMY_HEIGHT else TEXT_ROWS) + height % 2
     return Frame(1 + (height - selected) // TEXT_ROWS, selected)
+
+
+def first_row(row: int, first: int, shown: int, count: int) -> int:
+    """The top row of a grid showing ``shown`` of ``count`` rows, moved from ``first`` for the selected ``row``.
+
+    From three rows on the selection stays off the outer ones, below that it stays on top; the ends of the list win.
+    """
+    wanted = min(max(first, row - shown + 2), row - 1) if shown >= 3 else row
+    return max(0, min(wanted, count - shown))
 
 
 def thumb(first: int, size: int, count: int, height: int) -> tuple[int, int]:
