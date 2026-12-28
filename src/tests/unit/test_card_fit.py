@@ -62,7 +62,7 @@ def test_pages_are_slices_of_the_grid():
     assert cut_pages([], 8) == []
 
 
-def test_a_day_is_named_on_its_first_card_and_on_each_page():
-    days = ["mon"] * 3 + ["tue"] * 3
-    pages = cut_pages(days, 4, group_by=str)
-    assert [p.headers for p in pages] == [("mon", None, None, "tue"), ("tue", None)]
+def test_every_picture_has_one_height_though_the_rows_of_cards_differ():
+    fit = fit_cards(120, 37, per_row=PER_ROW["compact"])
+    assert len({fit.cell(index)[3] for index in range(fit.capacity)}) > 1
+    assert len({fit.picture(index)[1] for index in range(fit.capacity)}) == 1

@@ -1,6 +1,6 @@
 # Live checks only a human can do
 
-> Verified: 2026-12-28 02:11 · Sources: `src/tui/keymap.py`, `src/tui/screens/mixins/library_rail.py`, `src/config.py`, `src/tui/settings_fields.py`
+> Verified: 2026-12-28 02:17 · Sources: `src/tui/keymap.py`, `src/tui/screens/mixins/library_rail.py`, `src/config.py`, `src/tui/settings_fields.py`
 
 The tests never touch YouTube, a real browser profile, or a real terminal. These checks cover what they cannot. Each item names the doc that records the assumption. Anything that fails: note the screen and the key, then see the doc.
 
@@ -26,7 +26,7 @@ Checked live on 2026-11-18 and removed from this list: search sort and type filt
 - [ ] **List pages fill the window**: resize the terminal and change its font size on Home and History. The list always ends at the page line, nothing scrolls, and the same video stays selected, without flicker. (`docs/decisions/feeds-and-paging.md`)
 - [ ] **Pageless design** (Settings, Look: Classic): hold `j` on a long list, over a slow connection too. The list moves smoothly and the selected video stays put. (`docs/decisions/ui.md`)
 - [ ] **Comments** (Modern, 130 columns or wider): rest on a few real videos, one with comments turned off; the frame fills or says why. (`docs/code/src/innertube_comments.py.md`)
-- [ ] **Modern look** (Settings, Look) in a terminal with images (kitty or Ghostty, and one with sixel): pictures are sharp and in their cards. Hold `l`, turn pages, open and close `?`, resize, quit: no picture stays behind, flickers or covers a dialog. (`docs/decisions/thumbnails.md`)
+- [ ] **Modern look** (Settings, Look) in a terminal with images (kitty or Ghostty, and one with sixel): pictures are sharp and in their cards. Hold `l` and `j` so the grid scrolls, open and close `?`, resize, quit: no picture stays behind, flickers or covers a dialog. (`docs/decisions/thumbnails.md`)
 - [ ] **Windows Terminal** looks right (CI covers behaviour only).
 - [ ] **Delete in Library** asks first, then removes the file outright (no trash).
 - [ ] **Playlists**: create, rename, add, remove, reorder; names with brackets or odd spaces.

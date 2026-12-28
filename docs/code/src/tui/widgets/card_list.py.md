@@ -1,10 +1,11 @@
 # src/tui/widgets/card_list.py
 
-`CardListPanel`, the list panel of the Modern look. Holding, filtering, marking, removing and counting pages are `VideoListPanel`'s; this class overrides how a page is
-cut (`_paginate`, `_cut`), drawn (`_put_rows`, `_render_rows`) and walked through (`step`, `turn`).
+`CardListPanel`, the list panel of the Modern look, is a `SlidingList` (see its mirror) whose window is whole rows of cards.
 
-`step(dx, dy)` moves by one card, or returns the direction in which the page has to be turned. Before that it notes in `_landing` where the cursor comes in:
-the same row or column on the other side, or the nearest card of a short page. `load_page` reads the note once.
-The breadcrumb, the filter and the page number share one line above the cards; Classic's three lines would cost a row of pictures.
-Tests: `src/tests/tui/test_modern_look.py`.
+- `_first` is always a multiple of the columns. `_place_for` moves the window only when the selected row would be an outer one (`first_row`,
+  `src/tui/sliding.py`); `turn_page` and a click keep the card's place on screen instead.
+- `_put` only moves the cursor when every card stays where it is, so no picture is redrawn or sent again.
+- The end is the last row, not the last video: reaching it asks for more, once.
+The breadcrumb, the filter and the position share one line above the cards; Classic's three lines would cost a row of pictures.
+Tests: `src/tests/tui/test_modern_navigation.py`, `src/tests/tui/test_modern_look.py`.
 The card size setting gives the videos in a row; the panel's size gives the number of rows (`card_fit.py`).

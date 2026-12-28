@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Iterable, Sequence
 from functools import lru_cache
 from math import log2
 from typing import NamedTuple, TypeVar
@@ -50,10 +50,11 @@ class CardFit(NamedTuple):
         return self.xs[col], self.ys[row], self.xs[col + 1] - self.xs[col], self.ys[row + 1] - self.ys[row]
 
     def picture(self, index: int) -> tuple[int, int]:
-        """Columns and rows of a card's picture, which starts one cell in from the card's left edge."""
-        _, _, width, height = self.cell(index)
+        """Columns and rows of a card's picture, one cell in from the card's left edge, the same in every row."""
+        width = self.cell(index)[2]
+        height = self.ys[-1] // self.rows
         if self.tiles:
-            rows = max(1, self.ys[-1] // self.rows - 1)  # alike in all rows, though some are a cell higher
+            rows = max(1, height - 1)
             return min(2 * rows, max(1, width // 2)), rows
         rows = height - self.caption
         spare = rows > (width - 2) * PICTURE_ASPECT + 1
@@ -103,12 +104,10 @@ def fit_cards(width: int, height: int, tiles: bool = False, per_row: int = PER_R
     return CardFit(tiles, caption, _edges(width, cols), _edges(height, rows))
 
 
-def cut_pages(entries: Sequence[T], size: int, group_by: Callable[[T], str] | None = None) -> list[Page]:
-    """Pages of ``size`` entries. With ``group_by`` the first entry of a group, and of a page, carries its label."""
-    labels = [group_by(entry) for entry in entries] if group_by else [None] * len(entries)
-    pages = []
-    for start in range(0, len(entries), size):
-        shown = labels[start:start + size]
-        headers = tuple(label if i == 0 or label != shown[i - 1] else None for i, label in enumerate(shown))
-        pages.append(Page(start, (1,) * len(shown), headers))
-    return pages
+def cut_pages(entries: Sequence[T], size: int) -> list[Page]:
+    """Screenfuls of ``size`` entries: what fetching ahead and the memory bound count in."""
+    return [
+        Page(start, (1,) * len(shown), (None,) * len(shown))
+        for start in range(0, len(entries), size)
+        for shown in [entries[start:start + size]]
+    ]

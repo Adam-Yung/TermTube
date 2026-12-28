@@ -1,4 +1,4 @@
-"""The list panel of the Modern look: the pages of ``VideoListPanel`` as grids of picture cards."""
+"""The list panel of the Modern look: a sliding list drawn as a grid of picture cards."""
 
 from __future__ import annotations
 
@@ -14,17 +14,17 @@ from src.tui import card_text
 from src.tui.card_fit import PER_ROW, CardFit, cut_pages, fit_cards
 from src.tui.card_pictures import CardPictures, Job, Key
 from src.tui.pagination import Page
+from src.tui.sliding import first_row
 from src.tui.widgets.card_grid import Card, CardGrid
 from src.tui.widgets.list_filter import FilterBar
-from src.tui.widgets.page_indicator import PageIndicator
-from src.tui.widgets.video_list import VideoListPanel
+from src.tui.widgets.sliding_list import PositionLine, SlidingList
 
 _HEAD_ROWS = 1
-"""The line above the cards: breadcrumb, filter and page number."""
+"""The line above the cards: breadcrumb, filter and position."""
 
 
-class CardPageIndicator(PageIndicator):
-    """The page number, as wide as its text, at the end of the line above the cards."""
+class CardPositionLine(PositionLine):
+    """The position, as wide as its text, at the end of the line above the cards."""
 
     def update_state(self, *args, **kwargs) -> None:
         width = self.render().cell_len
@@ -33,25 +33,24 @@ class CardPageIndicator(PageIndicator):
             self.refresh(layout=True)
 
 
-class CardListPanel(VideoListPanel):
-    """What is held, marked and filtered is the base's; this class shows a page as cards and moves in two directions.
+class CardListPanel(SlidingList):
+    """The window is whole rows of cards and moves by rows; ``_place`` counts the cards before the selected one.
 
-    A page is a slice of the held entries as long as the grid that fits the panel, so a resize cuts the pages again
-    and the selected video stays, as in the base.
+    What is held, marked and filtered is the base's. A resize keeps the selected video and its row on screen.
     """
 
+    INDICATOR = CardPositionLine
     _fit: CardFit = fit_cards(120, 27)
 
     def __init__(self, **kwargs) -> None:
         super().__init__(**kwargs)
-        self._landing: int | None = None
         self._pictures = CardPictures(self, self._show_picture)
 
     def compose(self) -> ComposeResult:
         with Horizontal(id="card-head"):
             yield Static("", id="list-breadcrumb", markup=True)
             yield FilterBar(placeholder=text("video_list.filter_placeholder"), id="list-filter")
-            yield CardPageIndicator(id="list-page-indicator")
+            yield self.INDICATOR(id="list-page-indicator")
         yield LoadingIndicator(id="list-loading-anim")
         yield Static("", id="list-message", markup=True)
         yield CardGrid(id="list-view")
@@ -81,54 +80,76 @@ class CardListPanel(VideoListPanel):
         super()._paginate()
 
     def _cut(self, entries: list[Entry], *, grouped: bool) -> list[Page]:
-        return cut_pages(entries, self._fit.capacity, self._group_by if grouped else None)
+        return cut_pages(entries, self._fit.capacity)
 
     def _reflow(self) -> None:
         if self._fit != self._fit_now():
             self._paginate()
             self._keep_place()
 
-    def _fit_rows(self, page: Page) -> bool:
-        """True when the page on screen is this one already: nothing is drawn again."""
-        entries = self._view_entries()[page.start:page.stop]
-        return (self._lv.fit == self._fit and page.headers == self._headers and len(entries) == len(self._rows)
-                and all(card.entry is entry for card, entry in zip(self._rows, entries, strict=True)))
+    def _row_count(self) -> int:
+        return -(-len(self._view_entries()) // self._fit.cols)
 
-    def _render_rows(self, page: Page | None) -> list[Awaitable[None]]:
-        entries = self._view_entries()[page.start:page.stop] if page else []
-        self._headers = page.headers if page else ()
-        self._rows = [
+    def _place_for(self, at: int) -> int:
+        """The grid moves only when the row of ``at`` would be an outer one."""
+        cols = self._fit.cols
+        top = first_row(at // cols, self._first // cols, self._fit.rows, self._row_count())
+        return at - top * cols
+
+    def _kept_place(self, at: int) -> int:
+        """The row on screen the selected card had, in the grid as it is now."""
+        row = self._place // self._lv.fit.cols
+        return min(row, self._fit.rows - 1) * self._fit.cols + at % self._fit.cols
+
+    def _is_end(self, at: int) -> bool:
+        return at // self._fit.cols == (len(self._view_entries()) - 1) // self._fit.cols
+
+    def _put(self, at: int, place: int, *, quiet: bool = False) -> None:
+        """Show the rows with entry ``at`` about ``place`` cards in. Cards that stay where they are stay drawn."""
+        cols = self._fit.cols
+        top = max(0, min(at // cols - place // cols, self._row_count() - self._fit.rows))
+        self._first, self._place = top * cols, at - top * cols
+        entries = self._view_entries()[self._first:self._first + self._fit.capacity]
+        cards = [
             Card(
-                self._lv, index, entry, marked=entry.get("id") in self._marked, day=self._headers[index],
+                self._lv, index, entry, marked=entry.get("id") in self._marked,
+                day=self._day_label(self._first + index, index == 0),
                 playing=bool(entry.get("id")) and entry.get("id") == self._playing_id,
             )
             for index, entry in enumerate(entries)
         ]
-        self._items_by_id = {card.entry["id"]: card for card in self._rows if card.entry.get("id")}
-        return []
-
-    def _put_rows(self, page: Page, wanted: Entry, quiet: bool) -> None:
-        self._render_rows(page)
-        index = next(i for i, card in enumerate(self._rows) if card.entry is wanted)
-        self._lv.show(self._rows, self._fit, index)
-        if not quiet:
-            self.post_message(self.Selected(wanted))
-
-    def _page_on_screen(self, page_num: int, page: Page) -> None:
-        super()._page_on_screen(page_num, page)
+        if self._lv.fit == self._fit and [c.shows for c in cards] == [c.shows for c in self._rows]:
+            self._lv.select(self._place)
+        else:
+            self._hold(cards)
+            self._lv.show(cards, self._fit, self._place)
+        self._window_shown(at, len(cards))
         self._want_pictures()
+        if not quiet:
+            self.post_message(self.Selected(entries[self._place]))
+
+    def _hold(self, cards: list[Card]) -> None:
+        self._rows = cards
+        self._items_by_id = {card.entry["id"]: card for card in cards if card.entry.get("id")}
+
+    def _render_rows(self, page: Page | None) -> list[Awaitable[None]]:
+        """Only ever asked to empty the grid; ``_put`` fills it."""
+        self._hold([])
+        self._lv.show([], self._fit, 0)
+        return []
 
     def _picture_key(self, index: int, entry: Entry) -> Key:
         return Key(entry.get("id", ""), *self._fit.picture(index))
 
     def _want_pictures(self) -> None:
-        """Those of this page first, then those of the next one, which is where most people go."""
-        ahead = self._view_pages().get(self._current_page + 1)
-        entries = self._view_entries()[ahead.start:ahead.stop] if ahead else []
+        """Those on screen first, then the screenful below, where most people go, then the row above."""
+        start, size, cols = self._first, self._fit.capacity, self._fit.cols
+        held = self._view_entries()
+        near = [*range(start, min(start + 2 * size, len(held))), *range(max(0, start - cols), start)]
         self._pictures.want([
-            Job(self._picture_key(index, entry), entry)
-            for page in (self.shown_entries, entries) for index, entry in enumerate(page)
-            if entry.get("id") and not card_text.is_folder(entry)
+            Job(self._picture_key(position % cols, held[position]), held[position])
+            for position in near
+            if held[position].get("id") and not card_text.is_folder(held[position])
         ])
         for card in self._rows:
             self._show_picture(card.entry.get("id", ""))
@@ -152,56 +173,43 @@ class CardListPanel(VideoListPanel):
         return self._lv.selected_entry if self._rows else None
 
     def pick(self, index: int) -> None:
-        """Put the cursor on a card of this page."""
-        if self._rows and index != self._lv.index:
-            self._lv.select(index)
-            self.post_message(self.Selected(self._rows[index].entry))
+        """Put the cursor on a card on screen; the grid stays."""
+        if index < len(self._rows):
+            self._go(self._first + index, index)
 
-    def cursor_first(self) -> None:
-        self.pick(0)
+    def step(self, dx: int, dy: int) -> bool:
+        """``dx`` cards on in reading order or ``dy`` rows down. False: left of the first card there is no more."""
+        at, last = self._first + self._place, len(self._view_entries()) - 1
+        if not self._rows:
+            return dx >= 0
+        to = at + dx + dy * self._fit.cols
+        if to < 0:
+            return dx >= 0
+        if to > last and (not dy or self._is_end(at)):
+            return True
+        to = min(to, last)  # below the last card of a short row: that card
+        self._go(to, self._place_for(to))
+        return True
 
-    def cursor_last(self) -> None:
-        self.pick(len(self._rows) - 1)
+    def can_go_next(self) -> bool:
+        return not self._is_loading and bool(self._rows) and not self._is_end(self._first + self._place)
 
-    def step(self, dx: int, dy: int) -> int:
-        """Move by a card. At the edge of the page nothing moves: the return value is the direction to turn, or 0."""
-        count, cols, rows = len(self._rows), self._fit.cols, self._fit.rows
-        row, col = divmod(self._lv.index, cols) if count else (0, 0)
-        to_row, to_col = row + dy, col + dx
-        if count and 0 <= to_row and 0 <= to_col < cols and to_row * cols < count:
-            to = to_row * cols + to_col
-            if to < count or dy:  # below the last card of a short row: that card
-                self.pick(min(to, count - 1))
-                return 0
-        if dy < 0 and not self.can_go_prev():  # only `h` goes on to the side list
-            return 0
-        self._land_on(dx + dy, to_row % rows if dy else row, to_col % cols if dx else col)
-        return dx + dy
+    def can_go_prev(self) -> bool:
+        return not self._is_loading and self._first + self._place >= self._fit.cols
 
-    def turn(self, direction: int) -> int:
-        """Set up a whole page's turn, the cursor staying where it is on the screen; returns the direction."""
-        self._land_on(direction, *divmod(self._lv.index, self._fit.cols))
-        return direction
-
-    def _land_on(self, direction: int, row: int, col: int) -> None:
-        """Where the cursor comes in on the next page: that card, or on a short page the nearest one."""
-        page = self._view_pages().get(self._current_page + direction)
-        if not page:
-            self._landing = None
-            return
-        last_row, last_col = divmod(page.stop - page.start - 1, self._fit.cols)
-        if row >= last_row:
-            row, col = last_row, min(col, last_col)
-        self._landing = page.start + row * self._fit.cols + col
-
-    def load_page(
-        self, page_num: int, *, cursor: str = "first", focus_id: str | None = None, focus: bool = True
-    ) -> bool:
-        landing, self._landing = self._landing, None
-        page = self._view_pages().get(page_num)
-        if landing is not None and page and focus_id is None and page.start <= landing < page.stop:
-            focus_id = self._view_entries()[landing].get("id")
-        return super().load_page(page_num, cursor=cursor, focus_id=focus_id, focus=focus)
+    def turn_page(self, step: int) -> bool:
+        """One screenful, the cursor keeping its place on screen, or as near as the ends of the list allow."""
+        if not (self.can_go_next() if step > 0 else self.can_go_prev()):
+            return False
+        at, last, cols = self._first + self._place, len(self._view_entries()) - 1, self._fit.cols
+        to = at + step * self._fit.capacity
+        if to < 0:
+            to = at % cols
+        elif to > last:
+            to = min(last, last // cols * cols + at % cols)
+        top = max(0, min(self._first // cols + step * self._fit.rows, self._row_count() - self._fit.rows))
+        self._go(to, to - top * cols)
+        return True
 
     def on_card_grid_clicked(self, event: CardGrid.Clicked) -> None:
         event.stop()
@@ -212,4 +220,4 @@ class CardListPanel(VideoListPanel):
 
     def on_card_grid_wheel(self, event: CardGrid.Wheel) -> None:
         event.stop()
-        self.post_message(self.PageChangeRequested(self.turn(event.direction)))
+        self.post_message(self.PageChangeRequested(event.direction))

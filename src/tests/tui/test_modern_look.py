@@ -29,7 +29,17 @@ def ids(panel) -> list[str]:
 
 
 def place(panel) -> tuple[int, int]:
+    """Row and column of the selected card on screen."""
     return divmod(panel._lv.index, panel._fit.cols)
+
+
+def at(panel) -> int:
+    return panel.visible_ids().index(panel.selected_entry["id"])
+
+
+def top(panel) -> int:
+    """The row of the list that is first on screen."""
+    return panel._first // panel._fit.cols
 
 
 def fit_problems(app) -> list[str]:
@@ -39,8 +49,9 @@ def fit_problems(app) -> list[str]:
     problems = audit_screen(app.screen, dialog=None) if app.size.width >= 80 else []
     if (grid.fit.xs[-1], grid.fit.ys[-1]) != grid.size or grid.max_scroll_y:
         problems.append(f"a grid of {grid.fit} in {grid.size}")
-    if panel.current_page < panel.total_pages and len(panel.shown_entries) != grid.fit.capacity:
-        problems.append("a page before the last one is not full")
+    short = panel._first + len(panel.shown_entries) < len(panel.visible_ids())
+    if short and len(panel.shown_entries) != grid.fit.capacity:
+        problems.append("videos are left and the grid is not full")
     for index in range(len(grid.cards)):
         x, y, width, height = grid.fit.cell(index)
         card, picture = grid.region.offset + (x, y), grid.picture(index)
@@ -64,46 +75,6 @@ async def test_every_page_fills_its_box(modern, size, tab):
 
 
 @pytest.mark.asyncio
-async def test_the_keys_walk_through_the_cards_and_turn_the_page_at_the_edge(modern):
-    async with modern.run_test(size=(120, 40)) as pilot:
-        panel = await opened(modern, pilot)
-        cols, rows = panel._fit.cols, panel._fit.rows
-        assert (cols, rows, panel.total_pages) == (4, 3, 4) and place(panel) == (0, 0)
-        await pilot.press("k", "h")
-        assert (panel.current_page, place(panel)) == (1, (0, 0)), "nothing before the first card"
-        await pilot.press("l", "right", "j", "down")
-        assert place(panel) == (2, 2)
-        await pilot.press("j")
-        assert (panel.current_page, place(panel)) == (2, (0, 2)), "down from the last row: same column"
-        await pilot.press("up")
-        assert (panel.current_page, place(panel)) == (1, (2, 2))
-        await pilot.press("l", "l")
-        assert (panel.current_page, place(panel)) == (2, (2, 0)), "right from the last column: same row"
-        await pilot.press("left")
-        assert (panel.current_page, place(panel)) == (1, (2, 3))
-        await pilot.press("w")
-        assert (panel.current_page, place(panel)) == (2, (2, 3)), "a whole page keeps the place"
-        await pilot.press("pagedown", "pagedown")
-        assert (panel.current_page, place(panel)) == (4, (0, 3)), "four videos are left: the nearest card"
-        await pilot.press("W", "pageup", "pageup", "pageup")
-        assert panel.current_page == 1
-        await pilot.press("G")
-        assert panel.current_page == 4 and panel.selected_entry["id"] == panel.visible_ids()[-1]
-        await pilot.press("g")
-        assert (panel.current_page, place(panel)) == (1, (0, 0))
-
-
-@pytest.mark.asyncio
-async def test_in_a_short_last_row_down_goes_to_the_last_card(modern):
-    async with modern.run_test(size=(120, 40)) as pilot:
-        panel = await opened(modern, pilot, "f4")
-        await pilot.press("l", "l", "l", "j", "j")
-        assert panel._lv.index == 11
-        await pilot.press("l", "j")
-        assert panel._lv.index == 11, "there is no page after it"
-
-
-@pytest.mark.asyncio
 async def test_the_mouse_selects_opens_and_turns_the_page(modern):
     async with modern.run_test(size=(120, 40)) as pilot:
         panel = await opened(modern, pilot)
@@ -116,7 +87,7 @@ async def test_the_mouse_selects_opens_and_turns_the_page(modern):
         await until(pilot, lambda: type(modern.screen).__name__ == "VideoActionModal")
         await pilot.press("escape")
         await pilot._post_mouse_events([_wheel()], widget=panel._lv, offset=place_of_7th)
-        await until(pilot, lambda: panel.current_page == 2)
+        await until(pilot, lambda: at(panel) == 18 and top(panel) == 3)
 
 
 def _wheel():

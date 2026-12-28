@@ -177,3 +177,14 @@ Rejected: a third, larger size (nobody asked) and a minimum window size as the s
 The owner found Comfortable still too small on a maximised window (4 or 5 in a row) and asked for three in a row, four in the other size.
 **Comfortable is 3 in a row, Compact 4**; a window too narrow for that shows fewer, and the height decides the rows.
 This supersedes the wanted card width (the two entries above) and its rejection of a count, and the six-video fallback.
+
+## 2026-12-28 — The Modern grid reads like text and scrolls by rows
+
+The owner found `l` turning the page at the end of a row unnatural and asked for reading order (left to right, then down) with the selected
+video roughly in the middle. This supersedes "pages, not scrolling" and "turn the page at the edge" of 2026-12-26 for Modern; Classic keeps both.
+- **The grid moves by whole rows**, only when the selection would reach an outer row. With two rows there is no middle: the owner chose the
+  top one, so that the next row is always in sight.
+- **A click and `w`/`W` keep the place on screen**, so a double click hits the same card and a screenful skips nothing.
+- **It is the window of the list without pages** (`SlidingList`). Rejected: a scrolling container (600 cards with pictures are slow, and it
+  stops at half rows) and overlapping pages (the selection still jumps).
+- Cost: a move of the grid redraws every picture on it, where a page turn did so once a screenful. Not seen in a sixel terminal.

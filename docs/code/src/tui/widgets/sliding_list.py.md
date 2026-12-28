@@ -1,6 +1,6 @@
 # src/tui/widgets/sliding_list.py
 
-`SlidingList` is `VideoListPanel` with a window over the entries in place of pages. `PagelessList` draws it as lines. What the panel holds,
+`SlidingList` is `VideoListPanel` with a window over the entries in place of pages. `PagelessList` draws it as lines, `CardListPanel` as a grid of cards. What the panel holds,
 the filter, marks and loading are the base's. Window arithmetic: `src/tui/sliding.py`. Decision: `docs/decisions/ui.md` (2026-12-26).
 
 ## Invariants

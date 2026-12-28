@@ -1,4 +1,4 @@
-"""One page of cards: the grid that places the pictures and draws the text under them and the cursor."""
+"""One screenful of cards: the grid that places the pictures and draws the text under them and the cursor."""
 
 from __future__ import annotations
 
@@ -36,6 +36,11 @@ class Card:
         self.marked = marked
         self.playing = playing
         self.day = day
+
+    @property
+    def shows(self) -> tuple[int, bool, bool, str | None]:
+        """Equal for two cards that are drawn alike."""
+        return id(self.entry), self.marked, self.playing, self.day
 
     def set_marked(self, marked: bool) -> None:
         self.marked = marked
@@ -216,23 +221,21 @@ class CardGrid(Widget, can_focus=True):
         beside = _padded([("  " + words, style)], width - cols, look.back)
         return Strip.join([Strip.blank(cols, look.back), beside])
 
-    async def _leave(self, direction: int) -> None:
-        """The cursor left the page: the screen turns it, and fetches more or goes to the side list at the ends."""
-        if direction:
-            await self.run_action("screen.page_next" if direction > 0 else "screen.page_prev")
-
     async def action_step(self, dx: int, dy: int) -> None:
-        await self._leave(self.parent.step(dx, dy))
+        """Left of the first card the screen decides: the side list, where there is one."""
+        if not self.parent.step(dx, dy):
+            await self.run_action("screen.page_prev")
 
     async def action_turn(self, direction: int) -> None:
-        await self._leave(self.parent.turn(direction))
+        """The screen turns, and fetches more or goes to the side list at the ends."""
+        await self.run_action("screen.page_next" if direction > 0 else "screen.page_prev")
 
     def action_cursor_down(self) -> None:
-        """The next card in reading order, on this page: what marking a card moves on to."""
-        self.parent.pick(min(self.index + 1, len(self.cards) - 1))
+        """The next card in reading order: what marking a card moves on to."""
+        self.parent.cursor_down()
 
     def action_cursor_up(self) -> None:
-        self.parent.pick(max(self.index - 1, 0))
+        self.parent.cursor_up()
 
     def on_click(self, event: Click) -> None:
         event.stop()
