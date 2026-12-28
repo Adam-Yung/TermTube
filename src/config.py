@@ -182,7 +182,7 @@ class Config:
 
     @property
     def card_size(self) -> str:
-        """``compact`` for as many Modern cards as look right; anything else is ``comfortable``, fewer and larger."""
+        """``compact`` for four Modern cards in a row; anything else is ``comfortable``, three larger ones."""
         return "compact" if self._data.get("card_size") == "compact" else "comfortable"
 
     @property

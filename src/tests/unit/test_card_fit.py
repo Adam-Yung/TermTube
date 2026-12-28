@@ -2,7 +2,7 @@
 
 import pytest
 
-from src.tui.card_fit import CAPTION, MAX_WIDTH, MIN_PICTURE, MIN_WIDTH, SHORT_CAPTION, cut_pages, fit_cards
+from src.tui.card_fit import CAPTION, MIN_PICTURE, MIN_WIDTH, PER_ROW, SHORT_CAPTION, cut_pages, fit_cards
 
 BOXES = [(w, h) for w in (40, 61, 76, 80, 96, 100, 120, 137, 156, 180, 240) for h in (8, 11, 15, 19, 27, 35, 53)]
 
@@ -25,25 +25,20 @@ def test_a_card_has_room_for_its_picture_and_its_words(box):
     for index in range(fit.capacity):
         _, _, width, height = fit.cell(index)
         cols, rows = fit.picture(index)
-        assert MIN_WIDTH <= width <= MAX_WIDTH + 1
+        assert MIN_WIDTH <= width
         assert cols == width - 2 and rows >= MIN_PICTURE and rows + fit.caption <= height
 
 
-@pytest.mark.parametrize(("box", "grid"), [((80, 15), (3, 2)), ((120, 27), (5, 3)), ((180, 35), (6, 3))])
-def test_the_grid_of_the_usual_terminals(box, grid):
-    fit = fit_cards(*box)
-    assert (fit.cols, fit.rows) == grid
-
-
-@pytest.mark.parametrize(("box", "window", "compact", "comfortable"), [
-    ((80, 14), 80, (3, 2), (3, 2)),  # no room: two videos would be all
-    ((120, 26), 120, (5, 3), (3, 2)),
-    ((120, 45), 160, (4, 4), (3, 3)),
-    ((152, 61), 197, (5, 6), (4, 5)),
+@pytest.mark.parametrize(("box", "comfortable", "compact"), [
+    ((60, 20), 2, 2),  # too narrow for three
+    ((80, 15), 3, 3),
+    ((120, 27), 3, 4),
+    ((186, 63), 3, 4),  # a maximised window with the side column
+    ((400, 90), 3, 4),
 ])
-def test_comfortable_cards_are_fewer_where_there_is_room(box, window, compact, comfortable):
-    grids = [fit_cards(*box), fit_cards(*box, comfy_window=window)]
-    assert [(fit.cols, fit.rows) for fit in grids] == [compact, comfortable]
+def test_the_card_size_sets_the_videos_in_a_row(box, comfortable, compact):
+    assert fit_cards(*box, per_row=PER_ROW["comfortable"]).cols == comfortable
+    assert fit_cards(*box, per_row=PER_ROW["compact"]).cols == compact
 
 
 @pytest.mark.parametrize("box", [(1, 1), (3, 40), (200, 2), (0, 0)])

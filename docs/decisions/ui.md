@@ -171,3 +171,9 @@ The owner asked for fewer, larger cards wherever the window has the room, with a
 width of the entry above: **Card size** is Comfortable (aim: a fifth of the window, 40 to 48 cells) or Compact (aim: 30, as Modern was
 first built). Comfortable falls back to Compact when it would show fewer than six videos, so small windows are alike in both.
 Rejected: a third, larger size (nobody asked) and a minimum window size as the switch (the grid itself says whether there is room).
+
+## 2026-12-27 — The card size sets the number of videos in a row
+
+The owner found Comfortable still too small on a maximised window (4 or 5 in a row) and asked for three in a row, four in the other size.
+**Comfortable is 3 in a row, Compact 4**; a window too narrow for that shows fewer, and the height decides the rows.
+This supersedes the wanted card width (the two entries above) and its rejection of a count, and the six-video fallback.

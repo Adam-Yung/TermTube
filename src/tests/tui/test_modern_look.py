@@ -68,7 +68,7 @@ async def test_the_keys_walk_through_the_cards_and_turn_the_page_at_the_edge(mod
     async with modern.run_test(size=(120, 40)) as pilot:
         panel = await opened(modern, pilot)
         cols, rows = panel._fit.cols, panel._fit.rows
-        assert (cols, rows, panel.total_pages) == (5, 3, 3) and place(panel) == (0, 0)
+        assert (cols, rows, panel.total_pages) == (4, 3, 4) and place(panel) == (0, 0)
         await pilot.press("k", "h")
         assert (panel.current_page, place(panel)) == (1, (0, 0)), "nothing before the first card"
         await pilot.press("l", "right", "j", "down")
@@ -77,18 +77,18 @@ async def test_the_keys_walk_through_the_cards_and_turn_the_page_at_the_edge(mod
         assert (panel.current_page, place(panel)) == (2, (0, 2)), "down from the last row: same column"
         await pilot.press("up")
         assert (panel.current_page, place(panel)) == (1, (2, 2))
-        await pilot.press("l", "l", "l")
+        await pilot.press("l", "l")
         assert (panel.current_page, place(panel)) == (2, (2, 0)), "right from the last column: same row"
         await pilot.press("left")
-        assert (panel.current_page, place(panel)) == (1, (2, 4))
+        assert (panel.current_page, place(panel)) == (1, (2, 3))
         await pilot.press("w")
-        assert (panel.current_page, place(panel)) == (2, (2, 4)), "a whole page keeps the place"
-        await pilot.press("pagedown")
-        assert (panel.current_page, place(panel)) == (3, (1, 4)), "ten videos are left: the nearest card"
-        await pilot.press("W", "pageup", "pageup")
+        assert (panel.current_page, place(panel)) == (2, (2, 3)), "a whole page keeps the place"
+        await pilot.press("pagedown", "pagedown")
+        assert (panel.current_page, place(panel)) == (4, (0, 3)), "four videos are left: the nearest card"
+        await pilot.press("W", "pageup", "pageup", "pageup")
         assert panel.current_page == 1
         await pilot.press("G")
-        assert panel.current_page == 3 and panel.selected_entry["id"] == panel.visible_ids()[-1]
+        assert panel.current_page == 4 and panel.selected_entry["id"] == panel.visible_ids()[-1]
         await pilot.press("g")
         assert (panel.current_page, place(panel)) == (1, (0, 0))
 

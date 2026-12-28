@@ -36,3 +36,5 @@ the Settings page reads them and would show, then save, them as off. Each write 
 - Tests that construct `Config` must pass `path=` to a tmp dir; the default path is the real user config.
 
 `terminal` is the raw string (a name or a path), `auto` for anything else; `terminals.commands` decides whether it can be used.
+
+Reviewed: 3c7d4439 only the card_size docstring changed; the accepted values are the same

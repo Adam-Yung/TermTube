@@ -9,13 +9,9 @@ from typing import NamedTuple, TypeVar
 
 from src.tui.pagination import Page
 
-IDEAL_WIDTH = 30
-"""The card width aimed at for compact cards: the most videos that still look right."""
-COMFY_WIDTH, WIDEST_COMFY = 40, 48
-"""Comfortable cards aim at a fifth of the window's width, kept between these."""
-COMFY_FEWEST = 6
-"""A window where comfortable cards would show fewer videos than this has no room for them: it gets compact ones."""
-MIN_WIDTH, MAX_WIDTH = 22, 60
+PER_ROW = {"comfortable": 3, "compact": 4}
+"""Videos in a row for each card size; a window too narrow for that many shows fewer."""
+MIN_WIDTH = 22
 CAPTION, SHORT_CAPTION = 3, 2
 """Text lines under a picture: two of title and one of channel and age; a low card has one line of title."""
 SHORT_BELOW = 9
@@ -73,43 +69,28 @@ def _edges(total: int, parts: int) -> tuple[int, ...]:
     return tuple(i * total // parts for i in range(parts + 1))
 
 
-def _score(width: int, height: int, cols: int, rows: int, caption: int, ideal_width: float) -> float:
-    """How good this grid looks: little of the pictures cropped, cards near the ideal width, many of them."""
-    card, picture = width / cols, height / rows - caption
+def _score(width: int, height: int, cols: int, rows: int, caption: int) -> float:
+    """How good this many rows look: little of the pictures cropped, many of them."""
+    picture = height / rows - caption
     if picture < MIN_PICTURE:
         return float("-inf")
-    ideal = (card - 2) * PICTURE_ASPECT
+    ideal = (width / cols - 2) * PICTURE_ASPECT
     shown = min(picture / ideal, ideal / picture)
-    # The wider the cards aimed at, the less a grid gains by squeezing more in.
-    weight = 0.5 + (ideal_width - IDEAL_WIDTH) / 20
-    return (shown - weight * abs(log2(card / ideal_width)) + 0.1 * log2(cols * rows)
-            - 0.15 * (rows == 1) - 0.12 * (caption < CAPTION))
+    return shown + 0.1 * log2(rows) - 0.15 * (rows == 1) - 0.12 * (caption < CAPTION)
 
 
-def _candidates(width: int, height: int) -> Iterable[tuple[int, int, int]]:
-    fewest = max(1, -(-width // MAX_WIDTH))
-    for cols in range(fewest, max(fewest, width // MIN_WIDTH) + 1):
-        for rows in range(1, max(1, height // (MIN_PICTURE + SHORT_CAPTION)) + 1):
-            yield cols, rows, CAPTION
-            if height / rows < SHORT_BELOW:
-                yield cols, rows, SHORT_CAPTION
-
-
-def _best_grid(width: int, height: int, comfy_window: int) -> tuple[int, int, int]:
-    """Columns, rows and caption lines of the grid that scores best."""
-    if comfy_window:
-        ideal = min(WIDEST_COMFY, max(COMFY_WIDTH, comfy_window / 5))
-        grid = max(_candidates(width, height), key=lambda found: _score(width, height, *found, ideal))
-        if grid[0] * grid[1] >= COMFY_FEWEST:
-            return grid
-    return max(_candidates(width, height), key=lambda found: _score(width, height, *found, IDEAL_WIDTH))
+def _candidates(height: int) -> Iterable[tuple[int, int]]:
+    for rows in range(1, max(1, height // (MIN_PICTURE + SHORT_CAPTION)) + 1):
+        yield rows, CAPTION
+        if height / rows < SHORT_BELOW:
+            yield rows, SHORT_CAPTION
 
 
 @lru_cache(maxsize=64)
-def fit_cards(width: int, height: int, tiles: bool = False, comfy_window: int = 0) -> CardFit:
+def fit_cards(width: int, height: int, tiles: bool = False, per_row: int = PER_ROW["comfortable"]) -> CardFit:
     """The best grid for a box, its cards stretched by at most a cell each so that they fill it exactly.
 
-    ``comfy_window`` asks for comfortable cards and is the window's width, which the box may be narrower than.
+    ``per_row`` is how many cards stand beside each other where the box is wide enough.
 
     ``tiles`` is for channels and folders, which have no wide picture: short cards, picture left and text right.
     """
@@ -117,7 +98,8 @@ def fit_cards(width: int, height: int, tiles: bool = False, comfy_window: int = 
     if tiles:
         cols, rows, caption = max(1, round(width / TILE_WIDTH)), max(1, round(height / TILE_HEIGHT)), 0
     else:
-        cols, rows, caption = _best_grid(width, height, comfy_window)
+        cols = max(1, min(per_row, width // MIN_WIDTH))
+        rows, caption = max(_candidates(height), key=lambda found: _score(width, height, cols, *found))
     return CardFit(tiles, caption, _edges(width, cols), _edges(height, rows))
 
 

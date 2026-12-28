@@ -11,7 +11,7 @@ from textual.widgets import LoadingIndicator, Static
 from src.entries import Entry
 from src.strings import text
 from src.tui import card_text
-from src.tui.card_fit import CardFit, cut_pages, fit_cards
+from src.tui.card_fit import PER_ROW, CardFit, cut_pages, fit_cards
 from src.tui.card_pictures import CardPictures, Job, Key
 from src.tui.pagination import Page
 from src.tui.widgets.card_grid import Card, CardGrid
@@ -66,8 +66,7 @@ class CardListPanel(VideoListPanel):
     def _fit_now(self) -> CardFit:
         tiles = bool(self._entries) and all(e.get("_is_channel") or card_text.is_folder(e) for e in self._entries)
         width = self.size.width or self.app.size.width
-        comfy_window = self.app.size.width if self.app.config.card_size == "comfortable" else 0
-        return fit_cards(width, max(1, self._list_height()), tiles, comfy_window)
+        return fit_cards(width, max(1, self._list_height()), tiles, PER_ROW[self.app.config.card_size])
 
     def _list_height(self) -> int:
         """Rows for cards. Before the first layout: about what the bars and the information area leave."""

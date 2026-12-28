@@ -52,16 +52,16 @@ async def test_this_page_first_then_the_next_a_few_at_a_time(modern, pictures):
     async with modern.run_test(size=(120, 40)) as pilot:
         panel = await opened(modern, pilot)
         held = panel.visible_ids()
-        await until(pilot, lambda: len(pictures.asked) == 30)
-        assert set(pictures.asked[:15]) == set(held[:15]) and set(pictures.asked[15:]) == set(held[15:30])
+        await until(pilot, lambda: len(pictures.asked) == 24)
+        assert set(pictures.asked[:12]) == set(held[:12]) and set(pictures.asked[12:]) == set(held[12:24])
         assert pictures.most <= card_pictures.LANES
         await until(pilot, lambda: drawn(panel))
         await pilot.press("w")
-        await until(pilot, lambda: len(pictures.asked) == 40)
-        assert drawn(panel) and len(set(pictures.asked)) == 40, "page 2 was ready, and nothing is asked for twice"
+        await until(pilot, lambda: len(pictures.asked) == 36)
+        assert drawn(panel) and len(set(pictures.asked)) == 36, "page 2 was ready, and nothing is asked for twice"
         await pilot.press("W")
         await pilot.pause(0.3)
-        assert drawn(panel) and len(pictures.asked) == 40
+        assert drawn(panel) and len(pictures.asked) == 36
 
 
 @pytest.mark.asyncio
@@ -114,8 +114,8 @@ async def test_a_cursor_move_sends_no_picture_again(modern, pictures, monkeypatc
     sent = _pixels(monkeypatch, protocol)
     async with modern.run_test(size=(120, 40)) as pilot:
         panel = await opened(modern, pilot)
-        await until(pilot, lambda: len(pictures.asked) == 30 and drawn(panel))
-        await until(pilot, lambda: "".join(sent).count(image) >= 15)
+        await until(pilot, lambda: len(pictures.asked) == 24 and drawn(panel))
+        await until(pilot, lambda: "".join(sent).count(image) >= 12)
         await pilot.pause(0.3)
         await pilot.press("l")  # Textual still redraws the whole grid once after its first layout
         await pilot.pause(0.2)
@@ -125,7 +125,7 @@ async def test_a_cursor_move_sends_no_picture_again(modern, pictures, monkeypatc
         await pilot.pause(0.2)
         assert image not in "".join(sent)
     if protocol == "kitty":
-        assert "".join(sent).count("a=d") == 30, "every image is freed when the app closes"
+        assert "".join(sent).count("a=d") == 24, "every image is freed when the app closes"
 
 
 @pytest.mark.asyncio
@@ -134,13 +134,13 @@ async def test_a_dialog_covers_pictures_and_closing_it_brings_them_back(modern, 
     async with modern.run_test(size=(120, 40)) as pilot:
         panel = await opened(modern, pilot)
         home = modern.screen
-        await until(pilot, lambda: drawn(panel) and len(_sixels(panel)) == 15)
+        await until(pilot, lambda: drawn(panel) and len(_sixels(panel)) == 12)
         await pilot.press("question_mark")
         await until(pilot, lambda: modern.screen is not home)
         await pilot.pause()
         assert drawn(panel) and not _sixels(panel), "a sixel would be written over the dialog"
         await pilot.press("escape")
-        await until(pilot, lambda: modern.screen is home and len(_sixels(panel)) == 15)
+        await until(pilot, lambda: modern.screen is home and len(_sixels(panel)) == 12)
 
 
 def _sixels(panel) -> list:
