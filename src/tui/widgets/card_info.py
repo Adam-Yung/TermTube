@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from rich.cells import cell_len
 from textual.app import ComposeResult
 from textual.content import Content
 from textual.message import Message
@@ -45,11 +46,7 @@ class CardBar(ActionBar):
             super().render_actions()
             return
         width = max(1, self.content_size.width - _GROUP_WIDTH)
-        accent = accent_color(self)
-        lines: list[str] = []
-        entries = self._action_entries()
-        for group in _GROUPS:
-            lines += _group_lines(group, [e for e in entries if keymap.group_of(e[0]) == group], width, accent)
+        lines = _key_grid(self._action_entries(), width, accent_color(self))
         room = self.content_size.height or len(lines)
         if len(lines) > room:
             lines = [*lines[: room - 1], "…"]
@@ -80,20 +77,28 @@ class CardBar(ActionBar):
         self.query_one("#np-title-line", Static).update(f"[bold white]♪ {escape_markup(title)}[/]{channel}{clock}")
 
 
-def _group_lines(group: str, entries: list[tuple[str, str]], width: int, accent: str) -> list[str]:
-    """One group's keys under its name, as many to a line as fit."""
-    rows: list[list[str]] = []
-    used = 0
-    for key, label in entries:
-        cells = Content(f"{key} {label}").cell_length
-        if not rows or used + _GAP + cells > width:
-            rows.append([])
-            used = -_GAP
-        used += _GAP + cells
-        rows[-1].append(f"[bold {accent}]{escape_markup(key)}[/] [dim]{escape_markup(label)}[/]")
-    name = text(f"cards.group_{group}").ljust(_GROUP_WIDTH)
-    margins = [name, *[" " * _GROUP_WIDTH] * (len(rows) - 1)]
-    return [f"[#777780]{margin}[/]{(' ' * _GAP).join(row)}" for margin, row in zip(margins, rows, strict=False)]
+def _key_grid(entries: list[tuple[str, str]], width: int, accent: str) -> list[str]:
+    """The keys by purpose, each group's name beside its first line, all of them in one set of columns."""
+    if not entries:
+        return []
+    groups = [[e for e in entries if keymap.group_of(e[0]) == group] for group in _GROUPS]
+    keys = max(cell_len(key) for key, _ in entries)
+    for cols in range(len(entries), 0, -1):
+        rows = [(group, found[start:start + cols], start == 0)
+                for group, found in zip(_GROUPS, groups, strict=True) for start in range(0, len(found), cols)]
+        widths = [max((cell_len(row[at][1]) for _, row, _ in rows if at < len(row)), default=0) for at in range(cols)]
+        if sum(widths) + cols * (keys + 1) + _GAP * (cols - 1) <= width:
+            break
+    lines = []
+    for group, row, first in rows:
+        cells = [
+            f"[bold {accent}]{escape_markup(key)}[/]{' ' * (keys - cell_len(key))} "
+            f"[dim]{escape_markup(label)}[/]{' ' * (widths[at] - cell_len(label))}"
+            for at, (key, label) in enumerate(row)
+        ]
+        margin = (text(f"cards.group_{group}") if first else "").ljust(_GROUP_WIDTH)
+        lines.append(f"[#777780]{margin}[/]{(' ' * _GAP).join(cells)}".rstrip())
+    return lines
 
 
 class InfoText(Static):

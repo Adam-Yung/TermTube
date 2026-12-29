@@ -1,8 +1,10 @@
 """Wide windows: the details beside the cards of the Modern look, in frames, with the comments."""
 
 import threading
+from itertools import product
 
 import pytest
+from textual.content import Content
 
 from src.errors import RateLimited
 from src.innertube import ChannelPage
@@ -170,3 +172,18 @@ async def test_a_short_wide_window_shortens_the_description_before_the_keys(mode
         await opened(modern, pilot)
         keys = words(modern, "ab-actions")
         assert "Filter" in keys and "…" not in keys
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("size", [(130, 45), (197, 66), (260, 75)], ids=str)
+async def test_the_keys_of_the_framed_column_stand_in_columns(modern, size):
+    async with modern.run_test(size=size) as pilot:
+        await opened(modern, pilot)
+        lines = [Content.from_markup(line).plain for line in words(modern, "ab-actions").split("\n")]
+        labels = dict(modern.screen.panel_hints())
+        starts: dict[int, set[str]] = {}
+        for line, (key, label) in product(lines, labels.items()):
+            at = line.find(f"{key} {label}".split()[0] + " ")
+            if at >= 0 and label in line[at:]:
+                starts.setdefault(line.index(label, at), set()).add(label)
+        assert len(starts) <= 3 and sum(map(len, starts.values())) == len(labels)

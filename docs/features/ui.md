@@ -1,6 +1,6 @@
 # The screen: lists, detail panel, actions, themes
 
-> Verified: 2026-12-28 02:27 · Sources: `src/tui/screens/main_screen.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/widgets/video_list.py`, `src/tui/widgets/action_bar.py`, `src/tui/theme.tcss`, `src/tui/layout.py`
+> Verified: 2026-12-28 20:29 · Sources: `src/tui/screens/main_screen.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/widgets/video_list.py`, `src/tui/widgets/action_bar.py`, `src/tui/theme.tcss`, `src/tui/layout.py`
 > State: built
 > Serves: `ui`
 > Owns: `src/tui/fmt.py`, `src/tui/layout.py`, `src/tui/pagination.py`, `src/tui/sliding.py`, `src/tui/views.py`, `src/tui/pages.py`, `src/tui/looks.py`, `src/tui/card_*.py`, `src/tui/theme.tcss`, `src/tui/screens/__init__.py`, `src/tui/screens/main_screen.py`, `src/tui/screens/nav_modal.py`, `src/tui/screens/mixins/__init__.py`, `src/tui/screens/mixins/app_pages.py`, `src/tui/screens/mixins/comments.py`, `src/tui/screens/mixins/debug_log.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/look_switch.py`, `src/tui/widgets/__init__.py`, `src/tui/widgets/action_bar.py`, `src/tui/widgets/app_header.py`, `src/tui/widgets/detail_panel.py`, `src/tui/widgets/page_indicator.py`, `src/tui/widgets/pageless_list.py`, `src/tui/widgets/sliding_list.py`, `src/tui/widgets/position_rail.py`, `src/tui/widgets/video_*.py`, `src/tui/widgets/row_markup.py`, `src/tui/widgets/list_*.py`, `src/tui/widgets/card_*.py`
@@ -25,7 +25,7 @@ length, where you stopped, the playlists it is in and the description, with the 
 
 From 130 columns the same stands to the right of the cards instead, in four frames: **Video** (title, channel, facts), **About** (the
 description without lines that are only ornament), **Comments** (the top ones, read when the cursor rests on a video) and **Actions**
-(keys by purpose, or the audio player). The window's height decides the number of rows.
+(keys by purpose in aligned columns, or the audio player). The window's height decides the number of rows.
 
 `h` `j` `k` `l` move by card: `h`/`l` read on
 across the rows, and the grid moves a row at a time so that the selected video stays off the top and bottom rows (with two rows, it stays on
@@ -67,6 +67,7 @@ decisions in `docs/decisions/ui.md`.
 | In Modern, rows that arrive do not move the cursor, and its end asks for more once. | `test_rows_that_arrive_below_leave_the_cursor_where_it_is`, `test_the_end_of_the_list_asks_for_more_once` |
 | Changing looks or the window's size keeps the selected video, the marks and the rows. | `test_there_and_back_through_settings_keeps_what_was_chosen`, `test_a_resize_keeps_the_video_and_every_row` |
 | In Modern, details that arrive late, comments and the audio player move nothing. | `test_details_that_arrive_late_move_no_line`, `test_the_player_has_a_place_and_moves_nothing`, `test_late_comments_move_nothing_and_narrowing_puts_the_details_below` |
+| The keys of the framed column stand in columns. | `test_the_keys_of_the_framed_column_stand_in_columns` |
 | Comments are asked for only where the cursor rests, and never again after a rate limit. | `test_comments_are_asked_only_where_the_cursor_rests_and_never_after_a_rate_limit` |
 | A key that cannot act says why. | `test_transport_keys_say_nothing_is_playing`, `test_youtube_actions_answer_with_a_reason_and_are_hidden_from_the_menu` |
 | Keys are defined in `src/tui/keymap.py` only ([keybindings.md](keybindings.md)). | none yet |

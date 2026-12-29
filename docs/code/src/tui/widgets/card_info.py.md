@@ -9,4 +9,5 @@ live, local file) or in a column under 33 rows; About takes the room.
 `CardBar` is the `ActionBar` beside it, or under it in a narrow window, with as many rows as the stylesheet gives. In fewer than four rows the
 player shows its time in the title line. The question before a removal takes the same place, and in a narrow window as many rows as it needs
 (`-asking`), so that its answers are never cut off. The channel of the playing track follows its title where the line has room. Tests: `src/tests/tui/test_modern_look.py`.
-In the framed column the keys are rows by purpose (`_group_lines`), and the player's keys take two lines.
+In the framed column the keys are rows by purpose in one set of columns (`_key_grid`), as many as the width allows, each as wide as its
+own widest entry. The player's keys take two lines there.
