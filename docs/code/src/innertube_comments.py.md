@@ -12,3 +12,8 @@ A video's top comments for the Modern look's Comments frame. Anonymous: it posts
   again asks again.
 
 Tests: `src/tests/unit/test_comments_parser.py`. No yt-dlp fallback. Not covered by the weekly canary.
+
+Later pages (`fetch_more`) are one `/next` request each, on the token at the end of the list of threads (`continuationItemRenderer`
+directly in `continuationItems`). Each thread's replies have a token of the same kind deeper down, which is not the list's. Page one
+arrives as `reloadContinuationItemsCommand`, later ones as `appendContinuationItemsAction`, 20 threads a page (checked live 2026-12-28;
+the last page has no token).

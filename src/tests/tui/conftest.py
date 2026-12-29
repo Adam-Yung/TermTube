@@ -27,6 +27,7 @@ def mock_all_externals(tmp_path, monkeypatch):
     monkeypatch.setattr("src.search_history.SEARCH_HISTORY_PATH", tmp_path / "search_history.json")
     monkeypatch.setattr("src.innertube.fetch_suggestions", lambda query, **_: [])
     monkeypatch.setattr("src.innertube_comments.fetch_comments", lambda video_id: Comments("ok"))
+    monkeypatch.setattr("src.innertube_comments.fetch_more", lambda token: Comments("ok"))
     # A focused row queues a resolve on a thread that outlives its test, and with it the network guard.
     monkeypatch.setattr("src.streams.resolve_stream_url", lambda *a, **k: None)
     (tmp_path / "videos").mkdir(exist_ok=True)

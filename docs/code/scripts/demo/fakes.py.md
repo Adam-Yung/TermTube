@@ -10,3 +10,5 @@ modules the app calls through (`ytdlp`, `innertube`, `innertube_comments`, `stre
 - `resolve_browser` answers a browser name only so Home and Subscriptions load; no cookie is ever read, because every function
   that would use one is replaced.
 - `webbrowser.open` (the `b` key) does nothing: it would open the viewer's real browser on a made-up youtube.com link.
+
+`fetch_more` has a fake too: a second and last page of the same invented comments.

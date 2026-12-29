@@ -21,21 +21,29 @@ class Comment(NamedTuple):
 
 
 class Comments(NamedTuple):
-    """``state`` is ``ok`` (``items`` may be empty), ``off`` (turned off for the video) or ``error``."""
+    """``state`` is ``ok`` (``items`` may be empty), ``off`` (turned off for the video) or ``error``.
+
+    ``more`` asks for the next page; empty after the last.
+    """
 
     state: str
     items: tuple[Comment, ...] = ()
+    more: str = ""
 
 
 FAILED = Comments("error")
 
 
 class CommentStore:
-    """The last videos' comments, in memory only. ``blocked``: YouTube said to stop asking."""
+    """The last videos' comments, in memory only. ``blocked``: YouTube said to stop asking.
+
+    ``loading`` holds the videos whose next page is being read.
+    """
 
     def __init__(self) -> None:
         self._kept: OrderedDict[str, Comments] = OrderedDict()
         self.blocked = False
+        self.loading: set[str] = set()
 
     def get(self, video_id: str) -> Comments | None:
         return self._kept.get(video_id) or (FAILED if self.blocked else None)
@@ -77,6 +85,16 @@ def _comment(payload: dict, pinned: bool) -> Comment:
     )
 
 
+def _next_page(reply: dict) -> str:
+    """The token at the end of the list of threads. A thread's replies have their own, which lie deeper."""
+    for items in _find(reply.get("onResponseReceivedEndpoints", []), "continuationItems"):
+        for item in items:
+            endpoint = item.get("continuationItemRenderer", {}).get("continuationEndpoint", {})
+            if token := endpoint.get("continuationCommand", {}).get("token"):
+                return token
+    return ""
+
+
 def comments_page(reply: dict) -> Comments:
     """The threads of a comments reply, in YouTube's order. The words sit apart from the threads, joined by key."""
     if "onResponseReceivedEndpoints" not in reply:
@@ -88,7 +106,7 @@ def comments_page(reply: dict) -> Comments:
                   for v in views if v.get("commentKey") in payloads)
     if views and not found:
         return FAILED
-    return Comments("ok", found)
+    return Comments("ok", found, _next_page(reply))
 
 
 def fetch_comments(video_id: str) -> Comments:
@@ -102,5 +120,10 @@ def fetch_comments(video_id: str) -> Comments:
     token = comments_token(first) if first else None
     if not token:
         return FAILED if token is None else Comments("off")
-    second = innertube._post_once(innertube._NEXT_URL, {"continuation": token, "context": innertube._WEB_CONTEXT}, 8)
-    return comments_page(second) if second else FAILED
+    return fetch_more(token)
+
+
+def fetch_more(token: str) -> Comments:
+    """The page of threads that ``token`` names. One request, on the same terms as ``fetch_comments``."""
+    reply = innertube._post_once(innertube._NEXT_URL, {"continuation": token, "context": innertube._WEB_CONTEXT}, 8)
+    return comments_page(reply) if reply else FAILED

@@ -215,3 +215,9 @@ The owner asked for Video, About and Comments to scroll, and chose `Tab` to get 
 - **The round is Comments, About, Video, side list, cards**, and leaves out boxes with nothing more: comments are what one comes for.
 - **Comments are whole**, not three lines each: a box that scrolls has no reason to cut.
 - The frames keep their size from the window.
+
+## 2026-12-28 — More comments as you read
+
+The owner asked for about 20 comments at first and more as the box is scrolled. One page of YouTube's is 20, so the first load is as
+before and shows them all. The next page is asked for only near the end of a box the reader has scrolled: a cursor resting on a video
+costs two requests, as it did. Rejected: reading ahead a second page (requests for text most never read).

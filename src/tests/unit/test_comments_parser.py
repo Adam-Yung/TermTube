@@ -18,7 +18,7 @@ def test_the_token_is_found_and_off_differs_from_unknown():
 
 
 def test_comments_come_in_order_with_their_words():
-    state, items = comments_page(REPLIES["page"])
+    state, items, _ = comments_page(REPLIES["page"])
     assert state == "ok" and [c.author for c in items] == ["@harborfan", "@quiet_reader", "@nightowl"]
     first, _, last = items
     assert (first.age, first.likes, first.pinned) == ("2 weeks ago", "1.2K", True)
@@ -55,3 +55,17 @@ def test_the_store_forgets_the_oldest_and_stops_when_blocked():
     assert store.get("0") is None and store.get("100") == Comments("ok")
     store.blocked = True
     assert store.get("0").state == "error"
+
+
+def test_the_next_page_is_the_lists_own_token_not_a_replys():
+    assert comments_page(REPLIES["page"]).more == "NEXT"
+    last = comments_page(REPLIES["last_page"])
+    assert last.state == "ok" and len(last.items) == 3 and last.more == ""
+
+
+def test_a_later_page_is_one_request(monkeypatch):
+    asked: list[dict] = []
+    monkeypatch.setattr(innertube, "_post_once", lambda url, payload, timeout: asked.append(payload)
+                        or REPLIES["last_page"])
+    assert len(innertube_comments.fetch_more("NEXT").items) == 3
+    assert [payload["continuation"] for payload in asked] == ["NEXT"]

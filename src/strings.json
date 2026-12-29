@@ -294,6 +294,8 @@
     "comments_off": "Comments are turned off.",
     "comments_none": "No comments yet.",
     "comments_error": "Comments could not be loaded.",
+    "comments_more_loading": "Loading more…",
+    "comments_more_failed": "More comments could not be loaded.",
     "comment_likes": "▲ {likes}",
     "comment_pinned": "pinned",
     "group_play": "PLAY",

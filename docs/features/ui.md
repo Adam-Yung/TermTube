@@ -1,6 +1,6 @@
 # The screen: lists, detail panel, actions, themes
 
-> Verified: 2026-12-28 21:08 · Sources: `src/tui/screens/main_screen.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/widgets/video_list.py`, `src/tui/widgets/action_bar.py`, `src/tui/theme.tcss`, `src/tui/layout.py`
+> Verified: 2026-12-28 21:15 · Sources: `src/tui/screens/main_screen.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/widgets/video_list.py`, `src/tui/widgets/action_bar.py`, `src/tui/theme.tcss`, `src/tui/layout.py`
 > State: built
 > Serves: `ui`
 > Owns: `src/tui/fmt.py`, `src/tui/layout.py`, `src/tui/pagination.py`, `src/tui/sliding.py`, `src/tui/views.py`, `src/tui/pages.py`, `src/tui/looks.py`, `src/tui/wheel.py`, `src/tui/card_*.py`, `src/tui/theme.tcss`, `src/tui/screens/__init__.py`, `src/tui/screens/main_screen.py`, `src/tui/screens/nav_modal.py`, `src/tui/screens/mixins/__init__.py`, `src/tui/screens/mixins/app_pages.py`, `src/tui/screens/mixins/comments.py`, `src/tui/screens/mixins/debug_log.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/look_switch.py`, `src/tui/widgets/__init__.py`, `src/tui/widgets/action_bar.py`, `src/tui/widgets/app_header.py`, `src/tui/widgets/detail_panel.py`, `src/tui/widgets/page_indicator.py`, `src/tui/widgets/pageless_list.py`, `src/tui/widgets/sliding_list.py`, `src/tui/widgets/position_rail.py`, `src/tui/widgets/video_*.py`, `src/tui/widgets/row_markup.py`, `src/tui/widgets/list_*.py`, `src/tui/widgets/card_*.py`, `src/tui/widgets/info_box.py`
@@ -27,7 +27,7 @@ From 130 columns the same stands to the right of the cards instead, in four fram
 description without lines that are only ornament), **Comments** (the top ones, read when the cursor rests on a video) and **Actions**
 (keys by purpose in aligned columns, or the audio player). The window's height decides the number of rows.
 A frame whose words do not fit scrolls: under the mouse, or after `Tab` with `j`/`k` ([keybindings.md](keybindings.md)). Every comment
-read is shown whole.
+read is shown whole, and the next 20 are read as you near the end.
 
 `h` `j` `k` `l` move by card: `h`/`l` read on
 across the rows, and the grid moves a row at a time so that the selected video stays off the top and bottom rows (with two rows, it stays on
@@ -73,6 +73,7 @@ decisions in `docs/decisions/ui.md`.
 | The keys of the framed column stand in columns. | `test_the_keys_of_the_framed_column_stand_in_columns` |
 | A flick of the wheel or a trackpad moves row by row, at the speed of the setting. | `test_a_trackpad_flick_moves_the_grid_row_by_row`, `test_a_flick_moves_one_row_for_every_few_events` |
 | What does not fit a box about the video scrolls, from the keyboard too, and a box that goes away gives the keys back. | `test_tab_reads_the_boxes_with_more_to_show_and_escape_returns`, `test_tab_goes_on_from_the_boxes_to_the_side_list`, `test_a_box_that_goes_away_gives_the_keys_back` |
+| The next page of comments is read once, only when the reader nears the end, and never again after a rate limit. | `test_the_next_comments_are_read_once_and_only_near_the_end`, `test_a_refused_next_page_is_said_and_ends_the_asking`, `test_the_next_page_is_the_lists_own_token_not_a_replys` |
 | Comments are asked for only where the cursor rests, and never again after a rate limit. | `test_comments_are_asked_only_where_the_cursor_rests_and_never_after_a_rate_limit` |
 | A key that cannot act says why. | `test_transport_keys_say_nothing_is_playing`, `test_youtube_actions_answer_with_a_reason_and_are_hidden_from_the_menu` |
 | Keys are defined in `src/tui/keymap.py` only ([keybindings.md](keybindings.md)). | none yet |

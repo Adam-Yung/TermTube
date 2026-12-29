@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from textual.containers import VerticalScroll
 from textual.content import Content
+from textual.message import Message
 from textual.widgets import Static
 
 from src.tui import keymap
@@ -15,6 +16,18 @@ class InfoBox(VerticalScroll):
     BINDINGS = keymap.INFO_BOX
     OWNS_NAV_KEYS = True
     ALLOW_SELECT = False
+
+    class NearEnd(Message):
+        """The user has scrolled to within a box's height of the end."""
+
+        def __init__(self, box: InfoBox) -> None:
+            super().__init__()
+            self.box = box
+
+    def watch_scroll_y(self, old: float, new: float) -> None:
+        super().watch_scroll_y(old, new)
+        if new > old and new >= self.max_scroll_y - self.size.height:
+            self.post_message(self.NearEnd(self))
 
     def compose(self):
         yield Static("", classes="info-text", markup=True)

@@ -245,3 +245,47 @@ async def test_a_box_that_goes_away_gives_the_keys_back(modern, monkeypatch):
         await pilot.press("tab")
         await pilot.resize_terminal(120, 40)
         await until(pilot, panel.list_has_focus)
+
+
+def paged(monkeypatch, answer) -> list[str]:
+    """The first page says there is a next one; ``answer`` gives it. Returns the tokens asked for."""
+    asked: list[str] = []
+    monkeypatch.setattr("src.innertube_comments.fetch_comments", lambda vid: MANY._replace(more="page2"))
+    monkeypatch.setattr("src.innertube_comments.fetch_more", lambda token: asked.append(token) or answer())
+    return asked
+
+
+async def at_the_comments(app, pilot):
+    await opened(app, pilot)
+    box = app.screen.query_one("#card-comments")
+    await until(pilot, lambda: box.has_more and "@n19" in words(app, "card-comments"))
+    await pilot.press("tab")
+    return box
+
+
+@pytest.mark.asyncio
+async def test_the_next_comments_are_read_once_and_only_near_the_end(modern, monkeypatch):
+    asked = paged(monkeypatch, lambda: Comments("ok", (Comment("@later", "1d ago", "", "the second page"),)))
+    async with modern.run_test(size=(160, 50)) as pilot:
+        box = await at_the_comments(modern, pilot)
+        await pilot.press("j")
+        await pilot.pause(0.3)
+        assert asked == [], "not before the reader is near the end"
+        await pilot.press("G")
+        await until(pilot, lambda: "@later" in words(modern, "card-comments"))
+        assert box.scroll_y > 0 and "@n0" in words(modern, "card-comments"), "added below, the place is kept"
+        await pilot.press("G")
+        await pilot.pause(0.3)
+        assert asked == ["page2"]
+
+
+@pytest.mark.asyncio
+async def test_a_refused_next_page_is_said_and_ends_the_asking(modern, monkeypatch):
+    asked = paged(monkeypatch, _refused)
+    async with modern.run_test(size=(160, 50)) as pilot:
+        await at_the_comments(modern, pilot)
+        await pilot.press("G")
+        await until(pilot, lambda: "More comments could not" in words(modern, "card-comments"))
+        await pilot.press("g", "G")
+        await pilot.pause(0.3)
+        assert asked == ["page2"] and modern.comments.blocked and "@n19" in words(modern, "card-comments")

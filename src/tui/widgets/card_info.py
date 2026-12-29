@@ -120,8 +120,16 @@ class CardInfo(DetailPanel):
             super().__init__()
             self.video_id = video_id
 
+    class MoreCommentsWanted(Message):
+        """The reader is near the end of the comments and there is a next page."""
+
+        def __init__(self, video_id: str) -> None:
+            super().__init__()
+            self.video_id = video_id
+
     def __init__(self, **kwargs) -> None:
         super().__init__(**kwargs)
+        self._more_failed = False
         self._listed = ""
         self._answered = False
         self._asked = ""
@@ -146,6 +154,7 @@ class CardInfo(DetailPanel):
     def update_basic(self, entry: Entry) -> None:
         self._current_id, self._last_entry, self._listed = entry.get("id", ""), entry, ""
         self._answered, self._asked, self._failed = False, "", None
+        self._more_failed = False
         for box in self.query(InfoBox):
             box.scroll_home(animate=False, immediate=True)
         self.paint()
@@ -169,6 +178,18 @@ class CardInfo(DetailPanel):
         if vid == self._current_id and self.is_attached:
             self._failed = comments if comments.state == "error" else None
             self.paint()
+
+    def more_comments_failed(self, vid: str) -> None:
+        """Said under the list, and not asked again until the cursor comes back to the video."""
+        if vid == self._current_id and self.is_attached:
+            self._more_failed = True
+            self.paint()
+
+    def on_info_box_near_end(self, message: InfoBox.NearEnd) -> None:
+        vid = self._current_id
+        known = self.app.comments.get(vid)
+        if message.box.id == "card-comments" and known and known.more and not self._more_failed:
+            self.post_message(self.MoreCommentsWanted(vid))
 
     def set_channel_mode(self) -> None:
         self.action_bar.display = False
@@ -248,7 +269,9 @@ class CardInfo(DetailPanel):
         if known.state != "ok" or not known.items:
             state = "none" if known.state == "ok" else known.state
             return [f"[dim]{text(f'cards.comments_{state}')}[/]"]
-        return card_text.comment_lines(known.items, width, accent_color(self))
+        lines = card_text.comment_lines(known.items, width, accent_color(self))
+        state = "failed" if self._more_failed else "loading" if vid in self.app.comments.loading else ""
+        return [*lines, f"[dim]{text(f'cards.comments_more_{state}')}[/]"] if state else lines
 
     def _has_comments(self, entry: Entry) -> bool:
         vid = entry.get("id", "")
