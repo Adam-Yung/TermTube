@@ -151,8 +151,8 @@ class PagelessList(SlidingList):
 
     def on_mouse_scroll_down(self, event: MouseScrollDown) -> None:
         event.stop()
-        self.cursor_down()
+        self.wheel(1)
 
     def on_mouse_scroll_up(self, event: MouseScrollUp) -> None:
         event.stop()
-        self.cursor_up()
+        self.wheel(-1)

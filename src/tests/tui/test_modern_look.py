@@ -75,7 +75,7 @@ async def test_every_page_fills_its_box(modern, size, tab):
 
 
 @pytest.mark.asyncio
-async def test_the_mouse_selects_opens_and_turns_the_page(modern):
+async def test_the_mouse_selects_opens_and_scrolls_a_row(modern):
     async with modern.run_test(size=(120, 40)) as pilot:
         panel = await opened(modern, pilot)
         x, y, _, _ = panel._fit.cell(6)
@@ -87,7 +87,20 @@ async def test_the_mouse_selects_opens_and_turns_the_page(modern):
         await until(pilot, lambda: type(modern.screen).__name__ == "VideoActionModal")
         await pilot.press("escape")
         await pilot._post_mouse_events([_wheel()], widget=panel._lv, offset=place_of_7th)
-        await until(pilot, lambda: at(panel) == 18 and top(panel) == 3)
+        await until(pilot, lambda: at(panel) == 10 and top(panel) == 1)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("speed", "rows"), [("slow", 1), ("normal", 2), ("fast", 6)])
+async def test_a_trackpad_flick_moves_the_grid_row_by_row(modern, speed, rows):
+    async with modern.run_test(size=(120, 40)) as pilot:
+        panel = await opened(modern, pilot)
+        modern.config.set("scroll_speed", speed)
+        x, y, _, _ = panel._fit.cell(0)
+        for _ in range(6):
+            await pilot._post_mouse_events([_wheel()], widget=panel._lv, offset=(x + 3, y + 1))
+        await pilot.pause()
+        assert at(panel) == rows * panel._fit.cols
 
 
 def _wheel():

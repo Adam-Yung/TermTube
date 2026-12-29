@@ -1,9 +1,9 @@
 # The screen: lists, detail panel, actions, themes
 
-> Verified: 2026-12-28 20:29 · Sources: `src/tui/screens/main_screen.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/widgets/video_list.py`, `src/tui/widgets/action_bar.py`, `src/tui/theme.tcss`, `src/tui/layout.py`
+> Verified: 2026-12-28 20:36 · Sources: `src/tui/screens/main_screen.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/widgets/video_list.py`, `src/tui/widgets/action_bar.py`, `src/tui/theme.tcss`, `src/tui/layout.py`
 > State: built
 > Serves: `ui`
-> Owns: `src/tui/fmt.py`, `src/tui/layout.py`, `src/tui/pagination.py`, `src/tui/sliding.py`, `src/tui/views.py`, `src/tui/pages.py`, `src/tui/looks.py`, `src/tui/card_*.py`, `src/tui/theme.tcss`, `src/tui/screens/__init__.py`, `src/tui/screens/main_screen.py`, `src/tui/screens/nav_modal.py`, `src/tui/screens/mixins/__init__.py`, `src/tui/screens/mixins/app_pages.py`, `src/tui/screens/mixins/comments.py`, `src/tui/screens/mixins/debug_log.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/look_switch.py`, `src/tui/widgets/__init__.py`, `src/tui/widgets/action_bar.py`, `src/tui/widgets/app_header.py`, `src/tui/widgets/detail_panel.py`, `src/tui/widgets/page_indicator.py`, `src/tui/widgets/pageless_list.py`, `src/tui/widgets/sliding_list.py`, `src/tui/widgets/position_rail.py`, `src/tui/widgets/video_*.py`, `src/tui/widgets/row_markup.py`, `src/tui/widgets/list_*.py`, `src/tui/widgets/card_*.py`
+> Owns: `src/tui/fmt.py`, `src/tui/layout.py`, `src/tui/pagination.py`, `src/tui/sliding.py`, `src/tui/views.py`, `src/tui/pages.py`, `src/tui/looks.py`, `src/tui/wheel.py`, `src/tui/card_*.py`, `src/tui/theme.tcss`, `src/tui/screens/__init__.py`, `src/tui/screens/main_screen.py`, `src/tui/screens/nav_modal.py`, `src/tui/screens/mixins/__init__.py`, `src/tui/screens/mixins/app_pages.py`, `src/tui/screens/mixins/comments.py`, `src/tui/screens/mixins/debug_log.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/look_switch.py`, `src/tui/widgets/__init__.py`, `src/tui/widgets/action_bar.py`, `src/tui/widgets/app_header.py`, `src/tui/widgets/detail_panel.py`, `src/tui/widgets/page_indicator.py`, `src/tui/widgets/pageless_list.py`, `src/tui/widgets/sliding_list.py`, `src/tui/widgets/position_rail.py`, `src/tui/widgets/video_*.py`, `src/tui/widgets/row_markup.py`, `src/tui/widgets/list_*.py`, `src/tui/widgets/card_*.py`
 
 ## What it does
 
@@ -30,7 +30,7 @@ description without lines that are only ornament), **Comments** (the top ones, r
 `h` `j` `k` `l` move by card: `h`/`l` read on
 across the rows, and the grid moves a row at a time so that the selected video stays off the top and bottom rows (with two rows, it stays on
 top). At the start and end of the list it goes to the edges. `w`/`W` move a screenful. The footer reads `37 of 120`, and more videos go on
-below. The keys that differ are in [keybindings.md](keybindings.md). The queue page is a list in both looks, because its order is what it is for.
+below. The mouse wheel and a trackpad move the grid a row for every few events (`scroll_speed`, Settings, Look). The keys that differ are in [keybindings.md](keybindings.md). The queue page is a list in both looks, because its order is what it is for.
 
 While incognito (`Ctrl+N`) the header reads "Incognito" and the header and footer are tinted.
 
@@ -68,6 +68,7 @@ decisions in `docs/decisions/ui.md`.
 | Changing looks or the window's size keeps the selected video, the marks and the rows. | `test_there_and_back_through_settings_keeps_what_was_chosen`, `test_a_resize_keeps_the_video_and_every_row` |
 | In Modern, details that arrive late, comments and the audio player move nothing. | `test_details_that_arrive_late_move_no_line`, `test_the_player_has_a_place_and_moves_nothing`, `test_late_comments_move_nothing_and_narrowing_puts_the_details_below` |
 | The keys of the framed column stand in columns. | `test_the_keys_of_the_framed_column_stand_in_columns` |
+| A flick of the wheel or a trackpad moves row by row, at the speed of the setting. | `test_a_trackpad_flick_moves_the_grid_row_by_row`, `test_a_flick_moves_one_row_for_every_few_events` |
 | Comments are asked for only where the cursor rests, and never again after a rate limit. | `test_comments_are_asked_only_where_the_cursor_rests_and_never_after_a_rate_limit` |
 | A key that cannot act says why. | `test_transport_keys_say_nothing_is_playing`, `test_youtube_actions_answer_with_a_reason_and_are_hidden_from_the_menu` |
 | Keys are defined in `src/tui/keymap.py` only ([keybindings.md](keybindings.md)). | none yet |

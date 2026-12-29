@@ -9,3 +9,4 @@
 The breadcrumb, the filter and the position share one line above the cards; Classic's three lines would cost a row of pictures.
 Tests: `src/tests/tui/test_modern_navigation.py`, `src/tests/tui/test_modern_look.py`.
 The card size setting gives the videos in a row; the panel's size gives the number of rows (`card_fit.py`).
+The wheel moves a row (`roll`), a screenful moves by the grid's rows (`turn_page`); both keep the card's place (`_shift`).

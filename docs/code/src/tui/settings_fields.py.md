@@ -27,3 +27,5 @@ The table behind the Settings screen: one `Field` per setting (key, label, kind,
 `pageless` stands under Appearance; its note says that it is for Classic only and applies when Settings closes.
 
 `look` applies when Settings closes, through `LookSwitchMixin`; the row only stores it. So does `card_size`: the same resume reflows the list.
+
+`scroll_speed` applies at once, through the Settings screen (`TermTubeApp.apply_scroll_speed`).

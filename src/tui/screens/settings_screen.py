@@ -269,6 +269,8 @@ class SettingsScreen(SettingsActionsMixin, AppPagesMixin, Screen[None]):
             self._answer(row, tr("settings_screen.save_failed"), BAD)
         if row.fld.key == "theme":
             self._apply_theme()
+        if row.fld.key == "scroll_speed":
+            self.app.apply_scroll_speed()
         self._refresh_rows()
 
     def _refresh_rows(self) -> None:

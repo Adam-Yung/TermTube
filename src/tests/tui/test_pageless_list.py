@@ -87,6 +87,7 @@ async def test_g_and_end_go_to_the_ends_and_the_footer_counts(app):
 async def test_the_wheel_moves_the_cursor_and_the_rail_jumps(app):
     async with app.run_test(size=(120, 40)) as pilot:
         panel = await seeded(app, pilot)
+        app.config.set("scroll_speed", "fast")
         for _ in range(3):
             await pilot._post_mouse_events([_scroll("Down")], panel._lv, offset=(5, 5))
         await pilot.pause()

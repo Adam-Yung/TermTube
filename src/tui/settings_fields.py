@@ -174,6 +174,7 @@ THEME_OPTS = [(name, t(f"settings_fields.theme_{name}")) for name in ("crimson",
 QUALITY_OPTS = [(name, t(f"settings_fields.quality_{name}")) for name in ("best", "1080", "720", "480", "360")]
 LOOK_OPTS = [(name, t(f"settings_fields.look_{name}")) for name in ("classic", "modern")]
 CARD_SIZE_OPTS = [(name, t(f"settings_fields.cards_{name}")) for name in ("comfortable", "compact")]
+SPEED_OPTS = [(name, t(f"settings_fields.speed_{name}")) for name in ("slow", "normal", "fast")]
 THUMB_OPTS = [(name, t(f"settings_fields.thumb_{name}")) for name in ("auto", "symbols")]
 
 
@@ -229,6 +230,7 @@ FIELDS: list[Field] = [
     _field("look", "choice", DISPLAY, lambda c: c.look, options=LOOK_OPTS),
     _field("card_size", "choice", DISPLAY, lambda c: c.card_size, options=CARD_SIZE_OPTS),
     _field("pageless", "bool", DISPLAY, lambda c: c.pageless),
+    _field("scroll_speed", "choice", DISPLAY, lambda c: c.scroll_speed, options=SPEED_OPTS),
     _field("theme", "choice", DISPLAY, lambda c: c.theme, options=THEME_OPTS),
     _field("thumbnail_format", "choice", DISPLAY, lambda c: c.thumbnail_format,
           options=THUMB_OPTS),

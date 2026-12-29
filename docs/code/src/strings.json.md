@@ -26,4 +26,4 @@ the row shows only what stands before the dash. `settings_screen.hint_*` must fi
 
 `cards.frame_*` title the framed boxes of the Modern look, `cards.group_*` head the rows of keys, `cards.comment*` belong to comments.
 
-Reviewed: 9c9b91f0 only the wording of three Modern help texts changed; layout and lookup are as described
+Reviewed: 1ba1156b only the scroll speed strings and one help line were added

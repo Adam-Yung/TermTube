@@ -11,3 +11,5 @@ arithmetic: `src/tui/sliding.py`. Decision: `docs/decisions/ui.md` (2026-12-26).
 - A day label takes no line of its own: it ends the title line of the first video of each day, and of the top row.
 - `_Rows` turns the keys Textual's list view keeps for itself (arrows, PgUp, PgDn, Home, End) into the screen's actions. Handlers named `on_*` run
   for every class in the inheritance chain, so this class overrides plain methods (`_point_at`) and not the base's handlers.
+
+The wheel moves the cursor one row for every few events (`SlidingList.wheel`).

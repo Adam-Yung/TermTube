@@ -1,6 +1,6 @@
 # Configuration
 
-> Verified: 2026-12-28 02:11 · Sources: `src/config.py`, `src/tui/settings_fields.py`, `src/tui/screens/settings_screen.py`
+> Verified: 2026-12-28 20:39 · Sources: `src/config.py`, `src/tui/settings_fields.py`, `src/tui/screens/settings_screen.py`
 > State: built
 > Serves: `ui`, `privacy`
 > Owns: `src/config.py`, `src/tui/settings_fields.py`, `src/tui/screens/settings_screen.py`, `src/tui/screens/mixins/settings_actions.py`, `src/tui/widgets/settings_rows.py`
@@ -63,6 +63,7 @@ History (`history.json`) and local playlists (`playlists.json`) sit next to it. 
 | `resume_playback` | `true` | start a video or track where it stopped last time (History rows show `▶ 2:05 / 10:00`); only a literal `false` turns it off. Needs history on. Settings has the toggle |
 | `look` | `modern` | `modern` is a grid of thumbnails with the details below; `classic`, the only other value, is the list with the detail panel beside it. Settings has the choice (Look); it applies when Settings closes |
 | `card_size` | `comfortable` | Modern: `comfortable` shows three videos in a row; `compact`, the only other value, four. A narrow window shows fewer. Settings has the choice (Card size) |
+| `scroll_speed` | `normal` | how far the wheel and a trackpad move: `slow`, `normal` or `fast` (6, 3 or 1 events to a row of the grid or the list without pages; 1, 2 or 4 lines in a scrolling page). Settings has the choice (Scroll speed) |
 | `pageless` | `false` | Classic as one continuous list instead of pages ([ui.md](ui.md)); a literal `true` only, and only the queue page shows it while `look` is `modern`. Settings has the toggle |
 | `local_show_hidden` | `false` | the Local tab lists dot files and folders (and the Windows hidden attribute) when `true`; a literal `true` only. Applies at the next Local load |
 

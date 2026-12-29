@@ -188,3 +188,11 @@ video roughly in the middle. This supersedes "pages, not scrolling" and "turn th
 - **It is the window of the list without pages** (`SlidingList`). Rejected: a scrolling container (600 cards with pictures are slow, and it
   stops at half rows) and overlapping pages (the selection still jumps).
 - Cost: a move of the grid redraws every picture on it, where a page turn did so once a screenful. Not seen in a sixel terminal.
+
+## 2026-12-28 — The wheel moves a row, and its speed is a setting
+
+The owner found the grid far too fast under a trackpad: each event turned a screenful. This supersedes the wheel of 2026-12-28 ("`w`/`W`
+keep the place" still holds for the keys).
+- **One row for every few events**, counted, with the first one after a pause acting at once. Rejected: rows by elapsed time (a swipe's
+  length would not matter) and a row per event with Textual's sensitivity alone (it counts lines, not rows).
+- **One setting, Slow / Normal / Fast**, since a terminal does not say whether a mouse or a trackpad sent the event.

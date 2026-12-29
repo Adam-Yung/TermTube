@@ -38,6 +38,7 @@ DEFAULT_CONFIG: dict = {
     "theme": "crimson",
     "look": "modern",
     "card_size": "comfortable",
+    "scroll_speed": "normal",
     "pageless": False,
     "terminal": "auto",
     "thumbnail_warning_dismissed": False,
@@ -184,6 +185,12 @@ class Config:
     def card_size(self) -> str:
         """``compact`` for four Modern cards in a row; anything else is ``comfortable``, three larger ones."""
         return "compact" if self._data.get("card_size") == "compact" else "comfortable"
+
+    @property
+    def scroll_speed(self) -> str:
+        """How fast the wheel and a trackpad move: ``slow``, ``fast``, and ``normal`` for anything else."""
+        value = self._data.get("scroll_speed")
+        return value if value in ("slow", "fast") else "normal"
 
     @property
     def pageless(self) -> bool:

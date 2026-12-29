@@ -6,6 +6,7 @@ from textual.timer import Timer
 
 from src.entries import Entry
 from src.strings import text
+from src.tui.wheel import EVENTS_PER_ROW, WheelSteps
 from src.tui.widgets.page_indicator import PageIndicator
 from src.tui.widgets.video_list import VideoListPanel
 
@@ -35,6 +36,7 @@ class SlidingList(VideoListPanel):
     def __init__(self, **kwargs) -> None:
         super().__init__(**kwargs)
         self._shown_timer: Timer | None = None
+        self._steps = WheelSteps()
 
     def _init_pages(self) -> None:
         super()._init_pages()
@@ -102,6 +104,18 @@ class SlidingList(VideoListPanel):
     def cursor_up(self) -> None:
         at = self._first + self._place - 1
         self._go(at, self._place_for(at))
+
+    def wheel(self, direction: int) -> None:
+        """One event of the wheel or a trackpad; only every few of them move."""
+        if self._steps.moves(direction, EVENTS_PER_ROW[self.app.config.scroll_speed]):
+            self.roll(direction)
+
+    def roll(self, direction: int) -> None:
+        """One row on or back."""
+        if direction > 0:
+            self.cursor_down()
+        else:
+            self.cursor_up()
 
     def cursor_first(self) -> None:
         self._go(0, 0)

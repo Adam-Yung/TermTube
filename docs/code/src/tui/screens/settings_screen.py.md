@@ -12,3 +12,5 @@ The Settings page: `#settings-menu` (one `SectionItem` per section) and `#settin
 - `VERTICAL_BREAKPOINTS` puts `-short` on the page under 32 lines, which drops the empty line between rows.
 
 Known limits: at 80x24 a section with several long values scrolls; the page always opens on the first section.
+
+Theme and scroll speed act as soon as they are changed; the looks wait for the page to close.

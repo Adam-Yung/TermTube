@@ -201,15 +201,23 @@ class CardListPanel(SlidingList):
         """One screenful, the cursor keeping its place on screen, or as near as the ends of the list allow."""
         if not (self.can_go_next() if step > 0 else self.can_go_prev()):
             return False
+        self._shift(step * self._fit.rows)
+        return True
+
+    def roll(self, direction: int) -> None:
+        """The grid moves a row and the cursor keeps its place on screen."""
+        if self.can_go_next() if direction > 0 else self.can_go_prev():
+            self._shift(direction)
+
+    def _shift(self, rows: int) -> None:
         at, last, cols = self._first + self._place, len(self._view_entries()) - 1, self._fit.cols
-        to = at + step * self._fit.capacity
+        to = at + rows * cols
         if to < 0:
             to = at % cols
         elif to > last:
             to = min(last, last // cols * cols + at % cols)
-        top = max(0, min(self._first // cols + step * self._fit.rows, self._row_count() - self._fit.rows))
+        top = max(0, min(self._first // cols + rows, self._row_count() - self._fit.rows))
         self._go(to, to - top * cols)
-        return True
 
     def on_card_grid_clicked(self, event: CardGrid.Clicked) -> None:
         event.stop()
@@ -220,4 +228,4 @@ class CardListPanel(SlidingList):
 
     def on_card_grid_wheel(self, event: CardGrid.Wheel) -> None:
         event.stop()
-        self.post_message(self.PageChangeRequested(event.direction))
+        self.wheel(event.direction)

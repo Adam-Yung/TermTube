@@ -46,3 +46,5 @@ Exit cleanup calls `thumbnail.discard_private()`.
 Reviewed: 7984ec9f
 
 It also holds `comments`, the session's `CommentStore` (`src/innertube_comments.py`).
+
+`apply_scroll_speed` hands the `scroll_speed` setting to Textual's own scrolling (`wheel.py`), at start and when the setting changes.

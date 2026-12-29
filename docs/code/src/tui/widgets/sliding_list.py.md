@@ -12,3 +12,5 @@ the filter, marks and loading are the base's. Window arithmetic: `src/tui/slidin
 - **Waiting does not replace the list.** `show_next_page_loading` and `stop_waiting` do nothing; the footer note says that more is coming.
 - **Nothing jumps.** After rows were added, dropped or the size changed, `_keep_place` keeps the selected video where it was (`_kept_place`).
 - `PageShown` waits 0.15 s for the list to rest, because the Local tab reads file lengths on it.
+
+`wheel` counts wheel events (`wheel.py`) and calls `roll`, which moves the cursor a row; the card grid overrides `roll`.

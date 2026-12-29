@@ -20,6 +20,7 @@ from src.tui import keymap
 from src.tui.audio_controller import AudioController
 from src.tui.fmt import escape_markup
 from src.tui.layout import HORIZONTAL_BREAKPOINTS
+from src.tui.wheel import LINES_PER_EVENT
 from src.tui.widgets.app_header import AppHeader
 from src.ui import thumbnail
 
@@ -62,6 +63,7 @@ class TermTubeApp(App, inherit_bindings=False):
             pass
 
         thumbnail.sweep_private()
+        self.apply_scroll_speed()
 
         theme = self.config.theme
         logger.debug("App mounting (theme=%s)", theme)
@@ -78,6 +80,9 @@ class TermTubeApp(App, inherit_bindings=False):
         from src.tui.screens.main_screen import MainScreen
 
         self.push_screen(MainScreen())
+
+    def apply_scroll_speed(self) -> None:
+        self.scroll_sensitivity_y = LINES_PER_EVENT[self.config.scroll_speed]
 
     def _watch_for_stalls(self) -> None:
         """--debug only: the UI timer keeps pushing the dump back, so it fires only when the UI stops running."""
