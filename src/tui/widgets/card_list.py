@@ -12,7 +12,7 @@ from src.entries import Entry
 from src.strings import text
 from src.tui import card_text
 from src.tui.card_art import SIXEL, cell_pixels
-from src.tui.card_fit import HALF_BLOCK_CELL, PER_ROW, CardFit, cut_pages, fit_cards
+from src.tui.card_fit import PER_ROW, CardFit, cut_pages, fit_cards
 from src.tui.card_pictures import CardPictures, Job, Key
 from src.tui.pagination import Page
 from src.tui.sliding import first_row
@@ -66,8 +66,7 @@ class CardListPanel(SlidingList):
     def _fit_now(self) -> CardFit:
         tiles = bool(self._entries) and all(e.get("_is_channel") or card_text.is_folder(e) for e in self._entries)
         width = self.size.width or self.app.size.width
-        cell = cell_pixels() if self._pictures.protocol_now() else HALF_BLOCK_CELL
-        return fit_cards(width, max(1, self._list_height()), tiles, PER_ROW[self.app.config.card_size], cell)
+        return fit_cards(width, max(1, self._list_height()), tiles, PER_ROW[self.app.config.card_size], cell_pixels())
 
     def _list_height(self) -> int:
         """Rows for cards. Before the first layout: about what the bars and the information area leave."""
@@ -147,7 +146,7 @@ class CardListPanel(SlidingList):
 
     def _picture_key(self, index: int, entry: Entry) -> Key:
         """A sixel cannot be clipped by the terminal, so a cut-off one is made for the rows that show."""
-        cols, rows = self._fit.picture(index)
+        cols, rows = self._fit.art
         left = self._list_height() - self._fit.cell(index)[1]
         cut = left if 0 < left < rows and self._pictures.protocol_now() == SIXEL else 0
         return Key(entry.get("id", ""), cols, rows, cut)
@@ -156,16 +155,19 @@ class CardListPanel(SlidingList):
         """Those on screen first, then the screenful below, where most people go, then the row above."""
         start, size, cols = self._first, self._fit.capacity, self._fit.cols
         held = self._view_entries()
-        drawn = len(self._rows)
         near = [*range(start, min(start + 2 * size, len(held))), *range(max(0, start - cols), start)]
         self._pictures.want([
-            Job(self._picture_key(at - start if 0 <= (at := position) - start < drawn else at % cols, held[at]),
-                held[at])
+            Job(self._picture_key(self._screen_index(position), held[position]), held[position])
             for position in near
             if held[position].get("id") and not card_text.is_folder(held[position])
         ])
         for card in self._rows:
             self._show_picture(card.entry.get("id", ""))
+
+    def _screen_index(self, position: int) -> int:
+        """The card an entry is on; one off screen counts as the whole card of its column in the first row."""
+        on_screen = position - self._first
+        return on_screen if 0 <= on_screen < len(self._rows) else position % self._fit.cols
 
     def _show_picture(self, vid: str) -> None:
         for index, card in enumerate(self._rows):

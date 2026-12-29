@@ -10,3 +10,5 @@ from Classic; they are bound here and not on the screen, so they only count whil
 left of the first card, and `w`/`W` are the screen's own page actions, so fetching more, the side list and the hints behave as in Classic.
 Tests: `src/tests/tui/test_modern_navigation.py`, `src/tests/tui/test_modern_look.py`.
 The pictures of a cut-off row reach past the grid's end; the compositor clips them.
+
+Reviewed: 053cdc36 comment_lines and the card pictures behave as described; only names changed

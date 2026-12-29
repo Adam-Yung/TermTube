@@ -221,3 +221,13 @@ The owner asked for Video, About and Comments to scroll, and chose `Tab` to get 
 The owner asked for about 20 comments at first and more as the box is scrolled. One page of YouTube's is 20, so the first load is as
 before and shows them all. The next page is asked for only near the end of a box the reader has scrolled: a cursor resting on a video
 costs two requests, as it did. Rejected: reading ahead a second page (requests for text most never read).
+
+## 2026-12-28 — What the boxes, pictures and comment pages were checked with
+
+- **Kitty 0.51 on the demo stage**, 180x50 to 197x56 and 80x24: pictures 16:9 as block art and as kitty images, the last row cut off,
+  `Tab` and `j` in Comments, the focused frame. This found three faults the tests had passed: `Tab` dead (focus allowed by a measure taken
+  before the layout), the focused frame overridden by a more specific style, and block art squashed where a cell is not 1:2 (14 by 25
+  here). The first of these has no test that failed with it: the pilot lays out before the paint does its measuring.
+- **Comment pages, live**: three anonymous `/next` requests to `youtube.com`, seven seconds apart, on the canary's video. Two pages of 20
+  threads, one token at the end of each list, the second page as `appendContinuationItemsAction`.
+- **Not run:** sixel, and the wheel under a real trackpad.

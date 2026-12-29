@@ -12,3 +12,4 @@ The card size setting gives the videos in a row; the panel's size gives the numb
 The wheel moves a row (`roll`), a screenful moves by the grid's rows (`turn_page`); both keep the card's place (`_shift`).
 The last cards on screen may be cut off. `shown_entries` leaves them out, `pick` scrolls one in, and a sixel key carries the rows that
 show (`Key.cut`), taken from the panel's height since the grid may not be laid out yet.
+Known cost, sixel only: a row that scrolls in from the cut-off place is encoded a second time, whole, and shows the empty box until then.

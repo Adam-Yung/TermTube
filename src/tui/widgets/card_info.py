@@ -19,8 +19,6 @@ from src.tui.widgets.action_bar import ActionBar, accent_color
 from src.tui.widgets.detail_panel import DetailPanel
 from src.tui.widgets.info_box import InfoBox
 
-_ALL = 10_000
-"""More lines than any description has: the box scrolls."""
 _TWO_LINE_TITLE_FROM = 6
 """Rows the area must have for a title of two lines; below that the description would lose its last ones."""
 _FULL_PLAYER_ROWS = 4
@@ -234,12 +232,10 @@ class CardInfo(DetailPanel):
         """A box that has nothing more to show, or is gone, does not keep the keys."""
         if not self.is_attached:
             return
-        for box in self.query(InfoBox):
-            box.can_focus = box.has_more  # a click on one that cannot move must not take the keys
         if not self.screen.is_active:
             return
         focused = self.app.focused
-        if focused is None or (focused.parent is self and isinstance(focused, InfoBox) and not focused.has_more):
+        if isinstance(focused, InfoBox) and focused.parent is self and not focused.has_more:
             self.screen.focus_videos()
 
     def _title(self, entry: Entry, width: int, lines: int) -> list[str]:
@@ -253,7 +249,7 @@ class CardInfo(DetailPanel):
         return [line for line in lines if line]
 
     def _about_lines(self, entry: Entry, width: int) -> list[str]:
-        about = card_text.about(entry.get("description") or "", width, _ALL)
+        about = card_text.about(entry.get("description") or "", width, card_text.ALL_LINES)
         if not about and self._waits_for_description(entry):
             return [text("detail_panel.loading")]
         return [f"[#a0a0a8]{escape_markup(line)}[/]" for line in about]
@@ -282,7 +278,7 @@ class CardInfo(DetailPanel):
         lines = self._title(entry, width, 2 if rows >= _TWO_LINE_TITLE_FROM else 1)
         lines.append(card_text.joined([card_text.channel_link(entry, accent_color(self)), card_text.facts(entry)]))
         lines += [line for line in (self._file_line(entry), self._playlist_line(width)) if line]
-        about = card_text.about(entry.get("description") or "", width, _ALL)
+        about = card_text.about(entry.get("description") or "", width, card_text.ALL_LINES)
         if not about and self._waits_for_description(entry):
             return [*lines, text("detail_panel.loading")]
         return [*lines, *(f"[#8a8a92]{escape_markup(line)}[/]" for line in about)]

@@ -14,3 +14,5 @@ In the framed column the keys are rows by purpose in one set of columns (`_key_g
 own widest entry. The player's keys take two lines there.
 
 `_fill` writes under the comments that more are loading or could not be; `on_info_box_near_end` asks for the next page.
+
+After a paint, a box that has the keys and no longer anything to scroll gives them back to the videos; nothing else is moved.

@@ -29,3 +29,4 @@ Reviewed: 4d72121d one rule lets the narrow Modern bar grow for a question; layo
   the rest 1:2, the keys take 30% (6 to 12 rows). No height follows the text.
 
 The boxes about a video keep a gutter for their scrollbar, so it appearing rewraps nothing; the focused one has a bright frame.
+The focused frame is named by each box's id: a type selector would lose to the id rules that draw the unfocused frames.

@@ -25,7 +25,7 @@ def test_tiles_fill_the_box_and_differ_by_a_cell_at_most(box):
 def test_every_picture_is_16_by_9_to_within_half_a_row_and_a_row_of_cards_is_whole(box, cell):
     width, height = box
     fit = fit_cards(*box, cell=cell)
-    cols, rows = fit.picture(0)
+    cols, rows = fit.art
     assert abs(rows - cols * cell[0] / cell[1] * 9 / 16) <= (0.5 if rows + fit.caption < height else 1)
     assert fit.caption in (CAPTION, SHORT_CAPTION) and rows >= 1
     assert fit.xs[-1] == width and fit.ys[fit.rows] <= max(height, rows + fit.caption)
@@ -40,7 +40,7 @@ def test_every_picture_is_16_by_9_to_within_half_a_row_and_a_row_of_cards_is_who
 
 def test_a_low_box_narrows_the_picture_rather_than_cut_it():
     fit = fit_cards(186, 12)
-    cols, rows = fit.picture(0)
+    cols, rows = fit.art
     assert (fit.rows, rows + fit.caption) == (1, 12) and cols < fit.cell(0)[2] - 2
     assert fit.picture_at(0)[0] > 1, "centred"
 
@@ -65,7 +65,7 @@ def test_the_card_size_sets_the_videos_in_a_row(box, comfortable, compact):
 @pytest.mark.parametrize("box", [(1, 1), (3, 40), (200, 2), (0, 0)])
 def test_a_tiny_box_still_holds_one_card(box):
     fit = fit_cards(*box)
-    cols, rows = fit.picture(0)
+    cols, rows = fit.art
     assert fit.capacity >= 1 and cols >= 1 and rows >= 1
 
 

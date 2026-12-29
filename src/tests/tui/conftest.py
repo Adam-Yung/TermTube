@@ -28,6 +28,8 @@ def mock_all_externals(tmp_path, monkeypatch):
     monkeypatch.setattr("src.innertube.fetch_suggestions", lambda query, **_: [])
     monkeypatch.setattr("src.innertube_comments.fetch_comments", lambda video_id: Comments("ok"))
     monkeypatch.setattr("src.innertube_comments.fetch_more", lambda token: Comments("ok"))
+    # The grid's rows follow the shape of a cell, which would be the developer's terminal's.
+    monkeypatch.setattr("src.tui.widgets.card_list.cell_pixels", lambda: (10, 20))
     # A focused row queues a resolve on a thread that outlives its test, and with it the network guard.
     monkeypatch.setattr("src.streams.resolve_stream_url", lambda *a, **k: None)
     (tmp_path / "videos").mkdir(exist_ok=True)

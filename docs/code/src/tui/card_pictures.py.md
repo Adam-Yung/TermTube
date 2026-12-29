@@ -12,4 +12,4 @@ missing until the list is loaded anew or its row gets another address.
 kitty images live in the terminal's memory. They are deleted when a picture is dropped and when the panel goes away, which includes quitting.
 Tests: `src/tests/unit/test_card_pictures.py`, `src/tests/tui/test_card_pictures_live.py`.
 
-`protocol_now` is also what the panel lays the grid out for: the cell's shape for real images, 1:2 for half blocks.
+`protocol_now` tells the panel which cut-off cards need a sixel of their own.

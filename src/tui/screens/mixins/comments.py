@@ -22,10 +22,10 @@ class CommentsMixin:
         self._comments_timer = self.set_timer(COMMENTS_DWELL_S, lambda: self._kick_comments(vid))
 
     def on_card_info_more_comments_wanted(self, message: CardInfo.MoreCommentsWanted) -> None:
-        """One request at a time for a video, and none once YouTube has said to stop."""
+        """One request at a time, and none once YouTube has said to stop."""
         vid, store, detail = message.video_id, self.app.comments, self._detail()
         known = store.get(vid)
-        if vid in store.loading or not known or not known.more:
+        if store.loading or not known or not known.more:
             return
         if store.blocked:
             detail.more_comments_failed(vid)

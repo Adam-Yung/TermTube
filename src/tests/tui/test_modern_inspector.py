@@ -289,3 +289,41 @@ async def test_a_refused_next_page_is_said_and_ends_the_asking(modern, monkeypat
         await pilot.press("g", "G")
         await pilot.pause(0.3)
         assert asked == ["page2"] and modern.comments.blocked and "@n19" in words(modern, "card-comments")
+
+
+@pytest.mark.asyncio
+async def test_a_click_on_a_box_with_nothing_more_leaves_the_keys_with_the_cards(modern):
+    async with modern.run_test(size=(160, 50)) as pilot:
+        panel = await opened(modern, pilot)
+        assert not modern.screen.query_one("#card-info").has_more
+        await pilot.click("#card-info")
+        await pilot.pause()
+        assert panel.list_has_focus()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("theme", "bright"), [("crimson", "#FF6666"), ("ocean", "#0EA5E9")])
+async def test_the_box_that_has_the_keys_has_a_bright_frame(modern, monkeypatch, theme, bright):
+    monkeypatch.setattr("src.innertube_comments.fetch_comments", lambda vid: MANY)
+    modern.config.set("theme", theme)
+    async with modern.run_test(size=(160, 50)) as pilot:
+        box = await at_the_comments(modern, pilot)
+        await pilot.pause()
+        assert box.styles.border_top[1].hex == bright
+
+
+@pytest.mark.asyncio
+async def test_no_second_request_goes_out_while_one_is_on_its_way(modern, monkeypatch):
+    release = threading.Event()
+    asked = paged(monkeypatch, lambda: (release.wait(30), Comments("ok"))[-1])
+    async with modern.run_test(size=(160, 50)) as pilot:
+        box = await at_the_comments(modern, pilot)
+        await pilot.press("G")
+        await until(pilot, lambda: asked)
+        await pilot.press("escape", "l")
+        await until(pilot, lambda: box.scroll_y == 0 and box.has_more and "@n19" in words(modern, "card-comments"))
+        await pilot.press("tab", "G")
+        await pilot.pause(0.3)
+        assert asked == ["page2"]
+        release.set()
+        await until(pilot, lambda: not modern.comments.loading)

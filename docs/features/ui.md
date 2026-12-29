@@ -1,6 +1,6 @@
 # The screen: lists, detail panel, actions, themes
 
-> Verified: 2026-12-28 21:15 · Sources: `src/tui/screens/main_screen.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/widgets/video_list.py`, `src/tui/widgets/action_bar.py`, `src/tui/theme.tcss`, `src/tui/layout.py`
+> Verified: 2026-12-28 21:31 · Sources: `src/tui/screens/main_screen.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/widgets/video_list.py`, `src/tui/widgets/action_bar.py`, `src/tui/theme.tcss`, `src/tui/layout.py`
 > State: built
 > Serves: `ui`
 > Owns: `src/tui/fmt.py`, `src/tui/layout.py`, `src/tui/pagination.py`, `src/tui/sliding.py`, `src/tui/views.py`, `src/tui/pages.py`, `src/tui/looks.py`, `src/tui/wheel.py`, `src/tui/card_*.py`, `src/tui/theme.tcss`, `src/tui/screens/__init__.py`, `src/tui/screens/main_screen.py`, `src/tui/screens/nav_modal.py`, `src/tui/screens/mixins/__init__.py`, `src/tui/screens/mixins/app_pages.py`, `src/tui/screens/mixins/comments.py`, `src/tui/screens/mixins/debug_log.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/look_switch.py`, `src/tui/widgets/__init__.py`, `src/tui/widgets/action_bar.py`, `src/tui/widgets/app_header.py`, `src/tui/widgets/detail_panel.py`, `src/tui/widgets/page_indicator.py`, `src/tui/widgets/pageless_list.py`, `src/tui/widgets/sliding_list.py`, `src/tui/widgets/position_rail.py`, `src/tui/widgets/video_*.py`, `src/tui/widgets/row_markup.py`, `src/tui/widgets/list_*.py`, `src/tui/widgets/card_*.py`, `src/tui/widgets/info_box.py`
@@ -43,7 +43,7 @@ filter, marks and footer and never fetches; `pagination.py` works out the pages 
 `ActionBar` shows what the screen's `panel_hints()` says applies. `layout.py` and `theme.tcss` set the widths and the narrow layout.
 `looks.py` says which list and detail panel the `look` and `pageless` settings mean; `LookSwitchMixin` swaps them in place, with the same rows and
 selected video, when Settings closes. `PagelessList` is Classic's list drawn as a moving window (`sliding.py`).
-Modern is `CardListPanel` and `CardInfo`, with the arithmetic in `card_fit.py` (from the terminal's cell size where real images show) and comments read by `CommentsMixin`; its pictures are described in [thumbnails.md](thumbnails.md).
+Modern is `CardListPanel` and `CardInfo`, with the arithmetic in `card_fit.py` (from the terminal's cell size) and comments read by `CommentsMixin`; its pictures are described in [thumbnails.md](thumbnails.md).
 
 ## Code
 

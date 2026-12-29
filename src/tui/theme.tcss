@@ -622,7 +622,8 @@ ProgressBar .bar--bar, ProgressBar .bar--complete {
 
 App.theme-amber Screen.-inspector #card-info, App.theme-amber Screen.-inspector #card-about,
 App.theme-amber Screen.-inspector #card-comments, App.theme-amber Screen.-inspector CardInfo > CardBar { border: round #5c3a10; }
-App.theme-amber Screen.-inspector CardInfo > InfoBox:focus { border: round #e8820c; }
+App.theme-amber Screen.-inspector #card-info:focus, App.theme-amber Screen.-inspector #card-about:focus,
+App.theme-amber Screen.-inspector #card-comments:focus { border: round #e8820c; }
 App.theme-amber AppHeader { background: #1a0d00; color: #e8820c; }
 App.theme-amber #header-title, App.theme-amber AppHeader #header-status { color: #e8820c; }
 App.theme-amber Tab.-active { color: #e8820c; background: #1e1800; }
@@ -645,7 +646,8 @@ App.theme-amber ProgressBar .bar--bar, App.theme-amber ProgressBar .bar--complet
 
 App.theme-ocean Screen.-inspector #card-info, App.theme-ocean Screen.-inspector #card-about,
 App.theme-ocean Screen.-inspector #card-comments, App.theme-ocean Screen.-inspector CardInfo > CardBar { border: round #104258; }
-App.theme-ocean Screen.-inspector CardInfo > InfoBox:focus { border: round #0ea5e9; }
+App.theme-ocean Screen.-inspector #card-info:focus, App.theme-ocean Screen.-inspector #card-about:focus,
+App.theme-ocean Screen.-inspector #card-comments:focus { border: round #0ea5e9; }
 App.theme-ocean AppHeader { background: #001622; color: #0ea5e9; }
 App.theme-ocean #header-title, App.theme-ocean AppHeader #header-status { color: #0ea5e9; }
 App.theme-ocean Tab.-active { color: #0ea5e9; background: #001520; }
@@ -668,7 +670,8 @@ App.theme-ocean ProgressBar .bar--bar, App.theme-ocean ProgressBar .bar--complet
 
 App.theme-midnight Screen.-inspector #card-info, App.theme-midnight Screen.-inspector #card-about,
 App.theme-midnight Screen.-inspector #card-comments, App.theme-midnight Screen.-inspector CardInfo > CardBar { border: round #3f2360; }
-App.theme-midnight Screen.-inspector CardInfo > InfoBox:focus { border: round #a855f7; }
+App.theme-midnight Screen.-inspector #card-info:focus, App.theme-midnight Screen.-inspector #card-about:focus,
+App.theme-midnight Screen.-inspector #card-comments:focus { border: round #a855f7; }
 App.theme-midnight AppHeader { background: #0d0018; color: #a855f7; }
 App.theme-midnight #header-title, App.theme-midnight AppHeader #header-status { color: #a855f7; }
 App.theme-midnight Tab.-active { color: #a855f7; background: #0e0020; }
@@ -853,6 +856,10 @@ CardInfo {
 CardInfo > InfoBox {
     scrollbar-size-vertical: 1;
     scrollbar-gutter: stable;
+    scrollbar-color: #55555f;
+    scrollbar-background: #15151a;
+    scrollbar-color-hover: #777780;
+    scrollbar-background-hover: #15151a;
 }
 
 CardInfo .info-text {
@@ -920,7 +927,8 @@ Screen.-inspector CardInfo > CardBar {
     border-title-color: #c4c4cc;
 }
 
-Screen.-inspector CardInfo > InfoBox:focus { border: round #ff6666; border-title-color: #ffffff; }
+Screen.-inspector #card-info:focus, Screen.-inspector #card-about:focus,
+Screen.-inspector #card-comments:focus { border: round #ff6666; border-title-color: #ffffff; }
 Screen.-look-modern CardInfo > InfoBox:focus { background: #1d1d26; }
 
 Screen.-inspector #card-info {

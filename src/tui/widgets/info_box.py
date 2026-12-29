@@ -51,6 +51,11 @@ class InfoBox(VerticalScroll):
     def on_resize(self) -> None:
         self.parent.paint()
 
+    def on_focus(self) -> None:
+        """A click on a box that cannot move must not take the keys. Asked now: a kept measure can be old."""
+        if not self.has_more:
+            self.action_leave()
+
     def action_leave(self) -> None:
         self.screen.focus_videos()
 

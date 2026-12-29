@@ -23,9 +23,10 @@ from src.tui.widgets.row_markup import _fmt_watched
 
 _SEP = " · "
 _MUTED, _SOFT = "#9a9aa2", "#c4c4cc"
-_ALL_LINES = 10_000
 _NAME_ROOM = 16
 """Cells of an author's name kept before anything said about the comment."""
+ALL_LINES = 10_000
+"""More lines than any description or comment has: the box they are in scrolls."""
 
 
 def wrap(value: str, width: int, lines: int) -> list[str]:
@@ -82,7 +83,7 @@ def comment_lines(items: Sequence[Comment], width: int, accent: str) -> list[str
     """Every comment whole, each under its author and followed by a gap."""
     out: list[str] = []
     for item in items:
-        body = paragraphs(printable(item.text), width, _ALL_LINES)
+        body = paragraphs(printable(item.text), width, ALL_LINES)
         if not body:
             continue
         author = printable(item.author)

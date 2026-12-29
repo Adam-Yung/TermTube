@@ -145,7 +145,7 @@ async def test_pictures_are_wanted_on_screen_then_below_then_above_all_at_one_si
             start = panel._first
             near = [*held[start:start + 2 * size], *held[start - cols:start]]
             assert [job.key.vid for job in wanted[-1]] == near
-            assert {(job.key.cols, job.key.rows) for job in wanted[-1]} == {panel._fit.picture(0)}
+            assert {(job.key.cols, job.key.rows) for job in wanted[-1]} == {panel._fit.art}
 
 
 @pytest.mark.asyncio

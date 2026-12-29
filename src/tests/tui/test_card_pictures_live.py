@@ -158,6 +158,6 @@ async def test_a_sixel_the_window_cuts_off_holds_only_the_rows_that_show(modern,
         await until(pilot, lambda: drawn(panel))
         cut = panel._lv.picture(panel._fit.capacity)
         visible = panel._lv.size.height - panel._fit.cell(panel._fit.capacity)[1]
-        assert 0 < visible < panel._fit.picture(0)[1] and cut._art.sixel_rows == visible
+        assert 0 < visible < panel._fit.art[1] and cut._art.sixel_rows == visible
         lines = cut.render_lines(Region(0, 0, cut.size.width, visible))
         assert len(lines) == visible and any("\x1bP" in part.text for part in lines[-1])

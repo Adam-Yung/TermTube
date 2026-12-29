@@ -57,7 +57,7 @@ def fit_problems(app) -> list[str]:
     for index in range(len(grid.cards)):
         picture = grid.picture(index)
         place = grid.region.offset + grid.fit.picture_at(index)
-        if (picture.region.offset, picture.size) != (place, grid.fit.picture(index)):
+        if (picture.region.offset, picture.size) != (place, grid.fit.art):
             problems.append(f"picture {index} at {picture.region}")
     lines = [grid.render_line(y) for y in range(grid.size.height)]
     problems += [f"line {y}: {line.cell_length}" for y, line in enumerate(lines) if line.cell_length != grid.size.width]
@@ -318,3 +318,12 @@ async def test_the_card_size_setting_changes_the_grid_when_settings_closes(moder
         await pilot.press("escape")
         await until(pilot, lambda: modern.screen._list() is panel and panel._fit.capacity > comfortable)
         assert panel.selected_entry["id"] == chosen
+
+
+@pytest.mark.asyncio
+async def test_block_art_follows_the_cells_shape_too(modern, monkeypatch):
+    monkeypatch.setattr("src.tui.widgets.card_list.cell_pixels", lambda: (14, 25))
+    async with modern.run_test(size=(120, 40)) as pilot:
+        panel = await opened(modern, pilot)
+        cols, rows = panel._fit.art
+        assert abs(cols * 14 / (rows * 25) - 16 / 9) < 0.1

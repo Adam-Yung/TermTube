@@ -131,7 +131,7 @@ class CardGrid(Widget, can_focus=True):
         for index, picture in enumerate(self._pictures):
             picture.display = index < len(self.cards)
             if picture.display:
-                picture.styles.width, picture.styles.height = self.fit.picture(index)
+                picture.styles.width, picture.styles.height = self.fit.art
                 picture.styles.offset = self.fit.picture_at(index)
         if fresh:
             self.mount_all(fresh)
@@ -161,7 +161,7 @@ class CardGrid(Widget, can_focus=True):
     def _repaint(self, index: int) -> None:
         """The edges and the text of a card; its picture is not in these regions."""
         x, y, width, height = self.fit.cell(index)
-        rows = self.fit.picture(index)[1]
+        rows = self.fit.art[1]
         if self.fit.tiles:
             self.refresh(Region(x, y, width, height))
         else:
@@ -184,7 +184,7 @@ class CardGrid(Widget, can_focus=True):
     def _card_line(self, index: int, y: int, accent: str) -> Strip:
         """Line ``y`` of a card: edge, content, edge. The selected card has a bar down both edges."""
         _, _, width, _ = self.fit.cell(index)
-        cols, rows = self.fit.picture(index)
+        cols, rows = self.fit.art
         entry, selected = self.cards[index].entry, index == self.index
         look = _look(accent, selected)
         if self.fit.tiles:

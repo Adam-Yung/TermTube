@@ -15,8 +15,6 @@ CAPTION, SHORT_CAPTION = 3, 2
 """Text lines under a picture: two of title and one of channel and age; one of title where that gains a row."""
 PICTURE_ASPECT = 9 / 16
 """Height of a picture for its width, in pixels."""
-HALF_BLOCK_CELL = (1, 2)
-"""Width and height of a cell in the pixels of half-block art, and near enough those of any cell."""
 TILE_WIDTH, TILE_HEIGHT = 40, 5
 
 T = TypeVar("T")
@@ -55,10 +53,6 @@ class CardFit(NamedTuple):
         row, col = divmod(index, self.cols)
         return self.xs[col], self.ys[row], self.xs[col + 1] - self.xs[col], self.ys[row + 1] - self.ys[row]
 
-    def picture(self, index: int) -> tuple[int, int]:
-        """Columns and rows of a card's picture, the same for every card."""
-        return self.art
-
     def picture_at(self, index: int) -> tuple[int, int]:
         """Where the picture starts: one cell in from the card's edge, or centred where it is narrower than that."""
         x, y, width, _ = self.cell(index)
@@ -85,7 +79,7 @@ def _tiles(width: int, height: int) -> CardFit:
 @lru_cache(maxsize=64)
 def fit_cards(
     width: int, height: int, tiles: bool = False, per_row: int = PER_ROW["comfortable"],
-    cell: tuple[int, int] = HALF_BLOCK_CELL,
+    cell: tuple[int, int] = (1, 2),
 ) -> CardFit:
     """The grid for a box: cards across the whole width, under each other at the height their 16:9 pictures give.
 

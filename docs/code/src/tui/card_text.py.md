@@ -8,3 +8,5 @@ Tests: `src/tests/unit/test_card_text.py`.
 control characters (`printable`) and is escaped.
 
 `comment_lines` gives every comment whole; the frame scrolls, so nothing is cut to fit.
+
+Reviewed: 4e5bc164 comment_lines and the card pictures behave as described; only names changed
