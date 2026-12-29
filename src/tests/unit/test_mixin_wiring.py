@@ -38,6 +38,8 @@ OVERRIDES = {
         "_playlist_source": "PlaylistToolsMixin",
         "on_key": "ListToolsMixin",
         "action_page_prev": "LibraryRailMixin",
+        "action_rail_toggle": "LibraryRailMixin",
+        "_after_boxes": "LibraryRailMixin",
     },
     "ChannelScreen": {
         "_tool_actions": "ChannelScreen",

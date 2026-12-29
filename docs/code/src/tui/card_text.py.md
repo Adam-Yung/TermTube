@@ -6,3 +6,5 @@ before it. `sign` is what stands in the place of a picture that will not come; i
 Tests: `src/tests/unit/test_card_text.py`.
 `about` is a description without its ornament lines; `comment_lines` cuts comments to whole ones. Text from strangers loses its
 control characters (`printable`) and is escaped.
+
+`comment_lines` gives every comment whole; the frame scrolls, so nothing is cut to fit.

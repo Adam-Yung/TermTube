@@ -1,6 +1,6 @@
 # Keybindings
 
-> Verified: 2026-12-28 20:39 · Sources: `src/tui/keymap.py`, `src/tui/screens/help_screen.py`, `src/tui/screens/video_action_modal.py`, `src/tui/screens/watch_modal.py`, `src/tui/screens/queue_screen.py`
+> Verified: 2026-12-28 21:08 · Sources: `src/tui/keymap.py`, `src/tui/screens/help_screen.py`, `src/tui/screens/video_action_modal.py`, `src/tui/screens/watch_modal.py`, `src/tui/screens/queue_screen.py`
 > State: built
 > Serves: `ui`
 > Owns: `src/tui/keymap.py`, `src/tui/screens/help_screen.py`, `src/tui/screens/video_action_modal.py`
@@ -38,6 +38,8 @@ Defined in code in `src/tui/keymap.py` (main and channel screens), `src/tui/scre
 | `h` `l` `←` `→` | previous / next page | seek −5 s / +5 s |
 | `h` `j` `k` `l`, arrows (Modern look) | the card before / below / above / after; the grid scrolls by rows (from the first card `h` goes to the side list) | |
 | `w` `W` `PgDn` `PgUp` (Modern look) | a screenful down / up, the cursor keeping its place | |
+| `Tab` (Modern look) | into the boxes about the video that have more to read (Comments, About, Video), then the side list, then the cards | |
+| `j` `k` `g` `G`, `Esc` `h` in such a box (Modern look) | scroll it / back to the cards; `v` `a` `d` and the other row keys still act on the selected video | |
 | mouse wheel, trackpad (Modern look) | one row for every few events (`scroll_speed`), the cursor keeping its place | |
 | `H` `L` | previous / next tab | seek −10 s / +10 s |
 | `g` `G` | first / last item of the list | |

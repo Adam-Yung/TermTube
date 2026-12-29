@@ -66,6 +66,7 @@ class ChannelScreen(
         keymap.FILTER,
         Binding("escape,backspace", "go_back", "Back"),
         *keymap.CHANNEL_PAGE,
+        keymap.RAIL,
         keymap.SEARCH,
         *keymap.GLOBAL,
         Binding("grave_accent", "tab_picker", show=False),

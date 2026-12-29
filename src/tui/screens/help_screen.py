@@ -30,6 +30,9 @@ _SECTIONS: list[tuple[str, list[tuple[str, str]]]] = [
         ("h j k l  ← ↓ ↑ →", "card"),
         ("w / W  PgDn PgUp", "page"),
         ("g / G", "ends"),
+        ("Tab", "boxes"),
+        ("j / k  g / G  in a box", "scroll"),
+        ("Esc / h  in a box", "leave"),
     ]),
     ("pageless", [
         ("h / l  PgUp PgDn", "page"),

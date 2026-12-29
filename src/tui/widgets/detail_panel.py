@@ -215,6 +215,10 @@ class DetailPanel(Widget):
             self._resize_timer.stop()
         self._resize_timer = self.set_timer(0.15, self._ask_rerender)  # by then the panel may have been cleared
 
+    def boxes(self) -> list[Widget]:
+        """Parts that have more to read and can take the focus; only the Modern look has any."""
+        return []
+
     def set_channel_mode(self) -> None:
         """Subscriptions tab: hide the action bar; the panel shows channel info."""
         self.action_bar.display = False

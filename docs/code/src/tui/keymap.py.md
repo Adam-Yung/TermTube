@@ -28,3 +28,5 @@ player's keys are in `src/tui/screens/watch_modal.py`, not here.
 `CARDS` is bound on `CardGrid`, not on a screen: it takes `h` `j` `k` `l`, the arrows and the page keys only while the cards of the Modern look have the focus, and Classic never sees it.
 
 - Each `RowAction` has a `group` (play, save, go); `group_of(key)` is how the framed Actions box lists keys by purpose.
+
+`INFO_BOX` holds the keys of a focused box about the video; they come before the screen's while it has the focus.

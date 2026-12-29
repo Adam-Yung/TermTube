@@ -71,3 +71,5 @@ Reviewed: 73d8197c
 - **Closing.** Textual removes a screen's widgets before the screen detaches, so `is_attached` alone let a late result query a missing widget, and a `NoMatches` in a worker ends the app. `_run_if_attached` drops such a result with a debug line.
 
 The list and detail panels come from `LookSwitchMixin` (`_new_list`, `_new_detail`), which also swaps them when the look changes; `_reload_list` fills a new list that could not take over the rows.
+
+`keymap.RAIL` is bound here for the boxes beside the cards only; the channel page has no side list.

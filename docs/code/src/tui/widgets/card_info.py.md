@@ -3,7 +3,8 @@
 The information area of the Modern look. `CardInfo` is a `DetailPanel` without a picture (`HAS_PICTURE = False`, so none is loaded for
 it). Under 130 columns it sits under the cards as one text: title, facts, file and playlist line, description. From 130 (`-inspector`)
 it stands beside them as frames: Video, About, Comments and the keys. Heights come from the stylesheet, never from the content, so
-details and comments that arrive late move nothing. Comments has no frame on a row that can have none (channel, playlist, folder,
+details and comments that arrive late move nothing; each frame is an `InfoBox` (`info_box.py`) that scrolls what does not fit. A new video
+starts them at the top. Comments has no frame on a row that can have none (channel, playlist, folder,
 live, local file) or in a column under 33 rows; About takes the room.
 
 `CardBar` is the `ActionBar` beside it, or under it in a narrow window, with as many rows as the stylesheet gives. In fewer than four rows the

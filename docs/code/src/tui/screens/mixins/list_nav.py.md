@@ -25,3 +25,5 @@ A focused widget with `OWNS_NAV_KEYS = True` (the Library rail) is exempt from t
 as `l` does, for lists where `j` can reach unread rows.
 
 Reviewed: 5a3affc5
+
+`Tab` walks from the list into the boxes about the video that have more to read (`_next_box`); the screen says what follows the last one (`_after_boxes`). Classic has no such boxes.

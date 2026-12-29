@@ -187,3 +187,61 @@ async def test_the_keys_of_the_framed_column_stand_in_columns(modern, size):
             if at >= 0 and label in line[at:]:
                 starts.setdefault(line.index(label, at), set()).add(label)
         assert len(starts) <= 3 and sum(map(len, starts.values())) == len(labels)
+
+
+MANY = Comments("ok", tuple(Comment(f"@n{n}", "1d ago", "", "a few words " * 8) for n in range(20)))
+
+
+def focused(app) -> str:
+    return app.focused.id
+
+
+@pytest.mark.asyncio
+async def test_tab_reads_the_boxes_with_more_to_show_and_escape_returns(modern, monkeypatch):
+    monkeypatch.setattr("src.innertube_comments.fetch_comments", lambda vid: MANY)
+    async with modern.run_test(size=(160, 50)) as pilot:
+        panel = await opened(modern, pilot)
+        box = modern.screen.query_one("#card-comments")
+        await until(pilot, lambda: box.has_more and "@n19" in words(modern, "card-comments"))
+        chosen = panel.selected_entry["id"]
+        await pilot.press("tab")
+        assert focused(modern) == "card-comments"
+        await pilot.press("j", "j", "j", "l")
+        await pilot.pause(0.3)
+        assert box.scroll_y > 0 and panel.selected_entry["id"] == chosen, "the box scrolls, the cards stay"
+        await pilot.press("G")
+        await until(pilot, lambda: box.scroll_y == box.max_scroll_y)
+        await pilot.press("escape")
+        assert panel.list_has_focus()
+        round_trip = []
+        for _ in range(len(modern.screen._detail().boxes()) + 1):
+            await pilot.press("tab")
+            round_trip.append(focused(modern))
+        assert round_trip[-1] == "list-view" and round_trip[0] == "card-comments"
+        await pilot.press("l")
+        await pilot.pause(0.2)
+        assert panel.selected_entry["id"] != chosen and box.scroll_y == 0, "a new video starts at the top"
+
+
+@pytest.mark.asyncio
+async def test_tab_goes_on_from_the_boxes_to_the_side_list(modern, monkeypatch):
+    monkeypatch.setattr("src.innertube_comments.fetch_comments", lambda vid: MANY)
+    async with modern.run_test(size=(160, 50)) as pilot:
+        await opened(modern, pilot, "f4")
+        await until(pilot, lambda: modern.screen._detail().boxes())
+        seen = []
+        for _ in range(len(modern.screen._detail().boxes()) + 2):
+            await pilot.press("tab")
+            seen.append(focused(modern))
+        assert seen[-2:] == ["library-rail", "list-view"] and seen[0].startswith("card-")
+
+
+@pytest.mark.asyncio
+async def test_a_box_that_goes_away_gives_the_keys_back(modern, monkeypatch):
+    monkeypatch.setattr("src.innertube_comments.fetch_comments", lambda vid: MANY)
+    async with modern.run_test(size=(160, 50)) as pilot:
+        panel = await opened(modern, pilot)
+        await until(pilot, lambda: modern.screen.query_one("#card-comments").has_more)
+        await pilot.press("tab")
+        await pilot.resize_terminal(120, 40)
+        await until(pilot, panel.list_has_focus)

@@ -206,3 +206,12 @@ supersedes "the cards end at the edges and no row is cut off" (2026-12-26 and af
 - **The selection and screenfuls count whole rows only.** The cut-off row is a preview: a click brings it in.
 - **Half a row of rounding stretches the picture** instead of cropping it.
 - **A sixel of a cut-off card is encoded for its visible rows**, as a terminal cannot clip one. Not seen in a sixel terminal.
+
+## 2026-12-28 — The boxes about a video scroll, and Tab reaches them
+
+The owner asked for Video, About and Comments to scroll, and chose `Tab` to get there.
+- **Focus moves into the box** and `j`/`k` scroll it, as they move what one is looking at everywhere else. Rejected: two keys that
+  scroll comments from the cards (About and Video would need a mouse) and the wheel alone.
+- **The round is Comments, About, Video, side list, cards**, and leaves out boxes with nothing more: comments are what one comes for.
+- **Comments are whole**, not three lines each: a box that scrolls has no reason to cut.
+- The frames keep their size from the window.

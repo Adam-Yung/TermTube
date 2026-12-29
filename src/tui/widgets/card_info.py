@@ -17,7 +17,10 @@ from src.tui import card_text, keymap
 from src.tui.fmt import clip, escape_markup
 from src.tui.widgets.action_bar import ActionBar, accent_color
 from src.tui.widgets.detail_panel import DetailPanel
+from src.tui.widgets.info_box import InfoBox
 
+_ALL = 10_000
+"""More lines than any description has: the box scrolls."""
 _TWO_LINE_TITLE_FROM = 6
 """Rows the area must have for a title of two lines; below that the description would lose its last ones."""
 _FULL_PLAYER_ROWS = 4
@@ -101,17 +104,10 @@ def _key_grid(entries: list[tuple[str, str]], width: int, accent: str) -> list[s
     return lines
 
 
-class InfoText(Static):
-    """Words that are cut for their box, so a change of its size draws them again."""
-
-    def on_resize(self) -> None:
-        self.parent.paint()
-
-
 class CardInfo(DetailPanel):
     """The selected video in words. Under the cards it is one text; beside them it is framed, with the comments.
 
-    Frames take their height from the window, never from the text: what arrives late moves nothing.
+    Frames take their height from the window, never from the text: late text moves nothing, and long text scrolls.
     The picture is on the card, so none is shown or loaded here.
     """
 
@@ -132,24 +128,26 @@ class CardInfo(DetailPanel):
         self._failed: Comments | None = None
 
     def compose(self) -> ComposeResult:
-        yield InfoText(text("cards.idle_hint"), id="card-info", markup=True)
-        yield InfoText(id="card-about", markup=True)
-        yield InfoText(id="card-comments", markup=True)
+        yield InfoBox(id="card-info")
+        yield InfoBox(id="card-about")
+        yield InfoBox(id="card-comments")
         yield CardBar(id="action-bar")
 
     def on_mount(self) -> None:
         for wid, name in (("#card-info", "video"), ("#card-about", "about"), ("#card-comments", "comments")):
             self.query_one(wid).border_title = text(f"cards.frame_{name}")
+        self.query_one("#card-info", InfoBox).show(text("cards.idle_hint"))
 
     def clear(self) -> None:
         self._current_id, self._last_entry, self._listed = "", None, ""
-        self._text("#card-info", text("cards.idle_hint"))
-        self._text("#card-about", "")
-        self._text("#card-comments", "")
+        for box, words in zip(self.query(InfoBox), (text("cards.idle_hint"), "", ""), strict=True):
+            box.show(words)
 
     def update_basic(self, entry: Entry) -> None:
         self._current_id, self._last_entry, self._listed = entry.get("id", ""), entry, ""
         self._answered, self._asked, self._failed = False, "", None
+        for box in self.query(InfoBox):
+            box.scroll_home(animate=False, immediate=True)
         self.paint()
         self.action_bar.render_actions()
 
@@ -188,40 +186,58 @@ class CardInfo(DetailPanel):
         self.paint()
         self.action_bar.render_actions()
 
+    def boxes(self) -> list[InfoBox]:
+        """Those with more to read, in the order ``Tab`` visits them."""
+        found = [self.query_one(wid, InfoBox) for wid in ("#card-comments", "#card-about", "#card-info")]
+        return [box for box in found if box.has_more]
+
     def paint(self) -> None:
         entry = self._last_entry
         if not entry:
             return
         side = self.screen.has_class("-inspector")
         self.set_class(not (self._has_comments(entry) and self.size.height >= _ROOM_FOR_COMMENTS), "-no-comments")
-        self._fill("#card-info", lambda w, r: self._video_lines(entry, w, r) if side else self._lines(entry, w, r))
+        self._fill("#card-info", lambda w, r: self._video_lines(entry, w) if side else self._lines(entry, w, r))
         if side:
-            self._fill("#card-about", lambda w, r: self._about_lines(entry, w, r))
-            self._fill("#card-comments", lambda w, r: self._comment_lines(entry, w, r))
+            self._fill("#card-about", lambda w, _: self._about_lines(entry, w))
+            self._fill("#card-comments", lambda w, _: self._comment_lines(entry, w))
+        self.call_after_refresh(self._give_back_focus)
 
     def _fill(self, selector: str, lines) -> None:
-        area = self.query_one(selector, Static)
-        width, rows = area.content_size
-        if area.display and width and rows:
-            area.update("\n".join(lines(width, rows)))
+        box = self.query_one(selector, InfoBox)
+        width, rows = box.text_width, box.content_size.height
+        if box.display and width and rows:
+            box.show("\n".join(lines(width, rows)))
+
+    def _give_back_focus(self) -> None:
+        """A box that has nothing more to show, or is gone, does not keep the keys."""
+        if not self.is_attached:
+            return
+        for box in self.query(InfoBox):
+            box.can_focus = box.has_more  # a click on one that cannot move must not take the keys
+        if not self.screen.is_active:
+            return
+        focused = self.app.focused
+        if focused is None or (focused.parent is self and isinstance(focused, InfoBox) and not focused.has_more):
+            self.screen.focus_videos()
 
     def _title(self, entry: Entry, width: int, lines: int) -> list[str]:
         title = card_text.wrap(card_text.name(entry), width, lines)
         return [f"[bold white]{escape_markup(line)}[/]" for line in title]
 
-    def _video_lines(self, entry: Entry, width: int, rows: int) -> list[str]:
+    def _video_lines(self, entry: Entry, width: int) -> list[str]:
         lines = self._title(entry, width, 3)
         lines += [card_text.channel_link(entry, accent_color(self)), card_text.facts(entry)]
         lines += [self._file_line(entry), self._playlist_line(width)]
-        return [line for line in lines if line][:rows]
+        return [line for line in lines if line]
 
-    def _about_lines(self, entry: Entry, width: int, rows: int) -> list[str]:
-        about = card_text.about(entry.get("description") or "", width, rows)
+    def _about_lines(self, entry: Entry, width: int) -> list[str]:
+        about = card_text.about(entry.get("description") or "", width, _ALL)
         if not about and self._waits_for_description(entry):
             return [text("detail_panel.loading")]
         return [f"[#a0a0a8]{escape_markup(line)}[/]" for line in about]
 
-    def _comment_lines(self, entry: Entry, width: int, rows: int) -> list[str]:
+    def _comment_lines(self, entry: Entry, width: int) -> list[str]:
         vid = entry.get("id", "")
         known = self._failed or self.app.comments.get(vid)
         if known is None:
@@ -232,7 +248,7 @@ class CardInfo(DetailPanel):
         if known.state != "ok" or not known.items:
             state = "none" if known.state == "ok" else known.state
             return [f"[dim]{text(f'cards.comments_{state}')}[/]"]
-        return card_text.comment_lines(known.items, width, rows, accent_color(self))
+        return card_text.comment_lines(known.items, width, accent_color(self))
 
     def _has_comments(self, entry: Entry) -> bool:
         vid = entry.get("id", "")
@@ -243,11 +259,10 @@ class CardInfo(DetailPanel):
         lines = self._title(entry, width, 2 if rows >= _TWO_LINE_TITLE_FROM else 1)
         lines.append(card_text.joined([card_text.channel_link(entry, accent_color(self)), card_text.facts(entry)]))
         lines += [line for line in (self._file_line(entry), self._playlist_line(width)) if line]
-        room = rows - len(lines)
-        about = card_text.about(entry.get("description") or "", width, room)
-        if room > 0 and not about and self._waits_for_description(entry):
+        about = card_text.about(entry.get("description") or "", width, _ALL)
+        if not about and self._waits_for_description(entry):
             return [*lines, text("detail_panel.loading")]
-        return [*lines[:rows], *(f"[#8a8a92]{escape_markup(line)}[/]" for line in about)]
+        return [*lines, *(f"[#8a8a92]{escape_markup(line)}[/]" for line in about)]
 
     def _playlist_line(self, width: int) -> str:
         if not self._listed:

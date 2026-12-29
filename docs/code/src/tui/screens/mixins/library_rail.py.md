@@ -18,3 +18,5 @@ The side-list logic of the Library, History and Subscriptions tabs (`RAIL_TABS`)
 View ids and `tab_of` are defined in `tui/views.py`. Each rail tab has its own item builder.
 
 Reviewed: 703865ea
+
+`Tab` visits the boxes about the video first (`ListNavMixin._next_box`); the side list comes after the last one (`_after_boxes`).

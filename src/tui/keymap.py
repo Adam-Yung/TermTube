@@ -124,6 +124,16 @@ QUEUE_PAGE = [
     Binding("u", "queue_undo", show=False),
 ]
 
+INFO_BOX = [
+    Binding("j,down", "scroll_down", show=False),
+    Binding("k,up", "scroll_up", show=False),
+    Binding("g,home", "scroll_home", show=False),
+    Binding("G,end", "scroll_end", show=False),
+    Binding("h,left,escape", "leave", show=False),
+    Binding("l,right", "stay", show=False),
+]
+"""A focused box of the Modern look's information: its keys come before the screen's."""
+
 SEARCH = Binding("/", "search", "Search")
 SEARCH_FILTERS = [
     Binding("s", "search_sort", show=False),

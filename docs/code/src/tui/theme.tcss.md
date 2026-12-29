@@ -27,3 +27,5 @@ The Modern look is the section at the end, under `Screen.-look-modern` and the `
 Reviewed: 4d72121d one rule lets the narrow Modern bar grow for a question; layout rules hold
 - Modern under `-inspector`: `CardInfo` docks right with framed boxes. `#card-info` has a fixed height, About and Comments share
   the rest 1:2, the keys take 30% (6 to 12 rows). No height follows the text.
+
+The boxes about a video keep a gutter for their scrollbar, so it appearing rewraps nothing; the focused one has a bright frame.

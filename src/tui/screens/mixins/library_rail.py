@@ -114,13 +114,21 @@ class LibraryRailMixin:
             super().action_page_prev()
 
     def action_rail_toggle(self) -> None:
-        """Tab: move focus between the rail and the list."""
+        """Tab: the list, the boxes with more to read, then the rail."""
+        if self._next_box():
+            return
         if tab_of(self._current_tab) not in RAIL_TABS:
             self._hint(text("library_rail.rail_hint"), "information")
         elif self._rail_focused():
             self._list().focus_list()
         elif not isinstance(self.app.focused, FilterBar):
             self._rail().focus()
+
+    def _after_boxes(self) -> None:
+        if tab_of(self._current_tab) in RAIL_TABS:
+            self._rail().focus()
+        else:
+            self.focus_videos()
 
     def _after_removal(self) -> None:
         """Counts and playlist entries change with a removal; leave a playlist that no longer exists."""

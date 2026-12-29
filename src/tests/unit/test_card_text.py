@@ -65,16 +65,18 @@ def test_a_description_drops_ornament_lines_and_keeps_every_script():
 
 def test_a_long_comment_header_keeps_the_name():
     pinned = Comment("@tidepool_listener", "2 weeks ago (edited)", "1.2K", "words", True)
-    header = card_text.comment_lines([pinned], 40, 3, "#ffffff")[0]
+    header = card_text.comment_lines([pinned], 40, "#ffffff")[0]
     assert "@tidepool_listen" in header and "▲ 1.2K" in header and "pinned" not in header
 
 
-def test_comments_are_cut_to_whole_ones_with_their_text_shown_as_it_is():
+def test_every_comment_is_shown_whole_with_its_text_as_it_is():
     comments = [Comment("@a", "1d ago", "5", "one two [bold]x\x07", True), Comment("@b", "2d ago", "", "three")]
-    lines = card_text.comment_lines(comments, 40, 4, "#ffffff")
+    lines = card_text.comment_lines(comments, 40, "#ffffff")
     assert "@a" in lines[0] and "▲ 5" in lines[0] and "pinned" in lines[0]
     assert "one two \\[bold]x" in lines[1] and "\x07" not in lines[1]
-    assert len(lines) == 3, "the second does not fit: a name without its words is not shown"
+    assert "@b" in lines[3] and "three" in lines[4]
+    long = Comment("@c", "1d ago", "", "word " * 60)
+    assert sum("word" in line for line in card_text.comment_lines([long], 40, "#ffffff")) > 3
 
 
 def test_the_sign_waits_until_it_is_known_that_no_picture_comes():

@@ -1,9 +1,9 @@
 # The screen: lists, detail panel, actions, themes
 
-> Verified: 2026-12-28 20:57 · Sources: `src/tui/screens/main_screen.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/widgets/video_list.py`, `src/tui/widgets/action_bar.py`, `src/tui/theme.tcss`, `src/tui/layout.py`
+> Verified: 2026-12-28 21:08 · Sources: `src/tui/screens/main_screen.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/widgets/video_list.py`, `src/tui/widgets/action_bar.py`, `src/tui/theme.tcss`, `src/tui/layout.py`
 > State: built
 > Serves: `ui`
-> Owns: `src/tui/fmt.py`, `src/tui/layout.py`, `src/tui/pagination.py`, `src/tui/sliding.py`, `src/tui/views.py`, `src/tui/pages.py`, `src/tui/looks.py`, `src/tui/wheel.py`, `src/tui/card_*.py`, `src/tui/theme.tcss`, `src/tui/screens/__init__.py`, `src/tui/screens/main_screen.py`, `src/tui/screens/nav_modal.py`, `src/tui/screens/mixins/__init__.py`, `src/tui/screens/mixins/app_pages.py`, `src/tui/screens/mixins/comments.py`, `src/tui/screens/mixins/debug_log.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/look_switch.py`, `src/tui/widgets/__init__.py`, `src/tui/widgets/action_bar.py`, `src/tui/widgets/app_header.py`, `src/tui/widgets/detail_panel.py`, `src/tui/widgets/page_indicator.py`, `src/tui/widgets/pageless_list.py`, `src/tui/widgets/sliding_list.py`, `src/tui/widgets/position_rail.py`, `src/tui/widgets/video_*.py`, `src/tui/widgets/row_markup.py`, `src/tui/widgets/list_*.py`, `src/tui/widgets/card_*.py`
+> Owns: `src/tui/fmt.py`, `src/tui/layout.py`, `src/tui/pagination.py`, `src/tui/sliding.py`, `src/tui/views.py`, `src/tui/pages.py`, `src/tui/looks.py`, `src/tui/wheel.py`, `src/tui/card_*.py`, `src/tui/theme.tcss`, `src/tui/screens/__init__.py`, `src/tui/screens/main_screen.py`, `src/tui/screens/nav_modal.py`, `src/tui/screens/mixins/__init__.py`, `src/tui/screens/mixins/app_pages.py`, `src/tui/screens/mixins/comments.py`, `src/tui/screens/mixins/debug_log.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/look_switch.py`, `src/tui/widgets/__init__.py`, `src/tui/widgets/action_bar.py`, `src/tui/widgets/app_header.py`, `src/tui/widgets/detail_panel.py`, `src/tui/widgets/page_indicator.py`, `src/tui/widgets/pageless_list.py`, `src/tui/widgets/sliding_list.py`, `src/tui/widgets/position_rail.py`, `src/tui/widgets/video_*.py`, `src/tui/widgets/row_markup.py`, `src/tui/widgets/list_*.py`, `src/tui/widgets/card_*.py`, `src/tui/widgets/info_box.py`
 
 ## What it does
 
@@ -26,6 +26,8 @@ length, where you stopped, the playlists it is in and the description, with the 
 From 130 columns the same stands to the right of the cards instead, in four frames: **Video** (title, channel, facts), **About** (the
 description without lines that are only ornament), **Comments** (the top ones, read when the cursor rests on a video) and **Actions**
 (keys by purpose in aligned columns, or the audio player). The window's height decides the number of rows.
+A frame whose words do not fit scrolls: under the mouse, or after `Tab` with `j`/`k` ([keybindings.md](keybindings.md)). Every comment
+read is shown whole.
 
 `h` `j` `k` `l` move by card: `h`/`l` read on
 across the rows, and the grid moves a row at a time so that the selected video stays off the top and bottom rows (with two rows, it stays on
@@ -54,7 +56,7 @@ decisions in `docs/decisions/ui.md`.
 | Rule | Test |
 |---|---|
 | The UI thread never blocks on the network or on large file work. | none yet |
-| Text from outside (titles, errors) is escaped before it is parsed as markup. | `test_list_row_shows_the_title_text`, `test_list_row_shows_the_age_text_youtube_sent`, `test_notice_text_with_brackets_is_shown_literally`, `test_an_unexpected_error_text_with_brackets_is_shown_as_text`, `test_brackets_from_outside_are_shown_literally`, `test_comments_are_cut_to_whole_ones_with_their_text_shown_as_it_is`, `test_a_wide_window_frames_the_details_beside_the_cards` |
+| Text from outside (titles, errors) is escaped before it is parsed as markup. | `test_list_row_shows_the_title_text`, `test_list_row_shows_the_age_text_youtube_sent`, `test_notice_text_with_brackets_is_shown_literally`, `test_an_unexpected_error_text_with_brackets_is_shown_as_text`, `test_brackets_from_outside_are_shown_literally`, `test_every_comment_is_shown_whole_with_its_text_as_it_is`, `test_a_wide_window_frames_the_details_beside_the_cards` |
 | A list page fits its list exactly: no scrolling, no row cut off, no wrapped text. | `test_every_page_is_exactly_what_is_on_screen`, `test_history_pages_with_day_headers_fit` |
 | A change of height keeps the selected video, the marks and every loaded row, and fetches nothing. | `test_resizing_keeps_the_selected_video_the_marks_and_every_row`, `test_a_resize_near_the_end_of_home_does_not_fetch` |
 | The list without pages fills its height with whole rows, and a screenful skips no video. | `test_the_rows_add_up_to_the_height`, `test_a_screenful_down_and_up_skips_no_video_and_ends_at_both_edges` |
@@ -70,6 +72,7 @@ decisions in `docs/decisions/ui.md`.
 | In Modern, details that arrive late, comments and the audio player move nothing. | `test_details_that_arrive_late_move_no_line`, `test_the_player_has_a_place_and_moves_nothing`, `test_late_comments_move_nothing_and_narrowing_puts_the_details_below` |
 | The keys of the framed column stand in columns. | `test_the_keys_of_the_framed_column_stand_in_columns` |
 | A flick of the wheel or a trackpad moves row by row, at the speed of the setting. | `test_a_trackpad_flick_moves_the_grid_row_by_row`, `test_a_flick_moves_one_row_for_every_few_events` |
+| What does not fit a box about the video scrolls, from the keyboard too, and a box that goes away gives the keys back. | `test_tab_reads_the_boxes_with_more_to_show_and_escape_returns`, `test_tab_goes_on_from_the_boxes_to_the_side_list`, `test_a_box_that_goes_away_gives_the_keys_back` |
 | Comments are asked for only where the cursor rests, and never again after a rate limit. | `test_comments_are_asked_only_where_the_cursor_rests_and_never_after_a_rate_limit` |
 | A key that cannot act says why. | `test_transport_keys_say_nothing_is_playing`, `test_youtube_actions_answer_with_a_reason_and_are_hidden_from_the_menu` |
 | Keys are defined in `src/tui/keymap.py` only ([keybindings.md](keybindings.md)). | none yet |

@@ -67,6 +67,31 @@ class ListNavMixin:
         else:
             self._on_past_last_page()
 
+    def action_rail_toggle(self) -> None:
+        """Tab: from the videos into the boxes beside or under them that have more to read, and back."""
+        self._next_box()
+
+    def _next_box(self) -> bool:
+        """Move the focus on in that round. False when it is not Tab's turn for a box."""
+        boxes, focused = self._detail().boxes(), self.app.focused
+        if focused in boxes:
+            at = boxes.index(focused) + 1
+            if at < len(boxes):
+                boxes[at].focus()
+            else:
+                self._after_boxes()
+        elif boxes and self._list().list_has_focus():
+            boxes[0].focus()
+        else:
+            return False
+        return True
+
+    def _after_boxes(self) -> None:
+        self.focus_videos()
+
+    def focus_videos(self) -> None:
+        self._list().focus_list()
+
     def action_filter(self) -> None:
         if not self._list().open_filter():
             self._hint("Nothing to filter yet.", "information")

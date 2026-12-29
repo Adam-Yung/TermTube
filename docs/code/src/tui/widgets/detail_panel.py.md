@@ -25,3 +25,5 @@ Reviewed: 10c03c0f
 The redraw asked for after a resize is debounced, and the panel can be cleared meanwhile (a tab change), so `_ask_rerender` looks at the entry when the timer fires.
 
 `HAS_PICTURE` tells the workers whether to load one for the panel.
+
+`boxes` names the parts that have more to read, for `Tab`; Classic has none.
