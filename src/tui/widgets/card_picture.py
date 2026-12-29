@@ -89,11 +89,12 @@ class CardPicture(Widget):
         lines = list(art.lines) if art else self._box(cols, rows)
         for chip in chips:
             lines[chip.y] = _written(lines[chip.y], chip)
-        if crop.size != self.size:
-            return [line.crop(crop.x, crop.right) for line in lines[crop.y:crop.bottom]]
-        if art and art.sixel and self._may_paint():
-            lines[-1] = self._with_sixel(lines[-1], art.sixel, chips)
-        return lines
+        shown = [line.crop(crop.x, crop.right) for line in lines[crop.y:crop.bottom]]
+        fits = art and art.sixel and (crop.x, crop.y, crop.width, crop.height) == (0, 0, cols, art.sixel_rows)
+        if fits and self._may_paint():
+            visible = [chip for chip in chips if chip.y < crop.height]
+            shown[-1] = self._with_sixel(shown[-1], art.sixel, visible, crop.height)
+        return shown
 
     def _box(self, cols: int, rows: int) -> list[Strip]:
         """The place of a picture: empty while it is on its way, with a sign when there is none."""
@@ -113,11 +114,11 @@ class CardPicture(Widget):
         self._covered = covered
         return not covered
 
-    def _with_sixel(self, line: Strip, sixel: str, chips: list[Chip]) -> Strip:
+    def _with_sixel(self, line: Strip, sixel: str, chips: list[Chip], rows: int) -> Strip:
         """The last line, followed by the image over all lines, the labels again on top, and the cursor put back."""
         place = self.region
         parts = [Control.move_to(place.x, place.y).segment.text, sixel]
         for chip in chips:
             parts += [Control.move_to(place.x + chip.x, place.y + chip.y).segment.text, chip.style.render(chip.text)]
-        parts.append(Control.move_to(place.right, place.bottom - 1).segment.text)
+        parts.append(Control.move_to(place.right, place.y + rows - 1).segment.text)
         return Strip([*line, Segment("".join(parts), Style.null(), _CONTROL)], line.cell_length)

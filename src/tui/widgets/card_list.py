@@ -11,7 +11,8 @@ from textual.widgets import LoadingIndicator, Static
 from src.entries import Entry
 from src.strings import text
 from src.tui import card_text
-from src.tui.card_fit import PER_ROW, CardFit, cut_pages, fit_cards
+from src.tui.card_art import SIXEL, cell_pixels
+from src.tui.card_fit import HALF_BLOCK_CELL, PER_ROW, CardFit, cut_pages, fit_cards
 from src.tui.card_pictures import CardPictures, Job, Key
 from src.tui.pagination import Page
 from src.tui.sliding import first_row
@@ -65,7 +66,8 @@ class CardListPanel(SlidingList):
     def _fit_now(self) -> CardFit:
         tiles = bool(self._entries) and all(e.get("_is_channel") or card_text.is_folder(e) for e in self._entries)
         width = self.size.width or self.app.size.width
-        return fit_cards(width, max(1, self._list_height()), tiles, PER_ROW[self.app.config.card_size])
+        cell = cell_pixels() if self._pictures.protocol_now() else HALF_BLOCK_CELL
+        return fit_cards(width, max(1, self._list_height()), tiles, PER_ROW[self.app.config.card_size], cell)
 
     def _list_height(self) -> int:
         """Rows for cards. Before the first layout: about what the bars and the information area leave."""
@@ -109,7 +111,7 @@ class CardListPanel(SlidingList):
         cols = self._fit.cols
         top = max(0, min(at // cols - place // cols, self._row_count() - self._fit.rows))
         self._first, self._place = top * cols, at - top * cols
-        entries = self._view_entries()[self._first:self._first + self._fit.capacity]
+        entries = self._view_entries()[self._first:self._first + self._fit.drawn]
         cards = [
             Card(
                 self._lv, index, entry, marked=entry.get("id") in self._marked,
@@ -123,7 +125,7 @@ class CardListPanel(SlidingList):
         else:
             self._hold(cards)
             self._lv.show(cards, self._fit, self._place)
-        self._window_shown(at, len(cards))
+        self._window_shown(at, len(self.shown_entries))
         self._want_pictures()
         if not quiet:
             self.post_message(self.Selected(entries[self._place]))
@@ -138,16 +140,27 @@ class CardListPanel(SlidingList):
         self._lv.show([], self._fit, 0)
         return []
 
+    @property
+    def shown_entries(self) -> list[Entry]:
+        """The videos on whole cards: a cut-off one is not yet seen."""
+        return super().shown_entries[:self._fit.capacity]
+
     def _picture_key(self, index: int, entry: Entry) -> Key:
-        return Key(entry.get("id", ""), *self._fit.picture(index))
+        """A sixel cannot be clipped by the terminal, so a cut-off one is made for the rows that show."""
+        cols, rows = self._fit.picture(index)
+        left = self._list_height() - self._fit.cell(index)[1]
+        cut = left if 0 < left < rows and self._pictures.protocol_now() == SIXEL else 0
+        return Key(entry.get("id", ""), cols, rows, cut)
 
     def _want_pictures(self) -> None:
         """Those on screen first, then the screenful below, where most people go, then the row above."""
         start, size, cols = self._first, self._fit.capacity, self._fit.cols
         held = self._view_entries()
+        drawn = len(self._rows)
         near = [*range(start, min(start + 2 * size, len(held))), *range(max(0, start - cols), start)]
         self._pictures.want([
-            Job(self._picture_key(position % cols, held[position]), held[position])
+            Job(self._picture_key(at - start if 0 <= (at := position) - start < drawn else at % cols, held[at]),
+                held[at])
             for position in near
             if held[position].get("id") and not card_text.is_folder(held[position])
         ])
@@ -173,9 +186,10 @@ class CardListPanel(SlidingList):
         return self._lv.selected_entry if self._rows else None
 
     def pick(self, index: int) -> None:
-        """Put the cursor on a card on screen; the grid stays."""
+        """Put the cursor on a card on screen; the grid stays, unless the card is cut off and has to come in."""
         if index < len(self._rows):
-            self._go(self._first + index, index)
+            at = self._first + index
+            self._go(at, index if index < self._fit.capacity else self._place_for(at))
 
     def step(self, dx: int, dy: int) -> bool:
         """``dx`` cards on in reading order or ``dy`` rows down. False: left of the first card there is no more."""

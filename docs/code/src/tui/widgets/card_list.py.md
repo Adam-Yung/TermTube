@@ -10,3 +10,5 @@ The breadcrumb, the filter and the position share one line above the cards; Clas
 Tests: `src/tests/tui/test_modern_navigation.py`, `src/tests/tui/test_modern_look.py`.
 The card size setting gives the videos in a row; the panel's size gives the number of rows (`card_fit.py`).
 The wheel moves a row (`roll`), a screenful moves by the grid's rows (`turn_page`); both keep the card's place (`_shift`).
+The last cards on screen may be cut off. `shown_entries` leaves them out, `pick` scrolls one in, and a sixel key carries the rows that
+show (`Key.cut`), taken from the panel's height since the grid may not be laid out yet.

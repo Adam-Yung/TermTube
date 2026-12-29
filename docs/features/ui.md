@@ -1,6 +1,6 @@
 # The screen: lists, detail panel, actions, themes
 
-> Verified: 2026-12-28 20:36 · Sources: `src/tui/screens/main_screen.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/widgets/video_list.py`, `src/tui/widgets/action_bar.py`, `src/tui/theme.tcss`, `src/tui/layout.py`
+> Verified: 2026-12-28 20:57 · Sources: `src/tui/screens/main_screen.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/widgets/video_list.py`, `src/tui/widgets/action_bar.py`, `src/tui/theme.tcss`, `src/tui/layout.py`
 > State: built
 > Serves: `ui`
 > Owns: `src/tui/fmt.py`, `src/tui/layout.py`, `src/tui/pagination.py`, `src/tui/sliding.py`, `src/tui/views.py`, `src/tui/pages.py`, `src/tui/looks.py`, `src/tui/wheel.py`, `src/tui/card_*.py`, `src/tui/theme.tcss`, `src/tui/screens/__init__.py`, `src/tui/screens/main_screen.py`, `src/tui/screens/nav_modal.py`, `src/tui/screens/mixins/__init__.py`, `src/tui/screens/mixins/app_pages.py`, `src/tui/screens/mixins/comments.py`, `src/tui/screens/mixins/debug_log.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/look_switch.py`, `src/tui/widgets/__init__.py`, `src/tui/widgets/action_bar.py`, `src/tui/widgets/app_header.py`, `src/tui/widgets/detail_panel.py`, `src/tui/widgets/page_indicator.py`, `src/tui/widgets/pageless_list.py`, `src/tui/widgets/sliding_list.py`, `src/tui/widgets/position_rail.py`, `src/tui/widgets/video_*.py`, `src/tui/widgets/row_markup.py`, `src/tui/widgets/list_*.py`, `src/tui/widgets/card_*.py`
@@ -20,7 +20,7 @@ The footer reads `37 of 120`, a slim rail shows the place, and more videos go on
 of its first video. Keys: [keybindings.md](keybindings.md).
 
 The `look` setting changes how the lists look. **Classic** is the above. **Modern**, the default, shows the videos as a grid of thumbnail cards: with **Card size** Comfortable,
-the default, three videos stand in a row, and with Compact four; a window too narrow for that shows fewer. The cards always end at the edges and no row is cut off. Under them are the title in full, channel, views, age,
+the default, three videos stand in a row, and with Compact four; a window too narrow for that shows fewer. Every picture is the whole 16:9 thumbnail, and the window's end cuts off the row after the last whole one, which shows that the list goes on; the selected video is always whole. Under them are the title in full, channel, views, age,
 length, where you stopped, the playlists it is in and the description, with the keys or the audio player beside them.
 
 From 130 columns the same stands to the right of the cards instead, in four frames: **Video** (title, channel, facts), **About** (the
@@ -41,7 +41,7 @@ filter, marks and footer and never fetches; `pagination.py` works out the pages 
 `ActionBar` shows what the screen's `panel_hints()` says applies. `layout.py` and `theme.tcss` set the widths and the narrow layout.
 `looks.py` says which list and detail panel the `look` and `pageless` settings mean; `LookSwitchMixin` swaps them in place, with the same rows and
 selected video, when Settings closes. `PagelessList` is Classic's list drawn as a moving window (`sliding.py`).
-Modern is `CardListPanel` and `CardInfo`, with the arithmetic in `card_fit.py` and comments read by `CommentsMixin`; its pictures are described in [thumbnails.md](thumbnails.md).
+Modern is `CardListPanel` and `CardInfo`, with the arithmetic in `card_fit.py` (from the terminal's cell size where real images show) and comments read by `CommentsMixin`; its pictures are described in [thumbnails.md](thumbnails.md).
 
 ## Code
 
@@ -60,10 +60,11 @@ decisions in `docs/decisions/ui.md`.
 | The list without pages fills its height with whole rows, and a screenful skips no video. | `test_the_rows_add_up_to_the_height`, `test_a_screenful_down_and_up_skips_no_video_and_ends_at_both_edges` |
 | Rows that arrive or are dropped do not move the list without pages. | `test_more_rows_go_on_below_without_moving_the_view`, `test_the_memory_bound_drops_the_start_without_moving_the_view` |
 | A theme change restyles the pages underneath Settings too. | `test_a_theme_change_restyles_this_page_and_the_one_underneath` |
-| In Modern the grid fills its box exactly and every picture and word is inside its card. | `test_every_page_fills_its_box`, `test_the_cards_fill_the_box_and_differ_by_a_cell_at_most` |
+| In Modern the pictures are 16:9, the cards go across the whole width, and at least one row is whole. | `test_every_picture_is_16_by_9_to_within_half_a_row_and_a_row_of_cards_is_whole`, `test_all_four_edges_of_the_16_by_9_picture_show_and_no_bars`, `test_every_page_has_whole_cards_across_its_box` |
+| In Modern a cut-off card is not counted as seen, and choosing it brings it in whole. | `test_the_cut_off_row_is_not_counted_and_a_click_brings_it_in`, `test_a_sixel_the_window_cuts_off_holds_only_the_rows_that_show` |
 | In Modern the cursor reads on across the rows and stays off the outer ones; the grid moves by rows. | `test_left_and_right_read_on_across_the_rows`, `test_the_selected_card_stays_off_the_outer_rows`, `test_a_whole_screen_turns_without_skipping_a_video` |
-| A History day is named where it starts and on the first card on screen; pictures near the screen are asked for in order, each at its column's size. | `test_a_day_is_named_where_it_starts_and_on_the_first_card_of_the_grid`, `test_pictures_are_wanted_on_screen_then_below_then_above_each_at_its_columns_size` |
-| A move inside the grid redraws no picture, and a picture keeps its size when its row moves. | `test_only_a_move_of_the_grid_redraws_pictures`, `test_every_picture_has_one_height_though_the_rows_of_cards_differ` |
+| A History day is named where it starts and on the first card on screen; pictures near the screen are asked for in order, all at one size. | `test_a_day_is_named_where_it_starts_and_on_the_first_card_of_the_grid`, `test_pictures_are_wanted_on_screen_then_below_then_above_all_at_one_size` |
+| A move inside the grid redraws no picture, and every picture has one size. | `test_only_a_move_of_the_grid_redraws_pictures`, `test_pictures_are_wanted_on_screen_then_below_then_above_all_at_one_size` |
 | In Modern, rows that arrive do not move the cursor, and its end asks for more once. | `test_rows_that_arrive_below_leave_the_cursor_where_it_is`, `test_the_end_of_the_list_asks_for_more_once` |
 | Changing looks or the window's size keeps the selected video, the marks and the rows. | `test_there_and_back_through_settings_keeps_what_was_chosen`, `test_a_resize_keeps_the_video_and_every_row` |
 | In Modern, details that arrive late, comments and the audio player move nothing. | `test_details_that_arrive_late_move_no_line`, `test_the_player_has_a_place_and_moves_nothing`, `test_late_comments_move_nothing_and_narrowing_puts_the_details_below` |

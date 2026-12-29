@@ -1,4 +1,4 @@
-"""The Modern look: a page of cards fills its box, the keys walk through it, and the rest works as in Classic."""
+"""The Modern look: whole pictures across the box, a cut-off last row, and the rest as in Classic."""
 
 import pytest
 from textual.geometry import Offset
@@ -43,19 +43,21 @@ def top(panel) -> int:
 
 
 def fit_problems(app) -> list[str]:
-    """What breaks the rule that cards, pictures and words fill the page and stay inside it."""
+    """What breaks the rule that cards go across the box and down past its end, with the first rows whole."""
     panel, grid = app.screen._list(), app.screen._list()._lv
     # The bar of tabs is wider than 74 columns in every look.
     problems = audit_screen(app.screen, dialog=None) if app.size.width >= 80 else []
-    if (grid.fit.xs[-1], grid.fit.ys[-1]) != grid.size or grid.max_scroll_y:
+    across, down = grid.fit.xs[-1] == grid.size.width, grid.fit.ys[-1] >= grid.size.height
+    whole = grid.fit.ys[grid.fit.rows] <= grid.size.height
+    if not (across and down and whole) or grid.max_scroll_y:
         problems.append(f"a grid of {grid.fit} in {grid.size}")
     short = panel._first + len(panel.shown_entries) < len(panel.visible_ids())
-    if short and len(panel.shown_entries) != grid.fit.capacity:
+    if short and len(grid.cards) < min(grid.fit.drawn, len(panel.visible_ids()) - panel._first):
         problems.append("videos are left and the grid is not full")
     for index in range(len(grid.cards)):
-        x, y, width, height = grid.fit.cell(index)
-        card, picture = grid.region.offset + (x, y), grid.picture(index)
-        if (picture.region.offset, picture.size) != (card + (1, 0), grid.fit.picture(index)):
+        picture = grid.picture(index)
+        place = grid.region.offset + grid.fit.picture_at(index)
+        if (picture.region.offset, picture.size) != (place, grid.fit.picture(index)):
             problems.append(f"picture {index} at {picture.region}")
     lines = [grid.render_line(y) for y in range(grid.size.height)]
     problems += [f"line {y}: {line.cell_length}" for y, line in enumerate(lines) if line.cell_length != grid.size.width]
@@ -65,7 +67,7 @@ def fit_problems(app) -> list[str]:
 @pytest.mark.asyncio
 @pytest.mark.parametrize("size", SIZES, ids=str)
 @pytest.mark.parametrize("tab", ["f1", "f2", "f4", "f5"])
-async def test_every_page_fills_its_box(modern, size, tab):
+async def test_every_page_has_whole_cards_across_its_box(modern, size, tab):
     async with modern.run_test(size=size) as pilot:
         await opened(modern, pilot, tab)
         await until(pilot, lambda: not fit_problems(modern))

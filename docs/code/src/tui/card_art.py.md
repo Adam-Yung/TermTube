@@ -14,3 +14,6 @@ the module takes 10 by 20 pixels, which scales the picture but does not break it
 
 A picture is cropped to the card; `whole` letterboxes it, for a channel's square avatar. Decision: `docs/decisions/thumbnails.md` (2026-12-26).
 Tests: `src/tests/unit/test_card_art.py`.
+
+`_fitted` takes the 16:9 middle of a file and stretches it to the cells, which `card_fit` keeps within half a row of 16:9. Cropping to
+the cells instead cut the title text off thumbnails; a 4:3 file loses its black bars this way.

@@ -11,7 +11,7 @@ pytestmark = pytest.mark.usefixtures("no_pictures")
 
 @pytest.mark.asyncio
 async def test_left_and_right_read_on_across_the_rows(modern):
-    async with modern.run_test(size=(120, 40)) as pilot:
+    async with modern.run_test(size=(120, 50)) as pilot:
         panel = await opened(modern, pilot)
         assert (panel._fit.cols, panel._fit.rows) == (4, 3)
         await pilot.press("k", "h")
@@ -37,7 +37,7 @@ async def test_left_and_right_read_on_across_the_rows(modern):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize(("height", "rows", "allowed"), [(30, 2, {0}), (40, 3, {1}), (55, 4, {1, 2})])
+@pytest.mark.parametrize(("height", "rows", "allowed"), [(40, 2, {0}), (50, 3, {1}), (60, 4, {1, 2})])
 async def test_the_selected_card_stays_off_the_outer_rows(modern, height, rows, allowed):
     async with modern.run_test(size=(120, height)) as pilot:
         panel = await opened(modern, pilot)
@@ -54,7 +54,7 @@ async def test_the_selected_card_stays_off_the_outer_rows(modern, height, rows, 
 
 @pytest.mark.asyncio
 async def test_a_whole_screen_turns_without_skipping_a_video(modern):
-    async with modern.run_test(size=(120, 40)) as pilot:
+    async with modern.run_test(size=(120, 50)) as pilot:
         panel = await opened(modern, pilot)
         await pilot.press("l", "j")
         seen, chosen = set(ids(panel)), at(panel)
@@ -71,7 +71,7 @@ async def test_a_whole_screen_turns_without_skipping_a_video(modern):
 
 @pytest.mark.asyncio
 async def test_only_a_move_of_the_grid_redraws_pictures(modern, monkeypatch):
-    async with modern.run_test(size=(120, 40)) as pilot:
+    async with modern.run_test(size=(120, 50)) as pilot:
         await opened(modern, pilot)
         await pilot.press("j")
         drawn = []
@@ -84,7 +84,7 @@ async def test_only_a_move_of_the_grid_redraws_pictures(modern, monkeypatch):
 
 @pytest.mark.asyncio
 async def test_rows_that_arrive_below_leave_the_cursor_where_it_is(modern):
-    async with modern.run_test(size=(120, 40)) as pilot:
+    async with modern.run_test(size=(120, 50)) as pilot:
         panel = await opened(modern, pilot)
         await pilot.press("G")
         await pilot.pause()
@@ -98,7 +98,7 @@ async def test_rows_that_arrive_below_leave_the_cursor_where_it_is(modern):
 
 @pytest.mark.asyncio
 async def test_the_end_of_the_list_asks_for_more_once(modern, monkeypatch):
-    async with modern.run_test(size=(120, 40)) as pilot:
+    async with modern.run_test(size=(120, 50)) as pilot:
         panel = await opened(modern, pilot)
         asked = []
         monkeypatch.setattr(modern.screen, "_on_past_last_page", lambda: asked.append(at(panel)))
@@ -109,7 +109,7 @@ async def test_the_end_of_the_list_asks_for_more_once(modern, monkeypatch):
 
 @pytest.mark.asyncio
 async def test_down_above_a_short_last_row_goes_to_its_last_card(modern):
-    async with modern.run_test(size=(120, 40)) as pilot:
+    async with modern.run_test(size=(120, 50)) as pilot:
         panel = await opened(modern, pilot, "f4")
         await pilot.press("D", "y")
         await until(pilot, lambda: len(panel.visible_ids()) == 11)
@@ -121,7 +121,7 @@ async def test_down_above_a_short_last_row_goes_to_its_last_card(modern):
 
 @pytest.mark.asyncio
 async def test_a_day_is_named_where_it_starts_and_on_the_first_card_of_the_grid(modern):
-    async with modern.run_test(size=(120, 40)) as pilot:
+    async with modern.run_test(size=(120, 50)) as pilot:
         panel = await opened(modern, pilot)
         later = set(panel.visible_ids()[6:])
         panel.set_view_options(group_by=lambda entry: "Monday" if entry["id"] in later else "Tuesday")
@@ -133,11 +133,10 @@ async def test_a_day_is_named_where_it_starts_and_on_the_first_card_of_the_grid(
 
 
 @pytest.mark.asyncio
-async def test_pictures_are_wanted_on_screen_then_below_then_above_each_at_its_columns_size(modern, monkeypatch):
-    async with modern.run_test(size=(118, 40)) as pilot:
+async def test_pictures_are_wanted_on_screen_then_below_then_above_all_at_one_size(modern, monkeypatch):
+    async with modern.run_test(size=(118, 50)) as pilot:
         panel = await opened(modern, pilot)
         cols, size, held = panel._fit.cols, panel._fit.capacity, panel.visible_ids()
-        assert len({panel._fit.picture(column)[0] for column in range(cols)}) > 1
         wanted = []
         monkeypatch.setattr(panel._pictures, "want", wanted.append)
         for keys in (["j", "j"], ["G"]):
@@ -146,4 +145,18 @@ async def test_pictures_are_wanted_on_screen_then_below_then_above_each_at_its_c
             start = panel._first
             near = [*held[start:start + 2 * size], *held[start - cols:start]]
             assert [job.key.vid for job in wanted[-1]] == near
-            assert [job.key.cols for job in wanted[-1]] == [panel._fit.picture(held.index(v) % cols)[0] for v in near]
+            assert {(job.key.cols, job.key.rows) for job in wanted[-1]} == {panel._fit.picture(0)}
+
+
+@pytest.mark.asyncio
+async def test_the_cut_off_row_is_not_counted_and_a_click_brings_it_in(modern):
+    async with modern.run_test(size=(120, 50)) as pilot:
+        panel = await opened(modern, pilot)
+        grid = panel._lv
+        assert panel._fit.drawn > panel._fit.capacity == len(panel.shown_entries) < len(grid.cards)
+        x, y, _, _ = panel._fit.cell(panel._fit.capacity + 1)
+        assert y < grid.size.height < y + panel._fit.cell(0)[3], "it is cut off"
+        await pilot.click(grid, offset=(x + 3, y))
+        await pilot.pause()
+        assert at(panel) == panel._fit.capacity + 1
+        assert panel._fit.ys[place(panel)[0] + 1] <= grid.size.height, "the selected card is whole"

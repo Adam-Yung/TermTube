@@ -106,3 +106,26 @@ def test_a_file_that_is_no_image_is_an_error(tmp_path):
     path.write_bytes(b"<html>")
     with pytest.raises(OSError):
         make(path)
+
+
+def _edged(path, size):
+    """A white 16:9 picture with a red frame, in black bars where ``size`` is taller."""
+    width, height = size
+    inner = round(width * 9 / 16)
+    image = Image.new("RGB", size, "#000000")
+    top = (height - inner) // 2
+    image.paste("#ff0000", (0, top, width, top + inner))
+    image.paste("#ffffff", (24, top + 24, width - 24, top + inner - 24))
+    image.save(path)
+    return path
+
+
+@pytest.mark.parametrize("size", [(320, 180), (480, 360)], ids=["wide", "with bars"])
+def test_all_four_edges_of_the_16_by_9_picture_show_and_no_bars(tmp_path, size):
+    """6 rows of 28 half-block cells are well off 16:9: the picture is stretched into them, not cropped."""
+    path = _edged(tmp_path / "edged.png", size)
+    lines = card_art.make_art(path, 28, 6, protocol="", whole=False, write=print).lines
+    top = [segment.style.color.triplet for segment in lines[0] for _ in segment.text]
+    bottom = [segment.style.bgcolor.triplet for segment in lines[-1] for _ in segment.text]
+    edges = [top[14], top[0], top[-1], bottom[14]]
+    assert all(colour.red > 200 and colour.green < 80 for colour in edges), edges

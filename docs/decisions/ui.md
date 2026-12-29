@@ -196,3 +196,13 @@ keep the place" still holds for the keys).
 - **One row for every few events**, counted, with the first one after a pause acting at once. Rejected: rows by elapsed time (a swipe's
   length would not matter) and a row per event with Textual's sensitivity alone (it counts lines, not rows).
 - **One setting, Slow / Normal / Fast**, since a terminal does not say whether a mouse or a trackpad sent the event.
+
+## 2026-12-28 — Whole pictures; the end of the window cuts off a row
+
+The owner did not want thumbnails cut and accepted fewer rows for it, saying a cut-off last row shows that the feed is endless. This
+supersedes "the cards end at the edges and no row is cut off" (2026-12-26 and after) for Modern.
+- **A picture's height follows from its width**, and rows of cards go on past the end. Rejected: whole rows with blank space below (a band
+  of nothing) and pictures padded into stretched cards (bars beside every picture).
+- **The selection and screenfuls count whole rows only.** The cut-off row is a preview: a click brings it in.
+- **Half a row of rounding stretches the picture** instead of cropping it.
+- **A sixel of a cut-off card is encoded for its visible rows**, as a terminal cannot clip one. Not seen in a sixel terminal.

@@ -5,6 +5,7 @@ import threading
 import pytest
 from PIL import Image
 from textual.drivers.headless_driver import HeadlessDriver
+from textual.geometry import Region
 
 from src.tests.tui.test_modern_look import opened
 from src.tests.tui.waits import until
@@ -42,23 +43,23 @@ def pictures(tmp_path, monkeypatch):
     source.gate.set()
 
 
-def drawn(panel) -> bool:
-    shown = panel._lv.query(CardPicture)[:len(panel._rows)]
+def drawn(panel, cards: int | None = None) -> bool:
+    shown = panel._lv.query(CardPicture)[:cards or len(panel._rows)]
     return all(picture._art is not None for picture in shown)
 
 
 @pytest.mark.asyncio
 async def test_this_page_first_then_the_next_a_few_at_a_time(modern, pictures):
-    async with modern.run_test(size=(120, 40)) as pilot:
+    async with modern.run_test(size=(120, 50)) as pilot:
         panel = await opened(modern, pilot)
         held = panel.visible_ids()
         await until(pilot, lambda: len(pictures.asked) == 24)
-        assert set(pictures.asked[:12]) == set(held[:12]) and set(pictures.asked[12:]) == set(held[12:24])
+        assert set(pictures.asked[:16]) == set(held[:16]) and set(pictures.asked[16:]) == set(held[16:24])
         assert pictures.most <= card_pictures.LANES
         await until(pilot, lambda: drawn(panel))
         await pilot.press("w")
         await until(pilot, lambda: len(pictures.asked) == 36)
-        assert drawn(panel) and len(set(pictures.asked)) == 36, "page 2 was ready, and nothing is asked for twice"
+        assert drawn(panel, 12) and len(set(pictures.asked)) == 36, "page 2 was ready, and nothing is asked for twice"
         await pilot.press("W")
         await pilot.pause(0.3)
         assert drawn(panel) and len(pictures.asked) == 36
@@ -66,7 +67,7 @@ async def test_this_page_first_then_the_next_a_few_at_a_time(modern, pictures):
 
 @pytest.mark.asyncio
 async def test_a_page_that_was_left_is_not_loaded(modern, pictures):
-    async with modern.run_test(size=(80, 24)) as pilot:
+    async with modern.run_test(size=(80, 36)) as pilot:
         panel = await opened(modern, pilot)
         await until(pilot, lambda: len(pictures.asked) >= 12)
         seen = len(pictures.asked)
@@ -85,7 +86,7 @@ async def test_a_page_that_was_left_is_not_loaded(modern, pictures):
 @pytest.mark.asyncio
 async def test_a_missing_picture_leaves_a_sign_and_is_tried_again_after_a_reload(modern, pictures):
     good, pictures.path = pictures.path, None
-    async with modern.run_test(size=(120, 40)) as pilot:
+    async with modern.run_test(size=(120, 50)) as pilot:
         panel = await opened(modern, pilot)
         await until(pilot, lambda: _has_sign(panel._lv.picture(0)))
         pictures.path = good
@@ -112,7 +113,7 @@ def _pixels(monkeypatch, protocol: str) -> list[str]:
 @pytest.mark.parametrize(("protocol", "image"), [("kitty", "\x1b_G"), ("sixel", "\x1bP")])
 async def test_a_cursor_move_sends_no_picture_again(modern, pictures, monkeypatch, protocol, image):
     sent = _pixels(monkeypatch, protocol)
-    async with modern.run_test(size=(120, 40)) as pilot:
+    async with modern.run_test(size=(120, 50)) as pilot:
         panel = await opened(modern, pilot)
         await until(pilot, lambda: len(pictures.asked) == 24 and drawn(panel))
         await until(pilot, lambda: "".join(sent).count(image) >= 12)
@@ -131,7 +132,7 @@ async def test_a_cursor_move_sends_no_picture_again(modern, pictures, monkeypatc
 @pytest.mark.asyncio
 async def test_a_dialog_covers_pictures_and_closing_it_brings_them_back(modern, pictures, monkeypatch):
     _pixels(monkeypatch, "sixel")
-    async with modern.run_test(size=(120, 40)) as pilot:
+    async with modern.run_test(size=(120, 50)) as pilot:
         panel = await opened(modern, pilot)
         home = modern.screen
         await until(pilot, lambda: drawn(panel) and len(_sixels(panel)) == 12)
@@ -147,3 +148,16 @@ def _sixels(panel) -> list:
     pictures = list(panel._lv.query(CardPicture))[:len(panel._rows)]
     lines = [line for picture in pictures for line in picture.render_lines(picture.size.region)]
     return [s for line in lines for s in line if s.control and "\x1bP" in s.text]
+
+
+@pytest.mark.asyncio
+async def test_a_sixel_the_window_cuts_off_holds_only_the_rows_that_show(modern, pictures, monkeypatch):
+    _pixels(monkeypatch, "sixel")
+    async with modern.run_test(size=(120, 50)) as pilot:
+        panel = await opened(modern, pilot)
+        await until(pilot, lambda: drawn(panel))
+        cut = panel._lv.picture(panel._fit.capacity)
+        visible = panel._lv.size.height - panel._fit.cell(panel._fit.capacity)[1]
+        assert 0 < visible < panel._fit.picture(0)[1] and cut._art.sixel_rows == visible
+        lines = cut.render_lines(Region(0, 0, cut.size.width, visible))
+        assert len(lines) == visible and any("\x1bP" in part.text for part in lines[-1])

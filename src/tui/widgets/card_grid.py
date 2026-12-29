@@ -131,9 +131,8 @@ class CardGrid(Widget, can_focus=True):
         for index, picture in enumerate(self._pictures):
             picture.display = index < len(self.cards)
             if picture.display:
-                x, y, _, _ = self.fit.cell(index)
                 picture.styles.width, picture.styles.height = self.fit.picture(index)
-                picture.styles.offset = (x + 1, y)
+                picture.styles.offset = self.fit.picture_at(index)
         if fresh:
             self.mount_all(fresh)
 
@@ -172,7 +171,8 @@ class CardGrid(Widget, can_focus=True):
     def render_line(self, y: int) -> Strip:
         fit = self.fit
         blank = Style(bgcolor=BACK)
-        row = next((r for r in range(fit.rows) if y < fit.ys[r + 1]), fit.rows)
+        last = len(fit.ys) - 1
+        row = next((r for r in range(last) if y < fit.ys[r + 1]), last)
         first = row * fit.cols
         shown = range(first, min(first + fit.cols, len(self.cards)))
         if not shown:

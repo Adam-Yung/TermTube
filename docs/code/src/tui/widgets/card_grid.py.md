@@ -9,3 +9,4 @@ The selection is a bar on both sides of the picture and a bright title: the pict
 from Classic; they are bound here and not on the screen, so they only count while the cards have the focus. `step` says when a move goes
 left of the first card, and `w`/`W` are the screen's own page actions, so fetching more, the side list and the hints behave as in Classic.
 Tests: `src/tests/tui/test_modern_navigation.py`, `src/tests/tui/test_modern_look.py`.
+The pictures of a cut-off row reach past the grid's end; the compositor clips them.

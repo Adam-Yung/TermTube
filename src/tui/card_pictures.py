@@ -34,6 +34,8 @@ class Key(NamedTuple):
     vid: str
     cols: int
     rows: int
+    cut: int = 0
+    """Rows that show of a sixel the window cuts off; 0 for a whole picture."""
 
 
 class Job(NamedTuple):
@@ -97,6 +99,10 @@ class CardPictures:
         self._protocol = ""
         self._app: App | None = None
 
+    def protocol_now(self) -> str:
+        """The terminal protocol pictures are made for; empty for half blocks."""
+        return pixel_protocol() if pixel_images_enabled(self._panel.app.config) else ""
+
     def get(self, key: Key) -> Art | None:
         return self._made.get(key)
 
@@ -107,7 +113,7 @@ class CardPictures:
     def want(self, jobs: list[Job]) -> None:
         """These pictures, the most urgent first, and no others: pictures on disk now, the rest after a dwell."""
         self._app = self._panel.app
-        protocol = pixel_protocol() if pixel_images_enabled(self._app.config) else ""
+        protocol = self.protocol_now()
         if protocol != self._protocol:
             self.clear()
             self._protocol = protocol
@@ -147,13 +153,13 @@ class CardPictures:
             job = self._queue.take(job.key, leave=worker.is_cancelled)
 
     def _make(self, app: App, protocol: str, job: Job) -> Art | None:
-        vid, cols, rows = job.key
+        vid, cols, rows, cut = job.key
         path = thumbnail.card_picture(vid, job.entry, insecure=app.config.insecure_thumbnails)
         if path is None:
             return None
         return make_art(
             path, cols, rows, protocol=protocol, whole=bool(job.entry.get("_is_channel")),
-            write=partial(_send, app),
+            write=partial(_send, app), cut=cut,
         )
 
     def _ready(self, key: Key, art: Art | None, protocol: str) -> None:

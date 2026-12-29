@@ -1,6 +1,6 @@
 # Thumbnails
 
-> Verified: 2026-12-27 00:25 · Sources: `src/ui/thumbnail.py`, `src/thumbnail_http.py`, `src/tui/thumb_loader.py`, `src/tui/widgets/thumbnail_widget.py`
+> Verified: 2026-12-28 20:57 · Sources: `src/ui/thumbnail.py`, `src/thumbnail_http.py`, `src/tui/thumb_loader.py`, `src/tui/widgets/thumbnail_widget.py`
 > State: built
 > Serves: `ui`
 > Owns: `src/ui/thumbnail.py`, `src/thumbnail_http.py`, `src/tui/thumb_loader.py`, `src/tui/widgets/thumbnail_widget.py`, `src/tui/screens/image_warning_modal.py`
@@ -24,6 +24,7 @@ Local file rows never ask a host: their image is the one of the same name beside
 ## Pictures on the cards of the Modern look
 
 A card asks for YouTube's 320 by 180 picture (about 10 KB) and keeps it as `<id>.card.jpg`; if the larger one of the detail panel is on disk it is used instead.
+A card shows the 16:9 part of its file, so the black bars of a 4:3 one go. A sixel on a cut-off card is made for the rows that show, since a terminal cannot clip one.
 The page on screen comes first, then the next page, four at a time. Nothing is asked for until a page has been open for 0.15 s, and what waits for a
 page you left is dropped. `src/tui/card_pictures.py` decides this and `src/tui/card_art.py` draws, both in worker threads. The cache keeps 1200 pictures for 7 days.
 

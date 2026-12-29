@@ -17,6 +17,8 @@ from textual.screen import Screen
 from textual.widget import Widget
 from textual.widgets import Button, Input, ListItem, ListView, OptionList, Static
 
+from src.tui.widgets.card_picture import CardPicture
+
 SIZES = [(80, 24), (100, 30), (120, 40), (160, 50)]
 SMALL_SIZE = (60, 20)
 CENTER_TOLERANCE = 1  # cells: an even-width dialog on an odd-width screen is off by half a cell
@@ -101,11 +103,13 @@ def _widget_problems(screen: Screen, widget: Widget) -> list[str]:
     """Protrusion and clipped text of one widget that no scrolling ancestor can bring into view."""
     problems: list[str] = []
     area = screen.region
-    if not _inside(widget.region, area):
+    parent, region = widget.parent, widget.region
+    if isinstance(widget, CardPicture):  # the end of the grid cuts off its last row on purpose
+        region = region.intersection(parent.region)
+    if not _inside(region, area):
         problems.append(f"{_label(widget)} {widget.region} protrudes from the screen")
-    parent = widget.parent
     contained = isinstance(parent, Widget) and parent is not screen and not _scrolls(parent)
-    if contained and not _inside(widget.region, parent.content_region):
+    if contained and not _inside(region, parent.content_region):
         problems.append(f"{_label(widget)} {widget.region} protrudes from {_label(parent)} {parent.content_region}")
     if isinstance(widget, Static) and not isinstance(widget, ListItem):
         issue = _text_problem(widget)

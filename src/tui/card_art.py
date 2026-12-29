@@ -41,6 +41,7 @@ class Art(NamedTuple):
     lines: list[Strip]
     sixel: str = ""
     kitty_id: int = 0
+    sixel_rows: int = 0
 
 
 def blank_lines(cols: int, rows: int) -> list[Strip]:
@@ -59,11 +60,12 @@ def cell_pixels() -> tuple[int, int]:
 
 
 def make_art(
-    path: Path, cols: int, rows: int, *, protocol: str, whole: bool, write: Callable[[str], None]
+    path: Path, cols: int, rows: int, *, protocol: str, whole: bool, write: Callable[[str], None], cut: int = 0
 ) -> Art:
     """The picture in ``path`` as art of ``cols`` by ``rows`` cells. Raises ``OSError`` for a file that is no image.
 
-    It fills the box and what hangs over is cropped; ``whole`` shows all of it instead (a channel's square avatar).
+    The 16:9 part of it fills the box, which is 16:9 to within a row; ``whole`` shows all of it instead (a channel's
+    square avatar). A sixel of ``cut`` rows holds the top of the picture only.
     ``write`` sends a kitty image to the terminal, ahead of the cells that refer to it.
     """
     from PIL import Image
@@ -79,7 +81,9 @@ def make_art(
         return _kitty(image, cols, rows, write)
     image = _fitted(source, size, whole)
     if protocol == SIXEL:
-        return Art(blank_lines(cols, rows), sixel=_sixel(image, cols, rows))
+        shown = cut or rows
+        image = image.crop((0, 0, image.width, shown * cell_height))
+        return Art(blank_lines(cols, rows), sixel=_sixel(image, cols, shown), sixel_rows=shown)
     return Art(_half_blocks(image))
 
 
@@ -89,7 +93,9 @@ def _fitted(image: Image, size: tuple[int, int], whole: bool) -> Image:
 
     if whole:
         return ImageOps.pad(image, size, Resampling.LANCZOS, color=EMPTY)
-    return ImageOps.fit(image, size, Resampling.LANCZOS)
+    # a 4:3 file has black bars above and below its 16:9 picture
+    width = min(image.width, round(image.height * 16 / 9))
+    return ImageOps.fit(image, (width, round(width * 9 / 16))).resize(size, Resampling.LANCZOS)
 
 
 def _half_blocks(image: Image) -> list[Strip]:
