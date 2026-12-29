@@ -1,6 +1,6 @@
 # Playback: audio and video
 
-> Verified: 2026-12-24 06:16 · Sources: `src/tui/audio_controller.py`, `src/tui/audio_launch.py`, `src/tui/audio_queue.py`, `src/player.py`, `src/streams.py`, `src/tui/screens/watch_modal.py`, `src/progress.py`, `src/tui/screens/mixins/playlist_rows.py`, `src/tui/screens/watch_decoding.py`
+> Verified: 2026-12-29 01:42 · Sources: `src/tui/audio_controller.py`, `src/tui/audio_launch.py`, `src/tui/audio_queue.py`, `src/player.py`, `src/streams.py`, `src/tui/screens/watch_modal.py`, `src/progress.py`, `src/tui/screens/mixins/playlist_rows.py`, `src/tui/screens/watch_decoding.py`
 > State: partial
 > Serves: `playback`
 > Owns: `src/tui/audio_*.py`, `src/player.py`, `src/mpv_ipc.py`, `src/streams.py`, `src/sponsorblock.py`, `src/progress.py`, `src/playlist_fetch.py`, `src/tui/segment_skip.py`, `src/tui/screens/watch_*.py`, `src/tui/screens/queue_screen.py`, `src/tui/screens/quality_modal.py`, `src/tui/screens/mixins/audio_bar.py`, `src/tui/screens/mixins/playlist_rows.py`, `src/tui/widgets/segment_bar.py`
@@ -52,6 +52,7 @@ Both go through **mpv**, driven by TermTube. Audio runs headless in the backgrou
   nothing else offers that quality. Settings → "Prefer AV1 video" (`prefer_av1`) restores yt-dlp's own order; it applies to streams
   resolved from then on. Downloads are not affected.
 - If mpv still decodes on the processor, one warning says so with the codec and what to try.
+- The mpv window takes no screenshots: `s`, `S`, `Ctrl+s` and `Alt+s` do nothing (`test_the_mpv_window_takes_no_screenshots`).
 - `v` opens an mpv window with the video and a small modal in the terminal showing progress and the same transport keys (`Space`, `h l`/arrows and
   `[ ]` seek 5 s, `H L` and `{ }` 10 s, `0`-`9`, `q`/`Esc` stop).
 - Stream resolution, retries, SponsorBlock and resume work as for audio. A local file plays directly.

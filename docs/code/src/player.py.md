@@ -18,7 +18,7 @@ notice "mpv was not found", with `termtube --update` as the way to install it.
 
 ## Input config
 
-`write_input_conf` writes a temp `input.conf` (digits seek to percent, `h`/`l`/`H`/`L` and arrows seek, `q` quits) for the video player,
+`write_input_conf` writes a temp `input.conf` (digits seek to percent, `h`/`l`/`H`/`L` and arrows seek, `q` quits, mpv's screenshot keys do nothing, since they write into the folder TermTube was started from) for the video player,
 where mpv owns the keyboard. These are mpv's keys, separate from the TUI keymap in `src/tui/keymap.py`. Files are tracked in
 `_temp_input_confs` and removed by `close_all_sockets`. `sequence=True` rebinds `>`, `<`, `q`, `CLOSE_WIN` and `Meta+q` to `quit 10/11/12`, so a playlist run can tell the end of a video (exit 0) from a step or a close. `tests/integration/test_mpv_sequence_keys.py` checks the codes against a real mpv.
 

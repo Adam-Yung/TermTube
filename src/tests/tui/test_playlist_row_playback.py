@@ -197,3 +197,9 @@ def test_only_a_run_binds_the_stepping_keys_in_mpv():
 def test_each_item_of_a_run_has_its_own_ipc_socket():
     first, second = (WatchModal(vids(1)[0], position=(n, 2)) for n in (1, 2))
     assert first._socket != second._socket
+
+
+def test_the_mpv_window_takes_no_screenshots():
+    with open(player.write_input_conf(), encoding="utf-8") as conf:
+        lines = conf.read().splitlines()
+    assert {"s ignore", "S ignore", "Ctrl+s ignore", "Alt+s ignore"} <= set(lines)

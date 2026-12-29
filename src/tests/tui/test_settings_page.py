@@ -66,8 +66,10 @@ async def test_keys_move_between_the_menu_and_the_settings(app, into, back):
     async with app.run_test(size=SIZE) as pilot:
         screen = await open_settings(app, pilot)
         await pilot.press("j", into)
+        await pilot.pause()  # focus() lands a callback later, and Enter goes through a message first
         assert screen._list.has_focus and screen._list.highlighted_child.fld is in_section(SECTIONS[1])[0]
         await pilot.press(back)
+        await pilot.pause()
         assert screen._menu.has_focus and screen._menu.highlighted_child.section == SECTIONS[1]
 
 

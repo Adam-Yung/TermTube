@@ -41,6 +41,10 @@ RIGHT seek +5
 Ctrl+LEFT seek -10
 Ctrl+RIGHT seek +10
 q quit
+s ignore
+S ignore
+Ctrl+s ignore
+Alt+s ignore
 """
 
 IPC_SOCKET = get_ipc_path()
