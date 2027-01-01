@@ -18,6 +18,12 @@ Picks the terminal the desktop shortcut or macOS app opens TermTube in, from the
 - A broken `config.yaml` reads as `auto`: the app itself reports the parse error once it runs.
 - Messages go to stderr, which a shortcut discards (`pythonw` has none). Settings refuses a bad path up front.
 
+## Shortcuts start in the home folder
+
+`main` (the shortcuts' entry) forwards `--cwd <home>`, so the Local tab lists the home folder. Without it the folder is the shortcut's: the install
+folder on Windows, whatever the launcher or desktop picks elsewhere. It is `--cwd`, not `DIR`, so the app still opens on Home.
+`open_window` is not affected: it carries the caller's own folder.
+
 ## New window from the command line
 
 `open_window` uses the same list as the shortcuts, with two differences: it reads `terminal` from the given config file, and

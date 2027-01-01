@@ -1,6 +1,6 @@
 # Install, update, uninstall
 
-> Verified: 2027-01-01 02:32 · Sources: `scripts/setup.sh`, `scripts/setup.ps1`, `src/bootstrap.py`, `src/linux_mpv.py`, `src/mac_mpv.py`, `src/release_download.py`, `src/updater.py`, `src/plat.py`, `src/deps.py`, `src/doctor.py`, `termtube`
+> Verified: 2027-01-01 04:17 · Sources: `scripts/setup.sh`, `scripts/setup.ps1`, `src/bootstrap.py`, `src/linux_mpv.py`, `src/mac_mpv.py`, `src/release_download.py`, `src/updater.py`, `src/plat.py`, `src/deps.py`, `src/doctor.py`, `termtube`
 > State: built
 > Serves: `install`
 > Owns: `src/bootstrap.py`, `src/linux_mpv.py`, `src/mac_mpv.py`, `src/release_download.py`, `src/updater.py`, `src/deps.py`, `src/doctor.py`, `src/plat.py`, `src/terminals.py`, `scripts/setup*.sh`, `scripts/setup.ps1`, `scripts/uninstall.*`, `scripts/launch-macos.sh`, `termtube`, `termtube.cmd`
@@ -23,7 +23,8 @@ taking the first that can decode video on the graphics card (NVDEC, VA-API or VD
 interactive `setup.sh`, or `python -m src.bootstrap` run by hand at a terminal, asks whether to run the package manager with `sudo`;
 `termtube --update` and the in-app dependency check only print the command. Every later install repeats the warning. `termtube` / `termtube.cmd` find the venv and start `src/main.py`, which checks the
 tools (`src/deps.py`). A desktop shortcut or macOS app opens TermTube through `src/terminals.py`, in the terminal the `terminal` setting names
-([configuration.md](configuration.md)). `termtube --update` runs `src/updater.py`: tools, yt-dlp, app code. `termtube -w` (`--new-window`) opens the app in the terminal the shortcut would use and returns; it takes `DIR`, `--config` and `--debug` along. A second TermTube ends the first one's playback. `termtube --doctor` (`src/doctor.py`) reports versions, managed paths, config file, browser and terminal, and exits 1 when a required tool is missing or does not run. `src/plat.py` holds every per-OS path and call.
+([configuration.md](configuration.md)). Opened that way, the Local tab lists the home folder; from a command line it lists the terminal's current
+folder, or `DIR`. `termtube --update` runs `src/updater.py`: tools, yt-dlp, app code. `termtube -w` (`--new-window`) opens the app in the terminal the shortcut would use and returns; it takes `DIR`, `--config` and `--debug` along. A second TermTube ends the first one's playback. `termtube --doctor` (`src/doctor.py`) reports versions, managed paths, config file, browser and terminal, and exits 1 when a required tool is missing or does not run. `src/plat.py` holds every per-OS path and call.
 
 ## Code
 

@@ -211,9 +211,14 @@ def _start(attempts: list[list[str] | None], **popen) -> bool:
     return False
 
 
-def launch(setting: str, bin_path: str) -> bool:
+def _pack(args: list[str]) -> tuple[str, ...]:
+    """``args`` as the one word ``unpack_args`` reads; nothing for no arguments."""
+    return (_ARGS_PREFIX + json.dumps(args).encode().hex(),) if args else ()
+
+
+def launch(setting: str, bin_path: str, *extra: str) -> bool:
     """Open TermTube in a terminal. False when none started, or Terminal.app is the one to use."""
-    return _start(commands(setting, bin_path))
+    return _start(commands(setting, bin_path, *extra))
 
 
 def _configured(config_path: str | None = None) -> str:
@@ -231,7 +236,7 @@ def open_window(args: list[str], config_path: str | None = None) -> bool:
     read its argv through ``unpack_args``.
     """
     launcher = str(_APP_ROOT / ("termtube.cmd" if plat.IS_WINDOWS else "termtube"))
-    packed = (_ARGS_PREFIX + json.dumps(args).encode().hex(),) if args else ()
+    packed = _pack(args)
     script = str(_APP_ROOT / "scripts" / "launch-macos.sh")
     terminal_app = ["/usr/bin/env", "TERMTUBE_TERMINAL=terminal", "/bin/bash", script, launcher, *packed]
     env = {name: value for name, value in os.environ.items() if name not in ("TMUX", "TMUX_PANE")}
@@ -249,7 +254,8 @@ def unpack_args(argv: list[str]) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
-    return 0 if launch(_configured(), argv[0]) else 1
+    # A shortcut has no folder of the user's own: Windows would start in the install folder.
+    return 0 if launch(_configured(), argv[0], *_pack(["--cwd", str(Path.home())])) else 1
 
 
 if __name__ == "__main__":

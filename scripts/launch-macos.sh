@@ -13,7 +13,8 @@
 
 set -u
 BIN="${1:?usage: launch-macos.sh /path/to/termtube}"
-RUN="exec '$BIN'${2:+ $2}"
+# Without a command line this is the app: a login shell or tmux may have left the user's home folder.
+if [[ -n "${2:-}" ]]; then RUN="exec '$BIN' $2"; else RUN="cd && exec '$BIN'"; fi
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
 TIMEOUT_TICKS="${TERMTUBE_LAUNCH_TICKS:-60}"   # x0.5 s
 

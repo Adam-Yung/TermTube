@@ -166,3 +166,8 @@ The other root files stay where they are on purpose:
 - `--new-window` reuses `src/terminals.py`. Its arguments cross as one hex word: iTerm, Terminal.app's shell, tmux, `wt` and `cmd` each re-parse a command
   line their own way, and quoting for all of them is not testable here.
 - Not built: `termtube URL` and a start-on-Search option.
+
+## 2027-01-01: a shortcut starts in the home folder
+Owner request: the app launcher and desktop shortcut start TermTube in the home folder; the command line keeps the current folder. The
+change is in `src/terminals.py` and `scripts/launch-macos.sh`, which installed shortcuts already call, so none has to be recreated.
+The app still opens on Home. Rejected: setting the folder in each shortcut file, which existing installs would not get.

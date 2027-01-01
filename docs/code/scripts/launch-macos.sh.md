@@ -18,7 +18,8 @@ Terminal.app always starts the user's login shell, so their rc files run first, 
 1. Opens an empty window (`do script ""`) and reads its tty.
 2. Polls `ps -t <tty>` every 0.5 s (minus the `login` wrapper):
    - a `tmux` client on the tty (the user's rc auto-attached): finds it with `tmux list-clients` and runs `tmux detach-client` on it, so an rc that just runs `tmux new-session` falls through to a plain prompt and TermTube runs outside tmux. If the rc `exec`ed tmux, the window dies on detach and it falls back to `tmux new-window` in that session;
-   - exactly one process for three polls in a row (the shell is idle at its prompt): types `exec '<termtube>'` (and the packed arguments) into that tab;
+   - exactly one process for three polls in a row (the shell is idle at its prompt): types `exec '<termtube>'` with the packed arguments into that tab, or
+     `cd && exec '<termtube>'` when there are none (the app was opened), so TermTube starts in the home folder whatever the rc files did;
    - 30 s timeout: types the command anyway.
 3. `exec` makes the window close when TermTube exits cleanly.
 

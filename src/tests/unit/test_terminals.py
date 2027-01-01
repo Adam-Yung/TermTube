@@ -152,7 +152,7 @@ def test_main_reads_the_setting_from_the_config(system, monkeypatch, tmp_path):
     config.write_text("terminal: konsole\n", encoding="utf-8")
     monkeypatch.setattr("src.config._DEFAULT_CONFIG_PATH", config)
     assert terminals.main([BIN]) == 0
-    assert spawns.calls == [["/found/konsole", "-e", BIN]]
+    assert [argv[:-1] for argv in spawns.calls] == [["/found/konsole", "-e", BIN]]
 
 
 def test_main_survives_a_config_that_does_not_parse(system, monkeypatch, tmp_path):
@@ -162,7 +162,19 @@ def test_main_survives_a_config_that_does_not_parse(system, monkeypatch, tmp_pat
     config.write_text("a: [unclosed", encoding="utf-8")
     monkeypatch.setattr("src.config._DEFAULT_CONFIG_PATH", config)
     assert terminals.main([BIN]) == 0
-    assert spawns.calls == [["/found/kitty", BIN]]
+    assert [argv[:-1] for argv in spawns.calls] == [["/found/kitty", BIN]]
+
+
+@pytest.mark.parametrize("os_name", ["linux", "macos", "windows"])
+def test_a_shortcut_starts_in_the_home_folder(system, monkeypatch, tmp_path, os_name):
+    system(os_name, ["kitty", "wt"])
+    monkeypatch.setattr(subprocess, "CREATE_NEW_CONSOLE", 16, raising=False)
+    monkeypatch.setattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 512, raising=False)
+    monkeypatch.setattr("src.config._DEFAULT_CONFIG_PATH", tmp_path / "config.yaml")
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    spawns = _Spawns(monkeypatch)
+    assert terminals.main([BIN]) == 0
+    assert terminals.unpack_args(spawns.calls[0][-1:]) == ["--cwd", str(tmp_path)]
 
 
 def test_linux_knows_the_default_terminals_of_other_desktops(system):
@@ -287,7 +299,11 @@ def test_cmd_token_takes_the_whole_command(system, tmp_path):
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="a bash script")
-def test_the_macos_script_types_the_forwarded_token_after_the_launcher(tmp_path):
+@pytest.mark.parametrize("extra, command", [
+    (["--window-args-00"], "exec '/a b/termtube' --window-args-00"),
+    ([], "cd && exec '/a b/termtube'"),
+])
+def test_the_macos_script_types_the_command_the_app_or_a_new_window_asks_for(tmp_path, extra, command):
     source = (Path(LAUNCHER).parent / "scripts" / "launch-macos.sh").read_text(encoding="utf-8")
     fake, typed = tmp_path / "osascript", tmp_path / "typed"
     fake.write_text(f'#!/bin/bash\nprintf "%s\\n" "$@" > "{typed}"\n', encoding="utf-8")
@@ -295,5 +311,5 @@ def test_the_macos_script_types_the_forwarded_token_after_the_launcher(tmp_path)
     script = tmp_path / "launch.sh"
     script.write_text(source.replace("/usr/bin/osascript", str(fake)), encoding="utf-8")
     env = {"TERMTUBE_LAUNCH_NOOPEN": "1", "TERMTUBE_LAUNCH_TTY": "/dev/ttys-none", "TERMTUBE_LAUNCH_TICKS": "0"}
-    subprocess.run(["/bin/bash", str(script), "/a b/termtube", "--window-args-00"], env=env, check=True)
-    assert typed.read_text(encoding="utf-8").splitlines()[-1] == "exec '/a b/termtube' --window-args-00"
+    subprocess.run(["/bin/bash", str(script), "/a b/termtube", *extra], env=env, check=True)
+    assert typed.read_text(encoding="utf-8").splitlines()[-1] == command
