@@ -8,4 +8,6 @@ Cancelling the search dialog must not touch `tabs.active`: re-activating the cur
 
 `_open_search_dialog` returns to the current search first, so the box sits over its results. That goes through `_return_to_search`, which pushes nothing: a push of the same query would overwrite its incognito flag and let a private search reach the disk cache (`H`/`L` did that).
 
+An empty list is still reloading, so leaving it saves no position: saving would wipe the one it is reloading to.
+
 A search is pushed with the incognito flag of the moment it was submitted.

@@ -1,5 +1,6 @@
 """Backspace on the Search tab goes back to the previous results, page and row; elsewhere it keeps its meaning."""
 
+import threading
 from functools import partial
 
 import pytest
@@ -245,3 +246,37 @@ async def test_returning_to_an_incognito_search_keeps_it_private(app, keys):
         await pilot.press(*keys)
         await until(pilot, lambda: app.screen is screen and screen._current_tab == "search")
         assert screen._search.private
+
+
+def _rows_once(released, query, config, cache, **kwargs):
+    if query == "alpha" and released:
+        released[0].wait(10)
+    return _numbered_rows(query, config, cache, **kwargs)
+
+
+async def test_a_new_query_before_the_old_results_load_keeps_their_position(app, monkeypatch):
+    held = []
+    monkeypatch.setattr("src.ytdlp.fetch_search_batch", partial(_rows_once, held))
+    async with app.run_test(size=(100, 30)) as pilot:
+        screen = app.screen
+        panel = screen._list()
+        screen._show_search_results("alpha")
+        await until(pilot, lambda: len(panel.visited_entries()) == 50)
+        await settle(app, pilot)
+        target = panel.visited_entries()[panel.page_size + 1]["id"]
+        panel.load_page(2, focus_id=target)
+        await until(pilot, lambda: panel.selected_entry["id"] == target)
+        screen.query_one("#nav-tabs", Tabs).active = "subscriptions"
+        await settle(app, pilot)
+        app.cache.clear_all()
+        held.append(threading.Event())
+        await pilot.press("slash")
+        await until(pilot, lambda: type(app.screen).__name__ == "SearchModal")
+        await pilot.press(*"beta", "enter")
+        await until(pilot, lambda: screen._search.query == "beta")
+        held[0].set()
+        await until(pilot, lambda: _first(panel).startswith("bet"))
+        await settle(app, pilot)
+        await pilot.press("backspace")
+        await until(pilot, lambda: (panel.selected_entry or {}).get("id") == target)
+        assert panel.current_page == 2

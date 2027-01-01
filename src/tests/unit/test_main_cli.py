@@ -156,3 +156,9 @@ def test_packed_window_arguments_are_read_back(monkeypatch, capsys):
     packed = terminals._ARGS_PREFIX + b'["--version"]'.hex()
     assert _exit_code(monkeypatch, packed) == 0
     assert "TermTube" in capsys.readouterr().out
+
+
+def test_doctor_moves_no_files(monkeypatch):
+    monkeypatch.setattr(main, "_migrate_legacy_windows_paths", lambda: pytest.fail("--doctor must write nothing"))
+    monkeypatch.setattr("src.doctor.run", lambda *_: 0)
+    assert _exit_code(monkeypatch, "--doctor") == 0

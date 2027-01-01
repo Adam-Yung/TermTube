@@ -116,12 +116,13 @@ def test_windows_keeps_the_shortcut_behaviour(system):
 
 class _Spawns:
     def __init__(self, monkeypatch, failing=()):
-        self.calls, self.envs, self.failing = [], [], failing
+        self.calls, self.envs, self.streams, self.failing = [], [], [], failing
         monkeypatch.setattr(subprocess, "Popen", self)
 
     def __call__(self, argv, **kwargs):
         self.calls.append(argv)
         self.envs.append(kwargs.get("env"))
+        self.streams.append({kwargs.get(name) for name in ("stdin", "stdout", "stderr")})
         if argv[0] in self.failing:
             raise OSError("cannot start")
         return self
@@ -243,6 +244,12 @@ def test_ordinary_arguments_are_not_unpacked():
 def test_without_arguments_the_window_runs_what_the_shortcut_runs(system, monkeypatch, tmp_path):
     spawns = _open(system, monkeypatch, tmp_path, "linux", "auto", ["kitty"], args=[])
     assert spawns.calls == [["/found/kitty", LAUNCHER]]
+
+
+@pytest.mark.parametrize("os_name", ["linux", "macos"])
+def test_a_new_window_never_writes_on_the_callers_terminal(system, monkeypatch, tmp_path, os_name):
+    spawns = _open(system, monkeypatch, tmp_path, os_name, "auto", ["kitty"])
+    assert spawns.streams == [{subprocess.DEVNULL}]
 
 
 def test_windows_runs_the_cmd_launcher(system, monkeypatch, tmp_path):

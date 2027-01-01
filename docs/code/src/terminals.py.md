@@ -40,7 +40,7 @@ then the packed arguments if any.
 ## Limits
 
 - Only the kitty recipe on macOS has been run in a real desktop. The others follow each terminal's documented flags.
-- `open_window` has run in no real terminal on any system. A Linux terminal whose `-e` takes only one word would fail with arguments.
+- `open_window` has run on macOS with kitty only: not iTerm, Terminal.app, Linux or Windows. A Linux terminal whose `-e` takes only one word would fail with arguments.
 - A launcher path with `&`, `^`, parentheses (Windows `cmd`), `;` (`wt`) or `'` (Terminal.app) is not handled.
 - Detection looks at `PATH` (Linux, Windows) or the Applications folders (macOS). A terminal elsewhere needs its path.
 

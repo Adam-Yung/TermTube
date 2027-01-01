@@ -186,10 +186,10 @@ def commands(setting: str, bin_path: str, *extra: str) -> list[list[str] | None]
     return attempts
 
 
-def _spawn(argv: list[str], env: dict[str, str] | None) -> bool:
+def _spawn(argv: list[str], **popen) -> bool:
     """Start ``argv`` detached. False when it cannot start or fails at once."""
     try:
-        proc = subprocess.Popen(argv, env=env, **plat.get_terminal_popen_kwargs())
+        proc = subprocess.Popen(argv, **popen, **plat.get_terminal_popen_kwargs())
     except OSError as exc:
         print(f"{argv[0]}: {exc}", file=sys.stderr)
         return False
@@ -199,14 +199,14 @@ def _spawn(argv: list[str], env: dict[str, str] | None) -> bool:
         return True
 
 
-def _start(attempts: list[list[str] | None], env: dict[str, str] | None = None) -> bool:
+def _start(attempts: list[list[str] | None], **popen) -> bool:
     """Spawn the first attempt that starts; stops with False at Terminal.app (None)."""
     if not attempts:
         print(text("terminals.none_found"), file=sys.stderr)
     for argv in attempts:
         if argv is None:
             return False
-        if _spawn(argv, env):
+        if _spawn(argv, **popen):
             return True
     return False
 
@@ -236,7 +236,9 @@ def open_window(args: list[str], config_path: str | None = None) -> bool:
     terminal_app = ["/usr/bin/env", "TERMTUBE_TERMINAL=terminal", "/bin/bash", script, launcher, *packed]
     env = {name: value for name, value in os.environ.items() if name not in ("TMUX", "TMUX_PANE")}
     attempts = commands(_configured(config_path), launcher, *packed)
-    return _start([argv or terminal_app for argv in attempts], env)
+    # The caller's shell gets its prompt back, so nothing may log onto it; Windows' new console needs its own handles.
+    quiet = {} if plat.IS_WINDOWS else dict.fromkeys(("stdin", "stdout", "stderr"), subprocess.DEVNULL)
+    return _start([argv or terminal_app for argv in attempts], env=env, **quiet)
 
 
 def unpack_args(argv: list[str]) -> list[str]:

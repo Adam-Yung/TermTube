@@ -10,7 +10,7 @@ Topic files:
 - [cookies-and-auth.md](cookies-and-auth.md): browser cookies, shared cookie jar, which calls get auth, stream URL pre-resolution, option sets.
 - [incognito.md](incognito.md): the Ctrl+N mode that stops recording.
 - [thumbnails.md](thumbnails.md): textual-image, chafa settings and cache, DetailPanel thumbnail interface.
-- [logging.md](logging.md): `--debug`, `--level`, stderr policy, TUI log handler.
+- [logging.md](logging.md): `--debug [LEVEL]`, stderr policy, TUI log handler.
 - [ui.md](ui.md): notifications and other look-and-feel calls.
 - [quality.md](quality.md): the ratchet gates, where they run, what they do not judge.
 - [config.md](config.md): config location, fzf/gum removal, the Settings page.

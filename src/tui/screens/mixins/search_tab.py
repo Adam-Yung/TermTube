@@ -78,7 +78,8 @@ class SearchTabMixin:
         if self._current_tab != "search" or not self._search.query:
             return
         row = self._list().selected_entry
-        self._search.save_position(self._list().current_page, row.get("id") if row else None)
+        if row:  # an empty list is still reloading, and the frame holds the position it is reloading to
+            self._search.save_position(self._list().current_page, row.get("id"))
 
     def _show_search_frame(self) -> None:
         """Show the current search on the Search tab (its results come from the cache when they are fresh)."""

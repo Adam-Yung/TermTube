@@ -293,11 +293,11 @@ def main() -> None:
     logger.setup(debug=args.debug is not None, level=args.debug or "ALL")
     logger.info("TermTube starting (debug=%s)", args.debug)
 
-    _migrate_legacy_windows_paths()
-
     code = _run_command(args)
     if code is not None:
         sys.exit(code)
+
+    _migrate_legacy_windows_paths()
 
     config = _load_config(args)
 

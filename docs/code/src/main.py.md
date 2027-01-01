@@ -7,7 +7,7 @@ Entry point (`termtube` and `python src/main.py`). Order of operations matters a
 1. Put the project root on `sys.path` and prepend the managed deps bin to `PATH` (so `shutil.which` and yt-dlp find our deno, ffmpeg and mpv first). Done at import time with `plat.get_deps_bin()` (light; `src.bootstrap` imports urllib, tarfile and zipfile and stays out of cold start).
 2. Parse args. `-h` exits before any setup. `add_help=False` because the help screen is custom. `--debug` takes an optional level, so a word after it must be a level: `--debug DIR` is an error that lists them.
 3. `logger.setup` (nothing is written without `--debug`; see [docs/decisions/logging.md](../../decisions/logging.md)).
-4. `--version`, `--doctor`, `--update`, `--new-window` exit here, before the dependency check, so a broken install can still diagnose and update itself.
+4. `--version`, `--doctor`, `--update`, `--new-window` exit here, before the dependency check, so a broken install can still diagnose and update itself. The Windows file migration runs after them: `--doctor` writes nothing.
 5. Dependency check, config.
 6. `textual_image.widget` is imported (through `importlib`, for its side effect only) before Textual starts. It probes the terminal for sixel/TGP support and cell size at import; the probe fails once Textual's I/O threads are running, and images then render wrong or not at all.
 7. No terminal on stdin and stdout (a launcher that ran `termtube` bare, as macOS app bundles from before v1.0.0 did): one line on stderr, exit 1. Textual would otherwise read end-of-file forever at 100% CPU, and on macOS that headless process holds the app's identity, so every later click on TermTube.app does nothing.
