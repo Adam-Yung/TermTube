@@ -1,6 +1,6 @@
 # Setup guide: install, run, develop, update, move, uninstall
 
-> Verified: 2026-12-24 07:31 · Sources: `scripts/setup.sh`, `scripts/setup.ps1`, `scripts/uninstall.sh`, `scripts/verify.sh`, `scripts/dev-setup.sh`, `src/main.py`, `src/updater.py`, `src/plat.py`
+> Verified: 2027-01-01 02:32 · Sources: `scripts/setup.sh`, `scripts/setup.ps1`, `scripts/uninstall.sh`, `scripts/verify.sh`, `scripts/dev-setup.sh`, `src/main.py`, `src/updater.py`, `src/plat.py`
 
 For people and for agents. The short version is in the [README](../../README.md); this is the complete one. Two environments exist and must not be
 confused: the **installed app** (what a user runs) and the **checkout** (where you develop). [environments.md](environments.md) explains the split.
@@ -70,7 +70,7 @@ retries them. Behind a corporate TLS proxy, expect certificate errors; the scrip
 termtube --version                 # prints e.g. "TermTube v1.1.0" (or "TermTube dev" when installed from a checkout that is not exactly on a release tag)
 termtube                           # starts the UI
 termtube --debug                   # same, with a log file and the Ctrl+D log panel
-termtube --browser-help            # how the browser-cookie setting works
+termtube --doctor                  # tool versions and paths, config file, browser, terminal
 ```
 
 On the first run a notice may say your terminal cannot draw real images; choose "OK" (or "Never show again"). The Home tab needs a signed-in browser
@@ -166,7 +166,7 @@ data in the cache folder; a log per `--debug` run in the temp folder.
 
 | Symptom | Cause and fix |
 |---|---|
-| `Required tools missing from <dir>` | The check accepts only the managed folder. Re-run setup. On Linux the installer links an installed mpv into it; install the distribution's mpv, then `termtube --update`. |
+| `Required tools missing from <dir>` | `termtube --doctor` shows which, and each managed path. The check accepts only the managed folder. Re-run setup. On Linux the installer links an installed mpv into it; install the distribution's mpv, then `termtube --update`. |
 | The whole app stops responding | Run with `termtube --debug`; after 8 s of freeze every thread's stack is in `<temp>/TermTube/<timestamp>-stall.log`. Keep it with the main log. |
 | Video stutters, with a warning that the processor decodes it | Linux: `mpv --hwdec=help` on `~/.local/termtube-deps/bin/mpv` must list `nvdec`, `vaapi` or `vdpau`; if not, install the distribution's mpv and run `termtube --update`. NVIDIA needs the proprietary driver and its `libnvidia-decode` package. |
 | `v` opens no video window | `termtube --debug`, press `v` again, read `<temp>/TermTube/<timestamp>-mpv-video.log` and the main log. |
@@ -179,10 +179,10 @@ data in the cache folder; a log per `--debug` run in the temp folder.
 | Weird colours or no thumbnails | Terminal without 24-bit colour or image support. Try another terminal; tmux disables pixel images. |
 | Sockets: `Address already in use` / stale mpv | Startup removes stale sockets and kills leftover TermTube mpv processes; if it persists, delete `/tmp/termtube-<uid>/`. |
 | Clicking TermTube.app (macOS) does nothing | A TermTube started with no terminal (app bundles from before v1.0.0 ran it bare) still holds the app's identity: `lsappinfo list \| grep -A4 com.termtube.app` shows its pid; quit it with `kill <pid>`, then run `termtube --update` or setup to rewrite the bundle. Current builds exit at once when started without a terminal. |
-| Everything is odd after an upgrade | `termtube --clear-cache`. |
+| Everything is odd after an upgrade | Settings (`,`), Clear cache. |
 | `scripts/verify.sh` says the venv is wrong | `scripts/dev-setup.sh --check`, then `--recreate`. |
 
-Debug workflow: `termtube --debug` writes `<temp>/TermTube/<timestamp>.log` and mirrors it in the `Ctrl+D` panel (`--level WARNING` to quiet it).
+Debug workflow: `termtube --debug` writes `<temp>/TermTube/<timestamp>.log` and mirrors it in the `Ctrl+D` panel (`--debug WARNING` to quiet it).
 mpv start-up timing guide: [startup-debugging.md](startup-debugging.md).
 
 ## For agents

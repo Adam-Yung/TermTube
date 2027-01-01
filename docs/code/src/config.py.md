@@ -9,7 +9,7 @@ The user's settings file, `~/.config/TermTube/config.yaml` (path from `plat.get_
 - `cache_ttl(key)` returns the validated integer (non-negative, not a bool) else the key's own default from `DEFAULT_CONFIG` (`default_cache_ttl`; 3600 for a feed with no setting). `Cache` calls it on every read, so a changed setting applies at once.
 - Defaults live in `DEFAULT_CONFIG`. On load, a file value replaces the default key by key. `cache_ttl` and `sponsorblock` merge one level
   deep so a partial override keeps the other defaults.
-- A missing file is created on first construction.
+- A missing file is created on first construction, unless `create=False` (`--doctor`, which writes nothing).
 - `insecure_thumbnails` is true only for a literal YAML `true`.
 - `history_enabled` is false only for a literal `false`; `history_max` is an int clamped to 50..5000 (anything else reads as 500).
 - Typed properties validate: unknown `theme` falls back to `crimson`, unknown `thumbnail_format` to `auto`, a non-list

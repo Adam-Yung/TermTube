@@ -1,6 +1,6 @@
 # Configuration
 
-> Verified: 2026-12-28 20:39 · Sources: `src/config.py`, `src/tui/settings_fields.py`, `src/tui/screens/settings_screen.py`
+> Verified: 2027-01-01 02:32 · Sources: `src/config.py`, `src/tui/settings_fields.py`, `src/tui/screens/settings_screen.py`
 > State: built
 > Serves: `ui`, `privacy`
 > Owns: `src/config.py`, `src/tui/settings_fields.py`, `src/tui/screens/settings_screen.py`, `src/tui/screens/mixins/settings_actions.py`, `src/tui/widgets/settings_rows.py`
@@ -55,8 +55,8 @@ History (`history.json`) and local playlists (`playlists.json`) sit next to it. 
 | `cookie_prewarm` | `true` | read the browser cookies in the background after the first paint; only a literal `false` turns it off |
 | `cache_ttl.search` | `1800` | seconds a cached search stays fresh |
 | `cache_ttl.metadata` | `86400` | seconds cached video metadata stays valid |
-| `history` | `true` | `false` records nothing in the local watch history (existing history stays until `--clear-history`); only a literal `false` turns it off |
-| `search_history` | `true` | `false` stops recording searches and hides the history rows in the search prompt (existing queries stay until `--clear-history`); only a literal `false` turns it off |
+| `history` | `true` | `false` records nothing in the local watch history (existing history stays until Settings, Clear watch history); only a literal `false` turns it off |
+| `search_history` | `true` | `false` stops recording searches and hides the history rows in the search prompt (existing queries stay until Settings, Clear search history); only a literal `false` turns it off |
 | `search_suggestions` | `true` | `false` stops asking Google for search suggestions while you type (the partial text is sent to `suggestqueries.google.com`, anonymously); only a literal `false` turns it off. Settings has the toggle |
 | `history_max` | `500` | most entries kept in the local history; clamped to 50..5000, a non-integer reads as 500 |
 | `prefer_av1` | `false` | pick AV1 when YouTube offers it, for machines that decode it in hardware; off picks VP9 or H.264 at the same resolution and frame rate. Only a literal `true` turns it on. Settings has the toggle |
@@ -78,8 +78,8 @@ the key does nothing.
 - Typed accessors validate (`theme`, `thumbnail_format`, `insecure_thumbnails`, `sponsorblock.categories`, `history`, `history_max`, `prefer_av1`, `resume_playback`); raw `config["x"]` / `config.get` do not.
 - Code changes a setting with `config.set(key, value)` (dotted keys such as `cache_ttl.home` work) and persists it with `config.save()`, which returns False when nothing was written; `config.reload()` re-reads the file. Nothing outside `src/config.py` touches `_data`.
 - Tests construct `Config(path=<tmp file>)`; the default path is the real user config.
-- `termtube --clear-cache` removes cached feeds and metadata; it never touches config, history or playlists.
-- `termtube --clear-history` erases the local watch history and the search history file contents at once and exits; nothing else changes.
+- Settings, Clear cache, removes cached feeds and metadata; it never touches config, history or playlists.
+- Settings, Clear watch history and Clear search history, each erase only their own file's contents.
 
 Design record: `docs/decisions/config.md`; code: `docs/code/src/config.py.md`.
 

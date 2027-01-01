@@ -70,14 +70,14 @@ def default_cache_ttl(key: str) -> int:
 
 
 class Config:
-    def __init__(self, path: str | None = None) -> None:
+    def __init__(self, path: str | None = None, *, create: bool = True) -> None:
         self._data: dict = {}
         self.path = Path(path) if path else _DEFAULT_CONFIG_PATH
         # Outside ``_data`` so that no save can write it: incognito ends with the process.
         self.incognito = False
 
         self._apply(self._read())
-        if not self.path.exists():
+        if create and not self.path.exists():
             self.save()
 
     def _read(self) -> dict:

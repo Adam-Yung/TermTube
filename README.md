@@ -207,7 +207,7 @@ Search, channels, playlists, playback and downloads work **without any account**
 your YouTube cookies from a browser you are already signed in to (`browser: auto` picks one; Firefox first on macOS because it
 needs no keychain prompt). They are read in the background after the first paint (`cookie_prewarm: false` waits until one of
 those is opened), kept only in memory, limited to `youtube.com` and `google.com`, and never sent to the web API, to stream
-resolution or to downloads. `browser: none` turns it all off. `termtube --browser-help` prints the short version; the details are in
+resolution or to downloads. `browser: none` turns it all off. Pick the browser in Settings (`,`); the details are in
 [docs/features/accounts-and-cookies.md](docs/features/accounts-and-cookies.md).
 
 ---
@@ -216,6 +216,7 @@ resolution or to downloads. `browser: none` turns it all off. `termtube --browse
 
 ```bash
 termtube --update                  # re-download the tools, upgrade yt-dlp, update the app code, then exit
+termtube --doctor                  # show tool versions and paths, the config file, browser and terminal
 termtube --uninstall               # the launcher runs scripts/uninstall.sh (uninstall.ps1 on Windows)
 bash scripts/uninstall.sh --purge  # also remove config, history, playlists, cache and logs
 ```
@@ -245,12 +246,12 @@ your terminal and how YouTube answers today; a weekly canary checks the latter. 
 |---|---|
 | `Required tools missing` at startup | Deno, ffmpeg or mpv is not in the managed folder. Run `bash scripts/setup.sh` (`setup.ps1`) again; on Linux install mpv first. |
 | `mpv not found` / audio never starts | Same as above. `termtube --debug` then `Ctrl+D` shows the exact mpv command; its own log is written beside the debug log. |
-| Home feed empty or generic | No browser session was found. Open Settings (`,`), pick the browser you are signed in to, or run `termtube --browser-help`. |
+| Home feed empty or generic | No browser session was found. Open Settings (`,`), pick the browser you are signed in to. |
 | A keychain prompt on macOS | Chrome and Brave protect their cookies with the keychain; choose Firefox, or `browser: none`. |
 | Setup says `HTTP Error 403: rate limit exceeded` | GitHub's anonymous API limit on a shared network. Setup falls back to the release page; if it still fails, wait or set `GITHUB_TOKEN` and re-run. |
 | Thumbnails are blocks, not images | Your terminal has no Kitty or Sixel support, or you are in tmux. Expected; see Platform notes. |
 | `termtube: command not found` | Open a new terminal (PATH changes need it); on macOS/Linux make sure `~/.local/bin` is on your PATH. |
-| Anything else | `termtube --debug`, then read `$TMPDIR/TermTube/<timestamp>.log`; `termtube --clear-cache` resets cached data. |
+| Anything else | `termtube --debug`, then read `$TMPDIR/TermTube/<timestamp>.log`; Settings (`,`), Clear cache, resets cached data; `termtube --doctor` shows what the install runs on. |
 
 More in [docs/guides/setup.md](docs/guides/setup.md#troubleshooting) and [docs/guides/startup-debugging.md](docs/guides/startup-debugging.md).
 

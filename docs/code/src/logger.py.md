@@ -7,7 +7,7 @@ Process-wide logger named `termtube`. Decisions: [docs/decisions/logging.md](../
 - Without `--debug`, `setup()` sets the level to `CRITICAL + 1` and attaches no handler. Every `logger.*` call returns after the level check, before any formatting.
 - Nothing ever goes to stderr: Textual owns the terminal and stray writes corrupt the frame. Sinks are the log file `<tmp>/TermTube/<YYYYmmdd_HHMMSS>.log` and the in-app debug window.
 - `propagate = False` keeps records out of the root logger (and anything else that configured it).
-- `--level ALL` means DEBUG.
+- `--debug ALL` (the level when none is given) means DEBUG.
 
 ## Interface
 

@@ -6,24 +6,36 @@ from functools import partial
 
 import pytest
 
-from src import history, main, search_history
+from src import main
 
 
-def test_clear_history_erases_and_exits_zero(temp_history, temp_search_history, monkeypatch, capsys):
-    history.add({"id": "a"})
-    search_history.add("cats")
-    monkeypatch.setattr(sys, "argv", ["termtube", "--clear-history"])
-    with pytest.raises(SystemExit) as exit_info:
-        main.main()
-    assert exit_info.value.code == 0
-    assert history.all_entries() == []
-    assert search_history.all_queries() == []
-    assert "cleared" in capsys.readouterr().out
-
-
-def test_help_lists_clear_history(capsys):
+@pytest.mark.parametrize("flag", ["--clear-cache", "--clear-history", "--browser-help", "--test", "--level"])
+def test_removed_flag_is_rejected_and_not_listed(flag, monkeypatch, capsys):
     main._print_help()
-    assert "--clear-history" in capsys.readouterr().out
+    assert flag not in capsys.readouterr().out
+    with pytest.raises(SystemExit) as exit_info:
+        main._parser().parse_args([flag])
+    assert exit_info.value.code == 2
+
+
+def test_help_lists_debug_level_doctor_and_uninstall(capsys):
+    main._print_help()
+    out = capsys.readouterr().out
+    assert all(flag in out for flag in ("[LEVEL]", "--doctor", "--uninstall"))
+
+
+@pytest.mark.parametrize(
+    ("argv", "level"), [([], None), (["--debug"], "ALL"), (["--debug", "WARNING"], "WARNING")]
+)
+def test_debug_takes_an_optional_level(argv, level):
+    assert main._parser().parse_args(argv).debug == level
+
+
+def test_debug_followed_by_a_non_level_names_the_levels(capsys):
+    with pytest.raises(SystemExit):
+        main._parser().parse_args(["--debug", "/some/dir"])
+    err = capsys.readouterr().err
+    assert "/some/dir" in err and "WARNING" in err
 
 
 def _deny_app_import(real_import, name, *args, **kwargs):

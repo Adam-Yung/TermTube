@@ -6,13 +6,10 @@ from __future__ import annotations
 import argparse
 import atexit
 import contextlib
-import datetime
 import importlib
 import os
 import signal
-import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 # ``python src/main.py`` puts src/ on the path, not the project root the imports below need.
@@ -75,14 +72,12 @@ def _print_option(flags: str, meta: str, desc: str, *, color: bool) -> None:
 
 _HELP_OPTIONS = (
     ("--config", "FILE", "main.opt_config"),
-    ("--browser-help", "", "main.opt_browser_help"),
-    ("--clear-cache", "", "main.opt_clear_cache"),
-    ("--clear-history", "", "main.opt_clear_history"),
-    ("--debug", "", "main.opt_debug"),
-    ("--level", "LEVEL", "main.opt_level"),
+    ("--debug", "[LEVEL]", "main.opt_debug"),
+    ("--doctor", "", "main.opt_doctor"),
     ("--update", "", "main.opt_update"),
+    # Handled by the ``termtube`` / ``termtube.cmd`` launchers before Python starts, so the parser has no such flag.
+    ("--uninstall", "", "main.opt_uninstall"),
     ("--version", "", "main.opt_version"),
-    ("--test", "", "main.opt_test"),
     ("-h, --help", "", "main.opt_help"),
 )
 
@@ -106,80 +101,8 @@ def _print_help() -> None:
     print(f"    {_c('2', ui('main.config_label'), color=color)}  {_c('36', shown, color=color)}")
     print()
 
-    print("  " + _c("2", ui("main.browser_setup"), color=color)
-          + "  " + _c("36", "termtube --browser-help", color=color))
+    print("  " + _c("2", ui("main.browser_setup"), color=color))
     print()
-
-
-def _run_tests() -> None:
-    """Run pytest, echoing to the terminal and saving a copy in the temp dir."""
-    project_root = Path(__file__).parent.parent
-    tests_dir = project_root / "src" / "tests"
-
-    if not tests_dir.exists():
-        print("\033[31m" + ui("main.tests_missing") + "\033[0m")
-        print(ui("main.tests_expected", path=tests_dir))
-        sys.exit(1)
-
-    tmp_base = Path(tempfile.gettempdir()) / "TermTube"
-    tmp_base.mkdir(parents=True, exist_ok=True)
-    timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-    log_path = tmp_base / f"test_results_{timestamp}.log"
-
-    print(f"\033[1m{'=' * 60}\033[0m")
-    print("\033[1m  " + ui("main.test_suite") + "\033[0m")
-    print(f"\033[1m{'=' * 60}\033[0m")
-    print(ui("main.log_file", path=f"\033[36m{log_path}\033[0m"))
-    print()
-
-    cmd = [
-        sys.executable, "-m", "pytest",
-        str(tests_dir),
-        "-v", "--tb=short",
-    ]
-
-    try:
-        proc = subprocess.Popen(
-            cmd,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            text=True,
-            bufsize=1,
-            cwd=str(project_root),
-        )
-    except FileNotFoundError:
-        print("\033[31m" + ui("main.pytest_missing") + "\033[0m")
-        sys.exit(1)
-
-    lines: list[str] = []
-    for line in proc.stdout:
-        print(line, end="")
-        lines.append(line)
-    proc.wait()
-
-    _write_test_log(log_path, cmd, proc.returncode, lines)
-    _print_test_summary(log_path, proc.returncode)
-    sys.exit(proc.returncode)
-
-
-def _write_test_log(log_path: Path, cmd: list[str], returncode: int, lines: list[str]) -> None:
-    with open(log_path, "w", encoding="utf-8") as f:
-        f.write(f"TermTube Test Results — {datetime.datetime.now().isoformat()}\n")
-        f.write(f"Command: {' '.join(cmd)}\n")
-        f.write(f"Exit code: {returncode}\n")
-        f.write("=" * 60 + "\n\n")
-        f.writelines(lines)
-
-
-def _print_test_summary(log_path: Path, returncode: int) -> None:
-    print()
-    print(f"\033[1m{'=' * 60}\033[0m")
-    if returncode == 0:
-        print("  \033[32m" + ui("main.tests_passed") + "\033[0m")
-    else:
-        print("  \033[31m" + ui("main.tests_failed", code=returncode) + "\033[0m")
-    print(ui("main.results_saved", path=f"\033[36m{log_path}\033[0m"))
-    print(f"\033[1m{'=' * 60}\033[0m")
 
 
 def _migrate_legacy_windows_paths() -> None:
@@ -208,24 +131,17 @@ def _parser() -> argparse.ArgumentParser:
         add_help=False,
     )
     parser.add_argument("--config", metavar="FILE", help=ui("main.opt_config"))
-    parser.add_argument("--browser-help", action="store_true", help=ui("main.opt_browser_help"))
-    parser.add_argument("--clear-cache", action="store_true", help=ui("main.opt_clear_cache"))
-    parser.add_argument("--clear-history", action="store_true", help=ui("main.opt_clear_history"))
     parser.add_argument(
         "--debug",
-        action="store_true",
+        nargs="?",
+        const="ALL",
+        metavar="LEVEL",
+        choices=["ALL", "DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"],
         help=ui("main.arg_debug"),
     )
-    parser.add_argument(
-        "--level",
-        metavar="LEVEL",
-        default="ALL",
-        choices=["ALL", "DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"],
-        help=ui("main.arg_level"),
-    )
+    parser.add_argument("--doctor", action="store_true", help=ui("main.opt_doctor"))
     parser.add_argument("--version", action="store_true", help=ui("main.opt_version"))
     parser.add_argument("--update", action="store_true", help=ui("main.opt_update"))
-    parser.add_argument("--test", action="store_true", help=ui("main.arg_test"))
     parser.add_argument("-h", "--help", action="store_true", help=ui("main.opt_help"))
     return parser
 
@@ -236,17 +152,9 @@ def _run_command(args: argparse.Namespace) -> int | None:
         print(f"TermTube {_VERSION}")
         return 0
 
-    if args.browser_help:
-        from src.deps import print_cookies_help
-        print_cookies_help()
-        return 0
-
-    if args.clear_history:
-        from src import history, search_history
-        history.clear()
-        search_history.clear()
-        print(ui("main.history_cleared"))
-        return 0
+    if args.doctor:
+        from src import doctor
+        return doctor.run(_VERSION, args.config)
 
     if args.update:
         from src.updater import self_update
@@ -270,15 +178,6 @@ def _load_config(args: argparse.Namespace):
     logger.stage("config loaded")
     logger.debug("Config loaded from %s", config.path)
     return config
-
-
-def _clear_cache() -> None:
-    from src import logger
-    from src.cache import Cache
-    cache = Cache()
-    logger.info("Clearing all cache")
-    cache.clear_all()
-    print(ui("main.cache_cleared"))
 
 
 def _has_terminal() -> bool:
@@ -350,13 +249,9 @@ def main() -> None:
         _print_help()
         sys.exit(0)
 
-    if args.test:
-        _run_tests()
-        sys.exit(0)
-
     from src import logger
-    logger.setup(debug=args.debug, level=args.level)
-    logger.info("TermTube starting (debug=%s, level=%s)", args.debug, args.level)
+    logger.setup(debug=args.debug is not None, level=args.debug or "ALL")
+    logger.info("TermTube starting (debug=%s)", args.debug)
 
     _migrate_legacy_windows_paths()
 
@@ -365,9 +260,6 @@ def main() -> None:
         sys.exit(code)
 
     config = _load_config(args)
-    if args.clear_cache:
-        _clear_cache()
-        sys.exit(0)
 
     # Started with no terminal (an old macOS app bundle did this), Textual reads end-of-file forever at 100% CPU.
     if not _has_terminal():

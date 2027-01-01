@@ -5,10 +5,10 @@ Entry point (`termtube` and `python src/main.py`). Order of operations matters a
 ## Startup order
 
 1. Put the project root on `sys.path` and prepend the managed deps bin to `PATH` (so `shutil.which` and yt-dlp find our deno, ffmpeg and mpv first). Done at import time with `plat.get_deps_bin()` (light; `src.bootstrap` imports urllib, tarfile and zipfile and stays out of cold start).
-2. Parse args. `-h` and `--test` exit before any setup. `add_help=False` because the help screen is custom.
+2. Parse args. `-h` exits before any setup. `add_help=False` because the help screen is custom. `--debug` takes an optional level, so a word after it must be a level: `--debug DIR` is an error that lists them.
 3. `logger.setup` (nothing is written without `--debug`; see [docs/decisions/logging.md](../../decisions/logging.md)).
-4. `--version`, `--browser-help`, `--clear-history`, `--update` exit here, before the dependency check, so a broken install can still update itself.
-5. Dependency check, config, `--clear-cache`.
+4. `--version`, `--doctor`, `--update` exit here, before the dependency check, so a broken install can still diagnose and update itself.
+5. Dependency check, config.
 6. `textual_image.widget` is imported (through `importlib`, for its side effect only) before Textual starts. It probes the terminal for sixel/TGP support and cell size at import; the probe fails once Textual's I/O threads are running, and images then render wrong or not at all.
 7. No terminal on stdin and stdout (a launcher that ran `termtube` bare, as macOS app bundles from before v1.0.0 did): one line on stderr, exit 1. Textual would otherwise read end-of-file forever at 100% CPU, and on macOS that headless process holds the app's identity, so every later click on TermTube.app does nothing.
 8. Create the app, register cleanup, `app.run()`. Importing or constructing the app can raise `PermissionError`: `player.py` resolves the IPC socket path at import and `plat.private_dir` refuses a symlink, a non-directory or a foreign owner. `main` prints one plain line naming the directory and an `ls -ld` hint on stderr and exits 1; no traceback.
@@ -24,7 +24,7 @@ SIGTERM and SIGHUP go to `shutdown.ExitRequest` (`shutdown.py.md`), which quits 
 - The help screen shows `plat.get_config_dir()`, so it names the file the app reads when `XDG_CONFIG_HOME` is set.
 - `VERSION` is read at import; a missing file fails startup.
 - `--update` exits 1 when any update step failed.
-- `--test` runs the whole `src/tests` tree, and writes `test_results_<ts>.log` under the temp dir.
+- `--uninstall` appears in the help screen only: the `termtube` / `termtube.cmd` launchers handle it before Python starts.
 - `_migrate_legacy_windows_paths` moves `history.json` and `playlists.json` from `~/.config/TermTube` to `%APPDATA%\TermTube`; older Windows builds wrote to the wrong place. Safe to delete once no such installs remain.
 
 - `main()` calls `local_files.capture_launch_dir()` before anything else, so the Local tab opens in the folder TermTube was started from.

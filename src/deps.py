@@ -4,19 +4,10 @@ from __future__ import annotations
 
 import sys
 
-from src.plat import get_config_dir, get_deps_bin, is_tool_installed
+from src.plat import get_deps_bin, is_tool_installed
 from src.strings import text
 
 REQUIRED_TOOLS: list[str] = ["deno", "mpv", "ffmpeg"]
-
-
-def print_cookies_help() -> None:
-    conf = str(get_config_dir() / "config.yaml")
-    print()
-    print("\033[1;36m" + text("deps.cookies_title") + "\033[0m")
-    print()
-    print(text("deps.cookies_body", config=f"\033[36m{conf}\033[0m"))
-    print()
 
 
 def check_dependencies() -> bool:
