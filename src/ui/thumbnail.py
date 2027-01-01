@@ -82,12 +82,17 @@ def _ensure_rendered_dir() -> None:
         pass
 
 
+def _cache_name(video_id: str) -> str:
+    # The suffix changes when local frames are picked differently, so pictures cached by an older version are remade.
+    return f"{video_id}.2" if is_local_id(video_id) else video_id
+
+
 def _rendered_cache_path(video_id: str, cols: int, rows: int, fmt: str) -> Path:
-    return _placed(RENDERED_DIR / f"{video_id}_{cols}x{rows}_{fmt}.ansi")
+    return _placed(RENDERED_DIR / f"{_cache_name(video_id)}_{cols}x{rows}_{fmt}.ansi")
 
 
 def _thumb_path(video_id: str) -> Path:
-    return _placed(THUMB_DIR / f"{video_id}.jpg")
+    return _placed(THUMB_DIR / f"{_cache_name(video_id)}.jpg")
 
 
 def _into_cache(video_id: str, source: Path) -> Path:

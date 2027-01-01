@@ -80,15 +80,15 @@ def test_cover_art_is_used_before_a_frame(tmp_path, tools):
     assert extract[extract.index("-map") + 1] == "0:2" and "-ss" not in extract
 
 
-def test_a_frame_at_3_s_or_half_a_short_file(tmp_path, tools, monkeypatch):
-    _PROBE_NO_COVER = {**_PROBE, "streams": _PROBE["streams"][:2]}
-    for duration, at in (("5.2", "3"), ("1.0", "0.5")):
-        probe = {**_PROBE_NO_COVER, "format": {"duration": duration}}
-        monkeypatch.setattr(local_media, "_probe", lambda path, p=probe: p)
-        dest = tmp_path / f"{duration}.jpg"
-        assert local_media.thumbnail(media_row(tmp_path, f"{duration}.mp4"), dest) == dest
-        extract = tools[-1]
-        assert extract[extract.index("-ss") + 1] == at
+def test_a_frame_is_picked_from_a_tenth_into_the_video(tmp_path, tools, monkeypatch):
+    probe = {"format": {"duration": "200"}, "streams": _PROBE["streams"][:2]}
+    monkeypatch.setattr(local_media, "_probe", lambda path: probe)
+    dest = tmp_path / "t.jpg"
+    assert local_media.thumbnail(media_row(tmp_path), dest) == dest
+    extract = tools[-1]
+    assert extract[extract.index("-ss") + 1] == "20"
+    assert extract[extract.index("-vf") + 1].startswith("thumbnail=")
+    assert len(tools) == 1, "a frame with a picture in it needs no second try"
 
 
 def test_audio_without_cover_has_no_thumbnail(tmp_path, tools, monkeypatch):

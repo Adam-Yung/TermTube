@@ -16,6 +16,8 @@ terminals where `textual-image` is unavailable. Callers: `src/tui/thumb_loader.p
 - JPEGs: `THUMB_DIR/<video_id>.jpg`, shared with `Cache`. `ensure_thumb_jpeg` resolves in order: disk, a thumbnail yt-dlp wrote next to a
   downloaded file (library entries; copied into the cache), then network via `thumbnail_http.download_thumbnail`. The bytes go to a part file that takes the final name only when PIL can decode them
   (`validate_thumb`), so a failure leaves nothing that looks like a hit and nobody reads half a file. `insecure` is plumbed from `config.insecure_thumbnails` through `thumb_loader`.
+- A local file's id gets a `.2` in its file names (`_cache_name`), so frames cached by an older version are made again. Change the
+  suffix when the way a local frame is picked changes. The row id itself stays: history and resume points follow it.
 - `<video_id>.card.jpg`: the small picture of a card in the Modern look (`card_picture`, `small_thumb_url`: YouTube's 320x180 file, or an avatar at 176
   pixels). It never takes the place of the large file, which the detail panel needs sharp; when the large file is there, a card uses that.
 - Rendered art: `CACHE_DIR/rendered/<id>_<cols>x<rows>_pil.ansi`, so a re-render at the same panel size is a file read. Pruned by

@@ -1,6 +1,6 @@
 # Thumbnails
 
-> Verified: 2026-12-28 20:57 · Sources: `src/ui/thumbnail.py`, `src/thumbnail_http.py`, `src/tui/thumb_loader.py`, `src/tui/widgets/thumbnail_widget.py`
+> Verified: 2027-01-01 04:08 · Sources: `src/ui/thumbnail.py`, `src/thumbnail_http.py`, `src/tui/thumb_loader.py`, `src/tui/widgets/thumbnail_widget.py`
 > State: built
 > Serves: `ui`
 > Owns: `src/ui/thumbnail.py`, `src/thumbnail_http.py`, `src/tui/thumb_loader.py`, `src/tui/widgets/thumbnail_widget.py`, `src/tui/screens/image_warning_modal.py`
@@ -19,7 +19,7 @@ If your terminal reports no image support, a one-time dialog says so; "Never sho
 The `thumbnail_format` setting (Settings `,`): `auto` (default) uses a real image where the terminal supports it; `symbols` always uses half-block art, even in
 a terminal with image support (useful if its graphics render badly). The change applies from the next thumbnail shown.
 
-Local file rows never ask a host: their image is the one of the same name beside the file, else `local_media.thumbnail` (cover art, then a frame) writes the cached JPEG ([local-files.md](local-files.md)).
+Local file rows never ask a host: their image is the one of the same name beside the file, else `local_media.thumbnail` (cover art, then a frame) writes the cached JPEG, under a name that changes when the frame choice does, so older frames are made again ([local-files.md](local-files.md)).
 
 ## Pictures on the cards of the Modern look
 

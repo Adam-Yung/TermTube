@@ -69,3 +69,10 @@ def test_old_and_surplus_renders_are_pruned(dirs):
         os.utime(path, (stamp, stamp))
     thumbnail.prune_old_rendered(max_age_days=7, max_count=2)
     assert sorted(p.name for p in rendered.iterdir()) == ["2.ansi", "3.ansi"]
+
+
+def test_a_local_frame_made_by_an_older_version_is_not_reused(dirs):
+    vid = "local-0123456789abcdef0123"
+    (dirs / "thumbs").mkdir()
+    picture(dirs / "thumbs" / f"{vid}.jpg")
+    assert thumbnail.ensure_thumb_jpeg(vid) is None

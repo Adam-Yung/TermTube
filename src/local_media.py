@@ -17,7 +17,10 @@ from src.strings import text
 
 _PROBE_TIMEOUT_S = 10
 _FRAME_TIMEOUT_S = 15
-_FRAME_AT_S = 3.0
+# Later points are tried only when the earlier frame is one flat colour (black, a fade, a blank card).
+_FRAME_POINTS = (0.1, 0.3, 0.5)
+_FRAMES_COMPARED = 50
+_FLAT_STDDEV = 8
 _CACHE_MAX = 256
 _TAGS = (("title", "tag_title"), ("artist", "tag_artist"), ("album", "tag_album"), ("date", "tag_date"),
          ("genre", "tag_genre"))
@@ -137,37 +140,57 @@ def _is_cover(stream: dict) -> bool:
     return bool((stream.get("disposition") or {}).get("attached_pic"))
 
 
-def _frame_args(info: dict) -> tuple[list[str], list[str]] | None:
-    """ffmpeg options before and after ``-i``: embedded cover art, else a frame at 3 s (mid-way in a shorter file)."""
+def _frame_args(info: dict) -> list[tuple[list[str], list[str]]]:
+    """ffmpeg options before and after ``-i``, best first: embedded cover art, else frames further and further in."""
     streams = info.get("streams") or []
     cover = next((s for s in streams if _is_cover(s)), None)
     if cover is not None:
-        return [], ["-map", f"0:{cover.get('index', 0)}"]
+        return [([], ["-map", f"0:{cover.get('index', 0)}", "-vf", "scale=480:-2"])]
     if not any(s.get("codec_type") == "video" for s in streams):
-        return None
+        return []
     duration = _number((info.get("format") or {}).get("duration"))
-    at = _FRAME_AT_S if duration > _FRAME_AT_S else duration / 2
-    return ["-ss", f"{at:g}"], ["-map", "0:v:0"]
+    after = ["-map", "0:v:0", "-vf", f"thumbnail={_FRAMES_COMPARED},scale=480:-2"]
+    return [(["-ss", at], after) for at in dict.fromkeys(f"{duration * point:g}" for point in _FRAME_POINTS)]
+
+
+def _is_flat(image: Path) -> bool:
+    from PIL import Image, ImageStat
+
+    try:
+        with Image.open(image) as img:
+            return ImageStat.Stat(img.convert("L")).stddev[0] < _FLAT_STDDEV
+    except (OSError, ValueError):
+        return False
+
+
+def _write_jpeg(cmd: list[str], dest: Path) -> bool:
+    """Run ffmpeg into a part file and move it over ``dest``, so nobody reads half an image."""
+    tmp = dest.with_name(dest.name + ".part")
+    if _run([*cmd, _as_input(str(tmp))], _FRAME_TIMEOUT_S) is None or not tmp.exists():
+        tmp.unlink(missing_ok=True)
+        return False
+    os.replace(tmp, dest)
+    return True
 
 
 def thumbnail(entry: Entry, dest: Path) -> Path | None:
     """Write a JPEG of the file row to ``dest`` and return it; None for audio without art, or without ffmpeg."""
     exe = _tool("ffmpeg")
     info = _probed(entry) if exe else None
-    picked = _frame_args(info) if info else None
-    if not picked:
+    picks = _frame_args(info) if info else []
+    if not picks:
         return None
-    seek, stream_map = picked
-    tmp = dest.with_name(dest.name + ".part")
     try:
         dest.parent.mkdir(parents=True, exist_ok=True)
     except OSError:
         return None
-    cmd = [exe, "-nostdin", "-v", "error", "-y", *seek, "-i", _as_input(entry.get("_local_path", "")),
-           *stream_map, "-frames:v", "1", "-vf", "scale=480:-2", "-f", "image2", "-c:v", "mjpeg",
-           _as_input(str(tmp))]
-    if _run(cmd, _FRAME_TIMEOUT_S) is None or not tmp.exists():
-        tmp.unlink(missing_ok=True)
-        return None
-    os.replace(tmp, dest)
-    return dest
+    found = None
+    for seek, options in picks:
+        cmd = [exe, "-nostdin", "-v", "error", "-y", *seek, "-i", _as_input(entry.get("_local_path", "")),
+               *options, "-frames:v", "1", "-f", "image2", "-c:v", "mjpeg"]
+        if not _write_jpeg(cmd, dest):
+            continue
+        found = dest
+        if not _is_flat(dest):
+            break
+    return found

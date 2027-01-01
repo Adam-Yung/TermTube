@@ -1,6 +1,6 @@
 # Local files
 
-> Verified: 2027-01-01 03:00 · Sources: `src/local_files.py`, `src/local_media.py`, `src/path_match.py`, `src/tui/screens/local_search_modal.py`, `src/tui/screens/mixins/local_tab.py`
+> Verified: 2027-01-01 04:08 · Sources: `src/local_files.py`, `src/local_media.py`, `src/path_match.py`, `src/tui/screens/local_search_modal.py`, `src/tui/screens/mixins/local_tab.py`
 > State: built
 > Serves: `library`, `playback`, `privacy`
 > Owns: `src/local_files.py`, `src/local_media.py`, `src/path_match.py`, `src/tui/screens/local_search_modal.py`, `src/tui/screens/mixins/local_tab.py`
@@ -18,7 +18,7 @@ The list holds:
 - A file row's title is its file name. `ffprobe` reads the length of every file on the page in view (a resize that brings other files up included), in the background and one at a time. On
   the highlighted row it also shows streams (codec, size, frame rate, channels,
   sample rate), tags (title, artist, album, date, genre) and bit rate into the detail panel. The thumbnail is an image of the same name
-  beside the file, else the embedded cover art, else a frame at 3 s (half way into a shorter file).
+  beside the file, else the embedded cover art, else a representative frame from 10% into the file (from 30% or 50% when that one is one flat colour).
 - Files play as audio (`a`) or video (`v`), queue (`e`), resume and enter History like any row; `p` adds them to a local playlist
   (the record keeps the path, so they play from History and playlists too). `f` filters, `m` marks. On a folder row `a` `v` `e` play the
   media files directly inside it; the `..` row only opens the parent.

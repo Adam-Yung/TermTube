@@ -66,3 +66,8 @@ open list, and the hidden-files toggle has existed since 2026-12-08.
 after another and stops when another page or folder is shown, so a large folder costs one page of ffprobe runs and a slow disk never more than one at a
 time. Rejected: the whole folder at once (thousands of processes for rows nobody looks at) and several at a time (competes with the thumbnail
 and with playback on a slow disk).
+
+## 2027-01-01: which frame stands for a video
+Owner request: a better picture than the early frame. ffmpeg's `thumbnail` filter picks from 50 frames starting 10% in; a nearly flat
+pick (black, a fade, a blank card) moves on to 30%, then 50%. Rejected: a fixed 10 s, which often lands in intros and title cards.
+**Supersedes** "a frame at 3 s" of the first entry.
