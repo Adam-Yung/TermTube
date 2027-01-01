@@ -37,7 +37,6 @@ class SearchTabMixin:
 
     def _init_search_tab(self) -> None:
         self._search = SearchStack()
-        self._opening_search_tab = False
         self._history_sort = "recent"
 
     def action_search(self) -> None:
@@ -47,8 +46,11 @@ class SearchTabMixin:
             self._open_search_dialog()
 
     def _open_search_dialog(self) -> None:
+        """The search box, over the results of the current search when there is one."""
         from src.tui.screens.search_modal import SearchModal
 
+        if self._search.query and self._current_tab != "search":
+            self._return_to_search()
         self.app.push_screen(SearchModal(), self._on_search_query)
 
     def _on_search_query(self, query: str | None) -> None:
@@ -59,13 +61,16 @@ class SearchTabMixin:
 
     def _show_search_results(self, query: str) -> None:
         logger.info("search %r", query)
-        if self._current_tab in FEED_TABS:
-            self._save_feed_stash(self._current_tab)
         self._save_search_position()
         self._search.push(query, private=self.app.config.incognito)
+        self._return_to_search()
+
+    def _return_to_search(self) -> None:
+        """Leave the current view for the current search, which keeps the incognito flag it was submitted with."""
+        if self._current_tab in FEED_TABS:
+            self._save_feed_stash(self._current_tab)
         self._current_tab = "search"
         self._show_rail(False)
-        self._opening_search_tab = True
         self._show_search_frame()
 
     def _save_search_position(self) -> None:

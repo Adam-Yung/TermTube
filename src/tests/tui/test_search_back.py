@@ -182,3 +182,66 @@ async def test_going_back_restores_a_page_beyond_the_first_fifty(app, monkeypatc
         await until(pilot, lambda: panel.current_page == last and panel.selected_entry["id"] == target)
         assert panel.current_page == last and panel.selected_entry["id"] == target
         assert int(target[3:]) >= 150
+
+
+@pytest.mark.parametrize("keys", [("slash",), ("f3",), ("grave_accent", "3")])
+async def test_coming_back_shows_the_old_results_under_the_search_box(app, monkeypatch, keys):
+    monkeypatch.setattr("src.history.all_entries", lambda: [{"id": "h1", "title": "h"}])
+    async with app.run_test(size=(100, 30)) as pilot:
+        screen = app.screen
+        panel = screen._list()
+        screen._show_search_results("alpha")
+        await until(pilot, lambda: len(panel.visited_entries()) == 50)
+        await settle(app, pilot)
+        target = panel.visited_entries()[panel.page_size + 1]["id"]
+        panel.load_page(2, focus_id=target)
+        await until(pilot, lambda: panel.selected_entry["id"] == target)
+        screen.query_one("#nav-tabs", Tabs).active = "history"
+        await until(pilot, lambda: _first(panel) == "h1")
+        await pilot.press(*keys)
+        await until(pilot, lambda: type(app.screen).__name__ == "SearchModal")
+        await pilot.press("escape")
+        await until(pilot, lambda: app.screen is screen and (panel.selected_entry or {}).get("id") == target)
+        assert screen._current_tab == "search" and screen.query_one("#nav-tabs", Tabs).active == "search"
+        assert panel.current_page == 2 and panel.selected_entry["id"] == target
+
+
+async def test_clicking_the_search_tab_twice_over_keeps_offering_the_box(app):
+    async with app.run_test(size=(100, 30)) as pilot:
+        screen = app.screen
+        screen._show_search_results("alpha")
+        await settle(app, pilot)
+        for _ in range(2):
+            screen.query_one("#nav-tabs", Tabs).active = "home"
+            await settle(app, pilot)
+            await pilot.click("#nav-tabs #search")
+            await until(pilot, lambda: type(app.screen).__name__ == "SearchModal")
+            await pilot.press("escape")
+            await until(pilot, lambda: app.screen is screen)
+            assert screen._current_tab == "search"
+
+
+async def test_search_without_an_earlier_one_stays_on_the_tab(app):
+    async with app.run_test(size=(100, 30)) as pilot:
+        screen = app.screen
+        await settle(app, pilot)
+        await pilot.press("slash")
+        await until(pilot, lambda: type(app.screen).__name__ == "SearchModal")
+        await pilot.press("escape")
+        await until(pilot, lambda: app.screen is screen)
+        assert screen._current_tab == "home"
+
+
+@pytest.mark.parametrize("keys", [("slash", "escape"), ("L",)])
+async def test_returning_to_an_incognito_search_keeps_it_private(app, keys):
+    async with app.run_test(size=(100, 30)) as pilot:
+        screen = app.screen
+        app.config.incognito = True
+        screen._show_search_results("alpha")
+        await settle(app, pilot)
+        app.config.incognito = False
+        screen.query_one("#nav-tabs", Tabs).active = "subscriptions"
+        await settle(app, pilot)
+        await pilot.press(*keys)
+        await until(pilot, lambda: app.screen is screen and screen._current_tab == "search")
+        assert screen._search.private

@@ -212,17 +212,11 @@ class MainScreen(
         logger.info("tab → %s", tab_id)
         self._cancel_pending_focus_and_thumb()
         if tab_id == "search":
-            self._on_search_tab_activated()
+            self._open_search_dialog()
         elif tab_id == "help":
             self._show_help(restore_tab=tab_of(self._current_tab))
         else:
             self._enter_tab(tab_id)
-
-    def _on_search_tab_activated(self) -> None:
-        if self._opening_search_tab:
-            self._opening_search_tab = False
-        elif not (self._current_tab == "search" and self._search.query):
-            self._open_search_dialog()
 
     def _enter_tab(self, tab_id: str) -> None:
         """Leave the current view and load the one this tab shows."""
@@ -279,7 +273,7 @@ class MainScreen(
             return
         target = order[(order.index(current) + step) % len(order)]
         if target == "search":
-            self._show_search_results(self._search.query)
+            self._return_to_search()
         else:
             self.action_goto_tab(target)
 
