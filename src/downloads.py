@@ -116,6 +116,14 @@ def _quality_to_format(quality: str) -> str:
     return f"bestvideo[height<={quality}]+bestaudio/best"
 
 
+def embed_steps() -> list[dict]:
+    """Postprocessors that write the tags and the cover art into the media file, for other players."""
+    return [
+        {'key': 'FFmpegMetadata', 'add_metadata': True, 'add_chapters': False},
+        {'key': 'EmbedThumbnail', 'already_have_thumbnail': True},
+    ]
+
+
 def _run_download(
     video_id: str,
     opts: dict,
@@ -133,6 +141,8 @@ def _run_download(
     """
     opts['writeinfojson'] = True
     opts['writethumbnail'] = True
+    opts['writedescription'] = True
+    opts['postprocessors'] = [*opts.get('postprocessors', []), *embed_steps()]
     opts['noprogress'] = True
     owned = cancel is None
     cancel = cancel or new_cancel_event()

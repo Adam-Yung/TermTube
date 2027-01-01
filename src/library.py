@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import threading
@@ -19,6 +20,7 @@ from src.strings import text
 
 INDEX_PATH = get_cache_dir() / "library.json"
 
+_DESCRIPTION = ".description"
 _SUBTITLE_EXTS = (".vtt", ".srt", ".ass", ".lrc")
 
 # {sidecar path: {"mtime", "size", "entry": slim record}}; only changed or new sidecars are parsed again.
@@ -51,11 +53,38 @@ def all_entries(video_dir: Path, audio_dir: Path) -> list[LibraryEntry]:
         fresh: dict = {}
         video = library_scan.scan_root(video_dir, "video", index, fresh)
         audio = library_scan.scan_root(audio_dir, "audio", index, fresh)
+        for entry in (*video, *audio):
+            _fill_in(entry, fresh)
         entries = library_scan.merge(video, audio)
         if set(fresh) != set(index) or any(fresh[p] is not index.get(p) for p in fresh):
             _index.update(lambda data: _replace(data, fresh), defer=True)
         _cache[cache_key] = (v_mtime, a_mtime, entries)
         return entries
+
+
+def _write_description(sidecar: str, media: Path) -> None:
+    """Put the sidecar's full description in a text file beside ``media``; an existing file is left alone."""
+    try:
+        description = json.loads(Path(sidecar).read_text(encoding="utf-8")).get("description")
+        if description:
+            with media.with_suffix(_DESCRIPTION).open("x", encoding="utf-8") as out:
+                out.write(description)
+    except FileExistsError:
+        pass
+    except (OSError, ValueError):
+        logger.debug("library: could not write the description of %s", media)
+
+
+def _fill_in(entry: LibraryEntry, records: dict) -> None:
+    """Give a download from an older version the JPEG and description files newer ones save; once per sidecar."""
+    sidecar = entry["_sidecar_path"]
+    if records[sidecar].get("filled") or entry.get("_missing_file"):
+        return
+    media = Path(entry["_local_path"])
+    if thumb := normalise_thumbnail(media):
+        entry["_thumb_path"] = str(thumb)
+    _write_description(sidecar, media)
+    records[sidecar] = {**records[sidecar], "filled": True}
 
 
 def invalidate_cache() -> None:
@@ -251,7 +280,7 @@ def _group(sidecar: str | None, media: str | None, deleting: set[str]) -> list[s
         ext = ext.lower()
         if base == stem and ext in MEDIA_EXTS and full not in deleting:
             return files
-        if name == stem + INFO or (base == stem and ext in IMAGE_EXTS):
+        if name in (stem + INFO, stem + _DESCRIPTION) or (base == stem and ext in IMAGE_EXTS):
             aux.append(full)
         elif ext in _SUBTITLE_EXTS and base.startswith(stem + ".") and _LANG.match(base[len(stem) + 1:]):
             aux.append(full)

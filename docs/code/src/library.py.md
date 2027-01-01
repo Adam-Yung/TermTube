@@ -24,10 +24,17 @@ download finished, parses only their sidecars into the index and drops the list.
 the original stays). `finish_download(paths)` normalises, calls `refresh` and returns the slim entry (with `_local_path`, `_thumb_path`) for
 the modal to pin in the cache.
 
+## Older downloads
+
+`_fill_in` runs on each entry of a rebuild and does its work once per sidecar: it converts a `.webp` thumbnail to `.jpg` and writes the missing
+`.description` from the sidecar (the index holds only 500 characters, so the file is read again). The index record is then marked `filled`.
+Nothing here is versioned: it only adds what is missing, and older versions read the result. A description the user deletes stays deleted.
+A sidecar that yt-dlp rewrites is parsed anew and filled again, without overwriting.
+
 ## Deleting
 
 `safe_delete(entry, roots, which)` with `which` in `video | audio | both` returns a `DeleteResult` (`removed`, `failed` as
-`(path, reason)`, `freed`). Per form it removes the media, its `.info.json`, and images/subtitles with exactly that stem (`stem.jpg`,
+`(path, reason)`, `freed`). Per form it removes the media, its `.info.json` and `.description`, and images/subtitles with exactly that stem (`stem.jpg`,
 `stem.en.vtt`). A row whose media is missing (`_missing_file`) deletes its sidecar group whatever `which` is. If another media file with the same stem survives in the same folder
 the form's sidecar and extras are kept. Every path is checked by `_refusal`: no `..`, inside a configured root, no symlink anywhere below the
 root; refusals land in `failed` and nothing else is touched. A path that is already gone is skipped silently. Afterwards the sidecar records

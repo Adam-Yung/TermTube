@@ -15,6 +15,7 @@ Topic files:
 - [quality.md](quality.md): the ratchet gates, where they run, what they do not judge.
 - [config.md](config.md): config location, fzf/gum removal, the Settings page.
 - [local-files.md](local-files.md): the Local tab, local file ids, probing, thumbnails and delete rules.
+- [downloads.md](downloads.md): what a download keeps beside and inside the file.
 - [presentation.md](presentation.md): the demo stage, recordings, README showcase and the website.
 
 An older entry can describe a design that a later entry replaced. Read a topic file to the bottom before relying on any entry.
