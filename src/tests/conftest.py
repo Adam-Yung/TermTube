@@ -89,6 +89,7 @@ def isolated_sponsorblock_cache(tmp_path_factory, monkeypatch):
 def isolated_launch_dir(tmp_path_factory, monkeypatch):
     """The Local tab lists an empty folder of the test, never the checkout or the home folder."""
     monkeypatch.setattr("src.local_files._launch_dir", tmp_path_factory.mktemp("launch"))
+    monkeypatch.setattr("src.local_files._opened_dir", False)
 
 
 @pytest.fixture(autouse=True)

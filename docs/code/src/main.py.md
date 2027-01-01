@@ -27,8 +27,6 @@ SIGTERM and SIGHUP go to `shutdown.ExitRequest` (`shutdown.py.md`), which quits 
 - `--uninstall` appears in the help screen only: the `termtube` / `termtube.cmd` launchers handle it before Python starts.
 - `_migrate_legacy_windows_paths` moves `history.json` and `playlists.json` from `~/.config/TermTube` to `%APPDATA%\TermTube`; older Windows builds wrote to the wrong place. Safe to delete once no such installs remain.
 
-- `main()` calls `local_files.capture_launch_dir()` before anything else, so the Local tab opens in the folder TermTube was started from.
+- `main()` calls `local_files.capture_launch_dir()` before anything else, so the Local tab opens in the folder TermTube was started from. A `DIR` argument replaces it and starts on that tab; a folder that cannot be listed exits 1 with one line before anything else runs.
 
 `_emergency_cleanup` also discards incognito thumbnails.
-
-Reviewed: 022d10a5 only the Cache() call of --clear-cache changed

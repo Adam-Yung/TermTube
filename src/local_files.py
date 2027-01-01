@@ -28,21 +28,44 @@ _WALK_MAX_DEPTH = 8
 _WALK_BATCH = 500
 
 _launch_dir: Path | None = None
+_opened_dir = False
 
 
-def capture_launch_dir() -> None:
-    """Remember the folder TermTube was started in; the home folder when that folder is gone."""
-    global _launch_dir
+def capture_launch_dir(directory: str | None = None) -> None:
+    """Remember ``directory``, else the folder TermTube was started in (the home folder when that folder is gone).
+
+    ``ValueError`` with a line for the user when ``directory`` cannot be listed.
+    """
+    global _launch_dir, _opened_dir
+    if directory is not None:
+        _launch_dir = _listable_dir(directory)
+    else:
+        try:
+            _launch_dir = Path(os.getcwd())
+        except OSError:
+            _launch_dir = Path.home()
+    _opened_dir = directory is not None
+
+
+def _listable_dir(directory: str) -> Path:
+    path = os.path.abspath(os.path.expanduser(directory))
     try:
-        _launch_dir = Path(os.getcwd())
-    except OSError:
-        _launch_dir = Path.home()
+        with os.scandir(path):
+            pass
+    except OSError as exc:
+        raise ValueError(text("local_files.cannot_open", path=clean(path), reason=exc.strerror or str(exc))) from exc
+    return Path(path)
 
 
 def launch_dir() -> Path:
     if _launch_dir is None:
         capture_launch_dir()
     return _launch_dir
+
+
+def opened_dir() -> bool:
+    """True when the user named the folder, so the app opens on the Local tab."""
+    return _opened_dir
 
 
 def is_local_id(vid: str | None) -> bool:

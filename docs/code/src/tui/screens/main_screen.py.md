@@ -7,6 +7,7 @@ The root screen: header, tab bar, `VideoListPanel`, `DetailPanel`, debug log. It
 ## Tabs
 
 - `_current_tab` is the view shown: a tab id, `search`, or on the Library tab a collection (`library`, `library:video`, `library:audio`, `playlist:<id>`). `tab_of(view)` maps a view to its tab (every Library collection is `library`); the tab bar, `H`/`L` cycling and the Help restore all go through it. Leaving and re-entering a rail tab reopens its last source (`_rail_views`).
+- The first tab is Home, or Local when the user named a folder (`local_files.opened_dir`). It is passed as `Tabs(active=…)`, so only that view is ever loaded; switching after mount would fetch Home first.
 - `on_tabs_tab_activated` ignores an activation of the current tab (compared through `tab_of`). Appending list items can move focus to the tab bar, which re-fires activation of the tab already shown and would reload it. A real switch always changes the id.
 - Search and Help are tabs that open a modal. Cancelling the search modal must not set `tabs.active` (that re-activates the current tab and reloads its list). Setting the tab to Search from code opens no dialog, because `_current_tab` already names it.
 - Switching away from the home tab saves the feed stash first (`FeedLoaderMixin._save_feed_stash`); `on_unmount` and quit do the same; `on_unmount` also detaches the screen as the audio debug-log sink.

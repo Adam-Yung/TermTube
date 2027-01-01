@@ -72,6 +72,24 @@ async def test_f6_lists_the_launch_folder_and_folders_open_and_close_in_place(ap
         await until(pilot, lambda: "start" in titles(app))
 
 
+async def test_a_given_directory_starts_on_local_without_loading_home(app, folder, monkeypatch):
+    from src.tui.screens.main_screen import MainScreen
+
+    silence_detail_workers(monkeypatch)
+    loaded = []
+    load_view = MainScreen._load_view
+    monkeypatch.setattr(MainScreen, "_load_view", lambda self, view: loaded.append(view) or load_view(self, view))
+    local_files.capture_launch_dir(str(folder / "Albums"))
+    async with app.run_test(size=(120, 40)) as pilot:
+        await until(pilot, lambda: titles(app) == ["..", "track.mp3"])
+        assert app.screen.query_one("#nav-tabs").active == "local"
+        await until(pilot, lambda: panel_of(app)._lv.has_focus)
+        assert loaded == ["local"]
+        await goto(app, pilot, "..")
+        await pilot.press("enter")
+        await until(pilot, lambda: "clip.mp4" in titles(app))
+
+
 async def test_d_deletes_only_the_chosen_file_after_one_yes_and_never_a_folder(app, folder, monkeypatch):
     silence_detail_workers(monkeypatch)
     async with app.run_test(size=(120, 40)) as pilot:

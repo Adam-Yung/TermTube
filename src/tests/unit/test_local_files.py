@@ -2,6 +2,7 @@
 
 import os
 import sys
+from functools import partial
 
 import pytest
 
@@ -117,6 +118,37 @@ def test_main_captures_the_launch_dir_before_anything_else(monkeypatch):
     with pytest.raises(BaseException):
         main.main()
     assert order[:2] == ["capture", "parse"]
+
+
+def test_a_given_directory_is_the_launch_dir_with_tilde_and_relative_paths_resolved(tmp_path, monkeypatch):
+    (tmp_path / "music").mkdir()
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
+    monkeypatch.chdir(tmp_path)
+    for given, expected in (("music", tmp_path / "music"), ("~/music", tmp_path / "music"), (".", tmp_path)):
+        local_files.capture_launch_dir(given)
+        assert local_files.launch_dir().resolve() == expected.resolve()
+        assert local_files.opened_dir()
+    local_files.capture_launch_dir()
+    assert not local_files.opened_dir()
+
+
+def _scandir_but_locked(real_scandir, path):
+    if os.path.basename(path) == "locked":
+        raise PermissionError(13, "Permission denied")
+    return real_scandir(path)
+
+
+@pytest.mark.parametrize("name", ["missing", "file.mp3", "locked"])
+def test_a_directory_that_cannot_be_listed_is_refused_in_one_line(tmp_path, monkeypatch, name):
+    touch(tmp_path / "file.mp3")
+    (tmp_path / "locked").mkdir()
+    monkeypatch.setattr(local_files.os, "scandir", partial(_scandir_but_locked, os.scandir))
+    before = local_files.launch_dir()
+    with pytest.raises(ValueError) as caught:
+        local_files.capture_launch_dir(str(tmp_path / name))
+    assert name in str(caught.value) and "\n" not in str(caught.value)
+    assert local_files.launch_dir() == before and not local_files.opened_dir()
 
 
 def test_show_hidden_lists_dot_files_and_folders(tmp_path):

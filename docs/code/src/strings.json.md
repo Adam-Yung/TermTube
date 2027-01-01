@@ -26,6 +26,8 @@ the row shows only what stands before the dash. `settings_screen.hint_*` must fi
 
 `cards.frame_*` title the framed boxes of the Modern look, `cards.group_*` head the rows of keys, `cards.comment*` belong to comments.
 
-Reviewed: 529556e0 only two comment status lines were added
+
 
 `doctor.*` is the `--doctor` report, printed outside the UI.
+
+Reviewed: 159100cf new main and local_files messages follow the key-per-module rule it states

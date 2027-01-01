@@ -10,7 +10,7 @@ from textual.containers import Horizontal
 from textual.screen import Screen
 from textual.widgets import Footer, RichLog, Tab, Tabs
 
-from src import history, logger
+from src import history, local_files, logger
 from src.entries import Entry
 from src.plat import ProcessRegistry
 from src.strings import text
@@ -179,7 +179,9 @@ class MainScreen(
     def compose(self) -> ComposeResult:
         self._init_look()
         yield AppHeader()
-        yield Tabs(*[Tab(pages.tab_label(page), id=page) for page in pages.PAGES], id="nav-tabs")
+        # Chosen here, not switched to after mount: the tab activated first is the one that loads, so Home never does.
+        start = LOCAL_TAB if local_files.opened_dir() else None
+        yield Tabs(*[Tab(pages.tab_label(page), id=page) for page in pages.PAGES], id="nav-tabs", active=start)
         with Horizontal(id="main-content"):
             yield LibraryRail(id="library-rail")
             yield self._new_list(id="video-list-panel")

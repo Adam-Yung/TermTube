@@ -3,9 +3,12 @@
 The Local tab's view of the disk: the launch folder, one folder's listing as rows, the tracks of a folder row, and deleting one file.
 Plain module, no state but the launch folder. Decision: [../../decisions/local-files.md](../../decisions/local-files.md).
 
-- **Launch folder.** `capture_launch_dir` is the first call in `main.main()`, before argument parsing or any import that could change the
-  working directory; neither launcher (`termtube`, `termtube.cmd`) changes it. A working directory that no longer exists falls back to
-  the home folder. Tests set `_launch_dir` to an empty temp folder (root `conftest.py`).
+- **Launch folder.** `capture_launch_dir` with no argument is the first call in `main.main()`, before argument parsing or any import that
+  could change the working directory; neither launcher (`termtube`, `termtube.cmd`) changes it. A working directory that no longer exists
+  falls back to the home folder. With a `directory` (`termtube DIR`) it expands `~`, resolves against the working directory, and raises
+  `ValueError` with the user's line when `os.scandir` cannot open it (missing, not a folder, unreadable), leaving the old value; `opened_dir`
+  is then True and `MainScreen` starts on the Local tab. Tests set `_launch_dir` to an empty temp folder and `_opened_dir` to False
+  (root `conftest.py`).
 - **Ids.** File rows: `local-` + 20 hex of a SHA-1 over absolute path, size and mtime (ns). The id keys every cache (thumbnail JPEG,
   rendered ANSI, probe results), so a changed file is read again. `is_local_id` is the one test the network modules use to refuse an
   id (`streams`, `innertube.fetch_video_details`, `sponsorblock`, `ui/thumbnail.download`, the mpv yt-dlp fallback in `audio_launch`

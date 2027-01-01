@@ -1,13 +1,17 @@
 # Local files
 
-> Verified: 2026-12-26 22:39 · Sources: `src/local_files.py`, `src/local_media.py`, `src/path_match.py`, `src/tui/screens/local_search_modal.py`, `src/tui/screens/mixins/local_tab.py`
+> Verified: 2027-01-01 03:00 · Sources: `src/local_files.py`, `src/local_media.py`, `src/path_match.py`, `src/tui/screens/local_search_modal.py`, `src/tui/screens/mixins/local_tab.py`
 > State: built
 > Serves: `library`, `playback`, `privacy`
 > Owns: `src/local_files.py`, `src/local_media.py`, `src/path_match.py`, `src/tui/screens/local_search_modal.py`, `src/tui/screens/mixins/local_tab.py`
 
 ## What it does
 
-The **Local** tab (`F6`) lists the folder TermTube was started in (the home folder if that folder is gone) like a list of videos:
+The **Local** tab (`F6`) lists the folder TermTube was started in (the home folder if that folder is gone) like a list of videos.
+`termtube DIR` lists `DIR` instead and opens on this tab without loading Home (`termtube .` opens the current folder's files; `~` and
+relative paths work; a folder that is missing, not a folder or unreadable is refused with one line). `..` can still go above it.
+
+The list holds:
 
 - a `..` row (except at a drive or filesystem root), then the folders, then the audio and video files, each sorted by name; hidden
   entries are left out unless Settings → Files & downloads → `local_show_hidden` is on; folder rows show the thumbnail placeholder. `Enter` on a folder opens it, `Backspace` goes up and lands on the folder just left. The path is the breadcrumb.

@@ -71,6 +71,7 @@ def _print_option(flags: str, meta: str, desc: str, *, color: bool) -> None:
 
 
 _HELP_OPTIONS = (
+    ("DIR", "", "main.opt_directory"),
     ("--config", "FILE", "main.opt_config"),
     ("--debug", "[LEVEL]", "main.opt_debug"),
     ("--doctor", "", "main.opt_doctor"),
@@ -88,7 +89,7 @@ def _print_help() -> None:
 
     prog = _c("1;32", "termtube", color=color)
     opts = _c("36", "[OPTIONS]", color=color)
-    print(f"  {_c('1', ui('main.usage'), color=color)}  {prog} {opts}")
+    print(f"  {_c('1', ui('main.usage'), color=color)}  {prog} {opts} {_c('33', '[DIR]', color=color)}")
     print()
 
     print("  " + _c("1", ui("main.options"), color=color))
@@ -130,6 +131,7 @@ def _parser() -> argparse.ArgumentParser:
         description=ui("main.description"),
         add_help=False,
     )
+    parser.add_argument("directory", nargs="?", metavar="DIR", help=ui("main.opt_directory"))
     parser.add_argument("--config", metavar="FILE", help=ui("main.opt_config"))
     parser.add_argument(
         "--debug",
@@ -248,6 +250,12 @@ def main() -> None:
     if args.help:
         _print_help()
         sys.exit(0)
+
+    if args.directory is not None:
+        try:
+            local_files.capture_launch_dir(args.directory)
+        except ValueError as exc:
+            sys.exit(str(exc))
 
     from src import logger
     logger.setup(debug=args.debug is not None, level=args.debug or "ALL")

@@ -446,6 +446,7 @@
     "paths": "Paths:",
     "config_label": "Config: ",
     "browser_setup": "Browser setup: in the app, open Settings (,) and pick Browser.",
+    "opt_directory": "Open the Local tab on this folder",
     "opt_config": "Path to the config YAML file",
     "opt_debug": "Debug log (Ctrl+D) and file; LEVEL sets severity",
     "opt_doctor": "Check the required tools and show versions, then exit",
@@ -855,6 +856,7 @@
     "finished": "End of the playlist."
   },
   "local_files": {
+    "cannot_open": "Cannot open {path}: {reason}",
     "unreadable": "Cannot read this folder: {reason}",
     "no_media": "No audio or video files directly in this folder.",
     "refuse_not_file": "only files are deleted, never folders",

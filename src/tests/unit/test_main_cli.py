@@ -85,3 +85,21 @@ def test_help_shows_the_config_file_the_app_reads(monkeypatch, capsys, tmp_path)
     monkeypatch.setenv("APPDATA", str(tmp_path))
     main._print_help()
     assert str(tmp_path / "TermTube" / "config.yaml") in capsys.readouterr().out
+
+
+def test_a_missing_folder_is_one_line_and_exit_one_before_the_app(monkeypatch, tmp_path):
+    monkeypatch.setattr(sys, "argv", ["termtube", str(tmp_path / "gone")])
+    monkeypatch.setattr("src.deps.check_dependencies", lambda: pytest.fail("a bad folder must stop first"))
+    with pytest.raises(SystemExit) as exit_info:
+        main.main()
+    message = exit_info.value.code
+    assert str(tmp_path / "gone") in message and "\n" not in message
+
+
+def test_a_folder_argument_becomes_the_local_root(monkeypatch, tmp_path):
+    from src import local_files
+
+    monkeypatch.setattr(sys, "argv", ["termtube", str(tmp_path), "--version"])
+    with pytest.raises(SystemExit):
+        main.main()
+    assert local_files.launch_dir() == tmp_path and local_files.opened_dir()

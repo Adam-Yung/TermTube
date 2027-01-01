@@ -127,6 +127,8 @@ The full install, update and troubleshooting guide, including how to move to ano
 
 ## Using it
 
+`termtube` starts on Home. `termtube DIR` opens the Local tab on a folder (`termtube .` for the one you are in).
+
 Run `termtube`. The tabs are **Home**, **Subscriptions**, **Search**, **History**, **Library**, **Help**. Playlists live in the Library rail.
 
 - Videos show as a grid of thumbnail cards: move between them with `h` `j` `k` `l`, turn pages with `w`/`W`, jump to the first or last item with `g`/`G`, change tab with `H`/`L` or `F1`..`F7`.
