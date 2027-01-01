@@ -1,6 +1,6 @@
 #!/bin/bash
 # Opens a terminal window and runs TermTube in it (the one in Settings, else Terminal.app), whatever the user's shell startup files do.
-# Usage: launch-macos.sh /path/to/termtube
+# Usage: launch-macos.sh /path/to/termtube [packed-args]   (packed-args: one shell-safe word from src/terminals.py)
 #
 # Terminal.app always starts the user's login shell, so rc files run first and may block (tmux
 # auto-attach), print prompts or start other multiplexers. Typing the command blindly can land in the
@@ -13,6 +13,7 @@
 
 set -u
 BIN="${1:?usage: launch-macos.sh /path/to/termtube}"
+RUN="exec '$BIN'${2:+ $2}"
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
 TIMEOUT_TICKS="${TERMTUBE_LAUNCH_TICKS:-60}"   # x0.5 s
 
@@ -44,8 +45,7 @@ tty_procs() {
 }
 
 type_command() {
-    local cmd="exec '$BIN'"
-    /usr/bin/osascript - "$tty" "$cmd" <<'OSA'
+    /usr/bin/osascript - "$tty" "$RUN" <<'OSA'
 on run argv
     tell application "Terminal"
         repeat with w in windows
@@ -83,7 +83,7 @@ for ((i = 0; i < TIMEOUT_TICKS; i++)); do
     fi
     # An rc that `exec`s tmux ends the shell on detach: the window is gone, so use the session instead.
     if [[ -n "$last_session" && -z "$procs" ]]; then
-        exec tmux new-window -t "$last_session:" -n TermTube "exec '$BIN'"
+        exec tmux new-window -t "$last_session:" -n TermTube "$RUN"
     fi
     # One process left on the tty that is not a multiplexer: the shell has finished its startup files.
     if [[ $(grep -c . <<<"$procs") -eq 1 ]]; then

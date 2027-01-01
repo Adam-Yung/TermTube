@@ -30,4 +30,4 @@ the row shows only what stands before the dash. `settings_screen.hint_*` must fi
 
 `doctor.*` is the `--doctor` report, printed outside the UI.
 
-Reviewed: 159100cf new main and local_files messages follow the key-per-module rule it states
+Reviewed: abed4685 the new main messages follow the key-per-module rule it states

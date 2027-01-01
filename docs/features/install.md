@@ -23,7 +23,7 @@ taking the first that can decode video on the graphics card (NVDEC, VA-API or VD
 interactive `setup.sh`, or `python -m src.bootstrap` run by hand at a terminal, asks whether to run the package manager with `sudo`;
 `termtube --update` and the in-app dependency check only print the command. Every later install repeats the warning. `termtube` / `termtube.cmd` find the venv and start `src/main.py`, which checks the
 tools (`src/deps.py`). A desktop shortcut or macOS app opens TermTube through `src/terminals.py`, in the terminal the `terminal` setting names
-([configuration.md](configuration.md)). `termtube --update` runs `src/updater.py`: tools, yt-dlp, app code. `termtube --doctor` (`src/doctor.py`) reports versions, managed paths, config file, browser and terminal, and exits 1 when a required tool is missing or does not run. `src/plat.py` holds every per-OS path and call.
+([configuration.md](configuration.md)). `termtube --update` runs `src/updater.py`: tools, yt-dlp, app code. `termtube -w` (`--new-window`) opens the app in the terminal the shortcut would use and returns; it takes `DIR`, `--config` and `--debug` along. A second TermTube ends the first one's playback. `termtube --doctor` (`src/doctor.py`) reports versions, managed paths, config file, browser and terminal, and exits 1 when a required tool is missing or does not run. `src/plat.py` holds every per-OS path and call.
 
 ## Code
 
@@ -38,6 +38,7 @@ tools (`src/deps.py`). A desktop shortcut or macOS app opens TermTube through `s
 | The installer never runs `sudo` without a yes at a terminal. | `test_sudo_runs_only_after_a_yes`, `test_an_update_never_asks_for_or_runs_sudo` |
 | A `dev` install is never overwritten by the updater. | `test_nothing_is_downloaded_when_current_or_dev` |
 | Nothing updates in the background. | none yet |
+| `--new-window` opens the configured terminal with absolute paths and never starts the app in the caller's terminal. | `test_new_window_forwards_absolute_paths_and_returns` |
 | `--doctor` asks only the managed tools, offers no install and writes nothing, and a broken config does not stop it. | `test_missing_managed_tool_exits_one_and_writes_no_config`, `test_broken_config_is_reported_without_crashing` |
 | An interrupted download never replaces a working binary. | `test_an_interrupted_download_keeps_the_working_binary` |
 | Uninstall keeps config, history, cache and downloads unless asked to purge; downloads are never removed. | `test_uninstall_keeps_config_history_cache_and_downloads`, `test_uninstall_purge_still_keeps_downloads` |

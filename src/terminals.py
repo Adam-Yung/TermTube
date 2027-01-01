@@ -1,10 +1,12 @@
 """Which terminal the desktop shortcut or app opens TermTube in.
 
 Run as ``python src/terminals.py /path/to/termtube`` by the shortcuts; Settings lists what ``detect_installed`` finds.
+``open_window`` opens a new window from the command line.
 """
 
 from __future__ import annotations
 
+import json
 import os
 import shlex
 import shutil
@@ -22,6 +24,8 @@ from src.config import Config
 from src.strings import text
 
 AUTO = "auto"
+_APP_ROOT = Path(__file__).resolve().parent.parent
+_ARGS_PREFIX = "--window-args-"
 _TOKEN = "{cmd}"
 _START_WAIT_S = 2.0
 _WINDOWS_PROGRAMS = (".exe", ".cmd", ".bat", ".com")
@@ -106,15 +110,15 @@ def detect_installed() -> list[Terminal]:
     return [term for term in _known() if _find(term)]
 
 
-def _command(term: Terminal, where: str, bin_path: str) -> list[str] | None:
-    """The argv that opens ``bin_path`` in ``term``; None for Terminal.app, which launch-macos.sh drives."""
+def _command(term: Terminal, where: str, run: list[str]) -> list[str] | None:
+    """The argv that opens ``run`` in ``term``; None for Terminal.app, which launch-macos.sh drives."""
     if not plat.IS_MACOS:
-        return [where, *term.args, bin_path]
+        return [where, *term.args, *run]
     if term.name == "terminal":
         return None
     if term.name == "iterm2":
-        return ["osascript", *(part for line in _ITERM_SCRIPT for part in ("-e", line)), bin_path]
-    return ["open", "-n", where, "--args", *term.args, bin_path]
+        return ["osascript", *(part for line in _ITERM_SCRIPT for part in ("-e", line)), shlex.join(run)]
+    return ["open", "-n", where, "--args", *term.args, *run]
 
 
 def _split(value: str) -> list[str]:
@@ -135,7 +139,7 @@ def _is_program(path: str) -> bool:
     return os.path.isfile(path) and os.access(path, os.X_OK)
 
 
-def custom_command(value: str, bin_path: str) -> list[str] | None:
+def custom_command(value: str, bin_path: str, *extra: str) -> list[str] | None:
     """The argv for a terminal given by absolute path; None when ``value`` is not a program that exists.
 
     A known terminal keeps its own flags, any other gets ``-e``; ``{cmd}`` in the value places the command instead.
@@ -147,14 +151,15 @@ def custom_command(value: str, bin_path: str) -> list[str] | None:
     if not os.path.isabs(program) or not _is_program(program):
         return None
     is_bundle = plat.IS_MACOS and program.endswith(".app")
+    run = [bin_path, *extra]
     if _TOKEN in value:
-        rest = [bin_path if part == _TOKEN else part for part in parts[1:]]
+        rest = [word for part in parts[1:] for word in (run if part == _TOKEN else [part])]
         return ["open", "-n", "-a", program, "--args", *rest] if is_bundle else [program, *rest]
     stem = Path(program).stem.lower()
     for term in _known():
         if stem in (term.name, Path(term.target).stem.lower()):
-            return _command(term, program, bin_path)
-    return ["open", "-n", "-a", program, "--args", "-e", bin_path] if is_bundle else [program, "-e", bin_path]
+            return _command(term, program, run)
+    return ["open", "-n", "-a", program, "--args", "-e", *run] if is_bundle else [program, "-e", *run]
 
 
 def _is_terminal_app(value: str) -> bool:
@@ -168,23 +173,23 @@ def usable(value: str) -> bool:
     return _is_terminal_app(value) or custom_command(value, "termtube") is not None
 
 
-def commands(setting: str, bin_path: str) -> list[list[str] | None]:
+def commands(setting: str, bin_path: str, *extra: str) -> list[list[str] | None]:
     """What to try, in order: the chosen terminal, then every installed one. None stands for Terminal.app."""
     installed = detect_installed()
     ordered = sorted(installed, key=lambda term: term.name != setting)
-    attempts = [_command(term, _find(term), bin_path) for term in ordered]
+    attempts = [_command(term, _find(term), [bin_path, *extra]) for term in ordered]
     if setting == AUTO or any(term.name == setting for term in installed):
         return attempts
     if usable(setting):
-        return [custom_command(setting, bin_path), *attempts]
+        return [custom_command(setting, bin_path, *extra), *attempts]
     print(text("terminals.unusable", value=setting), file=sys.stderr)
     return attempts
 
 
-def _spawn(argv: list[str]) -> bool:
+def _spawn(argv: list[str], env: dict[str, str] | None) -> bool:
     """Start ``argv`` detached. False when it cannot start or fails at once."""
     try:
-        proc = subprocess.Popen(argv, **plat.get_terminal_popen_kwargs())
+        proc = subprocess.Popen(argv, env=env, **plat.get_terminal_popen_kwargs())
     except OSError as exc:
         print(f"{argv[0]}: {exc}", file=sys.stderr)
         return False
@@ -194,25 +199,51 @@ def _spawn(argv: list[str]) -> bool:
         return True
 
 
-def launch(setting: str, bin_path: str) -> bool:
-    """Open TermTube in a terminal. False when none started, or Terminal.app is the one to use."""
-    attempts = commands(setting, bin_path)
+def _start(attempts: list[list[str] | None], env: dict[str, str] | None = None) -> bool:
+    """Spawn the first attempt that starts; stops with False at Terminal.app (None)."""
     if not attempts:
         print(text("terminals.none_found"), file=sys.stderr)
     for argv in attempts:
         if argv is None:
             return False
-        if _spawn(argv):
+        if _spawn(argv, env):
             return True
     return False
 
 
-def _configured() -> str:
+def launch(setting: str, bin_path: str) -> bool:
+    """Open TermTube in a terminal. False when none started, or Terminal.app is the one to use."""
+    return _start(commands(setting, bin_path))
+
+
+def _configured(config_path: str | None = None) -> str:
     try:
-        return Config().terminal
+        return Config(config_path).terminal
     except Exception as exc:  # a broken config.yaml must not stop the app from opening
         print(exc, file=sys.stderr)
         return AUTO
+
+
+def open_window(args: list[str], config_path: str | None = None) -> bool:
+    """Open TermTube with ``args`` in a new window of the configured terminal. False when none started.
+
+    The window may not start in the caller's directory, so paths in ``args`` must be absolute. The new process must
+    read its argv through ``unpack_args``.
+    """
+    launcher = str(_APP_ROOT / ("termtube.cmd" if plat.IS_WINDOWS else "termtube"))
+    packed = (_ARGS_PREFIX + json.dumps(args).encode().hex(),) if args else ()
+    script = str(_APP_ROOT / "scripts" / "launch-macos.sh")
+    terminal_app = ["/usr/bin/env", "TERMTUBE_TERMINAL=terminal", "/bin/bash", script, launcher, *packed]
+    env = {name: value for name, value in os.environ.items() if name not in ("TMUX", "TMUX_PANE")}
+    attempts = commands(_configured(config_path), launcher, *packed)
+    return _start([argv or terminal_app for argv in attempts], env)
+
+
+def unpack_args(argv: list[str]) -> list[str]:
+    """The arguments ``open_window`` was given, when ``argv`` carries them packed; else ``argv``."""
+    if len(argv) != 1 or not argv[0].startswith(_ARGS_PREFIX):
+        return argv
+    return json.loads(bytes.fromhex(argv[0].removeprefix(_ARGS_PREFIX)))
 
 
 def main(argv: list[str]) -> int:

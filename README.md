@@ -127,7 +127,7 @@ The full install, update and troubleshooting guide, including how to move to ano
 
 ## Using it
 
-`termtube` starts on Home. `termtube DIR` opens the Local tab on a folder (`termtube .` for the one you are in).
+`termtube` starts on Home. `termtube DIR` opens the Local tab on a folder (`termtube .` for the one you are in). `termtube -w` opens it in a new terminal window, the one Settings names, and gives you your shell back.
 
 Run `termtube`. The tabs are **Home**, **Subscriptions**, **Search**, **History**, **Library**, **Help**. Playlists live in the Library rail.
 

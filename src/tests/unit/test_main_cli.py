@@ -103,3 +103,56 @@ def test_a_folder_argument_becomes_the_local_root(monkeypatch, tmp_path):
     with pytest.raises(SystemExit):
         main.main()
     assert local_files.launch_dir() == tmp_path and local_files.opened_dir()
+
+
+def _record_window(opened, args, config_path=None):
+    opened.append((args, config_path))
+    return True
+
+
+@pytest.fixture
+def windows_opened(monkeypatch):
+    opened = []
+    monkeypatch.setattr("src.terminals.open_window", partial(_record_window, opened))
+    monkeypatch.setattr("src.deps.check_dependencies", lambda: pytest.fail("-w must not start the app here"))
+    return opened
+
+
+def _exit_code(monkeypatch, *argv):
+    monkeypatch.setattr(sys, "argv", ["termtube", *argv])
+    with pytest.raises(SystemExit) as exit_info:
+        main.main()
+    return exit_info.value.code
+
+
+def test_new_window_forwards_absolute_paths_and_returns(windows_opened, monkeypatch, tmp_path):
+    (tmp_path / "music").mkdir()
+    monkeypatch.chdir(tmp_path)
+    assert _exit_code(monkeypatch, "-w", "music", "--config", "c.yaml", "--debug", "INFO") == 0
+    folder, config = str(tmp_path / "music"), str(tmp_path / "c.yaml")
+    assert windows_opened == [(["--config", config, "--debug", "INFO", folder], config)]
+
+
+def test_new_window_without_a_folder_keeps_this_one_for_the_local_tab(windows_opened, monkeypatch, tmp_path):
+    from src import local_files
+
+    monkeypatch.chdir(tmp_path)
+    assert _exit_code(monkeypatch, "--new-window") == 0
+    args, config = windows_opened[0]
+    assert args == ["--cwd", str(tmp_path)] and config is None
+    monkeypatch.chdir(tmp_path.parent)
+    assert _exit_code(monkeypatch, *args, "--version") == 0
+    assert local_files.launch_dir() == tmp_path and not local_files.opened_dir()
+
+
+def test_no_window_is_one_line_and_exit_one(windows_opened, monkeypatch):
+    monkeypatch.setattr("src.terminals.open_window", lambda args, config_path=None: False)
+    assert "window" in _exit_code(monkeypatch, "-w")
+
+
+def test_packed_window_arguments_are_read_back(monkeypatch, capsys):
+    from src import terminals
+
+    packed = terminals._ARGS_PREFIX + b'["--version"]'.hex()
+    assert _exit_code(monkeypatch, packed) == 0
+    assert "TermTube" in capsys.readouterr().out

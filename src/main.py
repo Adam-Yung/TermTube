@@ -72,6 +72,7 @@ def _print_option(flags: str, meta: str, desc: str, *, color: bool) -> None:
 
 _HELP_OPTIONS = (
     ("DIR", "", "main.opt_directory"),
+    ("-w, --new-window", "", "main.opt_new_window"),
     ("--config", "FILE", "main.opt_config"),
     ("--debug", "[LEVEL]", "main.opt_debug"),
     ("--doctor", "", "main.opt_doctor"),
@@ -132,6 +133,9 @@ def _parser() -> argparse.ArgumentParser:
         add_help=False,
     )
     parser.add_argument("directory", nargs="?", metavar="DIR", help=ui("main.opt_directory"))
+    parser.add_argument("-w", "--new-window", action="store_true", help=ui("main.opt_new_window"))
+    # Passed by --new-window only: a window opened by macOS does not start in the caller's folder.
+    parser.add_argument("--cwd", help=argparse.SUPPRESS)
     parser.add_argument("--config", metavar="FILE", help=ui("main.opt_config"))
     parser.add_argument(
         "--debug",
@@ -148,7 +152,7 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _run_command(args: argparse.Namespace) -> int | None:
+def _run_command(args: argparse.Namespace) -> int | str | None:
     """Run the one-shot command ``args`` asks for and return its exit code; None means start the app."""
     if args.version:
         print(f"TermTube {_VERSION}")
@@ -163,7 +167,23 @@ def _run_command(args: argparse.Namespace) -> int | None:
         color = _supports_color()
         print(_c("1", ui("main.updating"), color=color))
         return 0 if self_update() else 1
+
+    if args.new_window:
+        return _open_window(args)
     return None
+
+
+def _open_window(args: argparse.Namespace) -> int | str:
+    """Start TermTube in a new terminal window with the same folder, config and logging, paths made absolute."""
+    from src import local_files, terminals
+
+    config = os.path.abspath(args.config) if args.config else None
+    forwarded = ["--config", config] if config else []
+    if args.debug:
+        forwarded += ["--debug", args.debug]
+    folder = str(local_files.launch_dir())
+    forwarded += [folder] if args.directory is not None else ["--cwd", folder]
+    return 0 if terminals.open_window(forwarded, config) else ui("main.no_window")
 
 
 def _load_config(args: argparse.Namespace):
@@ -241,21 +261,33 @@ def _install_exit_handlers(app) -> ExitRequest:
     return exits
 
 
-def main() -> None:
+def _apply_folder_args(args: argparse.Namespace) -> None:
+    """Point the Local tab at ``--cwd`` or ``DIR``; exits 1 with one line when ``DIR`` cannot be listed."""
     from src import local_files
 
-    local_files.capture_launch_dir()  # first: the Local tab opens where the user started TermTube
-    args = _parser().parse_args()
-
-    if args.help:
-        _print_help()
-        sys.exit(0)
+    if args.cwd:
+        with contextlib.suppress(OSError):
+            os.chdir(args.cwd)
+            local_files.capture_launch_dir()
 
     if args.directory is not None:
         try:
             local_files.capture_launch_dir(args.directory)
         except ValueError as exc:
             sys.exit(str(exc))
+
+
+def main() -> None:
+    from src import local_files, terminals
+
+    local_files.capture_launch_dir()  # first: the Local tab opens where the user started TermTube
+    args = _parser().parse_args(terminals.unpack_args(sys.argv[1:]))
+
+    if args.help:
+        _print_help()
+        sys.exit(0)
+
+    _apply_folder_args(args)
 
     from src import logger
     logger.setup(debug=args.debug is not None, level=args.debug or "ALL")

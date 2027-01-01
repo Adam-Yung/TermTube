@@ -156,3 +156,13 @@ The other root files stay where they are on purpose:
 - `termtube --uninstall` returned the exit code from before the uninstaller ran, and cmd reported a missing batch file, because the uninstaller
   deletes the launcher that started it. The launcher now ends its own script before it hands over.
 - The pipeline starts both installers from another folder, and on Windows uninstalls at the end.
+
+## 2027-01-01 — Command line: flags that Settings covers are gone; `DIR`, `--new-window`, `--doctor`
+
+**Decided (owner):** remove options the Settings page covers, add a directory argument, a new-window option and a doctor command.
+
+- Removed `--clear-cache`, `--clear-history`, `--browser-help` (Settings does each) and `--test` (developers have `scripts/verify.sh`). `--level` became
+  `--debug [LEVEL]`, so a `DIR` cannot follow a bare `--debug`.
+- `--new-window` reuses `src/terminals.py`. Its arguments cross as one hex word: iTerm, Terminal.app's shell, tmux, `wt` and `cmd` each re-parse a command
+  line their own way, and quoting for all of them is not testable here.
+- Not built: `termtube URL` and a start-on-Search option.

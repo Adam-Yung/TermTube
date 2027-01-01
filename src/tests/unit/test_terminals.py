@@ -1,8 +1,11 @@
 """Which terminal the desktop shortcut opens, and with what command. Nothing is spawned."""
 
+import re
+import shlex
 import subprocess
 import sys
 from functools import partial
+from pathlib import Path
 
 import pytest
 
@@ -113,11 +116,12 @@ def test_windows_keeps_the_shortcut_behaviour(system):
 
 class _Spawns:
     def __init__(self, monkeypatch, failing=()):
-        self.calls, self.failing = [], failing
+        self.calls, self.envs, self.failing = [], [], failing
         monkeypatch.setattr(subprocess, "Popen", self)
 
     def __call__(self, argv, **kwargs):
         self.calls.append(argv)
+        self.envs.append(kwargs.get("env"))
         if argv[0] in self.failing:
             raise OSError("cannot start")
         return self
@@ -209,3 +213,80 @@ def test_the_terminal_outlives_the_launcher_and_gets_a_console_on_windows(monkey
     monkeypatch.setattr(subprocess, "CREATE_NEW_CONSOLE", 16, raising=False)
     monkeypatch.setattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 512, raising=False)
     assert plat.get_terminal_popen_kwargs() == {"creationflags": 528}
+
+
+NASTY = ["--local", '/tmp/a b/it\'s "q" $HOME;x&y %PATH% `id` \\(z) é\n', ""]
+LAUNCHER = str(Path(terminals.__file__).resolve().parents[1] / "termtube")
+
+
+def _open(system, monkeypatch, tmp_path, os_name, setting, installed, args=NASTY):
+    """The argv lists and environments ``open_window`` spawns with ``setting`` configured."""
+    system(os_name, installed)
+    spawns = _Spawns(monkeypatch)
+    config = tmp_path / "own.yaml"
+    config.write_text(f"terminal: '{setting}'\n", encoding="utf-8")
+    assert terminals.open_window(args, str(config)) is True
+    return spawns
+
+
+def test_forwarded_arguments_survive_the_trip_and_nothing_can_reinterpret_them(system, monkeypatch, tmp_path):
+    [argv] = _open(system, monkeypatch, tmp_path, "linux", "konsole", ["kitty", "konsole"]).calls
+    assert argv[:3] == ["/found/konsole", "-e", LAUNCHER]
+    assert re.fullmatch(r"--window-args-[0-9a-f]+", argv[3])
+    assert terminals.unpack_args(argv[3:]) == NASTY
+
+
+def test_ordinary_arguments_are_not_unpacked():
+    assert terminals.unpack_args(["--debug", "x"]) == ["--debug", "x"]
+
+
+def test_without_arguments_the_window_runs_what_the_shortcut_runs(system, monkeypatch, tmp_path):
+    spawns = _open(system, monkeypatch, tmp_path, "linux", "auto", ["kitty"], args=[])
+    assert spawns.calls == [["/found/kitty", LAUNCHER]]
+
+
+def test_windows_runs_the_cmd_launcher(system, monkeypatch, tmp_path):
+    monkeypatch.setattr(subprocess, "CREATE_NEW_CONSOLE", 16, raising=False)
+    monkeypatch.setattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 512, raising=False)
+    [argv] = _open(system, monkeypatch, tmp_path, "windows", "cmd", ["wt", "cmd"]).calls
+    assert argv[:4] == ["/found/cmd", "/d", "/k", LAUNCHER + ".cmd"]
+    assert terminals.unpack_args(argv[4:]) == NASTY
+
+
+def test_iterm_gets_one_quoted_command_string(system, monkeypatch, tmp_path):
+    [argv] = _open(system, monkeypatch, tmp_path, "macos", "iterm2", ["iterm2"]).calls
+    launcher, token = shlex.split(argv[-1])
+    assert (launcher, terminals.unpack_args([token])) == (LAUNCHER, NASTY)
+
+
+def test_terminal_app_is_driven_by_the_shell_script_without_asking_the_config_again(system, monkeypatch, tmp_path):
+    [argv] = _open(system, monkeypatch, tmp_path, "macos", "terminal", ["terminal"]).calls
+    script = str(Path(LAUNCHER).parent / "scripts" / "launch-macos.sh")
+    assert argv[:5] == ["/usr/bin/env", "TERMTUBE_TERMINAL=terminal", "/bin/bash", script, LAUNCHER]
+    assert terminals.unpack_args(argv[5:]) == NASTY
+
+
+def test_the_new_window_does_not_think_it_is_inside_the_callers_tmux(system, monkeypatch, tmp_path):
+    monkeypatch.setenv("TMUX", "/tmp/sock,1,0")
+    monkeypatch.setenv("TMUX_PANE", "%1")
+    [env] = _open(system, monkeypatch, tmp_path, "linux", "auto", ["kitty"]).envs
+    assert "TMUX" not in env and "TMUX_PANE" not in env and "PATH" in env
+
+
+def test_cmd_token_takes_the_whole_command(system, tmp_path):
+    system("windows" if sys.platform == "win32" else "linux")
+    path = _executable(tmp_path / "odd.exe")
+    assert terminals.custom_command(f"{path} {{cmd}} --hold", BIN, "token") == [path, BIN, "token", "--hold"]
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="a bash script")
+def test_the_macos_script_types_the_forwarded_token_after_the_launcher(tmp_path):
+    source = (Path(LAUNCHER).parent / "scripts" / "launch-macos.sh").read_text(encoding="utf-8")
+    fake, typed = tmp_path / "osascript", tmp_path / "typed"
+    fake.write_text(f'#!/bin/bash\nprintf "%s\\n" "$@" > "{typed}"\n', encoding="utf-8")
+    fake.chmod(0o755)
+    script = tmp_path / "launch.sh"
+    script.write_text(source.replace("/usr/bin/osascript", str(fake)), encoding="utf-8")
+    env = {"TERMTUBE_LAUNCH_NOOPEN": "1", "TERMTUBE_LAUNCH_TTY": "/dev/ttys-none", "TERMTUBE_LAUNCH_TICKS": "0"}
+    subprocess.run(["/bin/bash", str(script), "/a b/termtube", "--window-args-00"], env=env, check=True)
+    assert typed.read_text(encoding="utf-8").splitlines()[-1] == "exec '/a b/termtube' --window-args-00"
