@@ -1,6 +1,6 @@
 # Live checks only a human can do
 
-> Verified: 2027-01-01 02:32 · Sources: `src/tui/keymap.py`, `src/tui/screens/mixins/library_rail.py`, `src/config.py`, `src/tui/settings_fields.py`
+> Verified: 2027-01-01 04:25 · Sources: `src/tui/keymap.py`, `src/tui/screens/mixins/library_rail.py`, `src/config.py`, `src/tui/settings_fields.py`
 
 The tests never touch YouTube, a real browser profile, or a real terminal. These checks cover what they cannot. Each item names the doc that records the assumption. Anything that fails: note the screen and the key, then see the doc.
 
@@ -13,6 +13,8 @@ The tests never touch YouTube, a real browser profile, or a real terminal. These
 - [ ] **Incognito**: `Ctrl+N` (your terminal may keep it), then search and play. History and the search list are unchanged. (`docs/decisions/incognito.md`)
 - [ ] **Linux hardware video** (`sudo apt install mpv`, then `termtube --update`): `termtube --debug`, scroll fast, press `a` right after reaching a row, then `v`. The log has one `resolve_stream_url` per video; the video log says `Using hardware decoding (nvdec)` or `(vaapi)`; no warning about the processor.
 - [ ] **Local search**: `F6`, `/`, type part of a name that sits in a subfolder, `Enter`: the folder opens with the cursor on the file. Turn on Settings, Files & downloads, Show hidden files: a dot folder shows in the tab and in `/`. Start from `~` and check the prompt stays responsive while it indexes.
+- [ ] **Shortcut folder**: after `termtube --update`, open the app or shortcut (Terminal.app and one other terminal). `F6` lists the home folder.
+- [ ] **A live download**: `d` a video and an audio. Another player shows title and cover; `.jpg` and `.description` sit beside the file.
 - [ ] **Terminal setting** (Settings, App): pick each installed terminal and a custom path, then open the desktop app or shortcut. Linux and Windows have never run it in a real desktop. (`docs/code/src/terminals.py.md`)
 - [ ] **Cookie prewarm** (Settings, Account): on, then start the app. Home loads without a visible stall.
 - [ ] **Errors in plain words**: with a signed-out browser, Home/Subscriptions say to sign in. Offline, the message says the network is down.

@@ -4,9 +4,10 @@ import json
 
 import pytest
 from PIL import Image
+from yt_dlp.postprocessor import EmbedThumbnailPP, FFmpegMetadataPP
 
 from src import library
-from src.downloads import download_audio_with_progress, download_video_with_progress
+from src.downloads import EmbedPP, download_audio_with_progress, download_video_with_progress
 from src.tests.fakes import download_config, downloading_with, mock_ydl
 
 VID = "abc123def45"
@@ -25,10 +26,23 @@ def test_a_download_saves_the_description_and_embeds_tags_and_art(tmp_path, down
     with downloading_with(mock_ydl()) as built:
         download(VID, download_config(tmp_path))
     assert built.opts["writedescription"] and built.opts["writethumbnail"]
-    steps = {step["key"]: step for step in built.opts["postprocessors"]}
-    assert steps["FFmpegMetadata"]["add_metadata"]
-    assert steps["EmbedThumbnail"]["already_have_thumbnail"], "the image beside the file stays"
-    assert list(steps)[-2:] == ["FFmpegMetadata", "EmbedThumbnail"]
+    added = [call.args[0] for call in built.ydl.add_post_processor.call_args_list]
+    assert [(step.step, step.options) for step in added if isinstance(step, EmbedPP)] == [
+        (FFmpegMetadataPP, {"add_metadata": True, "add_chapters": False}),
+        (EmbedThumbnailPP, {"already_have_thumbnail": True}),
+    ]
+
+
+def test_a_failed_description_write_leaves_nothing_and_is_tried_again(tmp_path):
+    audio = tmp_path / "a"
+    _old_download(audio, description="bad \ud800 text")
+    library.all_entries(tmp_path / "v", audio)
+    assert not (audio / "song.description").exists()
+    (audio / "song.info.json").write_text(json.dumps({"id": VID, "title": "song", "description": "ok"}),
+                                          encoding="utf-8")
+    library.invalidate_cache()
+    library.all_entries(tmp_path / "v", audio)
+    assert (audio / "song.description").read_text(encoding="utf-8") == "ok"
 
 
 def _old_download(root, description=LONG):

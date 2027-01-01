@@ -62,17 +62,30 @@ def all_entries(video_dir: Path, audio_dir: Path) -> list[LibraryEntry]:
         return entries
 
 
-def _write_description(sidecar: str, media: Path) -> None:
-    """Put the sidecar's full description in a text file beside ``media``; an existing file is left alone."""
+def _write_description(sidecar: str, media: Path) -> bool:
+    """Put the sidecar's full description in a text file beside ``media``; False when that should be tried again.
+
+    An existing file is left alone, and a write that fails leaves none.
+    """
+    target = media.with_suffix(_DESCRIPTION)
     try:
         description = json.loads(Path(sidecar).read_text(encoding="utf-8")).get("description")
-        if description:
-            with media.with_suffix(_DESCRIPTION).open("x", encoding="utf-8") as out:
-                out.write(description)
+        if not description:
+            return True
+        out = target.open("x", encoding="utf-8")
     except FileExistsError:
-        pass
+        return True
     except (OSError, ValueError):
         logger.debug("library: could not write the description of %s", media)
+        return False
+    try:
+        with out:
+            out.write(description)
+    except (OSError, ValueError):
+        logger.debug("library: could not write the description of %s", media)
+        target.unlink(missing_ok=True)
+        return False
+    return True
 
 
 def _fill_in(entry: LibraryEntry, records: dict) -> None:
@@ -81,10 +94,11 @@ def _fill_in(entry: LibraryEntry, records: dict) -> None:
     if records[sidecar].get("filled") or entry.get("_missing_file"):
         return
     media = Path(entry["_local_path"])
-    if thumb := normalise_thumbnail(media):
+    thumb = normalise_thumbnail(media)
+    if thumb:
         entry["_thumb_path"] = str(thumb)
-    _write_description(sidecar, media)
-    records[sidecar] = {**records[sidecar], "filled": True}
+    if _write_description(sidecar, media) and (thumb is None or thumb.suffix == ".jpg"):
+        records[sidecar] = {**records[sidecar], "filled": True}
 
 
 def invalidate_cache() -> None:
@@ -171,6 +185,7 @@ def normalise_thumbnail(media: Path) -> Path | None:
             source.unlink()
             return jpg
         except (OSError, ValueError):
+            jpg.unlink(missing_ok=True)  # half a JPEG would pass for a converted one
             logger.debug("library: could not convert thumbnail %s", source)
             return source
     return None
@@ -318,7 +333,7 @@ def safe_delete(entry: LibraryEntry, roots: Iterable[Path], which: str) -> Delet
     """Delete files of ``entry``; ``which`` is video | audio | both.
 
     Every path must lie inside one of ``roots`` without symlinks or `..`; anything else is reported in `failed`
-    and left alone. Only the media, its `.info.json` and the thumbnails/subtitles sharing its stem are touched.
+    and left alone. Only the media, its `.info.json`, `.description` and the images/subtitles of its stem are touched.
     A missing file is not an error. The index and the in-memory list are updated.
     """
     if which not in ("video", "audio", "both"):

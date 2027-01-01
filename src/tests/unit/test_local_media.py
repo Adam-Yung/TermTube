@@ -87,7 +87,7 @@ def test_a_frame_is_picked_from_a_tenth_into_the_video(tmp_path, tools, monkeypa
     assert local_media.thumbnail(media_row(tmp_path), dest) == dest
     extract = tools[-1]
     assert extract[extract.index("-ss") + 1] == "20"
-    assert extract[extract.index("-vf") + 1].startswith("thumbnail=")
+    assert extract[extract.index("-vf") + 1].startswith("scale=480:-2,thumbnail="), "shrunk before 50 are held"
     assert len(tools) == 1, "a frame with a picture in it needs no second try"
 
 

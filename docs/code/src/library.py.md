@@ -27,7 +27,8 @@ the modal to pin in the cache.
 ## Older downloads
 
 `_fill_in` runs on each entry of a rebuild and does its work once per sidecar: it converts a `.webp` thumbnail to `.jpg` and writes the missing
-`.description` from the sidecar (the index holds only 500 characters, so the file is read again). The index record is then marked `filled`.
+`.description` from the sidecar (the index holds only 500 characters, so the file is read again). The index record is then marked `filled`,
+unless a write or conversion failed: then the next rebuild tries again, and no half-written file is left.
 Nothing here is versioned: it only adds what is missing, and older versions read the result. A description the user deletes stays deleted.
 A sidecar that yt-dlp rewrites is parsed anew and filled again, without overwriting.
 

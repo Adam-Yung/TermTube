@@ -7,7 +7,8 @@ from functools import partial
 from pathlib import Path, PureWindowsPath
 
 import yt_dlp
-from yt_dlp.postprocessor import PostProcessor
+from yt_dlp.postprocessor import EmbedThumbnailPP, FFmpegMetadataPP, PostProcessor
+from yt_dlp.utils import PostProcessingError, prepend_extension
 
 from src import logger
 from src.ytdlp import base_opts, new_cancel_event, release_cancel_event
@@ -116,11 +117,27 @@ def _quality_to_format(quality: str) -> str:
     return f"bestvideo[height<={quality}]+bestaudio/best"
 
 
-def embed_steps() -> list[dict]:
+class EmbedPP(PostProcessor):
+    """Runs an embedding step and keeps the download when it fails: the media file is complete without it."""
+
+    def __init__(self, downloader, step: type[PostProcessor], **options) -> None:
+        super().__init__(downloader)
+        self.step, self.options = step, options
+
+    def run(self, info):
+        try:
+            return self.step(self._downloader, **self.options).run(info)
+        except (PostProcessingError, OSError) as exc:
+            logger.warning("could not embed into %s: %s", info.get('filepath'), exc)
+            Path(prepend_extension(info['filepath'], 'temp')).unlink(missing_ok=True)
+            return [], info
+
+
+def embed_steps(downloader) -> list[EmbedPP]:
     """Postprocessors that write the tags and the cover art into the media file, for other players."""
     return [
-        {'key': 'FFmpegMetadata', 'add_metadata': True, 'add_chapters': False},
-        {'key': 'EmbedThumbnail', 'already_have_thumbnail': True},
+        EmbedPP(downloader, FFmpegMetadataPP, add_metadata=True, add_chapters=False),
+        EmbedPP(downloader, EmbedThumbnailPP, already_have_thumbnail=True),
     ]
 
 
@@ -142,7 +159,6 @@ def _run_download(
     opts['writeinfojson'] = True
     opts['writethumbnail'] = True
     opts['writedescription'] = True
-    opts['postprocessors'] = [*opts.get('postprocessors', []), *embed_steps()]
     opts['noprogress'] = True
     owned = cancel is None
     cancel = cancel or new_cancel_event()
@@ -151,6 +167,8 @@ def _run_download(
     try:
         with yt_dlp.YoutubeDL(opts) as ydl:
             ydl.add_post_processor(_StayInside(ydl, root), when='video')
+            for step in embed_steps(ydl):
+                ydl.add_post_processor(step)
             return ydl.download([f"https://www.youtube.com/watch?v={video_id}"]) == 0
     except yt_dlp.utils.DownloadError as exc:
         logger.debug("%s error: %s", label, exc)

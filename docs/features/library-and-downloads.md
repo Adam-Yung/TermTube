@@ -1,6 +1,6 @@
 # Downloads and the Library
 
-> Verified: 2027-01-01 04:12 · Sources: `src/downloads.py`, `src/library.py`, `src/library_scan.py`, `src/playlist.py`, `src/history.py`, `src/tui/library_delete.py`, `src/tui/screens/mixins/playlist_tools.py`
+> Verified: 2027-01-01 04:30 · Sources: `src/downloads.py`, `src/library.py`, `src/library_scan.py`, `src/playlist.py`, `src/history.py`, `src/tui/library_delete.py`, `src/tui/screens/mixins/playlist_tools.py`
 > State: built
 > Serves: `library`
 > Owns: `src/downloads.py`, `src/library*.py`, `src/playlist.py`, `src/history.py`, `src/tui/library_delete.py`, `src/tui/screens/download_*.py`, `src/tui/screens/playlist_modal.py`, `src/tui/screens/name_modal.py`, `src/tui/screens/mixins/library_rail.py`, `src/tui/screens/mixins/list_tools.py`, `src/tui/screens/mixins/playlist_tools.py`, `src/tui/widgets/library_rail.py`
@@ -16,7 +16,7 @@ Downloads a video or its audio, lists everything downloaded, and keeps local pla
 - **Video** is saved as mp4 (best video plus audio merged by ffmpeg) into `video_dir`; **audio** is converted to MP3 into `audio_dir`.
   File names follow `video_format` / `audio_format` (yt-dlp templates).
 - Next to each file yt-dlp writes `<name>.info.json` (the video's metadata), `<name>.description` (the description as plain text) and the thumbnail.
-  The Library reads the first and the last. The file itself also carries title, uploader, date, description and cover art, for other players. When a download finishes the
+  The Library reads the first and the last. The file itself also carries title, uploader, date, description and cover art, for other players; when that cannot be written the download still succeeds. When a download finishes the
   thumbnail is converted to `<name>.jpg` (webp via PIL), the one new sidecar is indexed, and the video's metadata and thumbnail are pinned in the cache
   (the copy that pruning never deletes), so the Library works offline.
 - **Esc cancels** the running download. The audio controls still work while the dialog is open: `Space` pauses and `x` stops background audio.
@@ -86,6 +86,7 @@ the YouTube source imports its rows. A record of a file from the Local tab keeps
 | Deleting a playlist or an item never deletes a download. | none yet |
 | Library `D` deletes only inside the download folders, never through a symlink. | `test_delete_refuses_symlinks_dotdot_and_outside_paths` |
 | Bringing an older download up to date never rewrites its media or an existing description. | `test_an_older_download_gets_its_jpeg_and_description`, `test_a_description_already_on_disk_is_kept` |
+| A failed embed never fails the download. | `test_a_file_that_cannot_take_art_does_not_fail_the_download` |
 | Downloads never use account cookies. | `test_auth_true_call_sites_are_the_known_list` |
 
 ## Limits

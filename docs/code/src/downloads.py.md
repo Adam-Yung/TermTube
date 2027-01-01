@@ -8,9 +8,9 @@ Offline video and audio downloads through yt-dlp, with progress forwarded to the
 - `on_progress(text, value)` runs in the download thread. `value` is a percentage, `-1.0` when the total is unknown, or a phase sentinel: `PHASE_NEW_STREAM` (-2) when a new stream starts, `PHASE_POSTPROCESS` (-3) for merge/extract. The UI must marshal to the main thread.
 - Cancellation works through the progress hook: it raises `DownloadError` once the cancel event is set (`cancel_all()` at exit, or the `cancel` event the caller passes to `download_*_with_progress`; the caller creates it with `ytdlp.new_cancel_event()` so quit still cancels it). The download then returns False. The abort happens at the next progress callback, so a stalled connection ends at the socket timeout.
 - Both kinds write `.info.json`, `.description` and the thumbnail next to the file; the library screen reads the first and the last.
-- `embed_steps` runs last: `FFmpegMetadata` (tags, no chapters), then `EmbedThumbnail`. `already_have_thumbnail` keeps the image on disk.
-  `mutagen` is not a dependency, so yt-dlp writes both through the managed ffmpeg. A failure in either step fails the download although the
-  media file is there.
+- `embed_steps` runs last: tags (no chapters), then cover art. `already_have_thumbnail` keeps the image on disk. `mutagen` is not a
+  dependency, so yt-dlp writes both through the managed ffmpeg. Each step is wrapped in `EmbedPP`, which logs a failure and drops the
+  `.temp` file: the media is complete without them, and a `webm` from the `/best` fallback cannot take art at all.
 - Audio is transcoded to MP3 (`FFmpegExtractAudio`, quality 0); video is merged to mp4. Both need the bundled ffmpeg.
 - The yt-dlp hooks are module functions bound with `functools.partial` per download (`_make_progress_hook`, `_make_postprocessor_hook`).
 

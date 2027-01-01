@@ -149,7 +149,7 @@ def _frame_args(info: dict) -> list[tuple[list[str], list[str]]]:
     if not any(s.get("codec_type") == "video" for s in streams):
         return []
     duration = _number((info.get("format") or {}).get("duration"))
-    after = ["-map", "0:v:0", "-vf", f"thumbnail={_FRAMES_COMPARED},scale=480:-2"]
+    after = ["-map", "0:v:0", "-vf", f"scale=480:-2,thumbnail={_FRAMES_COMPARED}"]
     return [(["-ss", at], after) for at in dict.fromkeys(f"{duration * point:g}" for point in _FRAME_POINTS)]
 
 
