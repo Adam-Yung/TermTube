@@ -50,6 +50,8 @@ The detail panel and its thumbnail size are read on the UI thread and handed to 
 
 Reviewed: c4b9c428
 
-A detail panel with `HAS_PICTURE = False` (Modern) gets no thumbnail: `_kick_thumb` returns at once.
+Modern cards already own their images. Focus skips the detail thumbnail widget, cache lookup and timer when `HAS_PICTURE` is false. Complete rows skip the metadata timer too. An exception during lookup clears the loading message just like an empty response.
 
 Comments are `CommentsMixin`'s (`comments.py`), a base of this mixin, so that cancelling a row's work cancels theirs.
+
+The UI checks the session again when it accepts the reply. One callback updates both widgets, so a second visit to the same id cannot receive the previous visit’s result.

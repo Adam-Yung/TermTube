@@ -1,6 +1,6 @@
 # The screen: lists, detail panel, actions, themes
 
-> Verified: 2027-01-02 03:28 · Sources: `src/tui/screens/main_screen.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/widgets/video_list.py`, `src/tui/widgets/action_bar.py`, `src/tui/theme.tcss`, `src/tui/layout.py`
+> Verified: 2027-01-02 03:41 · Sources: `src/tui/screens/main_screen.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/widgets/video_list.py`, `src/tui/widgets/action_bar.py`, `src/tui/theme.tcss`, `src/tui/layout.py`
 > State: built
 > Serves: `ui`
 > Owns: `src/tui/fmt.py`, `src/tui/layout.py`, `src/tui/pagination.py`, `src/tui/sliding.py`, `src/tui/views.py`, `src/tui/pages.py`, `src/tui/looks.py`, `src/tui/wheel.py`, `src/tui/card_*.py`, `src/tui/theme.tcss`, `src/tui/screens/__init__.py`, `src/tui/screens/main_screen.py`, `src/tui/screens/nav_modal.py`, `src/tui/screens/mixins/__init__.py`, `src/tui/screens/mixins/app_pages.py`, `src/tui/screens/mixins/comments.py`, `src/tui/screens/mixins/debug_log.py`, `src/tui/screens/mixins/detail_focus.py`, `src/tui/screens/mixins/item_actions.py`, `src/tui/screens/mixins/list_nav.py`, `src/tui/screens/mixins/look_switch.py`, `src/tui/widgets/__init__.py`, `src/tui/widgets/action_bar.py`, `src/tui/widgets/app_header.py`, `src/tui/widgets/detail_panel.py`, `src/tui/widgets/page_indicator.py`, `src/tui/widgets/pageless_list.py`, `src/tui/widgets/sliding_list.py`, `src/tui/widgets/position_rail.py`, `src/tui/widgets/video_*.py`, `src/tui/widgets/row_markup.py`, `src/tui/widgets/list_*.py`, `src/tui/widgets/card_*.py`, `src/tui/widgets/info_box.py`
@@ -55,6 +55,8 @@ decisions in `docs/decisions/ui.md`.
 
 | Rule | Test |
 |---|---|
+| Modern skips the detail thumbnail and the metadata timer on complete rows. | `test_modern_focus_skips_the_detail_thumbnail_and_known_metadata` |
+| Changing focus invalidates replies already queued for display. | `test_a_focus_reply_handed_to_the_ui_after_a_move_is_ignored` |
 | The UI thread never blocks on the network or on large file work. | none yet |
 | Focus fills incomplete video details and ends loading even without About text. | `test_focus_completes_a_snippet`, `test_empty_reply_finishes_loading_about`, `test_modern_about_finishes_when_a_video_has_no_description` |
 | Text from outside (titles, errors) is escaped before it is parsed as markup. | `test_list_row_shows_the_title_text`, `test_list_row_shows_the_age_text_youtube_sent`, `test_notice_text_with_brackets_is_shown_literally`, `test_an_unexpected_error_text_with_brackets_is_shown_as_text`, `test_brackets_from_outside_are_shown_literally`, `test_every_comment_is_shown_whole_with_its_text_as_it_is`, `test_a_wide_window_frames_the_details_beside_the_cards` |

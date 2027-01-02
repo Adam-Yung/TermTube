@@ -26,6 +26,7 @@ class FeedPagingMixin:
 
     _extending_session: int | None = None
     _pending_show = False
+    _opening_feed = False
 
     def _can_extend(self) -> bool:
         """Feeds grow only when the list shows the full set: a filter works on what is loaded."""
@@ -49,10 +50,9 @@ class FeedPagingMixin:
     def _request_extension(self, *, show: bool) -> None:
         """Start one extension, or when one is in flight only make its result show as soon as it lands."""
         panel, session = self._list(), self._feed_session
-        if self._extending_session == session:
-            if show and not self._pending_show:
-                self._pending_show = True
-                panel.show_next_page_loading()
+        if self._opening_feed or self._extending_session == session:
+            if show:
+                self._show_waiting(session, panel)
             return
         self._extending_session = session
         more = SEARCH_FETCH_COUNT if self._current_tab == "search" else BATCH_FETCH_COUNT

@@ -1,6 +1,6 @@
 # Where the data comes from
 
-> Verified: 2027-01-02 03:28 · Sources: `src/ytdlp.py`, `src/innertube.py`, `src/feed_cursor.py`, `src/feed_cache.py`, `src/cache.py`, `src/errors.py`, `src/tui/screens/mixins/feed_loader.py`
+> Verified: 2027-01-02 03:41 · Sources: `src/ytdlp.py`, `src/innertube.py`, `src/feed_cursor.py`, `src/feed_cache.py`, `src/cache.py`, `src/errors.py`, `src/tui/screens/mixins/feed_loader.py`
 > State: built
 > Serves: `browse`
 > Owns: `src/ytdlp.py`, `src/innertube*.py`, `src/flat_entries.py`, `src/feed_cache.py`, `src/feed_cursor.py`, `src/cache.py`, `src/errors.py`
@@ -71,7 +71,7 @@ While typing in the search prompt (2 or more characters, after a 250 ms pause) t
 
 ## Failures
 
-A failed fetch is a typed error (`src/errors.py`), not an empty list; an honestly empty feed still shows the empty-feed dialog (Home) or "Nothing here" (account sources). The list shows `⚠ Network error · r to retry`, `⚠ YouTube is rate limiting this IP · try again in a minute`, or the sign-in message (Settings `,`, then `r`); only a real extraction failure on Home opens the yt-dlp update prompt. On a channel or playlist page a failed next page shows the same message in the footer; paging on tries it again. InnerTube retries once after about 1 s on 429, 5xx or a failed connection; search then falls back to yt-dlp. The debug log pane says which source answered (`cache`, `innertube`, `yt-dlp`). Local tabs (History, Library, playlists) never touch the network.
+A failed fetch is a typed error (`src/errors.py`), not an empty list; an honestly empty feed still shows the empty-feed dialog (Home) or "Nothing here" (account sources). The list shows `⚠ Network error · r to retry`, `⚠ YouTube is rate limiting this IP · try again in a minute`, or the sign-in message (Settings `,`, then `r`); only a real extraction failure on Home opens the yt-dlp update prompt. On a channel or playlist page a failed next page shows the same message in the footer; paging on tries it again. Video details make one request with a 3 s socket timeout. InnerTube search retries once after about 1 s on 429, 5xx or a failed connection; search then falls back to yt-dlp. The debug log pane says which source answered (`cache`, `innertube`, `yt-dlp`). Local tabs (History, Library, playlists) never touch the network.
 
 ## Code
 
@@ -82,6 +82,9 @@ A failed fetch is a typed error (`src/errors.py`), not an empty list; an honestl
 
 | Rule | Test |
 |---|---|
+| Paging during the initial fetch uses the incoming rows. | `test_paging_during_first_batch_uses_the_arriving_rows` |
+| A cached feed updates its hidden count by batch and skips playlist stream requests. | `test_cached_home_updates_the_hidden_count_once_per_batch`, `test_cached_playlist_never_resolves_as_a_video` |
+| Empty and rate-limited feeds stop immediately. Leaving interrupts network backoff. | `test_empty_listing_ends_without_retry_and_releases_extractor`, `test_rate_limit_does_not_retry_the_listing`, `test_cancelling_in_retry_wait_keeps_the_extractor_closed` |
 | InnerTube is anonymous. | `test_post_sends_no_cookie_header` |
 | A faster source keeps the slower one as fallback. | `test_ytdlp_search_uses_innertube_then_falls_back`, `test_channel_screen_videos_use_innertube_then_ytdlp` |
 | Home shows the first 15 before yt-dlp reads the rest. | `test_home_first_paint_does_not_drain_yt_dlp` |

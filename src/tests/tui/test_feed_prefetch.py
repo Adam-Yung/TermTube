@@ -127,3 +127,35 @@ async def test_an_exhausted_feed_stops_extending(app):
     async with app.run_test(size=(100, 30)) as pilot:
         screen, _panel = await _setup(app, pilot, 30, cursor)
         assert not screen._can_extend()
+
+
+class _EarlyRows(_Cursor):
+    def take(self, count, skip_ids, **kwargs):
+        self.calls.append((count, len(skip_ids)))
+        if len(self.calls) > 1:
+            return _entries(80, "later")
+        entries = _entries(self._rows, "first")
+        kwargs["on_first_batch"](entries[:15])
+        assert self._gate.wait(10)
+        return entries
+
+
+@pytest.mark.parametrize("count", [15, 80])
+async def test_paging_during_first_batch_uses_the_arriving_rows(app, monkeypatch, count):
+    gate = threading.Event()
+    cursor = _EarlyRows(rows=count, gate=gate)
+    monkeypatch.setattr("src.feed_cursor.FeedCursor", lambda *a, **k: cursor)
+    async with app.run_test(size=(100, 30)) as pilot:
+        try:
+            await until(pilot, lambda: app.screen._list().loaded_count == 15)
+            screen = app.screen
+            panel = screen._list()
+            await until(pilot, lambda: panel.selected_entry)
+            screen.action_goto_end()
+            screen.action_page_next()
+            assert screen._extending_session is None
+        finally:
+            gate.set()
+        await settle(app, pilot)
+        assert panel.loaded_count == count and len(cursor.calls) == 1
+        assert panel.selected_entry["id"] == _entries(count, "first")[min(count - 1, 15)]["id"]

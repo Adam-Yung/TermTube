@@ -86,18 +86,12 @@ class DetailFocusMixin(CommentsMixin):
         self._cancel_pending_focus_and_thumb()
         if not vid:
             return
-        detail.set_thumbnail_video_id(vid)
+        if detail.HAS_PICTURE:
+            self._schedule_thumbnail(detail, vid, entry)
+        if vid.startswith("__"):
+            return
         self._schedule_prefetch(vid, entry)
-        is_video = not vid.startswith("__")
-        if not is_video:  # nothing will fill it: a folder or local playlist placeholder
-            detail.set_thumbnail_placeholder()
-        elif not _thumb_path(vid).exists():
-            detail.set_thumbnail_loading()
-        if is_video:
-            self._thumb_dwell_timer = self.set_timer(
-                THUMB_DWELL_S, lambda: self._kick_thumb(vid, entry)
-            )
-        if is_video and not entry.get("_is_playlist"):  # a playlist id has no video details to fetch
+        if is_video_row(entry) and not _has_details(entry):
             self._focus_dwell_timer = self.set_timer(
                 FOCUS_DWELL_S, lambda: self._kick_focus(vid, entry)
             )
@@ -106,9 +100,20 @@ class DetailFocusMixin(CommentsMixin):
                 FOCUS_DWELL_S, lambda: self._kick_playlist(vid, entry)
             )
 
+    def _schedule_thumbnail(self, detail: DetailPanel, vid: str, entry: Entry) -> None:
+        detail.set_thumbnail_video_id(vid)
+        if vid.startswith("__"):
+            detail.set_thumbnail_placeholder()
+            return
+        if not _thumb_path(vid).exists():
+            detail.set_thumbnail_loading()
+        self._thumb_dwell_timer = self.set_timer(
+            THUMB_DWELL_S, lambda: self._kick_thumb(vid, entry)
+        )
+
     def _schedule_prefetch(self, vid: str, entry: Entry) -> None:
         """Resolve a focused video's stream ahead of play. Apart from the details, which a cached row already has."""
-        if vid.startswith("__") or is_local_id(vid) or not is_video_row(entry):
+        if is_local_id(vid) or not is_video_row(entry):
             return
         self._prefetch_dwell_timer = self.set_timer(PREFETCH_DWELL_S, lambda: self._kick_prefetch(vid))
 
@@ -147,7 +152,7 @@ class DetailFocusMixin(CommentsMixin):
 
     def _kick_focus(self, vid: str, entry: Entry) -> None:
         self._focus_dwell_timer = None
-        if self._detail().current_id != vid or _has_details(entry):
+        if self._detail().current_id != vid:
             return
         self._focus_session += 1
         worker = self._local_detail_worker if is_local_id(vid) else self._detail_worker
@@ -165,31 +170,36 @@ class DetailFocusMixin(CommentsMixin):
             RERENDER_DEBOUNCE_S, lambda: self._kick_thumb(vid, entry)
         )
 
-    def _show_details(self, vid: str, merged: Entry) -> None:
-        """Worker threads only: put ``merged`` on the list row and in the detail panel."""
-        panel = self.query_one(self._LIST_ID, VideoListPanel)
-        self.app.call_from_thread(panel.update_entry_by_id, vid, merged)
-        self.app.call_from_thread(self._detail().refresh_metadata, merged)
+    def _apply_details(self, session: int, entry: Entry, *, failed: bool = False) -> None:
+        """Check focus after the UI handoff so a late reply cannot overwrite a second visit."""
+        if session != self._focus_session or not self.is_attached:
+            return
+        if not failed:
+            self.query_one(self._LIST_ID, VideoListPanel).update_entry_by_id(entry["id"], entry)
+        self._detail().refresh_metadata(entry)
 
     @work(thread=True, exclusive=True, group="focus")
     def _detail_worker(self, vid: str, entry: Entry, session: int) -> None:
         from src import innertube
 
         self._worker_start()
+        meta = None
         try:
             meta = innertube.fetch_video_details(vid)
-            if session != self._focus_session:
-                return
-            if meta is None:
-                self.app.call_from_thread(self._detail().refresh_metadata, entry)
+            if meta is None or session != self._focus_session:
                 return
             merged = {**entry, **{k: v for k, v in meta.items() if v or v == 0}}
-            self._show_details(vid, merged)
+            self.app.call_ui(self._apply_details, session, merged)
             self.app.cache.put_video(merged)
         except Exception as exc:
             logger.debug("detail worker %s: %s", vid, exc)
         finally:
             self._worker_end()
+            if meta is None and session == self._focus_session:
+                try:
+                    self.app.call_ui(self._apply_details, session, entry, failed=True)
+                except (NoMatches, NoActiveAppError):
+                    pass
 
     @work(thread=True, exclusive=True, group="focus")
     def _local_detail_worker(self, vid: str, entry: Entry, session: int) -> None:
@@ -201,7 +211,7 @@ class DetailFocusMixin(CommentsMixin):
             merged = {**entry, **local_media.details(entry)}
             if session != self._focus_session:
                 return
-            self._show_details(vid, merged)
+            self.app.call_ui(self._apply_details, session, merged)
         except Exception as exc:
             logger.debug("local details %s: %s", vid, exc)
         finally:
@@ -223,7 +233,7 @@ class DetailFocusMixin(CommentsMixin):
                 if value and not merged.get(key):
                     merged[key] = value
             self.app.cache.put_video(merged)
-            self._show_details(vid, merged)
+            self.app.call_ui(self._apply_details, session, merged)
             self.app.call_from_thread(self._kick_thumb, vid, merged)
         except Exception as exc:
             logger.debug("playlist header %s: %s", vid, exc)

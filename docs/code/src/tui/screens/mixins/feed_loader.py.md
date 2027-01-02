@@ -1,6 +1,6 @@
 # src/tui/screens/mixins/feed_loader.py
 
-This file holds the view dispatch (`_view_loader`), the session guard and the Home/account feed. Paging is `FeedPagingMixin` (`feed_paging.py`), the other views are `ListSourcesMixin` (`list_sources.py`), both bases of `FeedLoaderMixin`. The `auth=True` calls stay here (`tests/unit/test_cookie_policy.py`). `_ProgressiveFetch` shows the first batch while the fetch runs and places the rest after it, or after the stash.
+This file holds the view dispatch (`_view_loader`), the session guard and the Home/account feed. Paging is `FeedPagingMixin` (`feed_paging.py`), the other views are `ListSourcesMixin` (`list_sources.py`), both bases of `FeedLoaderMixin`. The `auth=True` calls stay here (`tests/unit/test_cookie_policy.py`). `_show_feed_rows` applies the stash, early callback and final batch on the UI thread, one handoff per chunk.
 
 Loads each tab's entries into the `VideoListPanel` and keeps the next pages ready. Design history: `docs/decisions/feeds-and-paging.md`.
 
@@ -32,8 +32,8 @@ Both threads are handed the list panel when they start and never look a widget u
 
 - A page is what fits the list (`panel.page_size`), batch size 80, first callback after 15 entries (`on_first_batch`).
 - **Stash**: on tab switch and quit, `_save_feed_stash` keeps 20 entries, or one page if that is more, that the user never saw (`all_unseen_entries`), topped up from the last visited entries so the next launch's first page is full unless the window has grown.
-- **Startup**: the stash is shown at once as page 1 (cursor usable immediately). Fresh entries are added after it: they may fill the rest of the page, but no row on it moves. A stash on screen plus a fresh disk cache (`is_feed_fresh`) means no network call at all.
-- **No stash**: the first 15 entries from `fetch_page_batch` are shown as they arrive (`_batch_shown`); the other 65 follow from the same session, filling the page on screen first. `shown_ids` keeps the tail from duplicating the first batch.
+- **Startup**: the stash is shown at once as page 1 (cursor usable immediately). Fresh entries are added after it: they may fill the rest of the page, but no row on it moves. The cached rows after the stash pass through the played filter as a batch, so a changed count costs one footer redraw. A young cache needs no feed request.
+- **No stash** — the first 15 entries from `fetch_page_batch` can be browsed immediately. The panel’s seen ids exclude duplicates from the final batch. Paging past these early rows marks the remaining rows to show instead of requesting another batch.
 - **Suppression**: `visible()` filters entries in the suppressed set (`cache.is_suppressed`), i.e. videos already played. The audio worker suppresses at start.
 - **Extending**: feed tabs read through one `FeedCursor` per view session (`_feed_cursor`, adopted on the UI thread by `_open_cursor`, closed by `_start_view` (which also drops a waiting `_pending_show`, so the next view's first extension does not jump a page), `on_unmount`, and `ytdlp.cancel_all` through its cancel event). `_load_feed` hands it to `fetch_page_batch`, so the first 80 rows and every later batch are one lazy listing; after a cache-only start the cursor opens at the first extension and skips the held ids once. `_on_page_shown` (called by the page actions) requests an extension when few rows are left (`feed_paging.py.md`). `_request_extension` keeps one extension in flight per session (`_extending_session`); paging past the end meanwhile sets `_pending_show` so the result shows when it lands. The panel footer reads `loading 80 more…`, then `N loaded`; a typed failure (`classify`) shows `⚠ message` there (and a hint when the user was waiting). `_can_extend` is false while a filter is active or the cursor is exhausted. `_fetch_next_batch` takes up to 3 rounds when suppression hides a whole batch.
 - **Played videos**: `_hide_played` drops suppressed ids from Home (stash, first batch, extensions) and counts them in `_hidden_ids` (reset per load by `_reset_hidden`); the footer shows `N hidden`. `_show_played` (the `Z` key, `MainScreen.action_show_played`, Home only, a hint elsewhere) keeps them and the footer says `played shown`; the toggle reloads the view.
@@ -43,7 +43,7 @@ Both threads are handed the list panel when they start and never look a widget u
 ## Limits
 
 - Library, history and playlist views are one unpaged list; large histories render as one big page.
-- `_eager_prefetch` queues the first row on `streams.request_prefetch`, which tab switches and worker groups cannot cancel.
+- `_eager_prefetch` queues a video at the head of the stash or early batch on `streams.request_prefetch`, which tab switches and worker groups cannot cancel.
 
 ## Search loads progressively
 

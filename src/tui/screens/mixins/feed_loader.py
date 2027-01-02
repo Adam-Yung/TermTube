@@ -7,12 +7,13 @@ from functools import partial
 from textual import work
 from textual._context import NoActiveAppError
 
-from src import logger
+from src import feed_cache, logger
 from src.cookies import resolve_browser
 from src.entries import Entry
 from src.errors import ExtractionFailed, SourceError, classify
 from src.strings import text
 from src.tui.fmt import escape_markup
+from src.tui.screens.mixins.detail_focus import is_video_row
 from src.tui.screens.mixins.feed_paging import FeedPagingMixin
 from src.tui.screens.mixins.feed_rows import BATCH_FETCH_COUNT, FIRST_BATCH_COUNT, STASH_COUNT, tag_yt
 from src.tui.screens.mixins.list_sources import ListSourcesMixin, matcher_for
@@ -31,42 +32,6 @@ _EMPTY_ACCOUNT = {
 _ACCOUNT_TITLES = {"yt_history": "feed_loader.title_yt_history", "yt_watchlater": "feed_loader.title_watch_later"}
 
 Visible = Callable[[list[Entry]], list[Entry]]
-
-
-class _ProgressiveFetch:
-    """Shows a feed's first batch while the rest of the fetch runs, then adds the remainder after it."""
-
-    def __init__(self, call, panel: VideoListPanel, visible: Visible, *, stash_shown: bool, prefetch) -> None:
-        self._call = call
-        self._panel = panel
-        self._visible = visible
-        self._stash_shown = stash_shown
-        self._prefetch = prefetch
-        self._shown_ids: set[str] = set()
-        self._batch_shown = False
-
-    def on_first_batch(self, entries: list[Entry]) -> None:
-        batch = self._visible(entries)
-        if not batch:
-            return
-        self._shown_ids.update(e["id"] for e in batch if e.get("id"))
-        self._batch_shown = True
-        self._call(self._panel.add_entries, batch)
-        if not self._stash_shown:
-            self._call(self._panel.load_page, 1)
-            self._prefetch(batch[0])
-        self._call(self._panel.finish_loading)
-
-    def add_rest(self, fetched: list[Entry]) -> None:
-        if self._batch_shown:
-            rest = [e for e in fetched if e.get("id") not in self._shown_ids]
-            if rest:
-                self._call(self._panel.add_entries, rest)
-            return
-        self._call(self._panel.add_entries, fetched)
-        if not self._stash_shown:
-            self._call(self._panel.load_page, 1)
-        self._call(self._panel.finish_loading)
 
 
 class FeedLoaderMixin(ListSourcesMixin, FeedPagingMixin):
@@ -98,6 +63,7 @@ class FeedLoaderMixin(ListSourcesMixin, FeedPagingMixin):
         self._cancel_removal_prompt()
         self._feed_session += 1
         self._pending_show = False
+        self._opening_feed = False
         self._stream_view(view, self._list(), self._feed_session)
 
     def _adopt_loader_session(self, session: int) -> None:
@@ -125,7 +91,16 @@ class FeedLoaderMixin(ListSourcesMixin, FeedPagingMixin):
         except Exception as exc:
             self._report_failure(view, panel, exc)
         finally:
+            if self._opening_feed:
+                self._ui(self._finish_opening, panel)
             self._worker_end()
+
+    def _finish_opening(self, panel: VideoListPanel) -> None:
+        self._opening_feed = False
+        if self._pending_show:
+            self._pending_show = False
+            if panel.is_loading:
+                panel.stop_waiting()
 
     def _view_loader(self, view: str) -> Callable[[VideoListPanel], None] | None:
         if view in FEED_TABS:
@@ -180,16 +155,14 @@ class FeedLoaderMixin(ListSourcesMixin, FeedPagingMixin):
         stash = visible(cache.get_home_stash() or []) if home else []
         stash_ids = {e["id"] for e in stash if e.get("id")}
         if stash:
-            self._show_stash(panel, stash)
+            self._ui(self._show_feed_rows, panel, stash, early=True)
+            logger.stage("stash shown")
 
         if stash and self._show_cached_feed(feed_key, panel, stash_ids, visible):
             if stale:
                 self._revalidate(feed_key, panel, visible)
             return
 
-        progress = _ProgressiveFetch(
-            self._ui, panel, visible, stash_shown=bool(stash), prefetch=self._eager_prefetch
-        )
         cursor = self._open_cursor(feed_key)
         if cursor is None:
             return
@@ -201,7 +174,7 @@ class FeedLoaderMixin(ListSourcesMixin, FeedPagingMixin):
                 skip_ids=stash_ids,
                 count=BATCH_FETCH_COUNT,
                 feed_key=feed_key,
-                on_first_batch=progress.on_first_batch,
+                on_first_batch=lambda batch: self._ui(self._show_feed_rows, panel, visible(batch), early=True),
                 first_batch_size=FIRST_BATCH_COUNT,
                 auth=True,
                 cursor=cursor,
@@ -214,7 +187,7 @@ class FeedLoaderMixin(ListSourcesMixin, FeedPagingMixin):
                 self._ui(self._show_empty_feed_modal, feed_key)
             return
 
-        progress.add_rest(fetched)
+        self._ui(self._show_feed_rows, panel, fetched)
 
         if stale and not cursor.ids:
             self._revalidate(feed_key, panel, visible)
@@ -232,10 +205,25 @@ class FeedLoaderMixin(ListSourcesMixin, FeedPagingMixin):
             return entries
         return self._hide_played(entries, hidden)
 
-    def _show_stash(self, panel: VideoListPanel, stash: list[Entry]) -> None:
-        self._show_pages(panel, stash)
-        logger.stage("stash shown")
-        self._eager_prefetch(stash[0])
+    def _show_feed_rows(self, panel: VideoListPanel, entries: list[Entry], *, early: bool = False) -> None:
+        """A stash or early rows are usable while the rest of the initial batch is still arriving."""
+        if not entries:
+            return
+        self._opening_feed = early
+        if panel.loaded_count:
+            seen = panel.seen_ids
+            fresh = [e for e in entries if e.get("id") not in seen]
+            if fresh:
+                panel.append_pages(fresh, show=self._pending_show)
+                self._pending_show = False
+            elif self._pending_show:
+                self._finish_opening(panel)
+            return
+        panel.add_entries(entries)
+        panel.load_page(1, focus=not self._rail_focused())
+        panel.finish_loading()
+        if early:
+            self._eager_prefetch(entries[0])
 
     def _reset_hidden(self, hidden: set[str]) -> None:
         self._hidden_ids = hidden
@@ -246,9 +234,16 @@ class FeedLoaderMixin(ListSourcesMixin, FeedPagingMixin):
         if self._show_played:
             return entries
         suppressed = self.app.cache.is_suppressed
-        kept = [e for e in entries if not suppressed(e.get("id", ""))]
-        hidden.update(e.get("id", "") for e in entries if suppressed(e.get("id", "")))
-        self._ui(lambda: self._list().set_hidden(len(hidden)))
+        before = len(hidden)
+        kept = []
+        for entry in entries:
+            vid = entry.get("id", "")
+            if suppressed(vid):
+                hidden.add(vid)
+            else:
+                kept.append(entry)
+        if len(hidden) != before:
+            self._ui(lambda: self._list().set_hidden(len(hidden)))
         return kept
 
     def _revalidate(self, feed_key: str, panel: VideoListPanel, visible: Visible) -> None:
@@ -278,18 +273,11 @@ class FeedLoaderMixin(ListSourcesMixin, FeedPagingMixin):
         cache = self.app.cache
         if not cache.is_feed_fresh(feed_key):
             return False
-        entries: list[Entry] = []
-        for vid in cache.get_feed(feed_key) or []:
-            if vid in stash_ids:
-                continue
-            raw = cache.get_video_raw(vid)
-            if raw:
-                entries.extend(visible([raw]))
-            if len(entries) >= BATCH_FETCH_COUNT:
-                break
+        rows = feed_cache.cached_entries(cache, feed_key, stash_ids, BATCH_FETCH_COUNT, minimum=1)
+        entries = visible(rows or [])
         if not entries:
             return False
-        self._ui(panel.add_entries, entries)
+        self._ui(self._show_feed_rows, panel, entries)
         logger.debug("feed %s: %d cached entries, no network", feed_key, len(entries))
         return True
 
@@ -298,7 +286,7 @@ class FeedLoaderMixin(ListSourcesMixin, FeedPagingMixin):
         from src import streams
 
         vid = entry.get("id", "")
-        if not vid or vid.startswith("__"):
+        if not vid or vid.startswith("__") or not is_video_row(entry):
             return
         streams.request_prefetch(vid, self.app.config)
 

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import threading
-import time
 from collections.abc import Callable, Iterator
 from itertools import islice
 
@@ -11,7 +10,7 @@ import yt_dlp
 
 from src import logger, ytdlp
 from src.cookies import invalidate
-from src.errors import SignInRequired, SourceError, classify
+from src.errors import NetworkDown, SignInRequired, SourceError, classify
 from src.flat_entries import FlatBatch, is_playable_video, normalise_entry, playlist_row
 
 MAX_FEED_ENTRIES = 1000
@@ -87,23 +86,21 @@ class FeedCursor:
             try:
                 return self._take(count, skip_ids, on_first_batch, first_batch_size)
             finally:
-                if self._closed:
+                if self.closed or self.exhausted:
                     self._drop()
 
     def _take(self, count, skip_ids, on_first_batch, first_batch_size) -> list[dict]:
         if self.closed or self.exhausted:
             return []
         batch = FlatBatch(self._cache, skip_ids, on_first_batch, first_batch_size, ids=self.ids)
-        failure: SourceError | None = None
         for attempt in range(ytdlp._MAX_RETRIES + 1):
             failure = self._attempt(batch, count)
-            if batch.entries or self.closed or attempt >= ytdlp._MAX_RETRIES or self._consumed:
+            if not failure or batch.entries or self.closed:
                 break
-            self._drop()
-            self.exhausted = False
-            time.sleep(ytdlp._RETRY_DELAY_S)
-        if failure and not batch.entries:
-            raise failure
+            if self._consumed or attempt >= ytdlp._MAX_RETRIES or not isinstance(failure, NetworkDown):
+                raise failure
+            if self._cancel.wait(ytdlp._RETRY_DELAY_S):
+                break
         return batch.entries
 
     def _attempt(self, batch: FlatBatch, count: int) -> SourceError | None:

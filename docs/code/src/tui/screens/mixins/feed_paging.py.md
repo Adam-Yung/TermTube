@@ -2,6 +2,7 @@
 
 Next-batch loading for feeds and search (`feed_extend` group), split from the loader. `feed_loader.py.md` describes when it runs.
 
+- While the loader is filling a stash or an early batch, `_opening_feed` prevents a second fetch. A request past the end sets `_pending_show` for the incoming rows. When the first batch has no tail, Classic restores the final row.
 - One extension per view at a time; a second request only makes the pending result show when it lands.
 - Home takes up to three cursor batches until one yields a row not already played.
 - `_extend_feed` is handed the panel, for the reason given in `feed_loader.py.md`.

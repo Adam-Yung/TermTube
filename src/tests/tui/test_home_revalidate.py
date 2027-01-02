@@ -135,3 +135,27 @@ async def test_z_off_the_home_tab_is_only_a_hint(app):
         screen._current_tab = "history"
         screen.action_show_played()
         assert screen._show_played is False
+
+
+async def test_cached_home_updates_the_hidden_count_once_per_batch(app, monkeypatch):
+    from src.tui.widgets.video_list import VideoListPanel
+
+    cached = _seed_cache(app, 60)
+    app.cache.put_home_stash(cached[:2])
+    for row in cached[2:7]:
+        app.cache.suppress_video(row["id"])
+    counts = []
+    monkeypatch.setattr(VideoListPanel, "set_hidden", lambda self, count, **kw: counts.append(count))
+    async with app.run_test(size=(100, 30)) as pilot:
+        await until(pilot, lambda: app.screen._list().loaded_count == 25)
+        assert counts == [0, 5]
+
+
+async def test_cached_playlist_never_resolves_as_a_video(app, monkeypatch):
+    cached = _seed_cache(app, 60)
+    app.cache.put_home_stash([{"id": "PLplaylist", "title": "Playlist", "_is_playlist": True}])
+    queued = []
+    monkeypatch.setattr("src.streams.request_prefetch", lambda vid, config: queued.append(vid))
+    async with app.run_test(size=(100, 30)) as pilot:
+        await until(pilot, lambda: app.screen._list().loaded_count == len(cached) + 1)
+        assert not queued

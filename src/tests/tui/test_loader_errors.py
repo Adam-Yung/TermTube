@@ -132,9 +132,11 @@ async def test_a_failing_detail_fetch_clears_the_spinner_and_keeps_the_list(app,
         await settle(app, pilot)
         screen = app.screen
         entry = ENTRIES[0]
+        screen._detail().update_basic(entry)
         screen._detail_worker(entry["id"], entry, screen._focus_session)
         await settle(app, pilot)
         assert screen._active_workers == 0 and not message(screen)
+        assert not str(screen.query_one("#video-desc").content)
 
 
 @pytest.mark.parametrize("exc, shown", ERRORS, ids=lambda v: type(v).__name__ if isinstance(v, Exception) else None)

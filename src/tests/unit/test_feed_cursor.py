@@ -47,7 +47,7 @@ def fake_ydl(monkeypatch):
     _FakeYDL.opened, _FakeYDL.reads, _FakeYDL.fail_at, _FakeYDL.exits = [], 0, None, 0
     _FakeYDL.sticky = False
     monkeypatch.setattr(ytdlp, "_make_ydl", lambda opts, config, auth=False: _FakeYDL(opts))
-    monkeypatch.setattr("src.feed_cursor.time.sleep", lambda s: None)
+    monkeypatch.setattr(ytdlp, "_RETRY_DELAY_S", 0)
     return _FakeYDL
 
 
@@ -168,3 +168,31 @@ def test_new_listing_preserves_fresh_video_details(fake_ydl, temp_cache):
     assert row["description"] == "Full" and row["view_count"] == 123 and row["upload_date"] == "20260101"
     assert row["_innertube"] and "watched_at" not in row
     assert temp_cache.get_video(vid) == before
+
+
+def test_empty_listing_ends_without_retry_and_releases_extractor(fake_ydl, temp_cache, monkeypatch):
+    monkeypatch.setattr(_FakeYDL, "_rows", lambda self: iter(()))
+    cur = FeedCursor("u", None, temp_cache)
+    assert cur.take(5, set()) == []
+    assert len(fake_ydl.opened) == 1
+    assert cur.exhausted and fake_ydl.exits == 1
+    cur.close()
+    assert fake_ydl.exits == 1
+
+
+def test_rate_limit_does_not_retry_the_listing(fake_ydl, temp_cache):
+    fake_ydl.fail_at = 0
+    cur = FeedCursor("u", None, temp_cache)
+    with pytest.raises(RateLimited):
+        cur.take(5, set())
+    assert len(fake_ydl.opened) == 1
+
+
+def test_cancelling_in_retry_wait_keeps_the_extractor_closed(fake_ydl, temp_cache, monkeypatch):
+    from unittest.mock import Mock
+
+    monkeypatch.setattr(fake_ydl, "_rows", Mock(side_effect=yt_dlp.utils.DownloadError("connection reset")))
+    cur = FeedCursor("u", None, temp_cache)
+    monkeypatch.setattr(cur._cancel, "wait", lambda delay: cur.close() or True)
+    assert cur.take(1, set()) == []
+    assert len(fake_ydl.opened) == fake_ydl.exits == 1
