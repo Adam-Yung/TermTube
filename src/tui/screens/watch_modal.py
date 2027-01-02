@@ -26,6 +26,7 @@ from src.tui.screens.watch_decoding import DecodingCheck, software_notice
 from src.tui.segment_skip import POLL_INTERVAL_S, SegmentSkipper
 from src.tui.urls import playback_target
 from src.tui.widgets.segment_bar import EMPTY_COLOR, SegmentBar
+from src.tuning import NOTICE_BRIEF_S, NOTICE_ERROR_S, NOTICE_LONG_S, NOTICE_NORMAL_S, NOTICE_RESULT_S
 
 _run_sockets = itertools.count(1)
 
@@ -140,7 +141,7 @@ class WatchModal(ModalScreen[str]):
             start = start_offset(self._entry, config) if config else None
             if start:
                 message = text("watch_modal.resuming", time=fmt_clock(start))
-                self.app.call_from_thread(self.app.notify, message, timeout=3)
+                self.app.call_from_thread(self.app.notify, message, timeout=NOTICE_NORMAL_S)
 
             build = partial(
                 self._build_command, mpv_exe, input_conf, title,
@@ -177,7 +178,7 @@ class WatchModal(ModalScreen[str]):
                 self.app.notify,
                 text("watch_modal.failed", code=outcome.returncode),
                 severity="error",
-                timeout=8,
+                timeout=NOTICE_ERROR_S,
             )
             self._dismiss_from_thread("failed")
         elif outcome.status != "stale":
@@ -186,7 +187,7 @@ class WatchModal(ModalScreen[str]):
             if title and not self._position:
                 try:
                     self.app.call_from_thread(
-                        self.app.notify, text("watch_modal.finished", title=title[:50]), timeout=4
+                        self.app.notify, text("watch_modal.finished", title=title[:50]), timeout=NOTICE_RESULT_S
                     )
                 except Exception:
                     pass
@@ -260,7 +261,7 @@ class WatchModal(ModalScreen[str]):
         if codec and not self._stopped:
             config = getattr(self.app, "config", None)
             notice = software_notice(codec, prefer_av1=bool(config and config.prefer_av1))
-            self.app.call_from_thread(self.app.notify, notice, severity="warning", timeout=10)
+            self.app.call_from_thread(self.app.notify, notice, severity="warning", timeout=NOTICE_LONG_S)
 
     def _skip_sponsor_segment(self, pos: float, paused: bool) -> bool:
         config = getattr(self.app, "config", None)
@@ -276,7 +277,7 @@ class WatchModal(ModalScreen[str]):
         self.app.call_from_thread(
             self.notify,
             text("watch_modal.skipped", category=segment.category, seconds=int(segment.end - segment.start)),
-            timeout=3,
+            timeout=NOTICE_NORMAL_S,
         )
         return True
 
@@ -319,7 +320,7 @@ class WatchModal(ModalScreen[str]):
 
     def action_step(self, result: str) -> None:
         if self._position is None:
-            self.notify(text("watch_modal.not_a_playlist"), timeout=2)
+            self.notify(text("watch_modal.not_a_playlist"), timeout=NOTICE_BRIEF_S)
             return
         self._end(result)
 

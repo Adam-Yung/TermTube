@@ -3,11 +3,7 @@
 from __future__ import annotations
 
 from src.sponsorblock import Segment
-
-POLL_INTERVAL_S = 1.0
-"""How often the players ask mpv for its position."""
-_MIN_EARLY_POLL_S = 0.1
-_PAST_START_S = 0.05
+from src.tuning import MIN_EARLY_POLL_S, PAST_START_S, POLL_INTERVAL_S
 
 
 class SegmentSkipper:
@@ -37,4 +33,4 @@ class SegmentSkipper:
         ahead = self.segments[self._next].start - pos
         if not 0 < ahead < POLL_INTERVAL_S:
             return None
-        return max(_MIN_EARLY_POLL_S, ahead + _PAST_START_S)
+        return max(MIN_EARLY_POLL_S, ahead + PAST_START_S)

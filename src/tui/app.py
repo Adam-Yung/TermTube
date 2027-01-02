@@ -22,9 +22,8 @@ from src.tui.fmt import escape_markup
 from src.tui.layout import HORIZONTAL_BREAKPOINTS
 from src.tui.wheel import LINES_PER_EVENT
 from src.tui.widgets.app_header import AppHeader
+from src.tuning import HOUSEKEEPING_DELAY_S, KILL_TIMEOUT_S, NOTICE_ERROR_S, NOTICE_RESULT_S, TICK_S
 from src.ui import thumbnail
-
-_HOUSEKEEPING_DELAY_S = 60.0
 
 
 class TermTubeApp(App, inherit_bindings=False):
@@ -72,7 +71,7 @@ class TermTubeApp(App, inherit_bindings=False):
             self.exits.attach(asyncio.get_running_loop())
         self._watch_for_stalls()
         threading.Thread(target=self._warmup_ytdlp, daemon=True).start()
-        self.set_timer(_HOUSEKEEPING_DELAY_S, self._launch_housekeeping)
+        self.set_timer(HOUSEKEEPING_DELAY_S, self._launch_housekeeping)
 
         from src.tui.screens.main_screen import MainScreen
 
@@ -86,14 +85,14 @@ class TermTubeApp(App, inherit_bindings=False):
         self._stall_file = stall_dump.open_dump_file()
         if self._stall_file:
             stall_dump.arm(self._stall_file)
-            self.set_interval(stall_dump.TICK_S, partial(stall_dump.arm, self._stall_file))
+            self.set_interval(TICK_S, partial(stall_dump.arm, self._stall_file))
 
     def _store_save_failed(self, message: str) -> None:
         """Tell the user from whichever thread the failing save ran on."""
         if threading.get_ident() == self._thread_id:
-            self.notify(message, severity="error", timeout=8)
+            self.notify(message, severity="error", timeout=NOTICE_ERROR_S)
         else:
-            self.call_from_thread(self.notify, message, severity="error", timeout=8)
+            self.call_from_thread(self.notify, message, severity="error", timeout=NOTICE_ERROR_S)
 
     def call_ui(self, fn, *args, **kwargs):
         """``call_from_thread`` for a worker thread that may outlive the app: once it is closing the call is dropped.
@@ -137,7 +136,7 @@ class TermTubeApp(App, inherit_bindings=False):
         for screen in self.screen_stack:
             for header in screen.query(AppHeader):
                 header.set_incognito(on)
-        self.notify(text("app.incognito_on" if on else "app.incognito_off"), timeout=4)
+        self.notify(text("app.incognito_on" if on else "app.incognito_off"), timeout=NOTICE_RESULT_S)
 
     @staticmethod
     def _warmup_ytdlp() -> None:
@@ -178,7 +177,7 @@ class TermTubeApp(App, inherit_bindings=False):
         thumbnail.discard_private()
         try:
             from src.plat import ProcessRegistry
-            ProcessRegistry.get().kill_all(timeout=1.5)
+            ProcessRegistry.get().kill_all(timeout=KILL_TIMEOUT_S)
         except Exception:
             pass
         try:

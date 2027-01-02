@@ -6,9 +6,9 @@ from functools import partial
 from src.entries import Entry
 from src.strings import text
 from src.tui.fmt import fmt_day_group
-from src.tui.screens.mixins.feed_rows import SEARCH_FETCH_COUNT
 from src.tui.views import PLAYLIST_VIEW, is_library_view
 from src.tui.widgets.video_list import VideoListPanel
+from src.tuning import SEARCH_FETCH_COUNT
 
 _EMPTY_LIBRARY = {
     "library": "feed_loader.empty_library",

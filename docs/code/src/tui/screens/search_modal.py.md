@@ -7,3 +7,5 @@ Search prompt on `PromptListModal` (shared layout, Up/Down, Esc). Dismisses the 
 - Up/Down highlight a row without touching the input; Enter submits the highlighted row, else the typed text. Typing resets the highlight.
 - `Ctrl+D` forgets the highlighted history query. It is a priority binding because `Input` binds `ctrl+d` to delete-right.
 - Recording the query is the caller's job (`MainScreen._open_search_dialog`), so cancelling never writes.
+
+Reviewed: 1f6d4b3e Runtime values moved to src/tuning.py. The defaults and calling sequence are unchanged.

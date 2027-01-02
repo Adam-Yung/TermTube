@@ -44,7 +44,7 @@ the video command otherwise silences mpv completely (`--msg-level=all=no`) and t
 `run_mpv_with_retries(build_cmd, ...)` is the only place mpv is spawned and retried; the audio controller (`headless=True`, stderr captured) and `WatchModal` (`headless=False`, stderr discarded) share it and keep their own command builders. It returns an `MpvOutcome` instead of acting on it:
 
 - `ok` (exit 0, 4, or a run code 10, 11, 12) and `killed` (exit 3, the stop key or a signal) are normal exits; the caller decides what each means (audio advances the queue on `ok` and says nothing on `killed`; video dismisses on both).
-- Any other exit retries after 1 s, up to `MPV_MAX_ATTEMPTS` (3), then `failed` with the last exit code and stderr. `build_cmd(attempt)` is where a caller re-resolves an expired stream URL for attempts after the first.
+- Any other exit retries after 1 s, up to `PLAYER_ATTEMPTS` (3), then `failed` with the last exit code and stderr. `build_cmd(attempt)` is where a caller re-resolves an expired stream URL for attempts after the first.
 - mpv's stdin is `DEVNULL` and the audio command uses `--no-input-terminal`, not `--no-terminal`: mpv must not read the TUI's keystrokes, but its error messages (`--msg-level=all=error`) must reach the captured stderr. With `--no-terminal` a Windows failure read "exit code 2, no stderr output" and the cause was invisible.
 - Captured stderr is decoded as UTF-8 with `errors="replace"`, never the locale codec: on Windows without UTF-8 mode (cp1252) a title containing `ā` made `communicate()` raise and left `returncode` unset.
 - `stale` is returned when `is_stale()` is true before a launch or after an exit; the process may have run, and the caller discards the result.

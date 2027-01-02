@@ -17,15 +17,15 @@ from src import logger
 from src.entries import Entry
 from src.tui.card_art import Art, kitty_delete, make_art
 from src.tui.widgets.thumbnail_widget import pixel_images_enabled, pixel_protocol
+from src.tuning import (
+    FETCH_DWELL_S,
+    MIN_PICTURES,
+    PICTURE_ROUNDS,
+)
+from src.tuning import (
+    PICTURE_LANES as LANES,
+)
 from src.ui import thumbnail
-
-LANES = 4
-"""Pictures fetched and drawn at the same time."""
-FETCH_DWELL_S = 0.15
-"""A page is looked at this long before its missing pictures are asked for, so paging through fetches nothing."""
-_MIN_KEPT = 96
-_KEPT_ROUNDS = 3
-"""Pictures kept: as many as this times what one page and the next one need."""
 
 
 class Key(NamedTuple):
@@ -182,7 +182,7 @@ class CardPictures:
         self._queue.discard(key)
         self._free(self._made.pop(key, None))
         self._made[key] = art
-        while len(self._made) > max(_MIN_KEPT, _KEPT_ROUNDS * len(self._wanted)):
+        while len(self._made) > max(MIN_PICTURES, PICTURE_ROUNDS * len(self._wanted)):
             self._free(self._made.popitem(last=False)[1])
         self._on_ready(key.vid)
 

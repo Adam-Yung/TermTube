@@ -18,3 +18,5 @@ An unchanged ordered set of jobs keeps its dwell and queue. A move inside the gr
 and postpone the first missing pictures. Disk reads can outlast the dwell. The queue reserves the id for one lane until
 the UI accepts its result, so the UI can discard a duplicate waiting for that same size. A failed attempt with an old address
 leaves the new address for the lane to take next.
+
+Reviewed: fe7870cb Runtime values moved to src/tuning.py. The defaults and calling sequence are unchanged.

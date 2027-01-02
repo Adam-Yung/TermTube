@@ -22,3 +22,5 @@ A daemon thread checks stdin every `WATCH_S` with `poll`: `POLLHUP` means the te
 ## Tests
 
 `src/tests/unit/test_shutdown.py` runs a minimal Textual app with these handlers on a real pseudo-terminal.
+
+Reviewed: 07d39362 Runtime values moved to src/tuning.py. The defaults and calling sequence are unchanged.

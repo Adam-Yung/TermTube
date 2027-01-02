@@ -17,6 +17,7 @@ from src.strings import text
 from src.tui.fmt import escape_markup, fmt_clock
 from src.tui.layout import MIN_INFO_ROWS
 from src.tui.widgets.segment_bar import SegmentBar
+from src.tuning import ANIMATION_STEP_S, DURATION_DELTA_S, POSITION_DELTA_S
 
 _WAVE_CHARS = "▁▂▃▄▅▆▇█"
 _COLUMNS = 5
@@ -230,7 +231,7 @@ class ActionBar(Widget):
         self._buffering_since = time.monotonic()
         self._wave_frame = 0
         if self._wave_timer is None:
-            self._wave_timer = self.set_interval(0.4, self._animate_wave)
+            self._wave_timer = self.set_interval(ANIMATION_STEP_S, self._animate_wave)
         self._set_mode_player()
 
     def update_progress(self, pos: float, dur: float, paused: bool) -> None:
@@ -241,8 +242,8 @@ class ActionBar(Widget):
         # Skip redraws for sub-half-second drift with unchanged pause state.
         if (
             paused == self._paused
-            and abs(pos - self._pos) < 0.5
-            and abs(dur - self._dur) < 1.0
+            and abs(pos - self._pos) < POSITION_DELTA_S
+            and abs(dur - self._dur) < DURATION_DELTA_S
         ):
             return
         self._pos = pos

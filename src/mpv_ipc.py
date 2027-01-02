@@ -14,6 +14,7 @@ from functools import partial
 from typing import Any
 
 from src.plat import IS_WINDOWS
+from src.tuning import IPC_TIMEOUT_S as _POLL_TIMEOUT
 
 _persistent_sockets: dict[str, socket.socket] = {}
 _persistent_lock = threading.Lock()
@@ -23,7 +24,6 @@ _ipc_locks_lock = threading.Lock()
 
 
 _IPC_LOCKS_MAX = 20
-_POLL_TIMEOUT = 1.0
 
 PollResult = tuple[float | None, float | None, bool]  # time_pos, duration, is_paused
 

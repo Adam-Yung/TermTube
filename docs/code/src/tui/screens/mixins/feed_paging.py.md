@@ -13,4 +13,4 @@ The next batch of a private search frame also uses `Cache.private_view()`.
 
 `panel.stop_waiting()` and `panel.note_extended()` say that a wait is over and that rows arrived; the panel decides what the user sees of it.
 
-Reviewed: 96859e27
+Reviewed: 3f2e7a7f Runtime values moved to src/tuning.py. The defaults and calling sequence are unchanged.

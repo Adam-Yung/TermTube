@@ -1,3 +1,3 @@
 # src/tui/screens/mixins/feed_rows.py
 
-Batch sizes and the two row helpers shared by the loader, paging and sources. `STASH_COUNT` (20) is the least the Home stash keeps; a taller page asks for a whole page.
+`tag_yt` copies rows before adding the account badge so a cached video can also appear in a public list. Batch and stash limits live in [tuning](../../../tuning.py.md).

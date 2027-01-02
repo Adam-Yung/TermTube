@@ -1,6 +1,6 @@
 # Playback: audio and video
 
-> Verified: 2027-01-02 03:54 · Sources: `src/tui/audio_controller.py`, `src/tui/audio_launch.py`, `src/tui/audio_queue.py`, `src/player.py`, `src/streams.py`, `src/tui/screens/watch_modal.py`, `src/progress.py`, `src/tui/screens/mixins/playlist_rows.py`, `src/tui/screens/watch_decoding.py`
+> Verified: 2027-01-02 04:02 · Sources: `src/tui/audio_controller.py`, `src/tui/audio_launch.py`, `src/tui/audio_queue.py`, `src/player.py`, `src/streams.py`, `src/tui/screens/watch_modal.py`, `src/progress.py`, `src/tui/screens/mixins/playlist_rows.py`, `src/tui/screens/watch_decoding.py`
 > State: partial
 > Serves: `playback`
 > Owns: `src/tui/audio_*.py`, `src/player.py`, `src/mpv_ipc.py`, `src/streams.py`, `src/sponsorblock.py`, `src/progress.py`, `src/playlist_fetch.py`, `src/tui/segment_skip.py`, `src/tui/screens/watch_*.py`, `src/tui/screens/queue_screen.py`, `src/tui/screens/quality_modal.py`, `src/tui/screens/mixins/audio_bar.py`, `src/tui/screens/mixins/playlist_rows.py`, `src/tui/widgets/segment_bar.py`

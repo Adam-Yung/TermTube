@@ -5,7 +5,7 @@ The bottom-right box of the detail panel. It is either the shortcut grid (action
 ## Rules
 
 - `set_player_mode` starts a buffering state: `dur == 0` draws an animated wave and a "Buffering… (Ns)" counter. The first `update_progress` with `dur > 0` stops the wave timer. "Buffering" that never ends means no `PlayerStateUpdated`/poll reached the bar, not a bug here (see `docs/features/architecture.md`, "Buffering stuck").
-- `update_progress` ignores changes under 0.5 s position and 1 s duration while the pause state is unchanged. This keeps a paused or steady bar from re-rendering on every 0.5 s poll.
+- `update_progress` ignores changes under 0.5 s position and 1 s duration while the pause state is unchanged. This keeps a paused or steady bar from re-rendering on every one-second poll.
 - `set_actions_mode` clears segments, queue length and the wave timer. Call it on every stop path or the next track inherits the old SponsorBlock overlay.
 - `set_segments` overlays SponsorBlock ranges in green. The drawing and its per-column cache are `SegmentBar` (`segment_bar.py`), shared with the video player.
 - Theme colours come from `app.config.theme` and fall back to crimson when the app has no config (isolated widget tests). List rows and the Library rail ask `accent_color`; the pickers in `screens/` read `THEME_COLORS` directly. Call `refresh_theme` after a theme change; Rich markup is baked into the Static widgets.

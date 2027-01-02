@@ -32,3 +32,5 @@ SIGTERM and SIGHUP go to `shutdown.ExitRequest` (`shutdown.py.md`), which quits 
 `_emergency_cleanup` also discards incognito thumbnails.
 
 `--new-window` hands `terminals.open_window` only absolute paths. Without a `DIR` it passes the hidden `--cwd`, so the new window's Local tab lists the caller's folder while it still starts on Home. The window's arguments arrive packed, hence `terminals.unpack_args` before parsing.
+
+Reviewed: 6ac76bee Runtime values moved to src/tuning.py. The defaults and calling sequence are unchanged.

@@ -21,3 +21,5 @@ It replaces the per-module `_load/_save/_lock/_cache` copies.
 ## Limits
 
 Only one process is protected against itself; two TermTube instances writing the same file still last-write-wins.
+
+Reviewed: 6d59721f Runtime values moved to src/tuning.py. The defaults and calling sequence are unchanged.

@@ -1,9 +1,9 @@
 # Architecture: the wiring map
 
-> Verified: 2027-01-02 03:45 · Sources: `src/tui/app.py`, `src/main.py`, `src/tui/screens/main_screen.py`, `src/tui/messages.py`
+> Verified: 2027-01-02 04:02 · Sources: `src/tuning.py`, `src/tui/app.py`, `src/main.py`, `src/tui/screens/main_screen.py`, `src/tui/messages.py`
 > State: built
 > Serves: `ui`, `quality`
-> Owns: `src/__init__.py`, `src/main.py`, `src/entries.py`, `src/store.py`, `src/strings.py`, `src/strings.json`, `src/stall_dump.py`, `src/shutdown.py`, `src/tui/__init__.py`, `src/tui/app.py`, `src/tui/messages.py`, `src/ui/__init__.py`
+> Owns: `src/tuning.py`, `src/__init__.py`, `src/main.py`, `src/entries.py`, `src/store.py`, `src/strings.py`, `src/strings.json`, `src/stall_dump.py`, `src/shutdown.py`, `src/tui/__init__.py`, `src/tui/app.py`, `src/tui/messages.py`, `src/ui/__init__.py`
 
 ## What it does
 
@@ -13,6 +13,7 @@ How the pieces connect. For why a file is written the way it is, read its mirror
 
 | Layer | File | Role |
 |---|---|---|
+| Runtime tuning | `src/tuning.py` | Timing, request limits, paging, memory bounds and notices. Each value documents its purpose. |
 | Entry | `src/main.py` (dependency check in `src/deps.py`) | CLI args, logger, imports `textual_image` before Textual, launches the app |
 | Exit | `src/shutdown.py` | SIGHUP, SIGTERM and a lost terminal quit the app, forced after a few seconds |
 | App | `src/tui/app.py` | `TermTubeApp`: config and cache, screen push, housekeeping, warm-ups; with `--debug`, the freeze dump (`src/stall_dump.py`) |

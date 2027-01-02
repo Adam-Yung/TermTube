@@ -27,6 +27,18 @@ from src.innertube_pages import (
 )
 from src.innertube_rows import channel_video, playlist_item, playlist_video, short_video
 from src.local_files import is_local_id
+from src.tuning import (
+    API_RETRY_S as _RETRY_DELAY_S,
+)
+from src.tuning import (
+    BROWSE_TIMEOUT_S,
+    DETAIL_TIMEOUT_S,
+    MAX_CHANNEL_PLAYLISTS,
+    MAX_PLAYLIST_PAGES,
+    MAX_SEARCH_PAGES,
+    POST_TIMEOUT_S,
+    SUGGEST_TIMEOUT_S,
+)
 
 _PLAYER_URL = "https://www.youtube.com/youtubei/v1/player?prettyPrint=false"
 _BROWSE_URL = "https://www.youtube.com/youtubei/v1/browse?prettyPrint=false"
@@ -96,7 +108,6 @@ def _request(
     return None
 
 
-_RETRY_DELAY_S = 1.0
 _sleep = time.sleep
 """Pause before the one retry; tests replace it."""
 
@@ -124,7 +135,7 @@ def _post_once(url: str, payload: dict, timeout: int) -> dict | None:
         return None
 
 
-def _post_json(url: str, payload: dict, *, timeout: int = 8, strict: bool = False) -> dict | None:
+def _post_json(url: str, payload: dict, *, timeout: int = POST_TIMEOUT_S, strict: bool = False) -> dict | None:
     """POST JSON; the parsed response, or None on any error.
 
     A 429, a 5xx or a failed connection is retried once after ``_RETRY_DELAY_S``. With ``strict`` the second
@@ -153,7 +164,7 @@ def fetch_video_details(video_id: str) -> dict | None:
 
     # A new focus can try again. Do not keep a worker asleep for a row the user may have left.
     try:
-        data = _post_once(_PLAYER_URL, payload, timeout=3)
+        data = _post_once(_PLAYER_URL, payload, timeout=DETAIL_TIMEOUT_S)
     except SourceError as exc:
         logger.debug("%s", exc.detail)
         return None
@@ -176,15 +187,12 @@ _TAB_PARSERS: dict[str, Callable[[dict], Entry | None]] = {
 }
 
 
-_BROWSE_TIMEOUT_S = 12  # a page of a channel, playlist or Mix is larger than the other replies
-
-
 def _post_page(url: str, payload: dict, *, later: bool) -> dict | None:
     """The reply to a page request. A failed first page is None (the caller has another source).
 
     A failed ``later`` page has no other source and must not read as the end of the list: it raises a ``SourceError``.
     """
-    data = _post_json(url, payload, timeout=_BROWSE_TIMEOUT_S, strict=later)
+    data = _post_json(url, payload, timeout=BROWSE_TIMEOUT_S, strict=later)
     if data is None and later:
         raise ExtractionFailed("innertube: a later page came back unusable")
     return data
@@ -260,8 +268,6 @@ def fetch_mix_page(playlist_id: str, token: str = "") -> ChannelPage:
     return ChannelPage(*mix_page(data, playlist_id, not token))
 
 
-_MAX_PLAYLIST_PAGES = 4
-_MAX_SEARCH_PAGES = 12
 _SORT_CODES = {"date": 2, "views": 3}
 _TYPE_CODES = {"video": 1, "channel": 2, "playlist": 3}
 
@@ -292,7 +298,7 @@ def search(
     channel and playlist rows. ``sort`` is ``relevance``/``date``/``views``. Anonymous. Empty on a bad reply; a failed
     first page (after one retry) raises ``RateLimited``/``NetworkDown``.
 
-    Follows continuation tokens until ``count`` entries are collected or ``_MAX_SEARCH_PAGES`` pages are read.
+    Follows continuation tokens until ``count`` entries are collected or ``MAX_SEARCH_PAGES`` pages are read.
     ``on_first_batch`` receives the first page's entries as soon as that page arrives.
     """
     skip_ids = skip_ids or set()
@@ -301,7 +307,7 @@ def search(
         payload["params"] = params
     results: list[Entry] = []
     seen = set(skip_ids)
-    for _ in range(_MAX_SEARCH_PAGES):
+    for _ in range(MAX_SEARCH_PAGES):
         data = _post_json(_SEARCH_URL, payload, strict=not results)
         if not data:
             break
@@ -342,14 +348,14 @@ def fetch_channel_info(channel_url: str) -> dict | None:
     return channel_info(data, channel_id)
 
 
-def fetch_channel_playlists(channel_id: str, *, count: int = 80) -> list[PlaylistEntry]:
+def fetch_channel_playlists(channel_id: str, *, count: int = MAX_CHANNEL_PLAYLISTS) -> list[PlaylistEntry]:
     """Playlists of a channel from /browse, following continuations up to ``count``. Anonymous.
 
     Empty when the first page fails; a later page that fails ends the list with what was read.
     """
     entries: list[PlaylistEntry] = []
     token = ""
-    for _ in range(_MAX_PLAYLIST_PAGES):
+    for _ in range(MAX_PLAYLIST_PAGES):
         try:
             page = fetch_channel_page(channel_id, "playlists", token)
         except SourceError as exc:
@@ -364,7 +370,6 @@ def fetch_channel_playlists(channel_id: str, *, count: int = 80) -> list[Playlis
 
 _SUGGEST_HOST = "suggestqueries.google.com"
 _SUGGEST_MAX_BYTES = 16 * 1024
-_SUGGEST_TIMEOUT = 2
 _SUGGEST_HEADERS = {"User-Agent": _HEADERS["User-Agent"], "Accept": "application/json"}
 
 
@@ -385,7 +390,7 @@ def fetch_suggestions(query: str) -> list[str]:
     """
     path = "/complete/search?" + urllib.parse.urlencode({"client": "firefox", "ds": "yt", "q": query})
     reply = _request("GET", _SUGGEST_HOST, path, body=None, headers=_SUGGEST_HEADERS,
-                     timeout=_SUGGEST_TIMEOUT, max_bytes=_SUGGEST_MAX_BYTES)
+                     timeout=SUGGEST_TIMEOUT_S, max_bytes=_SUGGEST_MAX_BYTES)
     if reply is None or reply[0] != 200:
         return []
     return parse_suggestions(reply[1])

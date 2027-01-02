@@ -16,6 +16,13 @@ import time
 from pathlib import Path
 
 from src.strings import text
+from src.tuning import (
+    CLIPBOARD_TIMEOUT_S as _CLIPBOARD_TIMEOUT_S,
+)
+from src.tuning import (
+    KILL_WAIT_S,
+    ORPHAN_SOCKET_TIMEOUT_S,
+)
 
 IS_WINDOWS = sys.platform == "win32"
 IS_MACOS = sys.platform == "darwin"
@@ -172,9 +179,6 @@ def _clipboard_commands() -> list[list[str]]:
     return [cmd for cmd in linux if shutil.which(cmd[0])]
 
 
-_CLIPBOARD_TIMEOUT_S = 5.0
-
-
 def clipboard_copy(text: str) -> bool:
     """Copy text to the system clipboard. Returns True on success."""
     data = text.encode("utf-16le") if IS_WINDOWS else text.encode()
@@ -209,10 +213,6 @@ def get_terminal_popen_kwargs() -> dict:
     return {"start_new_session": True}
 
 
-_KILL_WAIT_S = 1.0
-_ORPHAN_SOCKET_TIMEOUT_S = 0.2
-
-
 def terminate_process(proc, *, timeout: float = 3.0) -> None:
     """terminate(), wait up to timeout, then kill(). Accepts None."""
     if proc is None or proc.poll() is not None:
@@ -223,7 +223,7 @@ def terminate_process(proc, *, timeout: float = 3.0) -> None:
     except Exception:
         try:
             proc.kill()
-            proc.wait(timeout=_KILL_WAIT_S)
+            proc.wait(timeout=KILL_WAIT_S)
         except Exception:
             pass
 
@@ -302,7 +302,7 @@ def _kill_if_running(proc: subprocess.Popen) -> None:
     try:
         if proc.poll() is None:
             proc.kill()
-            proc.wait(timeout=_KILL_WAIT_S)
+            proc.wait(timeout=KILL_WAIT_S)
     except (OSError, subprocess.TimeoutExpired):
         pass
 
@@ -333,7 +333,7 @@ def _quit_orphan(path: Path) -> None:
         if not stat.S_ISSOCK(info.st_mode) or info.st_uid != os.getuid():
             return
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as ipc:
-            ipc.settimeout(_ORPHAN_SOCKET_TIMEOUT_S)
+            ipc.settimeout(ORPHAN_SOCKET_TIMEOUT_S)
             ipc.connect(str(path))
             ipc.sendall(b'{"command":["quit"]}\n')
     except ConnectionRefusedError:

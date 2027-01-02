@@ -7,6 +7,7 @@ from textual.widgets import RichLog
 
 from src import logger
 from src.strings import text
+from src.tuning import LOG_BATCH, LOG_DRAIN_S, NOTICE_BRIEF_S
 
 _LEVEL_STYLES = {
     "DEBUG": "dim",
@@ -15,8 +16,6 @@ _LEVEL_STYLES = {
     "ERROR": "red",
     "CRITICAL": "red bold",
 }
-_DRAIN_INTERVAL_S = 0.2
-_DRAIN_MAX_PER_TICK = 200
 _MARKUP = re.compile(r"\[/?[^\]]*\]")
 
 
@@ -35,7 +34,7 @@ class DebugLogMixin:
         self.query_one("#debug-log").display = False
         if logger.is_debug():
             logger.register_tui_sink(self._on_log_record)
-            self.set_interval(_DRAIN_INTERVAL_S, self._drain_log_queue)
+            self.set_interval(LOG_DRAIN_S, self._drain_log_queue)
             logger.info("debug log wired to TUI sink")
             self._log(text("debug_log.active", file=logger.log_file()))
 
@@ -50,7 +49,7 @@ class DebugLogMixin:
             log.write(text("debug_log.disabled"))
             log.write(text("debug_log.restart_hint"))
             log.write(text("debug_log.log_location"))
-        self.notify(text("debug_log.visible"), timeout=2)
+        self.notify(text("debug_log.visible"), timeout=NOTICE_BRIEF_S)
 
     def _on_log_record(self, level: str, msg: str) -> None:
         """Logger sink, called from any thread while the logging handler lock is held: it must never block.
@@ -61,7 +60,7 @@ class DebugLogMixin:
         self._log_queue.put((level, msg))
 
     def _drain_log_queue(self) -> None:
-        for _ in range(_DRAIN_MAX_PER_TICK):
+        for _ in range(LOG_BATCH):
             try:
                 level, msg = self._log_queue.get_nowait()
             except queue.Empty:

@@ -1,6 +1,6 @@
 # Where the data comes from
 
-> Verified: 2027-01-02 03:57 · Sources: `src/ytdlp.py`, `src/innertube.py`, `src/feed_cursor.py`, `src/feed_cache.py`, `src/cache.py`, `src/errors.py`, `src/tui/screens/mixins/feed_loader.py`
+> Verified: 2027-01-02 04:02 · Sources: `src/ytdlp.py`, `src/innertube.py`, `src/feed_cursor.py`, `src/feed_cache.py`, `src/cache.py`, `src/errors.py`, `src/tui/screens/mixins/feed_loader.py`
 > State: built
 > Serves: `browse`
 > Owns: `src/ytdlp.py`, `src/innertube*.py`, `src/flat_entries.py`, `src/feed_cache.py`, `src/feed_cursor.py`, `src/cache.py`, `src/errors.py`

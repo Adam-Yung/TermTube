@@ -13,10 +13,10 @@ from src import local_files
 from src.path_match import Hit, PathIndex, Result
 from src.strings import text
 from src.tui.screens.prompt_list_modal import PromptListModal
+from src.tuning import LOCAL_REMATCH_S
 
 _MAX_ROWS = 8
 _ROW_WIDTH = 52
-_REMATCH_S = 0.15
 
 
 def _icon(path: str, is_folder: bool) -> str:
@@ -95,7 +95,7 @@ class LocalSearchModal(PromptListModal):
         self._index.extend([rel for rel, _path, _folder in rows])
         self._where.extend((path, folder) for _rel, path, folder in rows)
         if self._rematch is None:
-            self._rematch = self.set_timer(_REMATCH_S, self._rematch_now)
+            self._rematch = self.set_timer(LOCAL_REMATCH_S, self._rematch_now)
         self._status()
 
     def _rematch_now(self) -> None:

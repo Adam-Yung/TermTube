@@ -9,6 +9,7 @@ from textual.widget import Widget
 from textual.widgets import Static
 
 from src.strings import text
+from src.tuning import ANIMATION_STEP_S
 
 _SPINNER = ("⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏")
 
@@ -52,7 +53,7 @@ class AppHeader(Widget):
             return
         self._frame = 0
         self.query_one("#header-status", Static).update(_SPINNER[0])
-        self._spinner_timer = self.set_interval(0.4, self._animate_spinner)
+        self._spinner_timer = self.set_interval(ANIMATION_STEP_S, self._animate_spinner)
 
     def set_status_idle(self) -> None:
         if self._spinner_timer:

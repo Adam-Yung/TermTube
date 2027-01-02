@@ -9,3 +9,5 @@ One lazy, flat yt-dlp listing of an account feed (Home, History on YouTube, Watc
 - `FeedLoaderMixin._revalidate` also uses it: a stale-but-valid Home cache is read once behind the shown rows; the cursor then stays the view's cursor.
 
 - `playlists=True` (Home only) keeps playlist and Mix rows: `flat_entries.playlist_row` turns a `YoutubeTab` entry with a `playlist?list=` url into a list row (`_is_playlist`, id = the list id). The other account feeds list videos and keep dropping them. **[verify live]**: that the signed-in Home returns such entries was read from yt-dlp's `_extract_lockup_view_model`, not seen with real cookies.
+
+Reviewed: c5f2173c Runtime values moved to src/tuning.py. The defaults and calling sequence are unchanged.

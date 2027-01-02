@@ -8,3 +8,5 @@ eight are a stall.
 - It holds stacks only (files, lines, function names), no values, so it needs no redaction.
 - One countdown exists per process; nothing else may call `faulthandler.dump_traceback_later`.
 - A Mac that sleeps for more than 8 s may leave one dump that is not a freeze.
+
+Reviewed: b0e86124 Runtime values moved to src/tuning.py. The defaults and calling sequence are unchanged.

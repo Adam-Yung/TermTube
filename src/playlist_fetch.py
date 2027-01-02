@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 from src import innertube, logger
-from src.channel_pager import MAX_ENTRIES
 from src.entries import Entry, PlaylistEntry, VideoEntry
+from src.tuning import MAX_CHANNEL_ENTRIES
 
 
 def page_fetcher(playlist_id: str):
@@ -23,7 +23,7 @@ def first_page(row: PlaylistEntry, config, cache) -> innertube.ChannelPage:
         return page
     logger.debug("InnerTube playlist empty; falling back to yt-dlp")
     url = row.get("url") or f"https://www.youtube.com/playlist?list={playlist_id}"
-    return innertube.ChannelPage(ytdlp.fetch_page_batch(url, config, cache, count=MAX_ENTRIES))
+    return innertube.ChannelPage(ytdlp.fetch_page_batch(url, config, cache, count=MAX_CHANNEL_ENTRIES))
 
 
 def videos_only(entries: list[Entry]) -> list[VideoEntry]:
@@ -37,12 +37,12 @@ def videos_only(entries: list[Entry]) -> list[VideoEntry]:
 
 
 def fetch_videos(row: PlaylistEntry, config, cache) -> tuple[list[VideoEntry], str]:
-    """The playlist's videos up to ``MAX_ENTRIES``, and YouTube's reason when it refuses to list them."""
+    """The playlist's videos up to ``MAX_CHANNEL_ENTRIES``, and YouTube's reason when it refuses to list them."""
     page = first_page(row, config, cache)
     reason = (page.info or {}).get("unavailable", "")
     entries, token = list(page.entries), page.token
-    while token and len(entries) < MAX_ENTRIES:
+    while token and len(entries) < MAX_CHANNEL_ENTRIES:
         page = page_fetcher(row["id"])(row["id"], token)
         entries.extend(page.entries)
         token = page.token
-    return videos_only(entries[:MAX_ENTRIES]), reason
+    return videos_only(entries[:MAX_CHANNEL_ENTRIES]), reason

@@ -20,6 +20,7 @@ from src.tui.audio_queue import AudioQueueMixin
 from src.tui.fmt import escape_markup
 from src.tui.messages import AudioSegmentsLoaded, AudioTrackChanged, PlayerStateUpdated
 from src.tui.segment_skip import POLL_INTERVAL_S, SegmentSkipper
+from src.tuning import NOTICE_ERROR_S, NOTICE_NORMAL_S, NOTICE_RESULT_S
 
 
 def _no_log(_markup: str) -> None:
@@ -214,13 +215,17 @@ class AudioController(AudioQueueMixin, AudioLaunchMixin):
         self._reset_playback()
         if self._queue:
             if title:
-                self._app.notify(text("audio_controller.next_track", title=escape_markup(title[:40])), timeout=3)
+                self._app.notify(
+                    text("audio_controller.next_track", title=escape_markup(title[:40])), timeout=NOTICE_NORMAL_S
+                )
             self._advance_queue(entry)
         else:
             self._played.clear()
             self._broadcast_stopped()
             if title:
-                self._app.notify(text("audio_controller.finished", title=escape_markup(title[:50])), timeout=4)
+                self._app.notify(
+                    text("audio_controller.finished", title=escape_markup(title[:50])), timeout=NOTICE_RESULT_S
+                )
 
     def _on_failed(self, entry: Entry, returncode: int | None, stderr: str, session: int) -> None:
         if self._stale(session):
@@ -231,7 +236,7 @@ class AudioController(AudioQueueMixin, AudioLaunchMixin):
         detail = player.friendly_mpv_error(first_line) if first_line else f"exit code {returncode}"
         self.log(f"[red]Audio failed: {escape_markup(title[:50])} — {escape_markup(detail)}[/red]")
         shown = text("audio_controller.failed", title=title[:40], detail=detail[:80])
-        self._app.notify(escape_markup(shown), severity="error", timeout=8)
+        self._app.notify(escape_markup(shown), severity="error", timeout=NOTICE_ERROR_S)
         if not self._advance_queue(entry):
             self._broadcast_stopped()
 
@@ -286,5 +291,5 @@ class AudioController(AudioQueueMixin, AudioLaunchMixin):
                 category=segment.category,
                 seconds=int(segment.end - segment.start),
             ),
-            timeout=3,
+            timeout=NOTICE_NORMAL_S,
         )

@@ -25,6 +25,7 @@ from src.tui.screens.mixins.list_nav import ListNavMixin, lock_tab_bar
 from src.tui.screens.mixins.look_switch import LookSwitchMixin
 from src.tui.widgets.channel_info_panel import ChannelInfoPanel
 from src.tui.widgets.video_list import VideoListPanel
+from src.tuning import NOTICE_NORMAL_S
 
 _DEFAULT_TABS = ("videos", "playlists")
 _NO_SORT = {
@@ -244,7 +245,7 @@ class ChannelScreen(
         if sort and sort != self._sort:
             self._sort = sort
             if sort != "date":
-                self.notify(text("channel_screen.sort_slow"), timeout=3)
+                self.notify(text("channel_screen.sort_slow"), timeout=NOTICE_NORMAL_S)
             self._start_content_load()
 
     def action_bookmark(self) -> None:
@@ -257,9 +258,9 @@ class ChannelScreen(
         info = self._info_panel().info or {}
         name = self._display_name()
         if channel_bookmarks.toggle(channel_id, name, info.get("thumbnail", "")):
-            self.notify(text("channel_screen.following", name=escape_markup(name)), timeout=3)
+            self.notify(text("channel_screen.following", name=escape_markup(name)), timeout=NOTICE_NORMAL_S)
         else:
-            self.notify(text("channel_screen.unfollowed", name=escape_markup(name)), timeout=3)
+            self.notify(text("channel_screen.unfollowed", name=escape_markup(name)), timeout=NOTICE_NORMAL_S)
 
     def action_info(self) -> None:
         if not self._info_panel().toggle_description():

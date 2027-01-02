@@ -13,3 +13,5 @@ The data half of `VideoListPanel`: one flat list of entries and the pages cut fr
 
 `_cut` is the one place that turns entries into pages; Modern (`card_list.py`) and the list without pages (`pageless_list.py`) override it. `_index_of`
 finds an entry by id, or by identity when it has none.
+
+Reviewed: 1804aa51 Runtime values moved to src/tuning.py. The defaults and calling sequence are unchanged.

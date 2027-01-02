@@ -16,6 +16,7 @@ from src.progress import start_offset
 from src.strings import text
 from src.tui.fmt import escape_markup, fmt_clock
 from src.tui.urls import playback_target
+from src.tuning import NOTICE_NORMAL_S, PLAYER_ATTEMPTS
 
 
 @functools.cache
@@ -142,7 +143,7 @@ class AudioLaunchMixin:
         start = start_offset(entry, config)
         if start:
             resuming = text("audio_controller.resuming", clock=fmt_clock(start))
-            self._app.call_from_thread(self._app.notify, resuming, timeout=3)
+            self._app.call_from_thread(self._app.notify, resuming, timeout=NOTICE_NORMAL_S)
         command = _AudioCommand(
             config, entry, exe, input_conf, _socket_for(session), ytdl_format, stream_url, start
         )
@@ -165,7 +166,7 @@ class AudioLaunchMixin:
             self._clear_pending(session)
 
     def _log_retry(self, attempt: int) -> None:
-        self._app.call_from_thread(self.log, f"[dim]Retrying audio ({attempt}/{player.MPV_MAX_ATTEMPTS})…[/dim]")
+        self._app.call_from_thread(self.log, f"[dim]Retrying audio ({attempt}/{PLAYER_ATTEMPTS})…[/dim]")
 
     def _handle_outcome(self, outcome: player.MpvOutcome, entry: Entry, session: int) -> None:
         if outcome.status == "stale":

@@ -6,6 +6,7 @@ from src.entries import Entry
 from src.strings import text
 from src.tui.fmt import escape_markup
 from src.tui.messages import AudioQueueChanged
+from src.tuning import NOTICE_BRIEF_S, NOTICE_NORMAL_S
 
 
 class AudioQueueMixin:
@@ -39,13 +40,15 @@ class AudioQueueMixin:
             return
         entry_id = entry.get("id")
         if entry_id and self._is_current(entry):
-            self._app.notify(text("audio_controller.already_playing"), timeout=2)
+            self._app.notify(text("audio_controller.already_playing"), timeout=NOTICE_BRIEF_S)
         elif entry_id and self._is_queued(entry):
-            self._app.notify(text("audio_controller.already_queued"), timeout=2)
+            self._app.notify(text("audio_controller.already_queued"), timeout=NOTICE_BRIEF_S)
         else:
             self._queue.append(entry)
             title = entry.get("title", text("audio_controller.default_title"))
-            self._app.notify(text("audio_controller.added_to_queue", title=escape_markup(title[:40])), timeout=3)
+            self._app.notify(
+                text("audio_controller.added_to_queue", title=escape_markup(title[:40])), timeout=NOTICE_NORMAL_S
+            )
             self._queue_changed()
 
     def play_many(self, entries: list[Entry]) -> None:
@@ -72,7 +75,7 @@ class AudioQueueMixin:
             self._queue.extend(fresh)
             self._queue_changed()
         key = "audio_controller.queued_one" if len(fresh) == 1 else "audio_controller.queued_many"
-        self._app.notify(text(key, count=len(fresh)), timeout=3)
+        self._app.notify(text(key, count=len(fresh)), timeout=NOTICE_NORMAL_S)
         return len(fresh)
 
     def skip_audio(self) -> None:

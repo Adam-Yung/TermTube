@@ -7,3 +7,5 @@ Ctrl+D panel (`RichLog#debug-log`) that mirrors the `--debug` logger. Registered
 - `_log(msg)` takes Rich markup, writes it to the panel and its plain text (`_MARKUP` stripped) to the log file via `logger.file_only`. It is a no-op without `--debug`. Other mixins call it for user-visible progress lines.
 
 Logging design: `docs/decisions/logging.md`.
+
+Reviewed: e919213c Runtime values moved to src/tuning.py. The defaults and calling sequence are unchanged.

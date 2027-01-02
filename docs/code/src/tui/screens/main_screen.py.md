@@ -56,6 +56,8 @@ The avatar renders into the shared detail panel, so a cursor move must cancel it
 
 `_force_exit` discards incognito thumbnails itself: `os._exit` skips every other cleanup.
 
-Reviewed: 9f3668f0
+
 
 The list and detail panels come from `LookSwitchMixin` (`_new_list`, `_new_detail`), which also swaps them when the look changes; `_reload_list` fills a new list that could not take over the rows.
+
+Reviewed: 1e9d988e Runtime values moved to src/tuning.py. The defaults and calling sequence are unchanged.

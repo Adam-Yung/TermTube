@@ -27,3 +27,5 @@ All OS branching lives here: config/cache/log directories, mpv IPC endpoints, cl
 
 `get_terminal_popen_kwargs` starts the desktop shortcut's terminal detached; on Windows `CREATE_NEW_CONSOLE` gives `cmd` a window, since the launcher runs under `pythonw` with none.
 Only `cmd` needs that flag; GUI terminals ignore it.
+
+Reviewed: f57e0066 Runtime values moved to src/tuning.py. The defaults and calling sequence are unchanged.

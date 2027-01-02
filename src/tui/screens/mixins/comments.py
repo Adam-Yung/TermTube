@@ -7,8 +7,7 @@ from src import innertube_comments, logger
 from src.errors import RateLimited
 from src.innertube_comments import FAILED, Comments
 from src.tui.widgets.card_info import CardInfo
-
-COMMENTS_DWELL_S = 0.6  # two requests each: asked only for a video the cursor rests on
+from src.tuning import COMMENTS_DWELL_S
 
 
 class CommentsMixin:

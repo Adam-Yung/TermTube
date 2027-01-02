@@ -16,3 +16,5 @@ other tab pays for `path_match` or the walk.
   render).
 - The hint shows `indexing… N found`, then the count, and a note when a cap stopped the walk (`local_files.walk`).
 - No network: `innertube.fetch_suggestions` is never called here (`test_local_search.py` fails if it is).
+
+Reviewed: d7dc6fdf Runtime values moved to src/tuning.py. The defaults and calling sequence are unchanged.

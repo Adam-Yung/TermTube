@@ -14,8 +14,8 @@ from typing import Any
 
 from src import logger
 from src.plat import atomic_write
+from src.tuning import STORE_FLUSH_S as _FLUSH_DELAY
 
-_FLUSH_DELAY = 0.5
 _pending: weakref.WeakSet[JsonStore] = weakref.WeakSet()
 _failure_hook: Callable[[str], None] | None = None
 

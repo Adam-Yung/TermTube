@@ -9,8 +9,8 @@ from textual.events import Key
 from src.entries import Entry
 from src.strings import text
 from src.tui.fmt import escape_markup
+from src.tuning import NOTICE_RESULT_S, NOTICE_WARNING_S, UNDO_WINDOW_S
 
-_UNDO_WINDOW_S = 30.0
 _TITLE_MAX = 40
 
 _NOT_REMOVABLE = {
@@ -139,15 +139,15 @@ class ListToolsMixin:
             self._undo = None
             failed = len(targets) - count
             tail = text("list_tools.delete_failed_tail", failed=failed) if failed else ""
-            self.notify(text("list_tools.deleted", count=count, noun=noun, tail=tail), timeout=6)
+            self.notify(text("list_tools.deleted", count=count, noun=noun, tail=tail), timeout=NOTICE_WARNING_S)
         else:
             self._undo = (tab, removed, time.monotonic())
-            self.notify(text("list_tools.removed", count=count, noun=noun), timeout=4)
+            self.notify(text("list_tools.removed", count=count, noun=noun), timeout=NOTICE_RESULT_S)
         self._after_removal()
         self._refresh_actions()
 
     def _can_undo(self) -> bool:
-        return self._undo is not None and time.monotonic() - self._undo[2] <= _UNDO_WINDOW_S
+        return self._undo is not None and time.monotonic() - self._undo[2] <= UNDO_WINDOW_S
 
     def action_undo(self) -> None:
         if not self._can_undo():
@@ -164,4 +164,7 @@ class ListToolsMixin:
         self._refresh_actions()
         count = len(records)
         noun = _noun(removal.noun, count)
-        self.notify(text("list_tools.restored", count=count, noun=noun, where=removal.label or tab.title()), timeout=4)
+        self.notify(
+            text("list_tools.restored", count=count, noun=noun, where=removal.label or tab.title()),
+            timeout=NOTICE_RESULT_S
+        )

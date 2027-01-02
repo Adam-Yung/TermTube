@@ -7,9 +7,7 @@ import hashlib
 from src import logger
 from src.cache import Cache
 from src.entries import VideoEntry
-
-MIN_FEED_COUNT = 15
-MIN_SEARCH_COUNT = 5
+from src.tuning import MIN_SEARCH_COUNT
 
 
 def cached_entries(

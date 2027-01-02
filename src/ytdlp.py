@@ -22,6 +22,19 @@ from src.flat_entries import (
     subscribed_channel_row,
 )
 from src.plat import get_deps_bin
+from src.tuning import (
+    BATCH_FETCH_COUNT,
+    EXTRACT_RETRIES,
+    EXTRACT_TIMEOUT_S,
+    FIRST_BATCH_COUNT,
+    MAX_CHANNEL_PLAYLISTS,
+    MAX_SEARCH_RESULTS,
+    MIN_SEARCH_COUNT,
+    SUBSCRIPTION_TIMEOUT_S,
+)
+from src.tuning import (
+    EXTRACT_RETRY_S as _RETRY_DELAY_S,
+)
 
 
 def _make_ydl(opts: dict, config, *, auth: bool = False) -> yt_dlp.YoutubeDL:
@@ -36,7 +49,7 @@ def _make_ydl(opts: dict, config, *, auth: bool = False) -> yt_dlp.YoutubeDL:
 def base_opts(*, skip_manifests: bool = True) -> dict:
     """Base YoutubeDL options. ``skip_manifests=False`` keeps DASH/HLS data, which format selection needs."""
     deno_path = get_deps_bin() / ("deno.exe" if sys.platform == "win32" else "deno")
-    opts: dict = {'quiet': True, 'no_warnings': True, 'socket_timeout': 30}
+    opts: dict = {'quiet': True, 'no_warnings': True, 'socket_timeout': EXTRACT_TIMEOUT_S}
     if skip_manifests:
         opts['extractor_args'] = {'youtube': {'skip': ['dash', 'hls']}}
     if deno_path.exists():
@@ -82,11 +95,6 @@ def cancel_all() -> None:
         _cancel_events.clear()
 
 
-_MAX_RETRIES = 1
-_RETRY_DELAY_S = 2.0
-MAX_SEARCH_RESULTS = 200
-_MAX_CHANNEL_PLAYLISTS = 80
-
 FEED_URLS = {
     "home":          "https://www.youtube.com/feed/recommended",
     "subscriptions": "https://www.youtube.com/feed/subscriptions",
@@ -121,7 +129,7 @@ def _extract_videos(
     count: int,
     skip_ids: set[str],
     on_first_batch: Callable[[list[VideoEntry]], None] | None = None,
-    first_batch_size: int = 15,
+    first_batch_size: int = FIRST_BATCH_COUNT,
     auth: bool = False,
 ) -> tuple[list[VideoEntry], list[str]]:
     """Extract playable video entries from ``url``, caching each. Retries once on an empty result.
@@ -135,13 +143,13 @@ def _extract_videos(
     cancel = new_cancel_event()
     failure: SourceError | None = None
     try:
-        for attempt in range(_MAX_RETRIES + 1):
+        for attempt in range(EXTRACT_RETRIES + 1):
             # A retry only follows an empty batch, so ``on_first_batch`` cannot have fired yet.
             batch = FlatBatch(cache, skip_ids, on_first_batch, first_batch_size)
             no_listing, failure = _extract_once(url, opts, config, batch, count, cancel, auth=auth)
-            if no_listing or batch.entries or attempt >= _MAX_RETRIES or (skip_ids and not failure):
+            if no_listing or batch.entries or attempt >= EXTRACT_RETRIES or (skip_ids and not failure):
                 break
-            logger.debug("extract %s: empty result, retrying (%d/%d)", url, attempt + 1, _MAX_RETRIES)
+            logger.debug("extract %s: empty result, retrying (%d/%d)", url, attempt + 1, EXTRACT_RETRIES)
             if cancel.wait(_RETRY_DELAY_S):
                 return [], []
     finally:
@@ -158,10 +166,10 @@ def fetch_page_batch(
     cache: Cache,
     *,
     skip_ids: set[str] | None = None,
-    count: int = 80,
+    count: int = BATCH_FETCH_COUNT,
     feed_key: str | None = None,
     on_first_batch: Callable[[list[VideoEntry]], None] | None = None,
-    first_batch_size: int = 15,
+    first_batch_size: int = FIRST_BATCH_COUNT,
     auth: bool = False,
     cursor=None,
 ) -> list[VideoEntry]:
@@ -174,7 +182,7 @@ def fetch_page_batch(
     """
     skip_ids = skip_ids or set()
     if feed_key:
-        cached = feed_cache.cached_entries(cache, feed_key, skip_ids, count, feed_cache.MIN_FEED_COUNT)
+        cached = feed_cache.cached_entries(cache, feed_key, skip_ids, count, FIRST_BATCH_COUNT)
         if cached is not None:
             logger.debug("source: cache (%d entries for %s)", len(cached), feed_key)
             return cached
@@ -182,14 +190,14 @@ def fetch_page_batch(
     logger.debug("fetch_page_batch: fetching %s (count=%d, skip=%d)", url, count, len(skip_ids))
     if cursor is not None:
         results = cursor.take(count, skip_ids, on_first_batch=on_first_batch, first_batch_size=first_batch_size)
-        if feed_key and len(cursor.ids) >= feed_cache.MIN_FEED_COUNT:
+        if feed_key and len(cursor.ids) >= FIRST_BATCH_COUNT:
             cache.put_feed(feed_key, list(cursor.ids))
         return results
     results, all_ids = _extract_videos(
         url, config, cache, count=count, skip_ids=skip_ids,
         on_first_batch=on_first_batch, first_batch_size=first_batch_size, auth=auth,
     )
-    if feed_key and len(all_ids) >= feed_cache.MIN_FEED_COUNT:
+    if feed_key and len(all_ids) >= FIRST_BATCH_COUNT:
         cache.put_feed(feed_key, all_ids)
     return results
 
@@ -213,7 +221,7 @@ def fetch_search_batch(
     """
     skip_ids = skip_ids or set()
     cache_key = feed_cache.search_cache_key(query, sort, kind)
-    cached = feed_cache.cached_entries(cache, cache_key, skip_ids, MAX_SEARCH_RESULTS, feed_cache.MIN_SEARCH_COUNT)
+    cached = feed_cache.cached_entries(cache, cache_key, skip_ids, MAX_SEARCH_RESULTS, MIN_SEARCH_COUNT)
     if cached is not None:
         logger.debug("source: cache (%d search results)", len(cached))
         return cached
@@ -302,11 +310,11 @@ def fetch_channel_playlists(channel_url: str, config, cache: Cache) -> list[Play
     results: list[PlaylistEntry] = []
     cancel = new_cancel_event()
     try:
-        with _make_ydl(_flat_opts(_MAX_CHANNEL_PLAYLISTS), config) as ydl:
+        with _make_ydl(_flat_opts(MAX_CHANNEL_PLAYLISTS), config) as ydl:
             info = ydl.extract_info(url, download=False)
             if info is None:
                 return results
-            collect_channel_playlists(results, info, _MAX_CHANNEL_PLAYLISTS, cancel)
+            collect_channel_playlists(results, info, MAX_CHANNEL_PLAYLISTS, cancel)
     except yt_dlp.utils.DownloadError as exc:
         logger.debug("fetch_channel_playlists error: %s", exc)
     finally:
@@ -326,7 +334,7 @@ def fetch_subscribed_channels(config, cache: Cache) -> list[ChannelEntry]:
             return entries
 
     opts = _flat_opts(200)
-    opts['socket_timeout'] = 60
+    opts['socket_timeout'] = SUBSCRIPTION_TIMEOUT_S
 
     results: list[ChannelEntry] = []
     for attempt in range(2):

@@ -23,6 +23,13 @@ from src.plat import (
     tool_path,
 )
 from src.strings import text
+from src.tuning import (
+    IPC_TIMEOUT_S,
+    PLAYER_ATTEMPTS,
+    PLAYER_RETRY_S,
+    QUIT_TIMEOUT_S,
+    STOP_TIMEOUT_S,
+)
 
 _INPUT_CONF = """\
 # TermTube seek bindings
@@ -105,7 +112,7 @@ def remove_input_conf(path: str) -> None:
     _temp_input_confs.discard(path)
 
 
-def send_ipc_command(cmd: dict, *, socket_path: str = IPC_SOCKET, timeout: float = 1.0) -> dict | None:
+def send_ipc_command(cmd: dict, *, socket_path: str = IPC_SOCKET, timeout: float = IPC_TIMEOUT_S) -> dict | None:
     """Send a JSON command to mpv; return the first parsed reply line or None."""
     if logger.is_debug():
         logger.debug("mpv ipc → %s @ %s", cmd.get("command", cmd), socket_path)
@@ -250,9 +257,6 @@ def audio_command(
 
 # mpv exit codes: 0 end of file, 3 killed by a signal, 4 quit by command.
 _EXIT_EOF, _EXIT_SIGNAL, _EXIT_QUIT = 0, 3, 4
-MPV_MAX_ATTEMPTS = 3
-_QUIT_TIMEOUT_S = 0.2
-_STOP_TIMEOUT_S = 2.0
 
 
 @dataclass(frozen=True)
@@ -292,9 +296,9 @@ def stop_mpv(proc: subprocess.Popen | None, socket_path: str) -> None:
 
 def _stop_player(proc: subprocess.Popen, socket_path: str) -> None:
     try:
-        send_ipc_command({"command": ["quit"]}, socket_path=socket_path, timeout=_QUIT_TIMEOUT_S)
+        send_ipc_command({"command": ["quit"]}, socket_path=socket_path, timeout=QUIT_TIMEOUT_S)
     finally:
-        terminate_process(proc, timeout=_STOP_TIMEOUT_S)
+        terminate_process(proc, timeout=STOP_TIMEOUT_S)
         close_persistent_socket(socket_path)
         cleanup_ipc(socket_path)
 
@@ -314,7 +318,7 @@ def _wait_for_exit(proc: subprocess.Popen, attempt: int, is_stale, on_spawn) -> 
         return (err or "").strip()
     finally:
         if proc.returncode is None:
-            terminate_process(proc, timeout=_STOP_TIMEOUT_S)
+            terminate_process(proc, timeout=STOP_TIMEOUT_S)
             if proc.stderr:
                 proc.stderr.close()
         registry.unregister(proc)
@@ -337,8 +341,8 @@ def run_mpv_with_retries(
     on_spawn: Callable[[subprocess.Popen, int], None] | None = None,
     on_retry: Callable[[int], None] | None = None,
     capture_stderr: bool = False,
-    max_attempts: int = MPV_MAX_ATTEMPTS,
-    retry_delay: float = 1.0,
+    max_attempts: int = PLAYER_ATTEMPTS,
+    retry_delay: float = PLAYER_RETRY_S,
 ) -> MpvOutcome:
     """Run mpv to completion, relaunching after an abnormal exit. Blocks the calling worker thread.
 

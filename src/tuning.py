@@ -1,0 +1,90 @@
+"""Runtime tuning for interactive work. Durations use seconds unless named otherwise."""
+
+FOCUS_DWELL_S = 0.10  # Let a key repeat pass before requesting video metadata.
+THUMB_DWELL_S = 0.15  # Give details priority over a Classic thumbnail fetch.
+PREFETCH_DWELL_S = 0.35  # Resolve streams only after the cursor settles.
+COMMENTS_DWELL_S = 0.6  # Comments cost two requests, so they come last.
+RERENDER_DEBOUNCE_S = 0.3  # Coalesce resize bursts before redrawing a Classic thumbnail.
+FETCH_DWELL_S = 0.15  # Modern cards on disk start immediately. Missing ones wait for a stable page.
+PICTURE_LANES = 4  # Bound concurrent card downloads and decoding.
+MIN_PICTURES = 96  # Retain enough cards for quick backtracking on small grids.
+PICTURE_ROUNDS = 3  # On large grids retain three sets of current and upcoming pictures.
+PAGE_DWELL_S = 0.15  # Defer page work while the list scrolls.
+WHEEL_PAUSE_S = 0.3  # After a pause the next wheel event counts as a new gesture.
+SEARCH_DEBOUNCE_S = 0.25  # Coalesce typing before sending suggestions to the network.
+LOCAL_REMATCH_S = 0.15  # Batch incoming file paths before recomputing local matches.
+HINT_REPEAT_S = 2.0  # Suppress duplicate hints during key repeat.
+UNDO_WINDOW_S = 30.0  # Keep reversible removals available long enough to notice a mistake.
+ANIMATION_STEP_S = 0.4  # Pace the active spinner and waveform without a full frame loop.
+LOG_DRAIN_S = 0.2  # Drain debug messages on the UI thread outside the logging lock.
+LOG_BATCH = 200  # Yield to input between batches of debug messages.
+HOUSEKEEPING_DELAY_S = 60.0  # Keep pruning off the cold start path.
+
+FIRST_BATCH_COUNT = 15  # Show the first rows early. Smaller cached feeds may be incomplete.
+BATCH_FETCH_COUNT = 80  # Amortize account feed continuation requests across several pages.
+SEARCH_FETCH_COUNT = 50  # Search repeats the listing from the top on each extension.
+STASH_COUNT = 20  # Save about a screen of unseen Home rows for the next launch.
+FEED_LEAD = 40  # Request the next batch with at least this many rows left when possible.
+SEARCH_LEAD = 20  # Wait longer before the costlier repeated search.
+MAX_FEED_ENTRIES = 1000  # Stop advancing an endless recommendation iterator.
+MAX_SEARCH_RESULTS = 200  # Cap repeated search extraction at four normal batches.
+MAX_CHANNEL_PLAYLISTS = 80  # Limit the channel playlist listing to one batch.
+MIN_SEARCH_COUNT = 5  # Recheck sparse cached searches before presenting them as complete.
+
+DETAIL_TIMEOUT_S = 3  # Give up a stalled focus request. Revisiting can retry it.
+SUGGEST_TIMEOUT_S = 2  # A late suggestion rapidly becomes irrelevant as the query changes.
+POST_TIMEOUT_S = 8  # Default InnerTube socket budget for small replies.
+BROWSE_TIMEOUT_S = 12  # Larger channel and playlist pages need more time.
+API_RETRY_S = 1.0  # Back off once after a transient API failure outside focus.
+EXTRACT_TIMEOUT_S = 30  # Bound a stalled yt-dlp connection.
+SUBSCRIPTION_TIMEOUT_S = 60  # Allow a large account channel listing to finish.
+EXTRACT_RETRIES = 1  # One more attempt for a recoverable listing failure.
+EXTRACT_RETRY_S = 2.0  # Let the extractor recover before reopening a listing.
+
+POLL_INTERVAL_S = 1.0  # Sample active playback once per displayed second.
+MIN_EARLY_POLL_S = 0.1  # Limit extra polling near a skip boundary.
+PAST_START_S = 0.05  # Sample just inside the segment to avoid rounding to its start.
+PROBE_TIMEOUT_S = 2  # Bound a single media availability request.
+PROBE_ATTEMPTS = 3  # Allow transient failures while a CDN edge warms.
+PROBE_RETRY_S = 0.5  # Space retries inside the playback warmup window.
+WARMUP_LIMIT_S = 1.5  # Release playback even if the optional CDN probe is still pending.
+CANCEL_CHECK_S = 0.1  # Notice Stop promptly while waiting for a held URL or another resolve.
+REFUSAL_RECHECK_S = 1.0  # Check a refused stream again before its advertised hold ends.
+IPC_TIMEOUT_S = 1.0  # Bound an unresponsive player socket exchange.
+PLAYER_RETRY_S = 1.0  # Space mpv launch attempts after playback errors.
+PLAYER_ATTEMPTS = 3  # Stop retrying a broken track and return control to the queue.
+FORCE_EXIT_AFTER_S = 2.0  # Backstop a hung normal quit.
+KILL_TIMEOUT_S = 1.5  # Give child processes time to exit within the quit deadline.
+QUIT_TIMEOUT_S = 0.2  # Allow a brief graceful IPC quit before terminating a player.
+STOP_TIMEOUT_S = 2.0  # Bound the off-thread wait for a terminated player.
+KILL_WAIT_S = 1.0  # Reap a killed child without hanging shutdown.
+ORPHAN_SOCKET_TIMEOUT_S = 0.2  # Avoid a stalled orphan blocking the rest of the Unix cleanup scan.
+
+NOTICE_BRIEF_S = 2  # Transient feedback for a single key press.
+NOTICE_NORMAL_S = 3  # Routine queue, channel and playback updates.
+NOTICE_RESULT_S = 4  # Leave enough time to read a completed action.
+NOTICE_SUMMARY_S = 5  # Results containing counts or filenames take longer to scan.
+NOTICE_WARNING_S = 6  # Draw attention to restrictions and irreversible changes.
+NOTICE_ERROR_S = 8  # Keep failure details visible while the user decides what to do.
+NOTICE_LONG_S = 10  # A URL or decoder recommendation may need copying.
+
+POSITION_DELTA_S = 0.5  # Ignore subsecond position jitter when deciding to repaint the bar.
+DURATION_DELTA_S = 1.0  # Ignore duration corrections smaller than one displayed second.
+CLIPBOARD_TIMEOUT_S = 5.0  # Bound a stuck clipboard helper before showing the URL instead.
+STORE_FLUSH_S = 0.5  # Coalesce nearby history and playlist writes into one disk update.
+GRACE_S = 4.0  # Allow signal-driven shutdown to finish before forced cleanup.
+WATCH_S = 2.0  # Check for lost Unix terminals even when no hangup signal arrived.
+STALL_AFTER_S = 8.0  # Dump debug stacks only after a sustained UI freeze.
+TICK_S = 1.0  # A healthy debug session re-arms the stall detector this often.
+
+MAX_ENTRIES_IN_MEMORY = 600  # Above this soft limit, evict older pages that can be fetched again.
+PAGES_KEPT_BEHIND = 2  # Preserve quick backtracking when evicting older rows.
+MAX_CHANNEL_ENTRIES = 200  # Bound channel tabs and playlist reads, including endless mixes.
+CHANNEL_LEAD = 40  # Start a continuation with this many rows or two screenfuls left.
+MAX_PLAYLIST_PAGES = 4  # Bound continuation calls when a channel returns few playlists.
+MAX_SEARCH_PAGES = 12  # Stop when repeated search pages yield too few usable results.
+MIN_SUGGEST_CHARS = 2  # Avoid a network request for a one-letter query.
+MAX_PLAYLIST_FAILURES = 3  # Stop an offline playlist before trying every remaining item.
+STREAM_URL_TTL_S = 5 * 3600  # Expire cached URLs before their usual six-hour lifetime.
+STREAM_CACHE_MAX = 80  # Allow separate audio and video URLs for about forty videos.
+PROBE_EVENTS_MAX = 25  # Retain readiness signals only for recently probed streams.

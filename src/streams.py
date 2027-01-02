@@ -11,17 +11,26 @@ import yt_dlp
 
 from src import logger
 from src.local_files import is_local_id
+from src.tuning import (
+    CANCEL_CHECK_S,
+    PROBE_ATTEMPTS,
+    PROBE_RETRY_S,
+    PROBE_TIMEOUT_S,
+    REFUSAL_RECHECK_S,
+    STREAM_URL_TTL_S,
+    WARMUP_LIMIT_S,
+)
+from src.tuning import (
+    PROBE_EVENTS_MAX as _EVENTS_MAX,
+)
+from src.tuning import (
+    STREAM_CACHE_MAX as _STREAM_CACHE_MAX,
+)
 from src.ytdlp import base_opts, new_cancel_event, release_cancel_event
 
 AUDIO_FORMAT = "ba/b"
 VIDEO_FORMAT = "bv+ba/b"
 
-_STREAM_URL_TTL = 3600 * 5  # YouTube CDN URLs expire after about 6 hours
-_STREAM_CACHE_MAX = 80  # two entries per video: audio and video
-_EVENTS_MAX = 25
-_STREAM_URL_WARMUP_MAX = 1.5
-_WAIT_SLICE_S = 0.1  # how often a waiting playback notices that it was cancelled
-_REFUSAL_RECHECK_S = 1.0
 # Older graphics cards decode VP9 and H.264 but not AV1, which then plays on the processor.
 _DECODABLE_SORT = ["res", "fps", "vcodec:vp9"]
 
@@ -99,7 +108,7 @@ def _first_byte(url: str) -> None:
     """Ask the media host for one byte of ``url``; raises what ``urlopen`` raises."""
     req = urllib.request.Request(url, method="GET")
     req.add_header("Range", "bytes=0-0")
-    with closing(urllib.request.urlopen(req, timeout=2)) as resp:
+    with closing(urllib.request.urlopen(req, timeout=PROBE_TIMEOUT_S)) as resp:
         resp.read(1)
 
 
@@ -116,7 +125,7 @@ def _refused(url: str) -> bool:
 def _sleep(seconds: float, cancelled: Callable[[], bool]) -> None:
     deadline = time.monotonic() + seconds
     while (left := deadline - time.monotonic()) > 0 and not cancelled():
-        time.sleep(min(left, _WAIT_SLICE_S))
+        time.sleep(min(left, CANCEL_CHECK_S))
 
 
 def _wait_until_served(urls: list[str], cancelled: Callable[[], bool]) -> bool:
@@ -127,7 +136,7 @@ def _wait_until_served(urls: list[str], cancelled: Callable[[], bool]) -> bool:
     while (left := _seconds_held(urls)) > 0 and not cancelled():
         if not any(_refused(url) for url in urls):
             break
-        _sleep(min(left, _REFUSAL_RECHECK_S), cancelled)
+        _sleep(min(left, REFUSAL_RECHECK_S), cancelled)
     if cancelled():
         return False
     with _not_before_lock:
@@ -144,7 +153,7 @@ def get_cached_stream_url(video_id: str, format_spec: str) -> list[str] | None:
         if entry is None:
             return None
         ts, urls = entry
-        if time.time() - ts > _STREAM_URL_TTL:
+        if time.time() - ts > STREAM_URL_TTL_S:
             del _stream_cache[key]
             return None
         return urls
@@ -167,9 +176,9 @@ def invalidate_cached_stream_url(video_id: str, format_spec: str) -> None:
 
 def _probe_cdn_ready(url: str, ready: threading.Event) -> None:
     """Range-GET the CDN until it answers (3 tries), then signal readiness either way."""
-    for attempt in range(3):
+    for attempt in range(PROBE_ATTEMPTS):
         if attempt:
-            time.sleep(0.5)
+            time.sleep(PROBE_RETRY_S)
         try:
             _first_byte(url)
             break
@@ -189,7 +198,7 @@ def _start_cdn_probe(video_id: str, format_spec: str, urls: list[str]) -> None:
 
 
 def wait_for_stream_url_ready(video_id: str, format_spec: str) -> None:
-    """Block until the CDN probe finishes or ``_STREAM_URL_WARMUP_MAX`` s pass."""
+    """Block until the CDN probe finishes or ``WARMUP_LIMIT_S`` s pass."""
     key = _key(video_id, format_spec)
     with _cdn_ready_lock:
         ev = _cdn_ready_events.get(key)
@@ -201,14 +210,14 @@ def wait_for_stream_url_ready(video_id: str, format_spec: str) -> None:
             if entry is None:
                 return
             resolve_ts, urls = entry
-        if time.time() - resolve_ts >= _STREAM_URL_WARMUP_MAX:
+        if time.time() - resolve_ts >= WARMUP_LIMIT_S:
             return
         _start_cdn_probe(video_id, format_spec, urls)
         with _cdn_ready_lock:
             ev = _cdn_ready_events.get(key)
         if ev is None:
             return
-    ev.wait(timeout=_STREAM_URL_WARMUP_MAX)
+    ev.wait(timeout=WARMUP_LIMIT_S)
 
 
 def _extraction_spec(format_spec: str) -> str:
@@ -233,7 +242,7 @@ def _join_or_resolve(video_id: str, config, wanted: str, cancelled: Callable[[],
         if running is None:
             landed = _flights[key] = threading.Event()
     if running is not None:
-        while not running.wait(_WAIT_SLICE_S) and not cancelled():
+        while not running.wait(CANCEL_CHECK_S) and not cancelled():
             pass
         return True
     try:

@@ -16,6 +16,7 @@ from src import library, logger
 from src.entries import Entry
 from src.strings import text
 from src.tui.fmt import escape_markup
+from src.tuning import NOTICE_WARNING_S
 
 
 class DownloadModal(ModalScreen[bool]):
@@ -63,7 +64,7 @@ class DownloadModal(ModalScreen[bool]):
         from src.ytdlp import new_cancel_event
 
         if self.app.config.incognito:
-            self.notify(text("download_modal.incognito"), severity="warning", timeout=6)
+            self.notify(text("download_modal.incognito"), severity="warning", timeout=NOTICE_WARNING_S)
         self._cancel_event = new_cancel_event()
         self._start_download()
 

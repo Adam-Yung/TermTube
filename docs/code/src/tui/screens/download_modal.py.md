@@ -16,4 +16,4 @@ On success `_on_done` calls `library.finish_download(self._files)` (thumbnail to
 
 Incognito does not stop a download: the dialog warns that the file is saved.
 
-Reviewed: e32e64c6
+Reviewed: 5eb3c798 Runtime values moved to src/tuning.py. The defaults and calling sequence are unchanged.

@@ -3,16 +3,13 @@
 from __future__ import annotations
 
 from src.entries import Entry
-
-MAX_ENTRIES = 200
-LEAD = 40
-"""Entries left to look at when the next page is fetched."""
+from src.tuning import CHANNEL_LEAD, MAX_CHANNEL_ENTRIES
 
 
 class ChannelPager:
     """What a channel tab still has to fetch. The screen drives it from the UI thread only."""
 
-    def __init__(self, cap: int = MAX_ENTRIES) -> None:
+    def __init__(self, cap: int = MAX_CHANNEL_ENTRIES) -> None:
         self.cap = cap
         self.reset()
 
@@ -33,7 +30,7 @@ class ChannelPager:
 
     def wants_more(self, entries_left: int, page_size: int) -> bool:
         """True to fetch ahead: little is left (two list pages at most), a next page exists, the last try worked."""
-        near_end = entries_left <= max(LEAD, 2 * page_size)
+        near_end = entries_left <= max(CHANNEL_LEAD, 2 * page_size)
         return bool(self.token) and not self.fetching and not self._failed and near_end
 
     def begin_fetch(self) -> str:

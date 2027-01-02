@@ -34,6 +34,7 @@ from src.tui.views import FEED_TABS, RAIL_TABS, feed_key_of, tab_of
 from src.tui.widgets.app_header import AppHeader
 from src.tui.widgets.library_rail import LibraryRail
 from src.tui.widgets.video_list import VideoListPanel
+from src.tuning import FORCE_EXIT_AFTER_S, KILL_TIMEOUT_S, NOTICE_BRIEF_S, NOTICE_SUMMARY_S
 from src.ui import thumbnail
 
 _VIEW_TOOLS = {
@@ -44,13 +45,11 @@ _VIEW_TOOLS = {
 }
 """Tools a view has wherever the focus is; the list tools depend on focus and are added by ``_tool_actions``."""
 _PLAYLIST_KEYS = frozenset({"playlist_rename", "playlist_play", "playlist_shuffle", "playlist_enqueue"})
-_FORCE_EXIT_AFTER_S = 2.0
-_KILL_TIMEOUT_S = 1.5
 
 
 def _force_exit() -> None:
     try:
-        ProcessRegistry.get().kill_all(timeout=_KILL_TIMEOUT_S)
+        ProcessRegistry.get().kill_all(timeout=KILL_TIMEOUT_S)
     except Exception:
         pass
     thumbnail.discard_private()  # ``os._exit`` runs neither ``atexit`` nor the app's unmount
@@ -240,7 +239,7 @@ class MainScreen(
         panel = self._list()
         rows = panel.marked_entries() or panel.visited_entries()
         added = history.import_entries(rows, self.app.config)
-        self.notify(text("main_screen.imported", added=added, total=len(rows)), timeout=5)
+        self.notify(text("main_screen.imported", added=added, total=len(rows)), timeout=NOTICE_SUMMARY_S)
 
     def _reload_list(self) -> None:
         self._load_view(self._current_tab)
@@ -310,7 +309,10 @@ class MainScreen(
             return
         self._show_played = not self._show_played
         self._load_view("home")
-        self.notify(text("main_screen.showing_played" if self._show_played else "main_screen.hiding_played"), timeout=2)
+        self.notify(
+            text("main_screen.showing_played" if self._show_played else "main_screen.hiding_played"),
+            timeout=NOTICE_BRIEF_S
+        )
 
     def on_video_list_panel_selected(self, message: VideoListPanel.Selected) -> None:
         entry = message.entry
@@ -361,7 +363,7 @@ class MainScreen(
             if self._current_tab == "home":
                 self.app.cache.clear_home_stash()
         self._load_view(self._current_tab)
-        self.notify(text("main_screen.refreshing", tab=self._current_tab), timeout=2)
+        self.notify(text("main_screen.refreshing", tab=self._current_tab), timeout=NOTICE_BRIEF_S)
 
     def action_quit_app(self) -> None:
         logger.info("quit")
@@ -369,7 +371,7 @@ class MainScreen(
             self._save_feed_stash(self._current_tab)
         self.app.audio.stop_audio()
         history.flush()
-        timer = threading.Timer(_FORCE_EXIT_AFTER_S, _force_exit)
+        timer = threading.Timer(FORCE_EXIT_AFTER_S, _force_exit)
         timer.daemon = True
         timer.start()
         self.app.exit()

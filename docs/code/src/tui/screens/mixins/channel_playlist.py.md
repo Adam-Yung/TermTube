@@ -14,3 +14,5 @@ Lets `ChannelScreen` open one of the channel's playlists in place and act on all
 Fetcher choice, the yt-dlp fallback, the page loop and the 200 cap live in `src/playlist_fetch.py`. **[verify live]**: `innertube.fetch_playlist_page` reads `playlistVideoListRenderer`; the shape and fixture `innertube_playlist_videos.json` are hand-written. Rows of other channels' videos carry `channel_id`, so `c` on them opens that channel with this one in the breadcrumb.
 
 `_solo` is True on a page that is the playlist itself: `_leave_playlist` then returns False so Esc pops the screen.
+
+Reviewed: d687c0c7 Runtime values moved to src/tuning.py. The defaults and calling sequence are unchanged.

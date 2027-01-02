@@ -5,3 +5,5 @@ Header strip: clock, title, busy spinner. `MainScreen` toggles the spinner throu
 The clock shows minutes only. `on_mount` waits until the next minute boundary and then ticks every 60 s, so it does not lag by up to a minute.
 
 `set_incognito` swaps the title; `TermTubeApp.action_toggle_incognito` calls it.
+
+Reviewed: e61d93fe Runtime values moved to src/tuning.py. The defaults and calling sequence are unchanged.

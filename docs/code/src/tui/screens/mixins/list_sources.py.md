@@ -9,3 +9,5 @@ The non-feed views: subscriptions, following, search, local history, Library col
 - `local` (the Local tab) is loaded by `LocalTabMixin._load_local` ([local_tab.py.md](local_tab.py.md)); it is not a Library view, so its filter is plain text.
 
 A private search frame is loaded through `Cache.private_view()`.
+
+Reviewed: 6f5e6910 Runtime values moved to src/tuning.py. The defaults and calling sequence are unchanged.

@@ -9,8 +9,7 @@ import threading
 import time
 from collections.abc import Callable
 
-GRACE_S = 4.0
-WATCH_S = 2.0
+from src.tuning import GRACE_S, WATCH_S
 
 
 def hung_up(fd: int) -> bool:

@@ -20,3 +20,5 @@ A dict from tab id to `Removal(remove, restore, reload, noun)`. `remove(entries)
 Hooks a screen can override: `_removal_key()` (which `_removals()` entry `D` and `u` use; the Library screen switches to `playlists` while its rail has focus), `_delete_targets()` (the rows `D` acts on) and `_after_removal()` (no default here; `LibraryRailMixin` provides it; called after a removal and after an undo).
 
 - `_delete_targets` drops folder rows (Local tab): marking a page with `M` never makes a folder a target or a "could not be deleted".
+
+Reviewed: 9a2c6969 Runtime values moved to src/tuning.py. The defaults and calling sequence are unchanged.

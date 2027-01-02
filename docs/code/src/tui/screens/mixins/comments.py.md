@@ -10,3 +10,5 @@ The next page is asked for when the reader scrolls near the end of the Comments 
 `CardInfo.MoreCommentsWanted`), in the `more-comments` group: one request at a time over all videos (`CommentStore.loading`), appended to
 what the store holds, so it is there when the cursor comes back. A failure is written under the list and not retried until then; a 429
 blocks the store for the session.
+
+Reviewed: 5de920bd Runtime values moved to src/tuning.py. The defaults and calling sequence are unchanged.

@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from src.plat import ProcessRegistry, get_config_dir, get_deps_bin
 from src.shutdown import ExitRequest
 from src.strings import text as ui
+from src.tuning import KILL_TIMEOUT_S
 
 _deps_bin = get_deps_bin()
 if _deps_bin.is_dir():
@@ -222,7 +223,7 @@ def _create_app(config):
 def _emergency_cleanup() -> None:
     """Kill children, close mpv sockets, drop incognito files, cancel yt-dlp work; each step runs if another fails."""
     try:
-        ProcessRegistry.get().kill_all(timeout=1.5)
+        ProcessRegistry.get().kill_all(timeout=KILL_TIMEOUT_S)
     except Exception:
         pass
     try:

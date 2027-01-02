@@ -7,10 +7,10 @@ from textual.widgets import Input
 
 from src import innertube, search_history
 from src.tui.screens.prompt_list_modal import PromptListModal
+from src.tuning import MIN_SUGGEST_CHARS
+from src.tuning import SEARCH_DEBOUNCE_S as _DEBOUNCE_S
 
 _MAX_ROWS = 8
-_MIN_SUGGEST_CHARS = 2
-_DEBOUNCE_S = 0.25
 
 
 class SearchModal(PromptListModal):
@@ -70,7 +70,7 @@ class SearchModal(PromptListModal):
             self._debounce.stop()
             self._debounce = None
         config = self.app.config
-        if config.incognito or not config.search_suggestions_enabled or len(typed) < _MIN_SUGGEST_CHARS:
+        if config.incognito or not config.search_suggestions_enabled or len(typed) < MIN_SUGGEST_CHARS:
             self._remote = []
             return
         seq = self._seq

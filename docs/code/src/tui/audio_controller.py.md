@@ -71,8 +71,10 @@ SponsorBlock segments are not cached for an incognito play.
 
 Whether a play is private is latched when it starts (`_private`), so leaving incognito while it buffers records nothing.
 
-Reviewed: 892da710
+
 
 Each track has its own `PlaybackControls` queue. Replacing a track also releases its controls and poll timer if mpv already exited but the completion callback has yet to run.
 
 Completion, failure and Stop all invalidate the session before clearing the player. A poll checks again after handing progress to the UI thread because that handoff can switch tracks and install a new SponsorBlock skipper.
+
+Reviewed: 1617f703 Runtime values moved to src/tuning.py. The defaults and calling sequence are unchanged.

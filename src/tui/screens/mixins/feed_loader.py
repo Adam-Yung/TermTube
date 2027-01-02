@@ -16,12 +16,11 @@ from src.strings import text
 from src.tui.fmt import escape_markup
 from src.tui.screens.mixins.detail_focus import is_video_row
 from src.tui.screens.mixins.feed_paging import FeedPagingMixin
-from src.tui.screens.mixins.feed_rows import BATCH_FETCH_COUNT, FIRST_BATCH_COUNT, STASH_COUNT, tag_yt
+from src.tui.screens.mixins.feed_rows import tag_yt
 from src.tui.screens.mixins.list_sources import ListSourcesMixin, matcher_for
 from src.tui.views import ACCOUNT_VIEWS, CHANNEL_TABS, FEED_TABS
 from src.tui.widgets.video_list import VideoListPanel
-
-_MIN_CACHED_FEED = 15
+from src.tuning import BATCH_FETCH_COUNT, FIRST_BATCH_COUNT, STASH_COUNT
 
 _loading = threading.local()
 """Per loader thread: the ``_feed_session`` its view started under (read by ``_ui``)."""
@@ -260,7 +259,7 @@ class FeedLoaderMixin(ListSourcesMixin, FeedPagingMixin):
             if cursor is None:
                 return
             fresh = visible(cursor.take(BATCH_FETCH_COUNT, set()))
-            if len(cursor.ids) >= _MIN_CACHED_FEED:
+            if len(cursor.ids) >= FIRST_BATCH_COUNT:
                 cache.put_feed(feed_key, list(cursor.ids))
             held = self._ui(lambda: panel.seen_ids)
             new = [e for e in fresh if held is not None and e.get("id") not in held]

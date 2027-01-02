@@ -12,12 +12,8 @@ from src.tui.screens.mixins.comments import CommentsMixin
 from src.tui.thumb_loader import load_thumbnail
 from src.tui.widgets.detail_panel import DetailPanel
 from src.tui.widgets.video_list import VideoListPanel
+from src.tuning import FOCUS_DWELL_S, PREFETCH_DWELL_S, RERENDER_DEBOUNCE_S, THUMB_DWELL_S
 from src.ui.thumbnail import _thumb_path
-
-FOCUS_DWELL_S = 0.10
-THUMB_DWELL_S = 0.15
-PREFETCH_DWELL_S = 0.35  # longer than a key repeat, so a held `j` queues no resolve
-RERENDER_DEBOUNCE_S = 0.3
 
 
 def _needs_playlist_header(entry: Entry) -> bool:

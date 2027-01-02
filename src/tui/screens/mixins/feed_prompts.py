@@ -5,6 +5,7 @@ from functools import partial
 from textual import work
 
 from src.strings import text
+from src.tuning import NOTICE_NORMAL_S, NOTICE_RESULT_S, NOTICE_SUMMARY_S, NOTICE_WARNING_S
 
 
 class FeedPromptsMixin:
@@ -72,16 +73,16 @@ class FeedPromptsMixin:
         from src.updater import update_ytdlp
 
         call = self.app.call_from_thread
-        call(self.notify, text("main_screen.updating_ytdlp"), timeout=3)
+        call(self.notify, text("main_screen.updating_ytdlp"), timeout=NOTICE_NORMAL_S)
         if not update_ytdlp(verbose=False):
-            call(self.notify, text("main_screen.ytdlp_update_failed"), severity="error", timeout=6)
+            call(self.notify, text("main_screen.ytdlp_update_failed"), severity="error", timeout=NOTICE_WARNING_S)
         else:
             call(self._ytdlp_updated, reload_tab)
 
     def _ytdlp_updated(self, reload_tab: str) -> None:
         """UI thread: checks the view and loads in one step, so no tab change can come between."""
         if reload_tab == self._current_tab:
-            self.notify(text("main_screen.ytdlp_updated_reloading"), timeout=4)
+            self.notify(text("main_screen.ytdlp_updated_reloading"), timeout=NOTICE_RESULT_S)
             self._load_view(reload_tab)
         else:
-            self.notify(text("main_screen.ytdlp_updated"), timeout=5)
+            self.notify(text("main_screen.ytdlp_updated"), timeout=NOTICE_SUMMARY_S)

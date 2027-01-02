@@ -4,4 +4,4 @@ The dialogs `MainScreen` raises around feeds and startup. `_show_empty_feed_moda
 
 The update can take long enough for the user to change tab, so the feed is reloaded only if it is still the view on screen.
 
-Reviewed: f0028182 only the Settings import was renamed
+Reviewed: ab643cfa Runtime values moved to src/tuning.py. The defaults and calling sequence are unchanged.

@@ -9,11 +9,11 @@ from src import local_files, logger, playlist_fetch
 from src.entries import Entry, VideoEntry
 from src.errors import classify
 from src.strings import text
+from src.tuning import MAX_PLAYLIST_FAILURES, NOTICE_NORMAL_S, NOTICE_RESULT_S
 
 PlaylistLoader = Callable[[], tuple[list[VideoEntry], str]]
 
 _STEPS = {"ended": 1, "next": 1, "failed": 1, "prev": -1}
-_MAX_FAILURES = 3  # offline, every item fails: do not walk 200 videos asking YouTube for each
 
 
 class PlaylistRowsMixin:
@@ -44,7 +44,7 @@ class PlaylistRowsMixin:
         if mode == "video" and self._video_blocked_by_audio():
             return True
         ticket = self.app.audio.claim()
-        self.notify(text("playlist_rows.loading"), timeout=3)
+        self.notify(text("playlist_rows.loading"), timeout=NOTICE_NORMAL_S)
         self._load_playlist_worker(load, mode, ticket)
         return True
 
@@ -75,7 +75,7 @@ class PlaylistRowsMixin:
         else:
             audio.play_many(videos)
             key = "channel_playlist.play_one" if len(videos) == 1 else "channel_playlist.play_many"
-            self.notify(text(key, count=len(videos)), timeout=3)
+            self.notify(text(key, count=len(videos)), timeout=NOTICE_NORMAL_S)
         if self in self.app.screen_stack:
             self._sync_player_bar()
 
@@ -93,10 +93,10 @@ class PlaylistRowsMixin:
     def _on_run_item_done(self, videos: list[Entry], index: int, failures: int, result: str | None) -> None:
         step = _STEPS.get(result or "")
         failed = failures + 1 if result == "failed" else 0
-        if step is None or failed >= _MAX_FAILURES:
+        if step is None or failed >= MAX_PLAYLIST_FAILURES:
             return
         following = max(0, index + step)
         if following >= len(videos):
-            self.notify(text("playlist_rows.finished"), timeout=4)
+            self.notify(text("playlist_rows.finished"), timeout=NOTICE_RESULT_S)
             return
         self._watch_run(videos, following, failed)

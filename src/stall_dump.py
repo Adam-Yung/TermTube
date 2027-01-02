@@ -6,9 +6,7 @@ import faulthandler
 from typing import TextIO
 
 from src import logger
-
-STALL_AFTER_S = 8.0
-TICK_S = 1.0
+from src.tuning import STALL_AFTER_S
 
 
 def open_dump_file() -> TextIO | None:

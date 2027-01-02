@@ -6,6 +6,7 @@ from src import innertube, logger, playlist, playlist_fetch
 from src.entries import Entry, PlaylistEntry, VideoEntry
 from src.errors import classify
 from src.strings import text
+from src.tuning import NOTICE_NORMAL_S
 
 
 class ChannelPlaylistMixin:
@@ -85,7 +86,7 @@ class ChannelPlaylistMixin:
             count = self._save_local(source, videos)
         if action != "enqueue":
             key = f"channel_playlist.{action}_{'one' if count == 1 else 'many'}"
-            self.notify(text(key, count=count), timeout=3)
+            self.notify(text(key, count=count), timeout=NOTICE_NORMAL_S)
         self._sync_player_bar()
 
     def _save_local(self, source: PlaylistEntry, videos: list[VideoEntry]) -> int:

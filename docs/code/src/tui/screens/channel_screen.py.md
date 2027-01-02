@@ -66,10 +66,12 @@ All four tabs are composed; `_show_tabs` hides the ones the channel lacks. Until
 
 `_on_page_shown` fetches ahead, as on the main screen, for `l`, `G` and a list that moves by the row.
 
-Reviewed: 73d8197c
+
 
 - **Closing.** Textual removes a screen's widgets before the screen detaches, so `is_attached` alone let a late result query a missing widget, and a `NoMatches` in a worker ends the app. `_run_if_attached` drops such a result with a debug line.
 
 The list and detail panels come from `LookSwitchMixin` (`_new_list`, `_new_detail`), which also swaps them when the look changes; `_reload_list` fills a new list that could not take over the rows.
 
 `keymap.RAIL` is bound here for the boxes beside the cards only; the channel page has no side list.
+
+Reviewed: 5c943c35 Runtime values moved to src/tuning.py. The defaults and calling sequence are unchanged.

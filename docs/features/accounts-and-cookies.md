@@ -1,6 +1,6 @@
 # Accounts, cookies and privacy
 
-> Verified: 2027-01-02 03:54 · Sources: `src/cookies.py`, `src/browsers.py`, `src/ytdlp.py`, `src/logger.py`
+> Verified: 2027-01-02 04:02 · Sources: `src/cookies.py`, `src/browsers.py`, `src/ytdlp.py`, `src/logger.py`
 > State: built
 > Serves: `privacy`
 > Owns: `src/cookies.py`, `src/browsers.py`, `src/logger.py`

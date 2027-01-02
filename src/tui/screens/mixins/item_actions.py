@@ -19,8 +19,8 @@ from src.tui.screens.mixins.detail_focus import is_video_row
 from src.tui.screens.mixins.playlist_rows import PlaylistRowsMixin
 from src.tui.urls import watch_url
 from src.tui.widgets.video_list import VideoListPanel
+from src.tuning import HINT_REPEAT_S, NOTICE_LONG_S, NOTICE_NORMAL_S, NOTICE_RESULT_S, NOTICE_SUMMARY_S
 
-_HINT_REPEAT_S = 2.0
 _PLAYABLE_ACTIONS = {"watch", "watch_quality", "audio", "audio_quality", "audio_enqueue"}
 _YOUTUBE_ACTIONS = {"download", "channel", "copy_url", "browser", "watch_quality", "audio_quality"}
 """Row actions that need YouTube (a quality is a yt-dlp format): a local file row hides them."""
@@ -104,9 +104,9 @@ class ItemActionsMixin(PlaylistRowsMixin):
         """Short notice for a key that cannot act now. The same message is shown at most once per 2 s (held keys)."""
         seen = self.__dict__.setdefault("_hint_times", {})
         now = time.monotonic()
-        if now - seen.get(message, -10.0) >= _HINT_REPEAT_S:
+        if now - seen.get(message, -10.0) >= HINT_REPEAT_S:
             seen[message] = now
-            self.notify(message, severity=severity, timeout=3)
+            self.notify(message, severity=severity, timeout=NOTICE_NORMAL_S)
 
     def _video_blocked_by_audio(self) -> bool:
         """True (with a hint) while background audio plays: video and audio together overlap."""
@@ -287,9 +287,9 @@ class ItemActionsMixin(PlaylistRowsMixin):
 
     def _on_download_done(self, key: str, title: str, success: bool | None) -> None:
         if success:
-            self.notify(text(key, title=escape_markup(title[:40])), timeout=5)
+            self.notify(text(key, title=escape_markup(title[:40])), timeout=NOTICE_SUMMARY_S)
         else:
-            self.notify(text("item_actions.download_failed"), severity="warning", timeout=4)
+            self.notify(text("item_actions.download_failed"), severity="warning", timeout=NOTICE_RESULT_S)
 
     def action_channel(self) -> None:
         entry = self._selected_entry()
@@ -356,4 +356,4 @@ class ItemActionsMixin(PlaylistRowsMixin):
         if done:
             app.call_ui(self.notify, success)
         else:
-            app.call_ui(self.notify, text("item_actions.url_shown", url=escape_markup(url)), timeout=10)
+            app.call_ui(self.notify, text("item_actions.url_shown", url=escape_markup(url)), timeout=NOTICE_LONG_S)

@@ -26,7 +26,7 @@ Timeouts are fixed per endpoint, not per caller: 12 s for channel, playlist and 
 ## Search and channel info (optimization plan step 2)
 
 `search(query, sort=, kind=)` posts `/search` and follows `continuationItemRenderer` tokens (`/search` with `{"continuation": token}`) up to
-`_MAX_SEARCH_PAGES`. One page is about 0.9 s, so 50 results cost about 2.7 s (benchmark, `docs/guides/benchmarks.md`). `videoRenderer`, `channelRenderer`, `playlistRenderer` and playlist `lockupViewModel` rows become entries (`_is_channel` / `_is_playlist` rows as on Subscriptions and the channel Playlists tab); shelves and ads are dropped. `_MAX_SEARCH_PAGES` is 12 (about 200 results). `search_params(sort, kind)` builds the `params` blob (sent with the first request only): `CAI=` date, `CAM=` views, `EgIQAQ==` video, `EgIQAg==` channel, `EgIQAw==` playlist, and the two messages joined for a combination. Fixture `innertube_search_mixed.json` is a hand-trimmed recorded-shape page. Rows carry
+`MAX_SEARCH_PAGES`. One page is about 0.9 s, so 50 results cost about 2.7 s (benchmark, `docs/guides/benchmarks.md`). `videoRenderer`, `channelRenderer`, `playlistRenderer` and playlist `lockupViewModel` rows become entries (`_is_channel` / `_is_playlist` rows as on Subscriptions and the channel Playlists tab); shelves and ads are dropped. `MAX_SEARCH_PAGES` is 12 (about 200 results). `search_params(sort, kind)` builds the `params` blob (sent with the first request only): `CAI=` date, `CAM=` views, `EgIQAQ==` video, `EgIQAg==` channel, `EgIQAw==` playlist, and the two messages joined for a combination. Fixture `innertube_search_mixed.json` is a hand-trimmed recorded-shape page. Rows carry
 `published_text` ("4 years ago"), not `upload_date`: search gives no exact date, and the list row falls back to the text.
 
 `fetch_channel_info` takes a channel URL, resolves a `/@handle`, `/user/` or `/c/` URL to a `UC…` id with `/navigation/resolve_url`
@@ -53,7 +53,7 @@ The first page of a playlist (no token) also returns the header as `ChannelPage.
 
 ## Channel playlists
 
-`fetch_channel_playlists` calls `fetch_channel_page(..., "playlists")` and follows the grid's continuation up to `count` (80) or `_MAX_PLAYLIST_PAGES`. Live check 2026-11-15: 80 playlists in 1.0 s over 3 requests. Only `lockupViewModel` items with
+`fetch_channel_playlists` calls `fetch_channel_page(..., "playlists")` and follows the grid's continuation up to `count` (80) or `MAX_PLAYLIST_PAGES`. Live check 2026-11-15: 80 playlists in 1.0 s over 3 requests. Only `lockupViewModel` items with
 `contentType` `LOCKUP_CONTENT_TYPE_PLAYLIST` are kept. Entries carry the keys the list row and `MainScreen._activate_entry` use
 (`_is_playlist`, `_playlist_name`, `title`, `thumbnail`) plus `id`, `url`, `webpage_url` and `playlist_count` (from the "N videos" overlay
 badge). The thumbnail is the first video's, from `collectionThumbnailViewModel`. Fixtures: `innertube_playlists.json` (first page, trimmed to

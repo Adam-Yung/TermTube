@@ -9,9 +9,7 @@ from src.strings import text
 from src.tui.wheel import EVENTS_PER_ROW, WheelSteps
 from src.tui.widgets.page_indicator import PageIndicator
 from src.tui.widgets.video_list import VideoListPanel
-
-_SHOWN_DWELL_S = 0.15
-"""A held ``j`` changes the rows many times a second; who reads up on the rows shown hears of them once it rests."""
+from src.tuning import PAGE_DWELL_S
 
 
 class PositionLine(PageIndicator):
@@ -149,7 +147,7 @@ class SlidingList(VideoListPanel):
     def _tell_shown(self) -> None:
         if self._shown_timer is not None:
             self._shown_timer.stop()
-        self._shown_timer = self.set_timer(_SHOWN_DWELL_S, self._post_shown)
+        self._shown_timer = self.set_timer(PAGE_DWELL_S, self._post_shown)
 
     def _post_shown(self) -> None:
         self.post_message(self.PageShown())

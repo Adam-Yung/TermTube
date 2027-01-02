@@ -9,9 +9,9 @@ from textual.widgets import Input
 from src import logger
 from src.entries import Entry
 from src.tui.pagination import Page, entry_heights, paginate
+from src.tuning import MAX_ENTRIES_IN_MEMORY as _MAX_ENTRIES_IN_MEMORY
+from src.tuning import PAGES_KEPT_BEHIND
 
-_MAX_ENTRIES_IN_MEMORY = 600
-_PAGES_KEPT_BEHIND = 2
 _BAR_ROWS = 2
 """The breadcrumb and the page indicator; an open filter bar takes one more."""
 _SCREEN_ROWS = 4
@@ -184,7 +184,7 @@ class ListPagesMixin:
         if self._filter:
             anchor = next((i for i, e in enumerate(self._entries) if self._anchor and _same(e, self._anchor)), 0)
             current = next(n for n, page in self._pages.items() if anchor < page.stop)
-        keep = self._pages.get(current - _PAGES_KEPT_BEHIND)
+        keep = self._pages.get(current - PAGES_KEPT_BEHIND)
         if keep is None or not keep.start:
             return
         cut = min((p.start for p in self._pages.values() if p.start >= excess), default=keep.start)

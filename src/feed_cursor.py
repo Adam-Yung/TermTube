@@ -12,9 +12,7 @@ from src import logger, ytdlp
 from src.cookies import invalidate
 from src.errors import NetworkDown, SignInRequired, SourceError, classify
 from src.flat_entries import FlatBatch, is_playable_video, normalise_entry, playlist_row
-
-MAX_FEED_ENTRIES = 1000
-"""A cursor stops after this many rows of the feed, so a feed that never ends cannot grow without bound."""
+from src.tuning import EXTRACT_RETRIES, FIRST_BATCH_COUNT, MAX_FEED_ENTRIES
 
 
 class FeedCursor:
@@ -76,7 +74,7 @@ class FeedCursor:
         skip_ids: set[str],
         *,
         on_first_batch: Callable[[list[dict]], None] | None = None,
-        first_batch_size: int = 15,
+        first_batch_size: int = FIRST_BATCH_COUNT,
     ) -> list[dict]:
         """The next ``count`` playable entries not in ``skip_ids`` (fewer when the feed ends or is closed).
 
@@ -93,11 +91,11 @@ class FeedCursor:
         if self.closed or self.exhausted:
             return []
         batch = FlatBatch(self._cache, skip_ids, on_first_batch, first_batch_size, ids=self.ids)
-        for attempt in range(ytdlp._MAX_RETRIES + 1):
+        for attempt in range(EXTRACT_RETRIES + 1):
             failure = self._attempt(batch, count)
             if not failure or batch.entries or self.closed:
                 break
-            if self._consumed or attempt >= ytdlp._MAX_RETRIES or not isinstance(failure, NetworkDown):
+            if self._consumed or attempt >= EXTRACT_RETRIES or not isinstance(failure, NetworkDown):
                 raise failure
             if self._cancel.wait(ytdlp._RETRY_DELAY_S):
                 break

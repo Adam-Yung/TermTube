@@ -7,3 +7,5 @@ direction moves at once: a mouse sends one event a notch, and a notch that does 
 The list without pages and the card grid count with it (`SlidingList.wheel`). Scrolling containers are Textual's, so the same
 setting reaches them as `App.scroll_sensitivity_y` (`TermTubeApp.apply_scroll_speed`, at start and when the setting changes).
 Terminals do not say which device sent an event, so there is no separate mouse setting. Tests: `src/tests/unit/test_wheel.py`.
+
+Reviewed: cb14ef6e Runtime values moved to src/tuning.py. The defaults and calling sequence are unchanged.

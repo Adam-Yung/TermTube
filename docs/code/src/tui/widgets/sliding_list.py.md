@@ -14,3 +14,5 @@ the filter, marks and loading are the base's. Window arithmetic: `src/tui/slidin
 - `PageShown` waits 0.15 s for the list to rest, because the Local tab reads file lengths on it.
 
 `wheel` counts wheel events (`wheel.py`) and calls `roll`, which moves the cursor a row; the card grid overrides `roll`.
+
+Reviewed: 528e23bf Runtime values moved to src/tuning.py. The defaults and calling sequence are unchanged.
