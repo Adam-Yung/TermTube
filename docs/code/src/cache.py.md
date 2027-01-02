@@ -13,7 +13,7 @@ Disk cache under the platform cache dir: video metadata JSON, feed id lists, sup
 ## Invariants
 
 - `_read_mapping` is the one reader of these files: missing, unreadable, bad JSON, bad UTF-8 or not an object all read as missing, so the data is fetched again and the file rewritten.
-- Writes go through `_atomic_write` (`plat.atomic_write` with failures swallowed) under one module-wide `_write_lock`, because enrichment threads write concurrently. Readers never see partial files. A write that fails is dropped silently. `get_feed` and `feed_age` share one reader (`_read_feed`), so both apply the same TTL and format rules.
+- Writes go through `_atomic_write` (`plat.atomic_write` with failures swallowed) under one module-wide `_write_lock`, because enrichment threads write concurrently. Readers never see partial files. A write that fails is dropped silently. `get_feed` delegates format and expiry checks to `feed_snapshot`.
 - A 64-entry in-memory LRU fronts `videos/`. `get_video` honors the `metadata` TTL; `get_video_raw` ignores it and falls back to the pinned copy, which is what feed rebuilds and the library use.
 - Pruning uses file mtime as age. That is valid because `put_video` always rewrites the file.
 - A video is suppressed when it is played (`suppress_video`). Past 2000 ids the oldest go, down to 1500. A `focus_counts` key left in an older file is ignored.
@@ -26,7 +26,7 @@ Disk cache under the platform cache dir: video metadata JSON, feed id lists, sup
 
 `pin_thumb(video_id, source=None)` pins `source` (a downloaded file's normalised JPEG) when given, else the cached thumbnail. The download modal pins every finished download with `pin_video` (public fields only) and `pin_thumb`.
 
-- `feed_age(key)` is the seconds since the feed id list was written, or None when missing or past its TTL (Home revalidation compares it with `cache_ttl.home_revalidate`).
+- `feed_snapshot(key)` returns ids and their age in seconds from a single read, or None when missing or past its TTL (Home revalidation compares it with `cache_ttl.home_revalidate`).
 
 - `suppress_video` ignores local file ids: they would push real ids out of the 2000-entry list.
 

@@ -245,7 +245,6 @@ class TestLazyAndRetry:
         _FakeYDL.script = [{"entries": []}] * 6
         cache = MagicMock()
         cache.get_feed.return_value = None
-        cache.is_feed_fresh.return_value = False
         with patch.object(mod, "get_cookiejar", side_effect=AssertionError("browser read")), \
              patch("yt_dlp.YoutubeDL", _FakeYDL), patch.object(mod.innertube, "search", return_value=[]), \
              patch.object(mod, "_RETRY_DELAY_S", 0):

@@ -159,3 +159,41 @@ async def test_cached_playlist_never_resolves_as_a_video(app, monkeypatch):
     async with app.run_test(size=(100, 30)) as pilot:
         await until(pilot, lambda: app.screen._list().loaded_count == len(cached) + 1)
         assert not queued
+
+
+@pytest.mark.parametrize("stash", [False, True])
+@pytest.mark.parametrize("remaining", [1, 81])
+async def test_cached_home_reads_past_a_hidden_batch(app, monkeypatch, stash, remaining):
+    from src.tests.tui.waits import settle
+
+    cached = _entries(80 + remaining, "row")
+    for entry in cached:
+        app.cache.put_video(entry)
+    held = _entries(1, "stash") if stash else []
+    app.cache.put_feed("home", [e["id"] for e in held + cached])
+    hidden = {e["id"] for e in cached[:80]}
+    monkeypatch.setattr(app.cache, "is_suppressed", hidden.__contains__)
+    if stash:
+        app.cache.put_video(held[0])
+        app.cache.put_home_stash(held)
+    cursor = _Cursor([])
+    _install(monkeypatch, cursor)
+    async with app.run_test(size=(100, 30)) as pilot:
+        await settle(app, pilot)
+        panel = app.screen._list()
+        assert panel.visible_ids() == [e["id"] for e in held + cached[80:160]]
+        assert "80 hidden" in panel._status_note()
+        assert not cursor.takes
+
+
+@pytest.mark.parametrize("stash", [False, True])
+async def test_home_reads_the_cached_index_once(app, monkeypatch, stash):
+    cached = _seed_cache(app, 60)
+    if stash:
+        app.cache.put_home_stash(cached[:2])
+    read = MagicMock(wraps=cache_mod._read_mapping)
+    monkeypatch.setattr(cache_mod, "_read_mapping", read)
+    async with app.run_test(size=(100, 30)) as pilot:
+        await until(pilot, lambda: app.screen._list().loaded_count == len(cached))
+        index = cache_mod.CACHE_DIR / "feed_home.json"
+        assert sum(call.args[0] == index for call in read.call_args_list) == 1

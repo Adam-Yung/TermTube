@@ -87,7 +87,6 @@ def test_ytdlp_search_uses_innertube_then_falls_back(tmp_path, monkeypatch):
 
     cache = MagicMock()
     cache.get_feed.return_value = None
-    cache.is_feed_fresh.return_value = False
     hit = [{"id": f"{i:011d}", "title": "t"} for i in range(3)]
     monkeypatch.setattr(ytdlp.innertube, "search", lambda *a, **k: hit)
     monkeypatch.setattr(ytdlp, "_extract_videos", lambda *a, **k: pytest.fail("yt-dlp must not run"))

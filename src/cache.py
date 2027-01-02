@@ -146,29 +146,20 @@ class Cache:
             self._ram_put(video_id, data)
         return data
 
-    def _read_feed(self, key: str) -> tuple[dict, float] | None:
-        """The feed file and its age in seconds; None if it is missing, damaged, past its TTL or old-format."""
+    def feed_snapshot(self, key: str) -> tuple[list[str], float] | None:
+        """The feed ids and its age in seconds; None if it is missing, damaged, past its TTL or old-format."""
         data = _read_mapping(CACHE_DIR / f"feed_{key}.json")
         if data is None or data.get("format") != FEED_FORMAT:
             return None
         age = time.time() - data.get("_cached_at", 0)
         if age > self._ttl("search" if key.startswith("search_") else key):  # one setting for every search
             return None
-        return data, age
+        return data.get("ids", []), age
 
     def get_feed(self, key: str) -> list[str] | None:
         """Video ids of a feed, or None if missing or past its TTL."""
-        feed = self._read_feed(key)
-        return feed[0].get("ids", []) if feed else None
-
-    def feed_age(self, key: str) -> float | None:
-        """Seconds since the feed was cached, or None if it is missing or past its TTL."""
-        feed = self._read_feed(key)
-        return feed[1] if feed else None
-
-    def is_feed_fresh(self, key: str) -> bool:
-        """True if the feed cache exists and is within TTL."""
-        return self.get_feed(key) is not None
+        feed = self.feed_snapshot(key)
+        return feed[0] if feed else None
 
     def put_feed(self, key: str, ids: list[str]) -> None:
         if self._private():

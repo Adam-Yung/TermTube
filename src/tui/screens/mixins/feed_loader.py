@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from functools import partial
+from itertools import chain, islice
 
 from textual import work
 from textual._context import NoActiveAppError
 
-from src import feed_cache, logger
+from src import logger
 from src.cookies import resolve_browser
 from src.entries import Entry
 from src.errors import ExtractionFailed, SourceError, classify
@@ -149,8 +150,8 @@ class FeedLoaderMixin(ListSourcesMixin, FeedPagingMixin):
             self._ui(self._reset_hidden, hidden)
         visible = partial(self._visible_rows, feed_key, hidden)
 
-        age = cache.feed_age(feed_key) if home else None
-        stale = age is not None and age > self.app.config.cache_ttl("home_revalidate")
+        snapshot = cache.feed_snapshot(feed_key) if home else None
+        stale = snapshot is not None and snapshot[1] > self.app.config.cache_ttl("home_revalidate")
 
         stash = visible(cache.get_home_stash() or []) if home else []
         stash_ids = {e["id"] for e in stash if e.get("id")}
@@ -158,7 +159,7 @@ class FeedLoaderMixin(ListSourcesMixin, FeedPagingMixin):
             self._ui(self._show_feed_rows, panel, stash, early=True)
             logger.stage("stash shown")
 
-        if stash and self._show_cached_feed(feed_key, panel, stash_ids, visible):
+        if snapshot and self._show_cached_feed(snapshot[0], panel, stash_ids, hidden):
             if stale:
                 self._revalidate(feed_key, panel, visible)
             return
@@ -229,10 +230,10 @@ class FeedLoaderMixin(ListSourcesMixin, FeedPagingMixin):
         self._hidden_ids = hidden
         self._list().set_hidden(0, showing=self._show_played)
 
-    def _hide_played(self, entries: list[Entry], hidden: set[str]) -> list[Entry]:
+    def _hide_played(self, entries: Iterable[Entry], hidden: set[str], limit: int | None = None) -> list[Entry]:
         """Home without the videos already played (unless Z shows them); counts the hidden ones in the footer."""
         if self._show_played:
-            return entries
+            return list(islice(entries, limit))
         suppressed = self.app.cache.is_suppressed
         before = len(hidden)
         kept = []
@@ -242,6 +243,8 @@ class FeedLoaderMixin(ListSourcesMixin, FeedPagingMixin):
                 hidden.add(vid)
             else:
                 kept.append(entry)
+                if len(kept) == limit:
+                    break
         if len(hidden) != before:
             self._ui(lambda: self._list().set_hidden(len(hidden)))
         return kept
@@ -267,18 +270,20 @@ class FeedLoaderMixin(ListSourcesMixin, FeedPagingMixin):
             logger.debug("revalidate %s: %s", feed_key, exc)
 
     def _show_cached_feed(
-        self, feed_key: str, panel: VideoListPanel, stash_ids: set[str], visible: Visible
+        self, ids: list[str], panel: VideoListPanel, stash_ids: set[str], hidden: set[str]
     ) -> bool:
-        """Add the disk cache after the stash when it is fresh. False if there was nothing to show."""
+        """Fill Home from cached rows. Only visible rows count toward the batch limit."""
         cache = self.app.cache
-        if not cache.is_feed_fresh(feed_key):
+        rows = (row for vid in ids if vid not in stash_ids and (row := cache.get_video_raw(vid)))
+        minimum = 1 if stash_ids else FIRST_BATCH_COUNT
+        first = list(islice(rows, minimum))
+        if len(first) < minimum:
             return False
-        rows = feed_cache.cached_entries(cache, feed_key, stash_ids, BATCH_FETCH_COUNT, minimum=1)
-        entries = visible(rows or [])
+        entries = self._hide_played(chain(first, rows), hidden, BATCH_FETCH_COUNT)
         if not entries:
             return False
         self._ui(self._show_feed_rows, panel, entries)
-        logger.debug("feed %s: %d cached entries, no network", feed_key, len(entries))
+        logger.debug("feed home: %d cached entries, no network", len(entries))
         return True
 
     def _eager_prefetch(self, entry: Entry) -> None:

@@ -117,13 +117,13 @@ class TestFeed:
         (CACHE_DIR / "feed_home.json").write_text(json.dumps(old), encoding="utf-8")
 
         assert temp_cache.get_feed("home") is None
-        assert temp_cache.feed_age("home") is None
+        assert temp_cache.feed_snapshot("home") is None
 
 
 class TestFeedFreshness:
     def test_is_feed_fresh_true(self, temp_cache):
         temp_cache.put_feed("search", ["s1"])
-        assert temp_cache.is_feed_fresh("search") is True
+        assert temp_cache.feed_snapshot("search") is not None
 
     def test_is_feed_fresh_false_when_stale(self, temp_cache):
         from src.cache import CACHE_DIR
@@ -131,7 +131,7 @@ class TestFeedFreshness:
         stale = {"_cached_at": time.time() - 99999, "ids": ["x"]}
         (CACHE_DIR / "feed_search.json").write_text(json.dumps(stale), encoding="utf-8")
 
-        assert temp_cache.is_feed_fresh("search") is False
+        assert temp_cache.feed_snapshot("search") is None
 
 
 class TestPruneVideoCacheFifo:
@@ -295,7 +295,7 @@ def test_a_damaged_cache_file_reads_as_missing(temp_cache, content):
     for name in ("videos/v", "feed_home", "suppressed", "feed_home_stash"):
         (cache.CACHE_DIR / f"{name}.json").write_bytes(content)
     assert temp_cache.get_video("v") is None and temp_cache.get_video_raw("v") is None
-    assert temp_cache.get_feed("home") is None and temp_cache.feed_age("home") is None
+    assert temp_cache.get_feed("home") is None and temp_cache.feed_snapshot("home") is None
     assert not temp_cache.is_suppressed("v") and temp_cache.get_home_stash() == []
     temp_cache.put_video({"id": "v", "title": "again"})
     assert temp_cache.get_video("v")["title"] == "again"
@@ -307,4 +307,4 @@ def test_a_search_uses_the_search_time_and_not_the_default_hour(temp_cache):
     for key, minutes, fresh in (("search_ab", 29, True), ("search_cd", 31, False), ("home", 31, True)):
         feed = {"_cached_at": time.time() - minutes * 60, "format": cache.FEED_FORMAT, "ids": ["x"]}
         (cache.CACHE_DIR / f"feed_{key}.json").write_text(json.dumps(feed), encoding="utf-8")
-        assert temp_cache.is_feed_fresh(key) is fresh, key
+        assert (temp_cache.feed_snapshot(key) is not None) is fresh, key

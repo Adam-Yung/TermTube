@@ -1,6 +1,6 @@
 # Where the data comes from
 
-> Verified: 2027-01-02 03:54 · Sources: `src/ytdlp.py`, `src/innertube.py`, `src/feed_cursor.py`, `src/feed_cache.py`, `src/cache.py`, `src/errors.py`, `src/tui/screens/mixins/feed_loader.py`
+> Verified: 2027-01-02 03:57 · Sources: `src/ytdlp.py`, `src/innertube.py`, `src/feed_cursor.py`, `src/feed_cache.py`, `src/cache.py`, `src/errors.py`, `src/tui/screens/mixins/feed_loader.py`
 > State: built
 > Serves: `browse`
 > Owns: `src/ytdlp.py`, `src/innertube*.py`, `src/flat_entries.py`, `src/feed_cache.py`, `src/feed_cursor.py`, `src/cache.py`, `src/errors.py`
@@ -88,6 +88,8 @@ A failed fetch is a typed error (`src/errors.py`), not an empty list; an honestl
 | Empty and rate-limited feeds stop immediately. Leaving interrupts network backoff. | `test_empty_listing_ends_without_retry_and_releases_extractor`, `test_rate_limit_does_not_retry_the_listing`, `test_cancelling_in_retry_wait_keeps_the_extractor_closed` |
 | InnerTube is anonymous. | `test_post_sends_no_cookie_header` |
 | A faster source keeps the slower one as fallback. | `test_ytdlp_search_uses_innertube_then_falls_back`, `test_channel_screen_videos_use_innertube_then_ytdlp` |
+| Home reads ids and age together. | `test_home_reads_the_cached_index_once` |
+| Hidden rows leave room for later cached videos. | `test_cached_home_reads_past_a_hidden_batch` |
 | Home shows the first 15 before yt-dlp reads the rest. | `test_home_first_paint_does_not_drain_yt_dlp` |
 | A flat listing keeps fresh player details without renewing their expiry. | `test_new_listing_preserves_fresh_video_details` |
 | A stalled focus lookup skips the delayed retry. | `test_focus_does_not_retry_a_stalled_player_request` |
