@@ -71,6 +71,7 @@ class WatchModal(ModalScreen[str]):
         self._bar = SegmentBar()
         self._poll_timer = None
         self._socket = _run_socket()
+        self._controls = player_mod.PlaybackControls(self._socket)
         self._tracker: ProgressTracker | None = None
         self._private = False
         self._decoding = DecodingCheck()
@@ -218,6 +219,7 @@ class WatchModal(ModalScreen[str]):
             pass
 
     def _cleanup_ipc(self, input_conf: str) -> None:
+        self._controls.close()
         player_mod.remove_input_conf(input_conf)
         player_mod.close_persistent_socket(self._socket)
         cleanup_ipc(self._socket)
@@ -264,7 +266,7 @@ class WatchModal(ModalScreen[str]):
             if wait is not None:
                 self.app.call_from_thread(self.set_timer, wait, self._poll_mpv)
             return False
-        self._ipc(["seek", segment.end, "absolute"])
+        player_mod.send_ipc_command({"command": ["seek", segment.end, "absolute"]}, socket_path=self._socket)
         self.app.call_from_thread(
             self.notify,
             text("watch_modal.skipped", category=segment.category, seconds=int(segment.end - segment.start)),
@@ -294,7 +296,7 @@ class WatchModal(ModalScreen[str]):
         return self._bar.render(pos, dur, width, _PROGRESS_COLOR)
 
     def _ipc(self, cmd: list) -> None:
-        player_mod.send_ipc_command({"command": cmd}, socket_path=self._socket)
+        self._controls.send(self, cmd)
 
     def action_pause_toggle(self) -> None:
         self._ipc(["cycle", "pause"])
@@ -319,6 +321,7 @@ class WatchModal(ModalScreen[str]):
         if self._stopped:
             return
         self._stopped = True
+        self._controls.close()
         if self._poll_timer is not None:
             self._poll_timer.stop()
             self._poll_timer = None

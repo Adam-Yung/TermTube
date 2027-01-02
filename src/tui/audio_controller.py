@@ -39,6 +39,7 @@ class AudioController(AudioQueueMixin, AudioLaunchMixin):
         self._app = app
         self.log: Callable[[str], None] = _no_log
         self._proc: subprocess.Popen | None = None
+        self._controls: player.PlaybackControls | None = None
         self._entry: Entry | None = None
         self._queue: list[Entry] = []
         self._played: list[Entry] = []
@@ -85,6 +86,7 @@ class AudioController(AudioQueueMixin, AudioLaunchMixin):
         self.claim()
         if self.is_playing:
             self._remember(self._entry, entry)
+        if self._entry is not None:
             self._stop(keep_player_mode=True)
         self._start(entry, ytdl_format=ytdl_format)
 
@@ -101,13 +103,13 @@ class AudioController(AudioQueueMixin, AudioLaunchMixin):
             self.log = _no_log
 
     def toggle_audio_pause(self) -> None:
-        self._ipc({"command": ["cycle", "pause"]})
+        self._ipc(["cycle", "pause"])
 
     def seek_audio(self, seconds: float) -> None:
-        self._ipc({"command": ["seek", seconds, "relative"]})
+        self._ipc(["seek", seconds, "relative"])
 
     def seek_audio_percent(self, percent: float) -> None:
-        self._ipc({"command": ["seek", percent, "absolute-percent"]})
+        self._ipc(["seek", percent, "absolute-percent"])
 
     def _broadcast(self, make_message: Callable[[], Message]) -> None:
         """Post a fresh message to every screen on the stack, so a covered screen's bar stays current."""
@@ -119,9 +121,9 @@ class AudioController(AudioQueueMixin, AudioLaunchMixin):
     def _broadcast_stopped(self) -> None:
         self._broadcast(lambda: PlayerStateUpdated(0.0, 0.0, False, playing=False))
 
-    def _ipc(self, cmd: dict) -> None:
-        if self.is_playing:
-            player.send_ipc_command(cmd, socket_path=_socket_for(self._session))
+    def _ipc(self, cmd: list) -> None:
+        if self._controls and self.is_playing:
+            self._controls.send(self._app, cmd)
 
     def _stale(self, session: int) -> bool:
         return self._stopped or session != self._session
@@ -136,6 +138,9 @@ class AudioController(AudioQueueMixin, AudioLaunchMixin):
             self._tracker = None
 
     def _reset_playback(self) -> None:
+        if self._controls:
+            self._controls.close()
+            self._controls = None
         self._finish_progress()
         socket_path = _socket_for(self._session)
         if self._proc is None or self._proc.poll() is not None:
@@ -158,6 +163,7 @@ class AudioController(AudioQueueMixin, AudioLaunchMixin):
         self._stopped = False
         self._private = self._app.config.incognito
         self._session += 1
+        self._controls = player.PlaybackControls(_socket_for(self._session))
         self._skipper = SegmentSkipper()
         self._progress = None
         self.log(f"[dim]Audio start: {escape_markup(entry.get('title', '')[:60])}[/dim]")

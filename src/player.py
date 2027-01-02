@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 import threading
 import time
+from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -118,6 +119,39 @@ def send_ipc_command(cmd: dict, *, socket_path: str = IPC_SOCKET, timeout: float
             except json.JSONDecodeError:
                 continue
     return None
+
+
+class PlaybackControls:
+    """Ordered transport keys for one playback session. The worker returns as soon as the queue empties."""
+
+    def __init__(self, socket_path: str) -> None:
+        self._socket = socket_path
+        self._pending: deque[list] | None = deque()
+        self._lock = threading.Lock()
+        self._running = False
+
+    def send(self, owner, command: list) -> None:
+        with self._lock:
+            if self._pending is None:
+                return
+            self._pending.append(command)
+            if self._running:
+                return
+            self._running = True
+        owner.run_worker(self._drain, thread=True, group="mpv-controls")
+
+    def close(self) -> None:
+        with self._lock:
+            self._pending = None
+
+    def _drain(self) -> None:
+        while True:
+            with self._lock:
+                if not self._pending:
+                    self._running = False
+                    return
+                command = self._pending.popleft()
+            send_ipc_command({"command": command}, socket_path=self._socket)
 
 
 def video_decoding(*, socket_path: str) -> list:

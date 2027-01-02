@@ -60,3 +60,5 @@ the video command otherwise silences mpv completely (`--msg-level=all=no`) and t
 Reviewed: 8a405db0
 
 The launch worker checks for cancellation on both sides of process adoption. A stop during spawn or an exception during adoption leaves the worker responsible for terminating and reaping the child. During ordinary playback `stop_mpv` sends quit and waits for shutdown on a separate thread. The launch worker keeps the process registered until it exits.
+
+`PlaybackControls` belongs to one socket. The first transport key starts a Textual thread worker. Further presses queue in order until the worker drains the queue and returns. The lock covers only the queue and its worker flag, so a blocked mpv reply cannot delay the next key. Closing discards unsent commands. An in-flight command can only reach its original session.

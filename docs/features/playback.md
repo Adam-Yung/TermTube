@@ -1,6 +1,6 @@
 # Playback: audio and video
 
-> Verified: 2027-01-02 03:45 · Sources: `src/tui/audio_controller.py`, `src/tui/audio_launch.py`, `src/tui/audio_queue.py`, `src/player.py`, `src/streams.py`, `src/tui/screens/watch_modal.py`, `src/progress.py`, `src/tui/screens/mixins/playlist_rows.py`, `src/tui/screens/watch_decoding.py`
+> Verified: 2027-01-02 03:47 · Sources: `src/tui/audio_controller.py`, `src/tui/audio_launch.py`, `src/tui/audio_queue.py`, `src/player.py`, `src/streams.py`, `src/tui/screens/watch_modal.py`, `src/progress.py`, `src/tui/screens/mixins/playlist_rows.py`, `src/tui/screens/watch_decoding.py`
 > State: partial
 > Serves: `playback`
 > Owns: `src/tui/audio_*.py`, `src/player.py`, `src/mpv_ipc.py`, `src/streams.py`, `src/sponsorblock.py`, `src/progress.py`, `src/playlist_fetch.py`, `src/tui/segment_skip.py`, `src/tui/screens/watch_*.py`, `src/tui/screens/queue_screen.py`, `src/tui/screens/quality_modal.py`, `src/tui/screens/mixins/audio_bar.py`, `src/tui/screens/mixins/playlist_rows.py`, `src/tui/widgets/segment_bar.py`
@@ -82,6 +82,7 @@ Both go through **mpv**, driven by TermTube. Audio runs headless in the backgrou
 
 | Rule | Test |
 |---|---|
+| Pause and seek run in key order off the UI thread. A new session drops old queued commands. | `test_transport_keys_run_in_order_off_thread_and_drop_on_stop`, `test_replacing_an_exited_track_discards_its_queued_seek` |
 | Stop releases the UI immediately and a late poll stays stopped. | `test_stop_never_waits_for_the_player_on_the_ui_thread`, `test_a_late_poll_does_not_restart_the_bar_after_stop` |
 | Launch cancellation and shutdown reap children and release temporary files. | `test_failed_adoption_stops_and_reaps_the_child`, `test_stop_during_spawn_terminates_the_unclaimed_player`, `test_shutdown_reaps_players_that_require_a_kill`, `test_completed_launch_drops_its_temp_file_from_shutdown_cleanup` |
 | Unix cleanup leaves other running sessions alone. | `test_audio_and_video_sockets_do_not_collide_between_running_apps`, `test_reap_only_quits_dead_owners_private_sockets` |

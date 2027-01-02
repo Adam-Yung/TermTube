@@ -1,6 +1,7 @@
 """AudioController: state lives on the app, screens mirror it through messages."""
 
 import asyncio
+import threading
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -214,8 +215,6 @@ async def test_a_segment_just_ahead_is_skipped_before_the_next_poll_is_due(audio
 
 
 async def test_stop_never_waits_for_the_player_on_the_ui_thread(audio, mock_mpv_ipc):
-    import threading
-
     send, _ = mock_mpv_ipc
     threads = []
     send.side_effect = lambda *args, **kwargs: threads.append(threading.get_ident())
@@ -245,3 +244,74 @@ async def test_finishing_a_track_releases_its_pooled_socket(audio):
         with patch("src.player.close_persistent_socket") as close:
             controller._on_finished(ENTRY, controller._session)
             close.assert_called_once_with(_socket_for(controller._session))
+
+
+class HeldCommand:
+    """Hold the first command off-thread so a second key can queue or Stop can discard it."""
+
+    def __init__(self):
+        self.ui = threading.get_ident()
+        self.release = threading.Event()
+        self.sent = []
+
+    def __call__(self, cmd, *, socket_path):
+        thread = threading.get_ident()
+        self.sent.append((thread, socket_path, cmd["command"]))
+        if thread != self.ui:
+            assert self.release.wait(5)
+
+
+@pytest.mark.parametrize("video", [False, True])
+@pytest.mark.parametrize("stop", [False, True])
+async def test_transport_keys_run_in_order_off_thread_and_drop_on_stop(audio, mock_mpv_ipc, monkeypatch, video, stop):
+    from src.tui.screens.watch_modal import WatchModal
+
+    held = HeldCommand()
+    mock_mpv_ipc[0].side_effect = held
+    monkeypatch.setattr(WatchModal, "on_mount", lambda self: None)
+    async with audio.run_test(size=(100, 30)) as pilot:
+        if video:
+            modal = WatchModal(ENTRY)
+            await audio.push_screen(modal)
+            pause, seek = modal.action_pause_toggle, modal.action_seek
+            percent, end = modal.action_seek_pct, modal.action_stop
+            path = modal._socket
+        else:
+            ctl = audio.audio
+            ctl.play_audio(ENTRY)
+            pause, seek = ctl.toggle_audio_pause, ctl.seek_audio
+            percent, end = ctl.seek_audio_percent, ctl.stop_audio
+            path = _socket_for(ctl._session)
+        try:
+            pause()
+            await until(pilot, lambda: held.sent)
+            assert held.sent[0][0] != held.ui
+            seek(5)
+            percent(30)
+            if stop:
+                end()
+        finally:
+            held.release.set()
+        await audio.workers.wait_for_complete()
+        commands = [["cycle", "pause"]]
+        if not stop:
+            commands.extend([["seek", 5, "relative"], ["seek", 30, "absolute-percent"]])
+        assert held.sent == [(held.sent[0][0], path, command) for command in commands]
+
+
+async def test_replacing_an_exited_track_discards_its_queued_seek(audio, mock_mpv_ipc):
+    held = HeldCommand()
+    mock_mpv_ipc[0].side_effect = held
+    async with audio.run_test(size=(100, 30)) as pilot:
+        ctl = audio.audio
+        ctl.play_audio(ENTRY)
+        try:
+            ctl.toggle_audio_pause()
+            await until(pilot, lambda: held.sent)
+            ctl.seek_audio(5)
+            ctl._play_pending = False  # the previous mpv exited before the UI handled completion
+            ctl.play_audio(OTHER)
+        finally:
+            held.release.set()
+        await audio.workers.wait_for_complete()
+        assert len(held.sent) == 1

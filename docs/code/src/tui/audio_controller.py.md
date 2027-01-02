@@ -72,3 +72,5 @@ SponsorBlock segments are not cached for an incognito play.
 Whether a play is private is latched when it starts (`_private`), so leaving incognito while it buffers records nothing.
 
 Reviewed: 892da710
+
+Each track has its own `PlaybackControls` queue. Replacing a track also releases its controls and poll timer if mpv already exited but the completion callback has yet to run.

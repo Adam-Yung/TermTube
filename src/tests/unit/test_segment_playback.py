@@ -43,16 +43,18 @@ def test_the_action_bar_draws_the_same_segment_columns():
 def test_the_video_player_skips_each_segment_once():
     player = modal()
     player._set_segments(SEGMENTS)
-    player._ipc = MagicMock()
     player.notify = MagicMock()
     app = SimpleNamespace(config=SimpleNamespace(sponsorblock_auto_skip=True), call_from_thread=MagicMock())
     positions = iter([(25.0, 100.0, False), (26.0, 100.0, False), (75.0, 100.0, False)])
     with patch.object(WatchModal, "app", new_callable=PropertyMock, return_value=app), patch(
         "src.player.poll_audio_properties", lambda **_: next(positions)
-    ):
+    ), patch("src.player.send_ipc_command") as send:
         for _ in range(3):
             WatchModal._poll_mpv_threaded.__wrapped__(player)
-    assert [c.args[0] for c in player._ipc.call_args_list] == [["seek", 40.0, "absolute"], ["seek", 90.0, "absolute"]]
+    assert [c.args[0]["command"] for c in send.call_args_list] == [
+        ["seek", 40.0, "absolute"], ["seek", 90.0, "absolute"]
+    ]
+    assert all(c.kwargs["socket_path"] == player._socket for c in send.call_args_list)
     skipped = [c.args[1] for c in app.call_from_thread.call_args_list if c.args[0] is player.notify]
     assert skipped == [
         text("watch_modal.skipped", category="sponsor", seconds=20),
