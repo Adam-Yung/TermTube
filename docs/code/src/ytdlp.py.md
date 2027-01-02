@@ -50,3 +50,5 @@ How a flat entry becomes a row is in `src/flat_entries.py`.
 The empty-search fallback does not log the query.
 
 Reviewed: 11c286d3
+
+Home uses `/feed/recommended` directly. The root URL yields a redirect row when the cursor disables playlist processing.

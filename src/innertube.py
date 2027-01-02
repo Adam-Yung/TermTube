@@ -151,7 +151,12 @@ def fetch_video_details(video_id: str) -> dict | None:
         "context": _WEB_CONTEXT,
     }
 
-    data = _post_json(_PLAYER_URL, payload)
+    # A new focus can try again. Do not keep a worker asleep for a row the user may have left.
+    try:
+        data = _post_once(_PLAYER_URL, payload, timeout=3)
+    except SourceError as exc:
+        logger.debug("%s", exc.detail)
+        return None
     return video_details(data, video_id) if data else None
 
 

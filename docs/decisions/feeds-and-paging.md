@@ -203,3 +203,9 @@ and the `rows_per_page` setting (10..50, 2026-11): the key, its Settings row and
 - Fetching ahead goes by rows left, 40 for feeds and channels and 20 for Search (the same distance as before with pages of 20), or two pages and one page
   when that is more. The memory bound is 600 entries, the 30 pages of 20 it was.
 - The History day label is repeated on top of each page, because the header it belongs to is not on screen.
+
+## 2027-01-02 — Let the cursor pull rows from yt-dlp
+
+With a 50-row local listing, yt-dlp read 50 rows before the first callback despite lazy mode. A smaller playlist limit would force another extraction for later pages. The cursor now takes the raw iterator and enforces the 1000-row cap itself. Home targets the recommended feed directly because processing used to follow the root redirect. The first callback now follows 15 reads.
+
+Flat listings reuse fresh player details. Focus keeps its 100 ms dwell and makes one player lookup with a 3 s socket timeout. This gives up the delayed retry on a slow connection. Revisiting the row retries a failed lookup.

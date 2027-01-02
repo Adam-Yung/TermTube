@@ -89,7 +89,7 @@ MAX_SEARCH_RESULTS = 200
 _MAX_CHANNEL_PLAYLISTS = 80
 
 FEED_URLS = {
-    "home":          "https://www.youtube.com/",
+    "home":          "https://www.youtube.com/feed/recommended",
     "subscriptions": "https://www.youtube.com/feed/subscriptions",
     "yt_history":    "https://www.youtube.com/feed/history",
     "yt_watchlater": "https://www.youtube.com/playlist?list=WL",

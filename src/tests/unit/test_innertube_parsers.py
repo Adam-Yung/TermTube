@@ -337,3 +337,10 @@ def test_channel_info_carries_video_count_join_date_and_the_tabs_the_channel_has
     with patch.object(innertube, "_post_json", return_value=browse):
         info = innertube.fetch_channel_info(url)
     assert info["tabs"] == ["videos", "live", "playlists"]
+
+
+def test_focus_does_not_retry_a_stalled_player_request():
+    with patch.object(innertube, "_request", return_value=None) as request, patch.object(innertube, "_sleep"):
+        assert innertube.fetch_video_details("AAAAAAAAAAA") is None
+    assert request.call_count == 1
+    assert request.call_args.kwargs["timeout"] == 3

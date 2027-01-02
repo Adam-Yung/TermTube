@@ -36,6 +36,17 @@ def is_video_row(entry: Entry | None) -> bool:
     return bool(entry) and not any(entry.get(k) for k in ("_is_playlist", "_is_channel", "_is_folder"))
 
 
+def _has_details(entry: Entry) -> bool:
+    if entry.get("_innertube"):
+        return True
+    if not entry.get("description"):
+        return False
+    if is_local_id(entry["id"]):
+        return True
+    # A flat URL row can carry a snippet and an approximate date.
+    return entry.get("_type") != "url" and bool(entry.get("upload_date")) and entry.get("view_count") is not None
+
+
 class DetailFocusMixin(CommentsMixin):
     """Fills the detail panel for the row under the cursor.
 
@@ -136,7 +147,7 @@ class DetailFocusMixin(CommentsMixin):
 
     def _kick_focus(self, vid: str, entry: Entry) -> None:
         self._focus_dwell_timer = None
-        if self._detail().current_id != vid or entry.get("description"):
+        if self._detail().current_id != vid or _has_details(entry):
             return
         self._focus_session += 1
         worker = self._local_detail_worker if is_local_id(vid) else self._detail_worker
@@ -167,11 +178,14 @@ class DetailFocusMixin(CommentsMixin):
         self._worker_start()
         try:
             meta = innertube.fetch_video_details(vid)
-            if meta is None or session != self._focus_session:
+            if session != self._focus_session:
                 return
-            merged = {**entry, **{k: v for k, v in meta.items() if v}}
-            self.app.cache.put_video(merged)
+            if meta is None:
+                self.app.call_from_thread(self._detail().refresh_metadata, entry)
+                return
+            merged = {**entry, **{k: v for k, v in meta.items() if v or v == 0}}
             self._show_details(vid, merged)
+            self.app.cache.put_video(merged)
         except Exception as exc:
             logger.debug("detail worker %s: %s", vid, exc)
         finally:

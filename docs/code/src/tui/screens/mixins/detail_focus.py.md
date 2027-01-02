@@ -8,7 +8,7 @@ Fills the detail panel for the row under the cursor, without a request per row w
 1. `DetailPanel.update_basic` paints title/channel/stats from the cached entry at once.
 2. `_cancel_pending_focus_and_thumb` stops the dwell timers and bumps the session counters.
 3. The thumbnail timer fires after 150 ms (`THUMB_DWELL_S`), the metadata timer after 100 ms (`FOCUS_DWELL_S`). Each re-checks `detail.current_id == vid` and starts its worker with a fresh session number.
-4. A YouTube video row also takes the prefetch timer, 350 ms (`PREFETCH_DWELL_S`, longer than a key repeat), which hands the id to `streams.request_prefetch`. It is separate from the metadata timer because that one is skipped for a row that already has a description, and such rows were never prefetched.
+4. A YouTube video row also takes the prefetch timer, 350 ms (`PREFETCH_DWELL_S`, longer than a key repeat), which hands the id to `streams.request_prefetch`. It is separate from the metadata timer because that one is skipped for a row that already has full details, and such rows were never prefetched.
 
 `is_video_row` (no playlist, channel or folder marker) is shared with the play keys in `item_actions`.
 
@@ -35,7 +35,7 @@ The detail panel and its thumbnail size are read on the UI thread and handed to 
 
 | Group | Worker | Notes |
 |---|---|---|
-| `focus` | `_detail_worker` | InnerTube metadata (`innertube.fetch_video_details`), merged into the entry, written to the cache, pushed to the list row and the panel. Skipped when the entry already has a description. |
+| `focus` | `_detail_worker` | InnerTube metadata (`innertube.fetch_video_details`), merged into the entry, shown before the cache write. Flat snippets still need a lookup. A player reply marks the row complete even without a description. A failed request ends the loading state and leaves the row retryable. |
 | `thumb` | `_thumb_worker` | `thumb_loader.load_thumbnail`, entry-based (local sidecar, cache, then network). |
 
 `_worker_start`/`_worker_end` are hooks; `MainScreen` implements them to drive the header spinner. `ChannelScreen` does not show a spinner.

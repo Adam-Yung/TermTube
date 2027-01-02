@@ -93,7 +93,7 @@ class DetailPanel(Widget):
         desc = entry.get("description", "")
         if desc:
             self._set_description(desc)
-        elif vid and not vid.startswith("__") and not entry.get("_is_playlist"):
+        elif vid and not vid.startswith("__") and not entry.get("_is_playlist") and not entry.get("_innertube"):
             self._text("#video-desc-header", text("detail_panel.description_header"))
             self._text("#video-desc", text("detail_panel.loading"))
         else:
@@ -109,6 +109,8 @@ class DetailPanel(Widget):
         self._paint_channel_and_stats(entry)
         if entry.get("description"):
             self._set_description(entry["description"])
+        else:
+            self._text("#video-desc", "")
 
     def _paint_channel_and_stats(self, entry: Entry) -> None:
         channel = entry.get("uploader") or entry.get("channel") or ""

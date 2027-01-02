@@ -183,7 +183,7 @@ class _SlowYdl:
     def __exit__(self, *exc):
         self.exits.append(1)
 
-    def extract_info(self, url, download=False):
+    def extract_info(self, url, download=False, *, process=True):
         return {"entries": self._rows()}
 
     def _rows(self):

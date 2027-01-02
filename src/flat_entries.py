@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import threading
 from collections.abc import Callable
+from datetime import UTC, datetime
 
 from src.cache import Cache
 from src.entries import ChannelEntry, PlaylistEntry, VideoEntry
@@ -47,6 +48,8 @@ def playlist_row(entry: dict) -> dict | None:
 def normalise_entry(entry: VideoEntry) -> VideoEntry:
     """Ensure flat-playlist entries have 'thumbnail' and 'webpage_url' fields."""
     entry.setdefault("webpage_url", f"https://www.youtube.com/watch?v={entry.get('id', '')}")
+    if not entry.get("upload_date") and entry.get("timestamp") is not None:
+        entry["upload_date"] = datetime.fromtimestamp(entry["timestamp"], UTC).strftime("%Y%m%d")
     if not entry.get("thumbnail"):
         from src.ui.thumbnail import best_thumb_url
         url = best_thumb_url(entry)
@@ -79,7 +82,13 @@ class FlatBatch:
         vid = entry.get("id", "")
         if vid in self._skip_ids:
             return False
-        self._cache.put_video(entry)
+        cached = self._cache.get_video(vid)
+        if cached and cached.get("_innertube"):
+            # Keep the original expiry and leave history and playlist flags on their own rows.
+            keys = ("_innertube", "description", "view_count", "upload_date", "like_count")
+            entry.update({key: cached[key] for key in keys if cached.get(key) is not None})
+        else:
+            self._cache.put_video(entry)
         self.ids.append(vid)
         self.entries.append(entry)
         if self._on_first_batch and len(self.entries) == self._first_batch_size:

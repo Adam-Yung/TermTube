@@ -43,3 +43,32 @@ async def test_focusing_a_row_prefetches_only_youtube_videos(app, requested, mon
         if wanted:
             await until(pilot, lambda: requested)
     assert requested == wanted
+
+
+async def test_focus_completes_a_snippet(app, requested, monkeypatch):
+    meta = {"description": "Full text", "view_count": 42, "upload_date": "20260101", "_innertube": True}
+    monkeypatch.setattr("src.innertube.fetch_video_details", lambda vid: meta)
+    async with app.run_test(size=(100, 30)) as pilot:
+        await settle(app, pilot)
+        await _focus(app, pilot, {"id": "AAAAAAAAAAA", "description": "Snippet"})
+        assert app.screen._detail().last_entry.items() >= meta.items()
+
+
+async def test_empty_reply_finishes_loading_about(app, requested, monkeypatch):
+    monkeypatch.setattr("src.innertube.fetch_video_details", lambda vid: None)
+    async with app.run_test(size=(100, 30)) as pilot:
+        await settle(app, pilot)
+        await _focus(app, pilot, {"id": "AAAAAAAAAAA"})
+        assert not str(app.screen.query_one("#video-desc").content)
+
+
+async def test_modern_about_finishes_when_a_video_has_no_description(app, requested, monkeypatch):
+    app.config.set("look", "modern")
+    monkeypatch.setattr("src.innertube.fetch_video_details", lambda vid: {"_innertube": True, "view_count": 0})
+    async with app.run_test(size=(150, 45)) as pilot:
+        await settle(app, pilot)
+        await _focus(app, pilot, {"id": "AAAAAAAAAAA", "view_count": 10})
+        detail = app.screen._detail()
+        assert detail.last_entry["view_count"] == 0
+        app.screen._focus_video(detail.last_entry)
+        assert not str(detail.query_one("#card-about").content)

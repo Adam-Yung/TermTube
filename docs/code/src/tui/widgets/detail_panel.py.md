@@ -27,3 +27,5 @@ The redraw asked for after a resize is debounced, and the panel can be cleared m
 `HAS_PICTURE` tells the workers whether to load one for the panel.
 
 `boxes` names the parts that have more to read, for `Tab`; Classic has none.
+
+An empty reply clears the loading message. A cached player result without a description skips it even on a later visit.

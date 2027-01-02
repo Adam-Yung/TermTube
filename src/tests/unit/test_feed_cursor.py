@@ -29,7 +29,7 @@ class _FakeYDL:
         _FakeYDL.exits += 1
         return False
 
-    def extract_info(self, url, download=False):
+    def extract_info(self, url, download=False, *, process=True):
         _FakeYDL.opened.append(self.opts)
         return {"entries": self._rows()}
 
@@ -131,3 +131,40 @@ def test_home_keeps_playlist_and_mix_rows_and_the_other_feeds_do_not(fake_ydl, t
     assert mix["thumbnail"] == "https://i.ytimg.com/vi/x/hq.jpg"
     other = FeedCursor("u", None, temp_cache).take(10, set())
     assert [e["id"] for e in other] == ["vid00000001"]
+
+
+def _listing_rows(reads):
+    for row in FEED:
+        reads.append(row["id"])
+        yield dict(row, _type="url", ie_key="Youtube", timestamp=1735689600,
+                   url=f"https://www.youtube.com/watch?v={row['id']}")
+
+
+def test_home_first_paint_does_not_drain_yt_dlp(monkeypatch, temp_cache):
+    from yt_dlp.extractor.youtube import YoutubeTabIE
+
+    reads = []
+    paints = []
+
+    monkeypatch.setattr(YoutubeTabIE, "extract", lambda self, url: {
+        "_type": "playlist", "id": "home", "entries": _listing_rows(reads),
+    })
+    cur = FeedCursor(ytdlp.FEED_URLS["home"], None, temp_cache, playlists=True)
+    try:
+        entries = cur.take(20, set(), on_first_batch=lambda batch: paints.append(len(reads)))
+        assert paints == [15]
+        assert len(reads) == 20
+        assert entries[0]["upload_date"] == "20250101"
+    finally:
+        cur.close()
+
+
+def test_new_listing_preserves_fresh_video_details(fake_ydl, temp_cache):
+    vid = FEED[0]["id"]
+    temp_cache.put_video({"id": vid, "_innertube": True, "description": "Full", "view_count": 123,
+                          "upload_date": "20260101", "watched_at": 42})
+    before = temp_cache.get_video(vid)
+    row = FeedCursor("u", None, temp_cache).take(1, set())[0]
+    assert row["description"] == "Full" and row["view_count"] == 123 and row["upload_date"] == "20260101"
+    assert row["_innertube"] and "watched_at" not in row
+    assert temp_cache.get_video(vid) == before

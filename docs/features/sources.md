@@ -1,6 +1,6 @@
 # Where the data comes from
 
-> Verified: 2026-12-27 01:18 · Sources: `src/ytdlp.py`, `src/innertube.py`, `src/feed_cursor.py`, `src/feed_cache.py`, `src/cache.py`, `src/errors.py`, `src/tui/screens/mixins/feed_loader.py`
+> Verified: 2027-01-02 03:28 · Sources: `src/ytdlp.py`, `src/innertube.py`, `src/feed_cursor.py`, `src/feed_cache.py`, `src/cache.py`, `src/errors.py`, `src/tui/screens/mixins/feed_loader.py`
 > State: built
 > Serves: `browse`
 > Owns: `src/ytdlp.py`, `src/innertube*.py`, `src/flat_entries.py`, `src/feed_cache.py`, `src/feed_cursor.py`, `src/cache.py`, `src/errors.py`
@@ -84,6 +84,9 @@ A failed fetch is a typed error (`src/errors.py`), not an empty list; an honestl
 |---|---|
 | InnerTube is anonymous. | `test_post_sends_no_cookie_header` |
 | A faster source keeps the slower one as fallback. | `test_ytdlp_search_uses_innertube_then_falls_back`, `test_channel_screen_videos_use_innertube_then_ytdlp` |
+| Home shows the first 15 before yt-dlp reads the rest. | `test_home_first_paint_does_not_drain_yt_dlp` |
+| A flat listing keeps fresh player details without renewing their expiry. | `test_new_listing_preserves_fresh_video_details` |
+| A stalled focus lookup skips the delayed retry. | `test_focus_does_not_retry_a_stalled_player_request` |
 | A failure is not cached as a feed. | `test_a_failed_feed_is_not_cached` |
 | A failed later page of a channel or playlist is said, never taken for the end of the list. | `test_a_failed_later_page_raises_while_a_failed_first_page_is_empty`, `test_a_failed_next_page_says_why_and_the_next_page_key_tries_again` |
 

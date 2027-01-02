@@ -5,6 +5,7 @@ from __future__ import annotations
 import threading
 import time
 from collections.abc import Callable, Iterator
+from itertools import islice
 
 import yt_dlp
 
@@ -65,8 +66,9 @@ class FeedCursor:
         ydl = ytdlp._make_ydl(opts, self._config, auth=self._auth)
         ydl.__enter__()
         self._ydl = ydl
-        info = ydl.extract_info(self.url, download=False)
-        self._rows = iter((info or {}).get("entries") or [])
+        # Even lazy_playlist drains the generator during yt-dlp's playlist processing.
+        info = ydl.extract_info(self.url, download=False, process=False)
+        self._rows = islice((info or {}).get("entries") or (), MAX_FEED_ENTRIES)
         self._consumed = 0
 
     def take(
@@ -110,7 +112,7 @@ class FeedCursor:
             if self._rows is None:
                 self._open()
             self._pull(batch, count)
-        except yt_dlp.utils.DownloadError as exc:
+        except (yt_dlp.utils.DownloadError, yt_dlp.utils.ExtractorError) as exc:
             logger.debug("feed cursor %s error: %s", self.url, exc)
             failure = classify(exc)
             if self._auth and isinstance(failure, SignInRequired):

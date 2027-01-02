@@ -151,7 +151,7 @@ class CardInfo(DetailPanel):
 
     def update_basic(self, entry: Entry) -> None:
         self._current_id, self._last_entry, self._listed = entry.get("id", ""), entry, ""
-        self._answered, self._asked, self._failed = False, "", None
+        self._answered, self._asked, self._failed = bool(entry.get("_innertube")), "", None
         self._more_failed = False
         for box in self.query(InfoBox):
             box.scroll_home(animate=False, immediate=True)

@@ -6,7 +6,7 @@ Three files: `innertube.py` sends the requests and owns the public `fetch_*` and
 
 ## Transport
 
-Timeouts are fixed per endpoint, not per caller: 12 s for channel, playlist and Mix pages, 8 s for the other POSTs, 2 s for suggestions.
+Timeouts are fixed per endpoint, not per caller: 12 s for channel, playlist and Mix pages, 3 s for focused video details, 8 s for the other POSTs, 2 s for suggestions.
 
 `_request` (shared by `_post_json` and `fetch_suggestions`) sends requests over a per-thread keep-alive `http.client.HTTPSConnection` (default context, so certificates are verified; no cookies or auth headers). A reused connection that the server has closed fails on first use; that one failure is retried on a fresh connection, and a failure on a fresh one returns None. A non-200 status or malformed JSON returns None without a retry. `_post_json` itself retries once after `_RETRY_DELAY_S` (1 s, via the injectable `_sleep`) on 429, 5xx or no response; with `strict=True` (used by `search` for its first page and by later browse pages) the second failure raises `RateLimited`/`NetworkDown`. Per-thread, not shared, because `http.client` connections are not thread-safe and the workers are independent. Live check 2026-11-15: `/player` 185 ms on the first call, about 118 ms after, against 157 to 219 ms per call with `urllib` (new TLS handshake each time).
 
@@ -64,3 +64,5 @@ badge). The thumbnail is the first video's, from `collectionThumbnailViewModel`.
 `fetch_suggestions(query)` GETs `https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=<query>` through `_request` (same verified-TLS connection helper; only `User-Agent` and `Accept` headers, no cookies, no account). Timeout 2 s, body read capped at 16 KB (a longer reply is cut, fails to parse and the connection is dropped). `parse_suggestions` reads `[query, [suggestion, ...]]` and returns `[]` for anything else; every failure returns `[]`. Used only by `SearchModal`.
 
 `fetch_video_details` returns None for a local file id (`local_files.is_local_id`): a file of the Local tab is never sent to YouTube.
+
+Focus uses `_post_once` so abandoned rows release workers quickly. A later visit retries a failed lookup.
