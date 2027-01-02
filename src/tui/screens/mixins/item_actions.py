@@ -5,6 +5,8 @@ import webbrowser
 from collections.abc import Callable
 from functools import partial
 
+from textual import work
+
 from src import logger
 from src.entries import Entry
 from src.local_files import is_local_id
@@ -329,18 +331,12 @@ class ItemActionsMixin(PlaylistRowsMixin):
         self._detail().refresh_playlists(entry.get("id", ""))
 
     def action_copy_url(self) -> None:
-        entry = self._selected_entry()
-        if self._local_refused(entry):
-            return
-        url = _page_url(entry)
-        if not url:
-            self._hint(text("item_actions.no_url"))
-        elif clipboard_copy(url):
-            self.notify(text("item_actions.url_copied"))
-        else:
-            self.notify(text("item_actions.url_shown", url=escape_markup(url)), timeout=10)
+        self._use_url(clipboard_copy, text("item_actions.url_copied"))
 
     def action_browser(self) -> None:
+        self._use_url(webbrowser.open, text("item_actions.opened_in_browser"))
+
+    def _use_url(self, helper: Callable[[str], bool], success: str) -> None:
         entry = self._selected_entry()
         if self._local_refused(entry):
             return
@@ -348,5 +344,16 @@ class ItemActionsMixin(PlaylistRowsMixin):
         if not url:
             self._hint(text("item_actions.no_url"))
             return
-        webbrowser.open(url)
-        self.notify(text("item_actions.opened_in_browser"))
+        self._run_url_helper(url, helper, success)
+
+    @work(thread=True, group="url-helper")
+    def _run_url_helper(self, url: str, helper: Callable[[str], bool], success: str) -> None:
+        app = self.app
+        try:
+            done = helper(url)
+        except (OSError, webbrowser.Error):
+            done = False
+        if done:
+            app.call_ui(self.notify, success)
+        else:
+            app.call_ui(self.notify, text("item_actions.url_shown", url=escape_markup(url)), timeout=10)

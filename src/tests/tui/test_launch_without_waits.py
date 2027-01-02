@@ -3,6 +3,8 @@
 import asyncio
 import time
 from functools import partial
+from types import SimpleNamespace
+from unittest.mock import MagicMock, PropertyMock, patch
 
 import pytest
 
@@ -75,3 +77,53 @@ async def test_completed_launch_drops_its_temp_file_from_shutdown_cleanup(app, l
         app.audio._session = 1
         await asyncio.to_thread(app.audio._launch_worker, ENTRY, 1, "")
     assert player._temp_input_confs == before
+
+
+async def test_video_launch_exception_releases_input_conf_and_socket(app, launch, monkeypatch):
+    monkeypatch.setattr(WatchModal, "on_mount", lambda self: None)
+    monkeypatch.setattr(player, "run_mpv_with_retries", MagicMock(side_effect=RuntimeError("spawn failed")))
+    close = MagicMock()
+    monkeypatch.setattr(player, "close_persistent_socket", close)
+    before = player._temp_input_confs.copy()
+    async with app.run_test(size=(100, 30)):
+        modal = WatchModal(ENTRY)
+        await app.push_screen(modal)
+        try:
+            with pytest.raises(RuntimeError, match="spawn failed"):
+                await asyncio.to_thread(WatchModal._launch_video.__wrapped__, modal)
+            assert player._temp_input_confs == before
+            close.assert_called_once_with(modal._socket)
+        finally:
+            for path in player._temp_input_confs - before:
+                player.remove_input_conf(path)
+
+
+def test_a_poll_answering_after_stop_cannot_tick_seek_or_redraw():
+    video = WatchModal(ENTRY)
+    video._tracker = MagicMock()
+    video._skip_sponsor_segment = MagicMock(return_value=False)
+    video._report_software_decoding = MagicMock()
+    video.dismiss = MagicMock()
+    app = SimpleNamespace(call_from_thread=MagicMock())
+    with patch.object(WatchModal, "app", new_callable=PropertyMock, return_value=app), patch(
+        "src.player.poll_audio_properties", lambda **kw: _stop_during_poll(video)
+    ):
+        WatchModal._poll_mpv_threaded.__wrapped__(video)
+    video._tracker.tick.assert_not_called()
+    video._skip_sponsor_segment.assert_not_called()
+    app.call_from_thread.assert_not_called()
+
+
+def _stop_during_poll(video):
+    video.action_stop()
+    return 25.0, 100.0, False
+
+
+def test_a_redraw_waiting_on_the_ui_thread_is_discarded_after_stop():
+    video = WatchModal(ENTRY)
+    video.dismiss = MagicMock()
+    video.query_one = MagicMock()
+    video.action_stop()
+    video._show_position(25, 100, False)
+    video._show_buffering("waiting")
+    video.query_one.assert_not_called()

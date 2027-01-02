@@ -37,3 +37,5 @@ list of what was watched. Account feeds loaded incognito are therefore refetched
 Reviewed: 0cdc3eb3
 
 `prune_old_thumbnails` holds the cap on pictures (7 days, 1200 files): the cards of the Modern look need many small ones (`docs/decisions/thumbnails.md`, 2026-12-26).
+
+A flat listing that reuses player metadata passes its original timestamp to `put_video`. This keeps the new row available without renewing the older details.

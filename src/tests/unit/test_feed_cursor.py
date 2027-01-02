@@ -167,7 +167,11 @@ def test_new_listing_preserves_fresh_video_details(fake_ydl, temp_cache):
     row = FeedCursor("u", None, temp_cache).take(1, set())[0]
     assert row["description"] == "Full" and row["view_count"] == 123 and row["upload_date"] == "20260101"
     assert row["_innertube"] and "watched_at" not in row
-    assert temp_cache.get_video(vid) == before
+    assert temp_cache.get_video(vid)["_cached_at"] == before["_cached_at"]
+    temp_cache.put_feed("home", [vid])
+    again = ytdlp.feed_cache.cached_entries(temp_cache, "home", set(), 1, minimum=1)
+    assert again[0]["title"] == row["title"]
+    assert "watched_at" not in again[0]
 
 
 def test_empty_listing_ends_without_retry_and_releases_extractor(fake_ydl, temp_cache, monkeypatch):

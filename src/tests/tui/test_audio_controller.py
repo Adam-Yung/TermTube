@@ -315,3 +315,36 @@ async def test_replacing_an_exited_track_discards_its_queued_seek(audio, mock_mp
             held.release.set()
         await audio.workers.wait_for_complete()
         assert len(held.sent) == 1
+
+
+@pytest.mark.parametrize("failed", [False, True])
+async def test_finished_or_failed_audio_rejects_late_progress(audio, failed):
+    async with audio.run_test(size=(100, 30)):
+        ctl = audio.audio
+        ctl.play_audio(ENTRY)
+        session = ctl._session
+        if failed:
+            ctl._on_failed(ENTRY, 1, "error", session)
+        else:
+            ctl._on_finished(ENTRY, session)
+        with patch.object(ctl, "_broadcast") as broadcast:
+            ctl._publish_progress(session, 4.0, 30.0, False)
+            broadcast.assert_not_called()
+        assert ctl.progress is None and not ctl.is_playing
+
+
+async def test_old_poll_does_not_consume_a_new_tracks_skip(audio, mock_mpv_ipc, monkeypatch):
+    send, _ = mock_mpv_ipc
+    monkeypatch.setattr(type(audio.config), "sponsorblock_auto_skip", property(lambda self: True))
+    async with audio.run_test(size=(100, 30)):
+        ctl = audio.audio
+        ctl.play_audio(ENTRY)
+        with patch.object(ctl, "_publish_progress", lambda *args: _replace_with_sponsor(ctl)):
+            await asyncio.to_thread(ctl.poll_once, ctl._session)
+        assert not send.called
+        assert ctl._skipper.take(10.0) is not None
+
+
+def _replace_with_sponsor(ctl):
+    ctl.play_audio(OTHER)
+    ctl._skipper = SegmentSkipper([Segment(start=8.0, end=20.0, category="sponsor")])

@@ -31,3 +31,5 @@ Video playback (`WatchModal`) suspends the app and runs mpv in the foreground (`
 - `V` and `A` on a local file answer with `local_tab.youtube_only` (a quality is a yt-dlp format). The `..` row offers only Enter.
 
 Reviewed: 55a4329c
+
+Capture the URL at keypress time. Clipboard programs and browser launch can block, so a worker calls them and reports the URL itself on failure.

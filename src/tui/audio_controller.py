@@ -138,6 +138,9 @@ class AudioController(AudioQueueMixin, AudioLaunchMixin):
             self._tracker = None
 
     def _reset_playback(self) -> None:
+        self._stopped = True
+        self._play_pending = False
+        self._skipper = SegmentSkipper()
         if self._controls:
             self._controls.close()
             self._controls = None
@@ -160,9 +163,9 @@ class AudioController(AudioQueueMixin, AudioLaunchMixin):
         self._entry = entry
         # A track is never both playing and queued: the queue page tells rows apart by id.
         self._queue = [e for e in self._queue if e.get("id") != entry.get("id")]
+        self._session += 1
         self._stopped = False
         self._private = self._app.config.incognito
-        self._session += 1
         self._controls = player.PlaybackControls(_socket_for(self._session))
         self._skipper = SegmentSkipper()
         self._progress = None
@@ -177,9 +180,6 @@ class AudioController(AudioQueueMixin, AudioLaunchMixin):
     def _stop(self, *, keep_player_mode: bool = False) -> None:
         """Stop mpv and clean up its socket. Runs before the session counter moves, so it addresses the right socket."""
         self.log("[dim]Audio stop[/dim]")
-        self._stopped = True
-        self._play_pending = False
-        self._skipper = SegmentSkipper()
         self._reset_playback()
         if not keep_player_mode:
             self._broadcast_stopped()
@@ -253,7 +253,8 @@ class AudioController(AudioQueueMixin, AudioLaunchMixin):
         if pos is None or dur is None or self._stale(session):
             return
         self._app.call_from_thread(self._publish_progress, session, pos, dur, paused)
-        self._skip_sponsor_segment(pos, paused, session)
+        if not self._stale(session):
+            self._skip_sponsor_segment(pos, paused, session)
 
     def _publish_progress(self, session: int, pos: float, dur: float, paused: bool) -> None:
         if self._stale(session):

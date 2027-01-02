@@ -122,12 +122,12 @@ class Cache:
     def _without_fat(self, entry: Entry) -> dict:
         return {k: v for k, v in entry.items() if k not in self._FAT_FIELDS}
 
-    def put_video(self, entry: Entry) -> None:
+    def put_video(self, entry: Entry, *, cached_at: float | None = None) -> None:
         vid = entry.get("id") or entry.get("webpage_url_basename")
         if not vid:
             return
         slim = self._without_fat(entry)
-        slim["_cached_at"] = time.time()
+        slim["_cached_at"] = time.time() if cached_at is None else cached_at
         if not self._private():
             with _write_lock:
                 _atomic_write(VIDEO_DIR / f"{vid}.json", json.dumps(slim, ensure_ascii=False))

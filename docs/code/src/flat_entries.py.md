@@ -14,3 +14,5 @@ Shapes yt-dlp's flat listing entries into rows. Split from `src/ytdlp.py`; calle
 Reviewed: 399e4266
 
 The raw feed iterator supplies UTC timestamps. Normalisation derives the date that playlist processing would have supplied. A fresh player result contributes its details without copying view-specific flags or renewing its expiry.
+
+The listing replaces the shared cache row after copying the player fields. This prevents the next cache read from restoring a history timestamp or playlist context.

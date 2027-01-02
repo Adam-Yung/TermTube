@@ -6,7 +6,6 @@ import contextlib
 import hashlib
 import sys
 import threading
-import time
 from collections.abc import Callable
 
 import yt_dlp
@@ -140,10 +139,11 @@ def _extract_videos(
             # A retry only follows an empty batch, so ``on_first_batch`` cannot have fired yet.
             batch = FlatBatch(cache, skip_ids, on_first_batch, first_batch_size)
             no_listing, failure = _extract_once(url, opts, config, batch, count, cancel, auth=auth)
-            if no_listing or batch.entries or attempt >= _MAX_RETRIES:
+            if no_listing or batch.entries or attempt >= _MAX_RETRIES or (skip_ids and not failure):
                 break
             logger.debug("extract %s: empty result, retrying (%d/%d)", url, attempt + 1, _MAX_RETRIES)
-            time.sleep(_RETRY_DELAY_S)
+            if cancel.wait(_RETRY_DELAY_S):
+                return [], []
     finally:
         release_cancel_event(cancel)
     if failure and not batch.entries:

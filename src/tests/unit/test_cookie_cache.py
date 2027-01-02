@@ -248,7 +248,7 @@ class TestLazyAndRetry:
         cache.is_feed_fresh.return_value = False
         with patch.object(mod, "get_cookiejar", side_effect=AssertionError("browser read")), \
              patch("yt_dlp.YoutubeDL", _FakeYDL), patch.object(mod.innertube, "search", return_value=[]), \
-             patch.object(mod.time, "sleep"):
+             patch.object(mod, "_RETRY_DELAY_S", 0):
             mod.fetch_search_batch("q", None, cache)
             mod.fetch_channel_playlists("https://www.youtube.com/@x", None, cache)
             mod.fetch_channel_videos("https://www.youtube.com/@x", None, cache)
@@ -257,7 +257,7 @@ class TestLazyAndRetry:
         import src.ytdlp as mod
         _FakeYDL.script = [{"entries": []}] * 2
         with patch.object(mod, "get_cookiejar", return_value=None) as get, \
-             patch("yt_dlp.YoutubeDL", _FakeYDL), patch.object(mod.time, "sleep"):
+             patch("yt_dlp.YoutubeDL", _FakeYDL), patch.object(mod, "_RETRY_DELAY_S", 0):
             mod.fetch_page_batch("u", None, MagicMock(), auth=True)
         assert get.called
 
@@ -268,7 +268,7 @@ class TestLazyAndRetry:
         video = {"id": "AAAAAAAAAAA", "title": "t"}
         _FakeYDL.script = [yt_dlp.utils.DownloadError("Sign in to confirm you're not a bot"), {"entries": [video]}]
         with patch.object(mod, "get_cookiejar", return_value=None), patch("yt_dlp.YoutubeDL", _FakeYDL), \
-             patch.object(mod, "invalidate") as invalidate, patch.object(mod.time, "sleep"):
+             patch.object(mod, "invalidate") as invalidate, patch.object(mod, "_RETRY_DELAY_S", 0):
             entries = mod.fetch_page_batch("u", None, MagicMock(), auth=True)
         assert [e["id"] for e in entries] == ["AAAAAAAAAAA"]
         invalidate.assert_called_once()

@@ -136,24 +136,28 @@ class WatchModal(ModalScreen[str]):
             return
 
         input_conf = player_mod.write_input_conf(sequence=self._position is not None)
-        start = start_offset(self._entry, config) if config else None
-        if start:
-            self.app.call_from_thread(self.app.notify, text("watch_modal.resuming", time=fmt_clock(start)), timeout=3)
+        try:
+            start = start_offset(self._entry, config) if config else None
+            if start:
+                message = text("watch_modal.resuming", time=fmt_clock(start))
+                self.app.call_from_thread(self.app.notify, message, timeout=3)
 
-        build = partial(
-            self._build_command, mpv_exe, input_conf, title,
-            page_url=target, fmt=fmt, start=start, format_sort=streams.codec_sort(config),
-        )
-        refresh = None
-        if not local_path and vid and config:
-            refresh = partial(streams.re_resolve, vid, config, fmt)
-        outcome = player_mod.run_mpv_with_retries(
-            VideoCommand(build, urls, refresh),
-            headless=False,
-            is_stale=lambda: self._stopped,
-            on_spawn=self._on_spawn,
-        )
-        self._finish(outcome, input_conf, title)
+            build = partial(
+                self._build_command, mpv_exe, input_conf, title,
+                page_url=target, fmt=fmt, start=start, format_sort=streams.codec_sort(config),
+            )
+            refresh = None
+            if not local_path and vid and config:
+                refresh = partial(streams.re_resolve, vid, config, fmt)
+            outcome = player_mod.run_mpv_with_retries(
+                VideoCommand(build, urls, refresh),
+                headless=False,
+                is_stale=lambda: self._stopped,
+                on_spawn=self._on_spawn,
+            )
+        finally:
+            self._cleanup_ipc(input_conf)
+        self._finish(outcome, title)
 
     def _on_spawn(self, proc: subprocess.Popen[bytes], attempt: int) -> None:
         self._proc = proc
@@ -161,12 +165,11 @@ class WatchModal(ModalScreen[str]):
             history.add(self._entry, getattr(self.app, "config", None))
             self._tracker = ProgressTracker(self._entry, getattr(self.app, "config", None))
 
-    def _finish(self, outcome: player_mod.MpvOutcome, input_conf: str, title: str) -> None:
-        """After mpv: save progress, clean up and dismiss with what happened."""
+    def _finish(self, outcome: player_mod.MpvOutcome, title: str) -> None:
+        """Save progress and dismiss with the playback result."""
         clean_end = outcome.status == "ok" and outcome.returncode == 0
         if self._tracker:
             self._tracker.finish(completed=clean_end)
-        self._cleanup_ipc(input_conf)
         if outcome.status == "launch_error":
             self._fail_launch(outcome.message)
         elif outcome.status == "failed":
@@ -219,6 +222,7 @@ class WatchModal(ModalScreen[str]):
             pass
 
     def _cleanup_ipc(self, input_conf: str) -> None:
+        self._stopped = True
         self._controls.close()
         player_mod.remove_input_conf(input_conf)
         player_mod.close_persistent_socket(self._socket)
@@ -226,13 +230,15 @@ class WatchModal(ModalScreen[str]):
 
     def _poll_mpv(self) -> None:
         # mpv has exited: the launch worker reads the exit code and dismisses.
-        if self._proc and self._proc.poll() is not None:
+        if self._stopped or (self._proc and self._proc.poll() is not None):
             return
         self._poll_mpv_threaded()
 
     @work(thread=True, exclusive=True, group="mpv_poll")
     def _poll_mpv_threaded(self) -> None:
         pos, dur, paused = player_mod.poll_audio_properties(socket_path=self._socket)
+        if self._stopped:
+            return
         if pos is not None and dur and float(dur) > 0:
             self._on_position(float(pos), float(dur), paused)
         elif self._buffering_since > 0:
@@ -245,13 +251,13 @@ class WatchModal(ModalScreen[str]):
         if self._tracker:
             self._tracker.tick(pos, dur)
         self._report_software_decoding()
-        if not self._skip_sponsor_segment(pos, paused):
+        if not self._stopped and not self._skip_sponsor_segment(pos, paused):
             self.app.call_from_thread(self._show_position, pos, dur, paused)
 
     def _report_software_decoding(self) -> None:
         """Poll thread: one notice if the graphics card is not decoding."""
         codec = self._decoding.software_codec(self._socket)
-        if codec:
+        if codec and not self._stopped:
             config = getattr(self.app, "config", None)
             notice = software_notice(codec, prefer_av1=bool(config and config.prefer_av1))
             self.app.call_from_thread(self.app.notify, notice, severity="warning", timeout=10)
@@ -275,6 +281,8 @@ class WatchModal(ModalScreen[str]):
         return True
 
     def _show_position(self, pos: float, dur: float, paused: bool) -> None:
+        if self._stopped:
+            return
         try:
             bar_width = max(8, (self.query_one("#watch-dialog").size.width or 60) - 6)
             self.query_one("#np-progress", Static).update(self._render_bar(pos, dur, bar_width))
@@ -284,6 +292,8 @@ class WatchModal(ModalScreen[str]):
             pass
 
     def _show_buffering(self, message: str) -> None:
+        if self._stopped:
+            return
         try:
             self.query_one("#np-time", Static).update(message)
         except Exception:

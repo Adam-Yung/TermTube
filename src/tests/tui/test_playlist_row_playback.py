@@ -180,9 +180,8 @@ async def test_a_on_a_rail_playlist_plays_it(app, monkeypatch, tmp_path):
 @pytest.mark.parametrize("code,result", [(0, "ended"), (4, "stopped"), (10, "next"), (11, "prev"), (12, "stopped")])
 def test_the_exit_code_says_what_the_mpv_window_asked_for(code, result):
     modal = WatchModal(vids(1)[0], position=(1, 2))
-    modal._cleanup_ipc = lambda path: None
     modal._dismiss_from_thread = MagicMock()
-    modal._finish(player.MpvOutcome("ok", code), "conf", "")
+    modal._finish(player.MpvOutcome("ok", code), "")
     modal._dismiss_from_thread.assert_called_once_with(result)
 
 

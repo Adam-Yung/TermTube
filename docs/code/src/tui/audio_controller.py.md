@@ -74,3 +74,5 @@ Whether a play is private is latched when it starts (`_private`), so leaving inc
 Reviewed: 892da710
 
 Each track has its own `PlaybackControls` queue. Replacing a track also releases its controls and poll timer if mpv already exited but the completion callback has yet to run.
+
+Completion, failure and Stop all invalidate the session before clearing the player. A poll checks again after handing progress to the UI thread because that handoff can switch tracks and install a new SponsorBlock skipper.

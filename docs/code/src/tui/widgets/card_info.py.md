@@ -18,3 +18,5 @@ own widest entry. The player's keys take two lines there.
 After a paint, a box that has the keys and no longer anything to scroll gives them back to the videos; nothing else is moved.
 
 A cached player reply counts as answered even when the description is empty. Returning to that card starts no worker to clear a loading message.
+
+Modern provides the title markup to the shared player renderer. The short layout includes the time there even when resizing a paused track.

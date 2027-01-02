@@ -87,6 +87,7 @@ class FlatBatch:
             # Keep the original expiry and leave history and playlist flags on their own rows.
             keys = ("_innertube", "description", "view_count", "upload_date", "like_count")
             entry.update({key: cached[key] for key in keys if cached.get(key) is not None})
+            self._cache.put_video(entry, cached_at=cached["_cached_at"])
         else:
             self._cache.put_video(entry)
         self.ids.append(vid)

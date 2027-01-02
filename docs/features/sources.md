@@ -1,6 +1,6 @@
 # Where the data comes from
 
-> Verified: 2027-01-02 03:41 · Sources: `src/ytdlp.py`, `src/innertube.py`, `src/feed_cursor.py`, `src/feed_cache.py`, `src/cache.py`, `src/errors.py`, `src/tui/screens/mixins/feed_loader.py`
+> Verified: 2027-01-02 03:54 · Sources: `src/ytdlp.py`, `src/innertube.py`, `src/feed_cursor.py`, `src/feed_cache.py`, `src/cache.py`, `src/errors.py`, `src/tui/screens/mixins/feed_loader.py`
 > State: built
 > Serves: `browse`
 > Owns: `src/ytdlp.py`, `src/innertube*.py`, `src/flat_entries.py`, `src/feed_cache.py`, `src/feed_cursor.py`, `src/cache.py`, `src/errors.py`
@@ -82,6 +82,7 @@ A failed fetch is a typed error (`src/errors.py`), not an empty list; an honestl
 
 | Rule | Test |
 |---|---|
+| Fallback paging ends on a spent listing. Cancellation interrupts a retry. | `test_spent_listing_returns_without_reopening`, `test_fallback_cancellation_stops_a_retry` |
 | Paging during the initial fetch uses the incoming rows. | `test_paging_during_first_batch_uses_the_arriving_rows` |
 | A cached feed updates its hidden count by batch and skips playlist stream requests. | `test_cached_home_updates_the_hidden_count_once_per_batch`, `test_cached_playlist_never_resolves_as_a_video` |
 | Empty and rate-limited feeds stop immediately. Leaving interrupts network backoff. | `test_empty_listing_ends_without_retry_and_releases_extractor`, `test_rate_limit_does_not_retry_the_listing`, `test_cancelling_in_retry_wait_keeps_the_extractor_closed` |

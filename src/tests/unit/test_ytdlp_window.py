@@ -75,3 +75,27 @@ def test_account_feed_tolerates_malformed_flat_entries():
     assert [e["id"] for e in out] == ["abcdefghijl", "abcdefghijm"]
     assert make.call_args.kwargs["auth"] is True
     assert ydl.extract_info.call_args.args[0] == "https://www.youtube.com/feed/history"
+
+
+def test_spent_listing_returns_without_reopening(fake_ydl, temp_cache, monkeypatch):
+    monkeypatch.setattr(ytdlp, "_RETRY_DELAY_S", 0)
+    seen = {e["id"] for e in _FEED}
+    assert not ytdlp.fetch_page_batch("u", None, temp_cache, count=20, skip_ids=seen)
+    assert fake_ydl.seen_urls == ["u"]
+
+
+def test_fallback_cancellation_stops_a_retry(fake_ydl, temp_cache, monkeypatch):
+    import threading
+    from unittest.mock import Mock
+
+    import yt_dlp
+
+    failure = yt_dlp.utils.DownloadError("connection reset")
+    lookup = Mock(side_effect=failure)
+    monkeypatch.setattr(fake_ydl, "extract_info", lookup)
+    cancel = threading.Event()
+    monkeypatch.setattr(ytdlp, "new_cancel_event", lambda: cancel)
+    monkeypatch.setattr(cancel, "wait", lambda delay: cancel.set() or True)
+    monkeypatch.setattr(ytdlp, "_RETRY_DELAY_S", 0)
+    assert not ytdlp.fetch_page_batch("u", None, temp_cache, count=20)
+    lookup.assert_called_once()

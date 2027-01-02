@@ -174,7 +174,7 @@ class ActionBar(Widget):
             self._set_height(self._actions_height)
 
     def on_resize(self) -> None:
-        self.render_actions()
+        self._redraw_bar()
 
     def _text_bar(self, pos: float, dur: float, width: int) -> str:
         width = max(4, width)
@@ -204,10 +204,12 @@ class ActionBar(Widget):
         self._bar.set_segments(segments)
 
     def refresh_theme(self) -> None:
-        """Re-render all Rich-markup elements after a theme change."""
+        self._redraw_bar()
+
+    def _redraw_bar(self) -> None:
         self.render_actions()
-        self._update_np_keys()
         if self._playing:
+            self._update_np_keys()
             self._refresh_player()
 
     def set_actions_mode(self) -> None:
@@ -316,12 +318,12 @@ class ActionBar(Widget):
         if self._prompt is not None:
             self._apply_prompt()
 
-    def _refresh_player(self) -> None:
+    def _player_title(self) -> str:
         chan = f"  [dim]· {escape_markup(self._channel)}[/dim]" if self._channel else ""
-        self.query_one("#np-title-line", Static).update(
-            f"[bold white]🎵  {escape_markup(self._title)}[/bold white]{chan}"
-        )
+        return f"[bold white]🎵  {escape_markup(self._title)}[/bold white]{chan}"
 
+    def _refresh_player(self) -> None:
+        self.query_one("#np-title-line", Static).update(self._player_title())
         inner_w = max(8, (self.size.width or 60) - 4)
         self.query_one("#np-bar-text", Static).update(
             self._text_bar(self._pos, self._dur, inner_w)

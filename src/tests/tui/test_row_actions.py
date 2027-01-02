@@ -49,3 +49,27 @@ async def test_actions_panel_repeats_no_footer_key_and_fits(quiet_app, size):
         grid = bar.query_one("#ab-actions")
         assert grid.region.bottom <= bar.content_region.bottom
         assert bar.region.bottom <= screen.query_one("DetailPanel").region.bottom
+
+
+@pytest.mark.parametrize("action,target", [
+    ("copy_url", "clipboard_copy"),
+    ("browser", "webbrowser.open"),
+])
+async def test_url_helpers_use_the_original_row_off_thread(quiet_app, monkeypatch, action, target):
+    import threading
+    from unittest.mock import Mock
+
+    from src.tests.tui.waits import settle
+
+    threads = []
+    called = Mock(side_effect=lambda url: threads.append(threading.get_ident()) or True)
+    monkeypatch.setattr("src.tui.screens.mixins.item_actions." + target, called)
+    async with quiet_app.run_test(size=(100, 30)) as pilot:
+        await settle(quiet_app, pilot)
+        row = Mock(return_value=ENTRY)
+        monkeypatch.setattr(quiet_app.screen, "_selected_entry", row)
+        getattr(quiet_app.screen, "action_" + action)()
+        row.return_value = {**ENTRY, "id": "xxxxxxxxxxx"}
+        await settle(quiet_app, pilot)
+        called.assert_called_once_with("https://www.youtube.com/watch?v=abc123def45")
+        assert threads[0] != threading.get_ident()

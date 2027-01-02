@@ -327,3 +327,35 @@ async def test_block_art_follows_the_cells_shape_too(modern, monkeypatch):
         panel = await opened(modern, pilot)
         cols, rows = panel._fit.art
         assert abs(cols * 14 / (rows * 25) - 16 / 9) < 0.1
+
+
+@pytest.mark.asyncio
+async def test_moving_the_cursor_leaves_hidden_player_keys_alone(modern, monkeypatch):
+    from unittest.mock import Mock
+
+    async with modern.run_test(size=(160, 50)) as pilot:
+        panel = await opened(modern, pilot)
+        keys = modern.screen.query_one("#np-keys")
+        update = Mock(wraps=keys.update)
+        monkeypatch.setattr(keys, "update", update)
+        panel.step(1, 0)
+        await pilot.pause()
+        update.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_modern_progress_paints_one_title_and_reflows_paused_playback(modern, monkeypatch):
+    from unittest.mock import Mock
+
+    async with modern.run_test(size=(160, 50)) as pilot:
+        await opened(modern, pilot)
+        bar = modern.screen._detail().action_bar
+        title = bar.query_one("#np-title-line")
+        update = Mock(wraps=title.update)
+        monkeypatch.setattr(title, "update", update)
+        bar.set_player_mode({"title": "Test track"})
+        update.assert_called_once()
+        bar.update_progress(61, 600, True)
+        await pilot.resize_terminal(80, 24)
+        await pilot.pause()
+        assert "1:01  /  10:00" in str(title.content)
