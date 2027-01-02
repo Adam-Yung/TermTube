@@ -197,3 +197,20 @@ async def test_home_reads_the_cached_index_once(app, monkeypatch, stash):
         await until(pilot, lambda: app.screen._list().loaded_count == len(cached))
         index = cache_mod.CACHE_DIR / "feed_home.json"
         assert sum(call.args[0] == index for call in read.call_args_list) == 1
+
+
+async def test_all_hidden_stale_home_reads_the_cursor_and_replaces_the_index(app, monkeypatch):
+    from src.tests.tui.waits import settle
+
+    hidden = {row["id"] for row in _seed_cache(app, 700)}
+    monkeypatch.setattr(app.cache, "is_suppressed", hidden.__contains__)
+    cursor = _Cursor(_entries(15, "new"))
+    _install(monkeypatch, cursor)
+    read = MagicMock(wraps=app.cache.feed_snapshot)
+    monkeypatch.setattr(app.cache, "feed_snapshot", read)
+    async with app.run_test(size=(100, 30)) as pilot:
+        await settle(app, pilot)
+        assert cursor.takes == 1
+        assert app.screen._list().visible_ids() == cursor.ids
+        read.assert_called_once_with("home")
+        assert app.cache.get_feed("home") == cursor.ids

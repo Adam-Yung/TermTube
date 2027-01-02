@@ -168,20 +168,17 @@ def fetch_page_batch(
     skip_ids: set[str] | None = None,
     count: int = BATCH_FETCH_COUNT,
     feed_key: str | None = None,
+    read_cache: bool = True,
     on_first_batch: Callable[[list[VideoEntry]], None] | None = None,
     first_batch_size: int = FIRST_BATCH_COUNT,
     auth: bool = False,
     cursor=None,
 ) -> list[VideoEntry]:
-    """Up to ``count`` video entries from ``url`` minus ``skip_ids``; cache-first when ``feed_key`` is set.
-
-    Blocking; run in a worker thread. ``on_first_batch`` gets the first ``first_batch_size`` entries early.
-    With a ``cursor`` (``feed_cursor.FeedCursor``) the network read advances that open listing instead of
-    starting a new one, and the caller keeps the cursor for the next batch.
-    ``auth`` sends the browser's cookies (account feeds only: Home, YouTube history, Watch Later).
-    """
+    """Read up to ``count`` rows in a worker, advancing the supplied cursor when present.
+    A feed key enables index writes even when the caller already checked the cache.
+    Only account feeds may set ``auth`` to send browser cookies."""
     skip_ids = skip_ids or set()
-    if feed_key:
+    if feed_key and read_cache:
         cached = feed_cache.cached_entries(cache, feed_key, skip_ids, count, FIRST_BATCH_COUNT)
         if cached is not None:
             logger.debug("source: cache (%d entries for %s)", len(cached), feed_key)

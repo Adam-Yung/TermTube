@@ -174,6 +174,7 @@ class FeedLoaderMixin(ListSourcesMixin, FeedPagingMixin):
                 skip_ids=stash_ids,
                 count=BATCH_FETCH_COUNT,
                 feed_key=feed_key,
+                read_cache=not home,
                 on_first_batch=lambda batch: self._ui(self._show_feed_rows, panel, visible(batch), early=True),
                 first_batch_size=FIRST_BATCH_COUNT,
                 auth=True,
@@ -188,9 +189,6 @@ class FeedLoaderMixin(ListSourcesMixin, FeedPagingMixin):
             return
 
         self._ui(self._show_feed_rows, panel, fetched)
-
-        if stale and not cursor.ids:
-            self._revalidate(feed_key, panel, visible)
 
         try:
             cache.prune_video_cache_fifo(100)
