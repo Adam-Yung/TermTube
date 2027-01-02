@@ -135,6 +135,7 @@ class CardListPanel(SlidingList):
 
     def _render_rows(self, page: Page | None) -> list[Awaitable[None]]:
         """Only ever asked to empty the grid; ``_put`` fills it."""
+        self._pictures.want([])
         self._hold([])
         self._lv.show([], self._fit, 0)
         return []
@@ -161,8 +162,8 @@ class CardListPanel(SlidingList):
             for position in near
             if held[position].get("id") and not card_text.is_folder(held[position])
         ])
-        for card in self._rows:
-            self._show_picture(card.entry.get("id", ""))
+        for index, card in enumerate(self._rows):
+            self._place_picture(index, card)
 
     def _screen_index(self, position: int) -> int:
         """The card an entry is on; one off screen counts as the whole card of its column in the first row."""
@@ -172,8 +173,11 @@ class CardListPanel(SlidingList):
     def _show_picture(self, vid: str) -> None:
         for index, card in enumerate(self._rows):
             if card.entry.get("id", "") == vid:
-                key = self._picture_key(index, card.entry)
-                self._lv.picture(index).set_art(self._pictures.get(key), none=self._pictures.has_none(key))
+                self._place_picture(index, card)
+
+    def _place_picture(self, index: int, card: Card) -> None:
+        key = self._picture_key(index, card.entry)
+        self._lv.picture(index).set_art(self._pictures.get(key), none=self._pictures.has_none(key))
 
     def update_entry_by_id(self, vid_id: str, entry: Entry) -> None:
         card = self._items_by_id.get(vid_id)

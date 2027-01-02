@@ -137,7 +137,7 @@ class TestProbeCdnReady:
         mock_resp.read.return_value = b'\x00'
 
         with patch('urllib.request.urlopen', return_value=mock_resp):
-            streams._probe_cdn_ready("https://cdn.example.com/stream", key)
+            streams._probe_cdn_ready("https://cdn.example.com/stream", ev)
 
         assert ev.is_set()
 
@@ -156,7 +156,49 @@ class TestProbeCdnReady:
 
         with patch('urllib.request.urlopen', side_effect=[refused, refused, mock_resp]) as urlopen:
             with patch('time.sleep'):  # skip actual sleeps in test
-                streams._probe_cdn_ready("https://cdn.example.com/stream", key)
+                streams._probe_cdn_ready("https://cdn.example.com/stream", ev)
 
         assert ev.is_set()
         assert urlopen.call_count == 3
+
+
+def test_probe_reads_just_one_byte_even_if_range_is_ignored():
+    from src import streams
+
+    response = MagicMock()
+    with patch("urllib.request.urlopen", return_value=response):
+        streams._first_byte("https://example.invalid/stream")
+    response.read.assert_called_once_with(1)
+    response.close.assert_called_once()
+
+
+def test_failed_read_closes_the_response():
+    from src import streams
+
+    response = MagicMock()
+    response.read.side_effect = TimeoutError
+    with patch("urllib.request.urlopen", return_value=response), pytest.raises(TimeoutError):
+        streams._first_byte("https://example.invalid/stream")
+    response.close.assert_called_once()
+
+
+def test_failed_probe_only_sleeps_between_attempts():
+    from src import streams
+
+    with patch.object(streams, "_first_byte", side_effect=OSError) as read, patch("time.sleep") as sleep:
+        streams._probe_cdn_ready("https://example.invalid/stream", threading.Event())
+    assert read.call_count == 3
+    assert sleep.call_count == 2
+
+
+def test_replaced_probe_cannot_wake_the_new_stream():
+    from src import streams
+
+    with patch("threading.Thread") as thread, patch.object(streams, "_first_byte"):
+        streams._start_cdn_probe("a", "b", ["old"])
+        first = thread.call_args.kwargs
+        old = streams._cdn_ready_events["a:b"]
+        streams._start_cdn_probe("a", "b", ["new"])
+        first["target"](*first["args"])
+        assert old.is_set()
+        assert not streams._cdn_ready_events["a:b"].is_set()

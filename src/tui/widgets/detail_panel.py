@@ -9,7 +9,6 @@ from textual.containers import ScrollableContainer, Vertical
 from textual.css.query import NoMatches
 from textual.events import Resize, ScreenResume
 from textual.message import Message
-from textual.timer import Timer
 from textual.widget import Widget
 from textual.widgets import Static
 
@@ -39,7 +38,6 @@ class DetailPanel(Widget):
         super().__init__(**kwargs)
         self._current_id: str = ""
         self._last_entry: Entry | None = None
-        self._resize_timer: Timer | None = None
 
     def compose(self) -> ComposeResult:
         with Vertical(id="thumbnail-area"):
@@ -211,11 +209,7 @@ class DetailPanel(Widget):
 
     def on_resize(self, event: Resize) -> None:
         self.action_bar.render_actions()
-        if not self._last_entry:
-            return
-        if self._resize_timer:
-            self._resize_timer.stop()
-        self._resize_timer = self.set_timer(0.15, self._ask_rerender)  # by then the panel may have been cleared
+        self._ask_rerender()
 
     def boxes(self) -> list[Widget]:
         """Parts that have more to read and can take the focus; only the Modern look has any."""

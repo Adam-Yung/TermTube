@@ -116,7 +116,7 @@ class ChannelScreen(
         if not self._solo:
             self._show_tabs(_DEFAULT_TABS)
             self._load_channel_info()
-        self.set_timer(0.05, self._start_content_once)
+        self._start_content_once()
         self._sync_player_bar()
 
     def _tool_actions(self) -> set[str]:

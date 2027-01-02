@@ -152,3 +152,14 @@ async def test_a_mix_row_is_read_through_next_and_says_it_has_no_end(app, monkey
         screen = app.screen
         assert seen[0] == "RDdQw4w9WgXcQ" and "Mix - Rick" in shown(screen, "#ch-name")
         assert len(screen._list().visited_entries()) == 3
+
+
+async def test_playlist_starts_loading_on_mount_without_a_timer(app, monkeypatch):
+    async with app.run_test(size=(120, 36)) as pilot:
+        screen = ChannelScreen("", "", playlist=PL)
+        start = MagicMock()
+        monkeypatch.setattr(screen, "_load_content", start)
+        monkeypatch.setattr(screen, "set_timer", MagicMock())
+        await app.push_screen(screen)
+        await pilot.pause()
+        start.assert_called_once()

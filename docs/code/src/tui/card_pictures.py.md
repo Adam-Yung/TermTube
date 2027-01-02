@@ -13,3 +13,8 @@ kitty images live in the terminal's memory. They are deleted when a picture is d
 Tests: `src/tests/unit/test_card_pictures.py`, `src/tests/tui/test_card_pictures_live.py`.
 
 `protocol_now` tells the panel which cut-off cards need a sixel of their own.
+
+An unchanged ordered set of jobs keeps its dwell and queue. A move inside the grid would otherwise probe two screens of files
+and postpone the first missing pictures. Disk reads can outlast the dwell. The queue reserves the id for one lane until
+the UI accepts its result, so the UI can discard a duplicate waiting for that same size. A failed attempt with an old address
+leaves the new address for the lane to take next.

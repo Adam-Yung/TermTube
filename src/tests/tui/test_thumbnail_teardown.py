@@ -37,7 +37,7 @@ async def test_a_panel_cleared_right_after_a_resize_asks_for_no_picture(app):
         panel.update_basic({"id": "AAAAAAAAAAA", "title": "A"})
         panel.on_resize(None)
         panel.clear()
-        await pilot.pause(0.3)  # the debounce of the resize is 0.15 s; the redraw it asked for crashed the app
+        await pilot.pause(0.35)  # Let the screen debounce fire after the panel was cleared.
         assert panel.last_entry is None and app.is_running
 
 
@@ -52,3 +52,14 @@ class _GoneScreen:
 def test_the_thumbnail_worker_is_a_no_op_when_its_screen_is_gone():
     body = inspect.unwrap(DetailFocusMixin._thumb_worker)
     assert body(_GoneScreen(), "AAAAAAAAAAA", {"id": "AAAAAAAAAAA"}, 0, MagicMock(), (38, 20)) is None
+
+
+async def test_resize_reaches_the_screen_debounce_without_a_second_timer(app, monkeypatch):
+    async with app.run_test(size=(100, 30)) as pilot:
+        await settle(app, pilot)
+        panel = app.screen._detail()
+        panel.update_basic({"id": "AAAAAAAAAAA", "title": "A"})
+        ask = MagicMock()
+        monkeypatch.setattr(panel, "_ask_rerender", ask)
+        panel.on_resize(None)
+        ask.assert_called_once()

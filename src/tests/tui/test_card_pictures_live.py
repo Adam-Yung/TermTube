@@ -161,3 +161,59 @@ async def test_a_sixel_the_window_cuts_off_holds_only_the_rows_that_show(modern,
         assert 0 < visible < panel._fit.art[1] and cut._art.sixel_rows == visible
         lines = cut.render_lines(Region(0, 0, cut.size.width, visible))
         assert len(lines) == visible and any("\x1bP" in part.text for part in lines[-1])
+
+
+@pytest.mark.asyncio
+async def test_a_step_on_the_same_grid_leaves_its_picture_requests_alone(modern, pictures, monkeypatch):
+    monkeypatch.setattr(card_pictures, "FETCH_DWELL_S", 60)
+    probes = []
+    monkeypatch.setattr("src.ui.thumbnail.has_card_picture", probes.append)
+    async with modern.run_test(size=(120, 50)) as pilot:
+        panel = await opened(modern, pilot)
+        timer = panel._pictures._dwell
+        assert timer and probes
+        probes.clear()
+        panel.step(1, 0)
+        assert not probes and panel._pictures._dwell is timer
+
+
+@pytest.mark.asyncio
+async def test_leaving_a_grid_cancels_its_pending_pictures(modern, pictures, monkeypatch):
+    monkeypatch.setattr(card_pictures, "FETCH_DWELL_S", 60)
+    async with modern.run_test(size=(120, 50)) as pilot:
+        panel = await opened(modern, pilot)
+        assert panel._pictures._dwell
+        panel.clear_and_set_loading()
+        assert panel._pictures._dwell is None
+
+
+@pytest.mark.asyncio
+async def test_a_disk_picture_still_being_drawn_at_dwell_is_made_once(modern, pictures, monkeypatch):
+    monkeypatch.setattr("src.ui.thumbnail.has_card_picture", lambda vid: True)
+    pictures.gate.clear()
+    async with modern.run_test(size=(120, 50)) as pilot:
+        try:
+            await until(pilot, lambda: len(pictures.asked) == card_pictures.LANES)
+            panel = modern.screen._list()
+            await until(pilot, lambda: panel._pictures._dwell is None)
+        finally:
+            pictures.gate.set()
+        await modern.workers.wait_for_complete()
+        assert len(pictures.asked) == len(set(pictures.asked))
+
+
+@pytest.mark.asyncio
+async def test_a_new_address_during_a_missing_picture_gets_a_turn(modern, pictures):
+    pictures.gate.clear()
+    pictures.path = None
+    async with modern.run_test(size=(120, 50)) as pilot:
+        try:
+            await until(pilot, lambda: pictures.asked)
+            panel = modern.screen._list()
+            vid = pictures.asked[0]
+            row = panel._items_by_id[vid].entry
+            panel.update_entry_by_id(vid, {**row, "thumbnail": "https://i.ytimg.com/new.jpg"})
+        finally:
+            pictures.gate.set()
+        await modern.workers.wait_for_complete()
+        assert pictures.asked.count(vid) == 2

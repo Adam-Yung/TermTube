@@ -33,7 +33,7 @@ Groups are per node, so this screen's `ch_thumb` does not interact with `MainScr
 
 ## Content loading
 
-- Tab switch, sort and reload call `_start_content_load`. `_start_content_once` (50 ms after mount) and the first `TabActivated` race to start the first load; `_content_started` makes whichever comes second a no-op.
+- Tab switch, sort and reload call `_start_content_load`. `_start_content_once` starts on mount, including on a standalone playlist with no tab event. The first activation of the same tab leaves that load alone.
 - The channel id comes from `channel_ref.channel_id` on the URL, then from the loaded info, then from one `innertube.resolve_channel_id` lookup on the worker (cached in `_resolved_id`; an `/@handle` URL has no id until then).
 - Videos sorted by date, Shorts and Live use `innertube.fetch_channel_page`. An empty first page of Videos falls back to yt-dlp (`ytdlp.fetch_channel_videos`); Shorts and Live have no fallback ("No content found."). Other sorts always use yt-dlp and return one batch with no continuation. Entries from InnerTube get the channel name filled in (`_label`).
 - Playlists use `innertube.fetch_channel_playlists` (up to 80, one shot) under the same rule (id known, else or on empty, `ytdlp.fetch_channel_playlists`).

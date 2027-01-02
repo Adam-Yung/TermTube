@@ -5,6 +5,7 @@ import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable
+from contextlib import closing
 
 import yt_dlp
 
@@ -98,9 +99,8 @@ def _first_byte(url: str) -> None:
     """Ask the media host for one byte of ``url``; raises what ``urlopen`` raises."""
     req = urllib.request.Request(url, method="GET")
     req.add_header("Range", "bytes=0-0")
-    resp = urllib.request.urlopen(req, timeout=2)
-    resp.read()
-    resp.close()
+    with closing(urllib.request.urlopen(req, timeout=2)) as resp:
+        resp.read(1)
 
 
 def _refused(url: str) -> bool:
@@ -165,18 +165,17 @@ def invalidate_cached_stream_url(video_id: str, format_spec: str) -> None:
         _stream_cache.pop(_key(video_id, format_spec), None)
 
 
-def _probe_cdn_ready(url: str, key: str) -> None:
+def _probe_cdn_ready(url: str, ready: threading.Event) -> None:
     """Range-GET the CDN until it answers (3 tries), then signal readiness either way."""
-    for _ in range(3):
+    for attempt in range(3):
+        if attempt:
+            time.sleep(0.5)
         try:
             _first_byte(url)
             break
         except OSError:
-            time.sleep(0.5)
-    with _cdn_ready_lock:
-        ev = _cdn_ready_events.get(key)
-    if ev:
-        ev.set()
+            continue
+    ready.set()
 
 
 def _start_cdn_probe(video_id: str, format_spec: str, urls: list[str]) -> None:
@@ -186,7 +185,7 @@ def _start_cdn_probe(video_id: str, format_spec: str, urls: list[str]) -> None:
         _cdn_ready_events[key] = ev
         if len(_cdn_ready_events) > _EVENTS_MAX:
             del _cdn_ready_events[next(iter(_cdn_ready_events))]
-    threading.Thread(target=_probe_cdn_ready, args=(urls[0], key), daemon=True).start()
+    threading.Thread(target=_probe_cdn_ready, args=(urls[0], ev), daemon=True).start()
 
 
 def wait_for_stream_url_ready(video_id: str, format_spec: str) -> None:

@@ -14,7 +14,7 @@ Resolves a video id to direct stream URLs with yt-dlp, caches them, and hides CD
 - yt-dlp may report `available_at` on a format: the resolve time plus the skip time of any pre-roll ad in that player client's response (`tv_samsung` gets one on many videos). The media host may answer 403 until then, but often serves earlier, so the time is only an upper bound. `_hold` records it per URL in `_not_before`; `resolve_for_playback` and `re_resolve` ask for one byte of each held URL and wait only while one is refused, asking again every second and giving up at `available_at`. Any other answer or network error goes to mpv, which reports it. A URL seen served is dropped from `_not_before`. Prefetch never asks or waits.
 - A freshly resolved URL is not handed to mpv until `wait_for_stream_url_ready` returns. Symptom without it: mpv opens the URL before the CDN edge accepts the session token and fails or stalls. The probe is a 1-byte Range GET, 3 tries, 0.5 s apart; the wait is capped at 1.5 s and proceeds regardless.
 - A URL that already sits in the cache is not re-probed unless younger than the warm-up window.
-- The CDN event dict is capped at 25 entries (oldest dropped); a dropped event just means a caller does not wait.
+- The CDN event dict is capped at 25 entries (oldest dropped); a probe signals its own event even after another resolve replaces the entry. A server may ignore the Range header, so the read itself stops at one byte and closes the response even on failure. Only a further attempt needs a delay.
 - After a playback failure on a cached URL, call `re_resolve`: it drops that entry first (the other player's URL stays). Skipping that replays the same dead URL.
 
 ## Threading

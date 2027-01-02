@@ -1,6 +1,6 @@
 # Thumbnails
 
-> Verified: 2027-01-01 04:08 · Sources: `src/ui/thumbnail.py`, `src/thumbnail_http.py`, `src/tui/thumb_loader.py`, `src/tui/widgets/thumbnail_widget.py`
+> Verified: 2027-01-02 03:38 · Sources: `src/ui/thumbnail.py`, `src/thumbnail_http.py`, `src/tui/thumb_loader.py`, `src/tui/widgets/thumbnail_widget.py`
 > State: built
 > Serves: `ui`
 > Owns: `src/ui/thumbnail.py`, `src/thumbnail_http.py`, `src/tui/thumb_loader.py`, `src/tui/widgets/thumbnail_widget.py`, `src/tui/screens/image_warning_modal.py`
@@ -25,8 +25,8 @@ Local file rows never ask a host: their image is the one of the same name beside
 
 A card asks for YouTube's 320 by 180 picture (about 10 KB) and keeps it as `<id>.card.jpg`; if the larger one of the detail panel is on disk it is used instead.
 A card shows the 16:9 part of its file, so the black bars of a 4:3 one go. A sixel on a cut-off card is made for the rows that show, since a terminal cannot clip one.
-The page on screen comes first, then the next page, four at a time. Nothing is asked for until a page has been open for 0.15 s, and what waits for a
-page you left is dropped. `src/tui/card_pictures.py` decides this and `src/tui/card_art.py` draws, both in worker threads. The cache keeps 1200 pictures for 7 days.
+The page on screen comes first, then the next page, four at a time. Pictures on disk start at once. Missing pictures wait for the page to stay
+open for 0.15 s. Moving inside that grid keeps the timer running. Leaving the page drops its waiting requests. `src/tui/card_pictures.py` decides this and `src/tui/card_art.py` draws, both in worker threads. The cache keeps 1200 pictures for 7 days.
 
 ## How a thumbnail arrives
 
@@ -43,9 +43,12 @@ Code: `src/ui/thumbnail.py`, `src/tui/thumb_loader.py`, `src/tui/widgets/thumbna
 
 | Rule | Test |
 |---|---|
+| Classic resize uses one screen debounce. | `test_resize_reaches_the_screen_debounce_without_a_second_timer` |
 | Fetch and render happen in a worker; a result for a row the cursor left is dropped. | `test_a_result_for_a_row_the_cursor_left_is_dropped` |
 | Unverified TLS is used only with `insecure_thumbnails: true`, for public images only. | `test_ssl_failure_gives_up_by_default`, `test_insecure_thumbnails_config_is_strict` |
 | Card pictures: at most four at a time, this page first, nothing for a page that was left, nothing asked for twice. | `test_this_page_first_then_the_next_a_few_at_a_time`, `test_a_page_that_was_left_is_not_loaded` |
+| A step within a grid keeps pending pictures. Clearing the grid cancels them. | `test_a_step_on_the_same_grid_leaves_its_picture_requests_alone`, `test_leaving_a_grid_cancels_its_pending_pictures` |
+| Slow disk pictures are drawn once. A failed attempt can use a new address. | `test_a_disk_picture_still_being_drawn_at_dwell_is_made_once`, `test_a_new_address_during_a_missing_picture_gets_a_turn` |
 | Moving the cursor sends no picture again; a dialog is never drawn over by one. | `test_a_cursor_move_sends_no_picture_again`, `test_a_dialog_covers_pictures_and_closing_it_brings_them_back` |
 
 ## Limits

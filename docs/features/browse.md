@@ -1,6 +1,6 @@
 # Browsing: Home, Subscriptions, Search, channels, playlists
 
-> Verified: 2027-01-01 03:20 · Sources: `src/tui/screens/channel_screen.py`, `src/tui/screens/mixins/channel_content.py`, `src/tui/screens/mixins/list_sources.py`, `src/tui/screens/mixins/search_tab.py`, `src/search_stack.py`, `src/channel_pager.py`, `src/channel_bookmarks.py`
+> Verified: 2027-01-02 03:38 · Sources: `src/tui/screens/channel_screen.py`, `src/tui/screens/mixins/channel_content.py`, `src/tui/screens/mixins/list_sources.py`, `src/tui/screens/mixins/search_tab.py`, `src/search_stack.py`, `src/channel_pager.py`, `src/channel_bookmarks.py`
 > State: partial
 > Serves: `browse`
 > Owns: `src/channel_*.py`, `src/search_history.py`, `src/search_stack.py`, `src/fuzzy.py`, `src/tui/urls.py`, `src/tui/screens/channel_*.py`, `src/tui/screens/search_modal.py`, `src/tui/screens/prompt_list_modal.py`, `src/tui/screens/sort_modal.py`, `src/tui/screens/empty_feed_modal.py`, `src/tui/screens/ytdlp_update_modal.py`, `src/tui/screens/mixins/channel_*.py`, `src/tui/screens/mixins/feed_*.py`, `src/tui/screens/mixins/list_sources.py`, `src/tui/screens/mixins/search_tab.py`, `src/tui/screens/mixins/subscription_rows.py`, `src/tui/widgets/channel_info_panel.py`
@@ -31,6 +31,7 @@ Mirrors under `docs/code/`; decisions in `docs/decisions/feeds-and-paging.md` an
 
 | Rule | Test |
 |---|---|
+| A playlist starts on mount without waiting for a timer. | `test_playlist_starts_loading_on_mount_without_a_timer` |
 | A worker's late result never reaches a view the user has left. | `test_a_tab_switch_drops_a_late_page_and_forgets_the_token`, `test_an_extension_from_before_a_view_change_is_dropped`, `test_a_tab_switch_during_a_load_drops_the_old_result` |
 | Returning to Search keeps the earlier results, page and row, under the search box. | `test_coming_back_shows_the_old_results_under_the_search_box` |
 | Returning to a search never changes whether it was incognito. | `test_returning_to_an_incognito_search_keeps_it_private` |

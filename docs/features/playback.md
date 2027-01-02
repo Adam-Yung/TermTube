@@ -1,6 +1,6 @@
 # Playback: audio and video
 
-> Verified: 2026-12-29 01:42 · Sources: `src/tui/audio_controller.py`, `src/tui/audio_launch.py`, `src/tui/audio_queue.py`, `src/player.py`, `src/streams.py`, `src/tui/screens/watch_modal.py`, `src/progress.py`, `src/tui/screens/mixins/playlist_rows.py`, `src/tui/screens/watch_decoding.py`
+> Verified: 2027-01-02 03:38 · Sources: `src/tui/audio_controller.py`, `src/tui/audio_launch.py`, `src/tui/audio_queue.py`, `src/player.py`, `src/streams.py`, `src/tui/screens/watch_modal.py`, `src/progress.py`, `src/tui/screens/mixins/playlist_rows.py`, `src/tui/screens/watch_decoding.py`
 > State: partial
 > Serves: `playback`
 > Owns: `src/tui/audio_*.py`, `src/player.py`, `src/mpv_ipc.py`, `src/streams.py`, `src/sponsorblock.py`, `src/progress.py`, `src/playlist_fetch.py`, `src/tui/segment_skip.py`, `src/tui/screens/watch_*.py`, `src/tui/screens/queue_screen.py`, `src/tui/screens/quality_modal.py`, `src/tui/screens/mixins/audio_bar.py`, `src/tui/screens/mixins/playlist_rows.py`, `src/tui/widgets/segment_bar.py`
@@ -82,6 +82,7 @@ Both go through **mpv**, driven by TermTube. Audio runs headless in the backgrou
 
 | Rule | Test |
 |---|---|
+| A warmup probe reads one byte, closes its response and signals only its own stream. | `test_probe_reads_just_one_byte_even_if_range_is_ignored`, `test_failed_read_closes_the_response`, `test_replaced_probe_cannot_wake_the_new_stream`, `test_failed_probe_only_sleeps_between_attempts` |
 | A late launch, poll or completion of an old track never touches the new one (session counter). | `test_a_stale_launch_failure_does_not_stop_the_newer_track` |
 | Stream resolution never uses account cookies. | `test_auth_true_call_sites_are_the_known_list` |
 | Video is refused while audio plays. | `test_v_on_a_row_is_refused_while_audio_plays`, `test_a_quality_pick_made_before_audio_started_is_also_refused` |

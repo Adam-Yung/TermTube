@@ -65,6 +65,10 @@ class PictureQueue:
         with self._lock:
             self._jobs.update((job.key, job) for job in jobs)
 
+    def discard(self, key: Key) -> None:
+        with self._lock:
+            self._jobs.pop(key, None)
+
     def open_lanes(self, limit: int) -> int:
         """How many more lanes to start for the jobs waiting, counted as started."""
         with self._lock:
@@ -117,6 +121,8 @@ class CardPictures:
         if protocol != self._protocol:
             self.clear()
             self._protocol = protocol
+        if jobs == list(self._wanted.values()):
+            return
         self._wanted = {job.key: job for job in jobs}
         for key in self._wanted:
             if key in self._made:
@@ -149,7 +155,7 @@ class CardPictures:
                 art = self._make(app, protocol, job)
             except Exception as exc:
                 logger.debug("card picture %s: %s", job.key.vid, exc)
-            app.call_ui(self._ready, job.key, art, protocol)
+            app.call_ui(self._ready, job, art, protocol)
             job = self._queue.take(job.key, leave=worker.is_cancelled)
 
     def _make(self, app: App, protocol: str, job: Job) -> Art | None:
@@ -162,11 +168,18 @@ class CardPictures:
             write=partial(_send, app), cut=cut,
         )
 
-    def _ready(self, key: Key, art: Art | None, protocol: str) -> None:
+    def _ready(self, job: Job, art: Art | None, protocol: str) -> None:
         """Keep the picture, unless the page, the size or the look changed while it was made."""
-        if key not in self._wanted or protocol != self._protocol or not self._panel.is_attached:
+        key = job.key
+        wanted = self._wanted.get(key)
+        if wanted is None or protocol != self._protocol or not self._panel.is_attached:
             self._free(art)
             return
+        if art is None and wanted.entry.get("thumbnail") != job.entry.get("thumbnail"):
+            self._queue.add([wanted])
+            return
+        # A dwell or a scroll can have queued this same picture while it was being made.
+        self._queue.discard(key)
         self._free(self._made.pop(key, None))
         self._made[key] = art
         while len(self._made) > max(_MIN_KEPT, _KEPT_ROUNDS * len(self._wanted)):
