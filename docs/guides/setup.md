@@ -1,6 +1,6 @@
 # Setup guide: install, run, develop, update, move, uninstall
 
-> Verified: 2027-01-01 03:20 · Sources: `scripts/setup.sh`, `scripts/setup.ps1`, `scripts/uninstall.sh`, `scripts/verify.sh`, `scripts/dev-setup.sh`, `src/main.py`, `src/updater.py`, `src/plat.py`
+> Verified: 2027-01-02 03:45 · Sources: `scripts/setup.sh`, `scripts/setup.ps1`, `scripts/uninstall.sh`, `scripts/verify.sh`, `scripts/dev-setup.sh`, `src/main.py`, `src/updater.py`, `src/plat.py`
 
 For people and for agents. The short version is in the [README](../../README.md); this is the complete one. Two environments exist and must not be
 confused: the **installed app** (what a user runs) and the **checkout** (where you develop). [environments.md](environments.md) explains the split.
@@ -177,7 +177,7 @@ data in the cache folder; a log per `--debug` run in the temp folder.
 | `UnicodeDecodeError` on Windows | The app was started without `PYTHONUTF8=1`; start it with `termtube` (`termtube.cmd`). |
 | No audio on Windows | `%LOCALAPPDATA%\termtube-deps\bin\mpv.exe` is missing (no other mpv is used). Run `termtube --update`. |
 | Weird colours or no thumbnails | Terminal without 24-bit colour or image support. Try another terminal; tmux disables pixel images. |
-| Sockets: `Address already in use` / stale mpv | Startup removes stale sockets and kills leftover TermTube mpv processes; if it persists, delete `/tmp/termtube-<uid>/`. |
+| Sockets: `Address already in use` / stale mpv | On Unix, startup checks the owning TermTube PID before asking a leftover player to quit. Leave sockets of running apps alone. Older unmarked sockets are ignored. |
 | Clicking TermTube.app (macOS) does nothing | A TermTube started with no terminal (app bundles from before v1.0.0 ran it bare) still holds the app's identity: `lsappinfo list \| grep -A4 com.termtube.app` shows its pid; quit it with `kill <pid>`, then run `termtube --update` or setup to rewrite the bundle. Current builds exit at once when started without a terminal. |
 | Everything is odd after an upgrade | Settings (`,`), Clear cache. |
 | `scripts/verify.sh` says the venv is wrong | `scripts/dev-setup.sh --check`, then `--recreate`. |

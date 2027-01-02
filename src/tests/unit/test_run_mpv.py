@@ -90,3 +90,28 @@ def test_spawn_hook_registers_and_stderr_capture_follows_the_flag(fake_mpv):
     FakePopen.script[:] = [(0, "")]
     run()
     assert FakePopen.launched[1][1]["stderr"] == subprocess.DEVNULL
+
+
+def test_stop_during_spawn_terminates_the_unclaimed_player(monkeypatch, fake_mpv):
+    proc = MagicMock(returncode=None)
+    proc.poll.return_value = None
+    proc.communicate.return_value = (None, "")
+    spawn = MagicMock(return_value=proc)
+    monkeypatch.setattr(player, "_spawn", spawn)
+    adopted = MagicMock()
+    assert run(is_stale=lambda: spawn.called, on_spawn=adopted).status == "stale"
+    adopted.assert_not_called()
+    proc.terminate.assert_called_once()
+    proc.wait.assert_called_once()
+    fake_mpv.unregister.assert_called_once_with(proc)
+
+
+def test_failed_adoption_stops_and_reaps_the_child(monkeypatch, fake_mpv):
+    proc = MagicMock(returncode=None)
+    proc.poll.return_value = None
+    monkeypatch.setattr(player, "_spawn", lambda *a, **kw: proc)
+    with pytest.raises(RuntimeError, match="closing"):
+        run(on_spawn=MagicMock(side_effect=RuntimeError("closing")))
+    proc.terminate.assert_called_once()
+    proc.wait.assert_called_once()
+    fake_mpv.unregister.assert_called_once_with(proc)

@@ -16,13 +16,7 @@ from textual.widgets import Static
 from src import history
 from src import player as player_mod
 from src.entries import Entry
-from src.plat import (
-    ProcessRegistry,
-    cleanup_ipc,
-    get_video_ipc_path,
-    install_hint,
-    terminate_process,
-)
+from src.plat import cleanup_ipc, get_video_ipc_path, install_hint
 from src.progress import ProgressTracker, start_offset
 from src.sponsorblock import Segment, fetch_segments_async
 from src.strings import text
@@ -76,7 +70,7 @@ class WatchModal(ModalScreen[str]):
         self._skipper = SegmentSkipper()
         self._bar = SegmentBar()
         self._poll_timer = None
-        self._socket = _run_socket() if position else get_video_ipc_path()
+        self._socket = _run_socket()
         self._tracker: ProgressTracker | None = None
         self._private = False
         self._decoding = DecodingCheck()
@@ -224,10 +218,7 @@ class WatchModal(ModalScreen[str]):
             pass
 
     def _cleanup_ipc(self, input_conf: str) -> None:
-        try:
-            os.unlink(input_conf)
-        except OSError:
-            pass
+        player_mod.remove_input_conf(input_conf)
         player_mod.close_persistent_socket(self._socket)
         cleanup_ipc(self._socket)
 
@@ -331,10 +322,7 @@ class WatchModal(ModalScreen[str]):
         if self._poll_timer is not None:
             self._poll_timer.stop()
             self._poll_timer = None
-        self._ipc(["quit"])
-        terminate_process(self._proc, timeout=2.0)
-        if self._proc:
-            ProcessRegistry.get().unregister(self._proc)
+        player_mod.stop_mpv(self._proc, self._socket)
         try:
             self.dismiss(result)
         except Exception:

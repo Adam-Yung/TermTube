@@ -55,3 +55,5 @@ Whether a play is private is latched when it starts (`_private`), so leaving inc
 - No notice is raised while the stream resolves or is held: the dialog's "Buffering…" count shows the wait, and closing the player ends it.
 
 Reviewed: cf9a4ef7 only the missing-mpv text key and the mpv_exe call changed
+
+Every modal gets a separate socket, even a single video. The previous player can still be shutting down in a worker after dismissal, so its quit command and cleanup must address only its own socket.

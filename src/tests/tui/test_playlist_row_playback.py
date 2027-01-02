@@ -203,3 +203,8 @@ def test_the_mpv_window_takes_no_screenshots():
     with open(player.write_input_conf(), encoding="utf-8") as conf:
         lines = conf.read().splitlines()
     assert {"s ignore", "S ignore", "Ctrl+s ignore", "Alt+s ignore"} <= set(lines)
+
+
+def test_separate_videos_do_not_share_the_dying_players_socket():
+    first, second = (WatchModal(entry) for entry in vids(2))
+    assert first._socket != second._socket

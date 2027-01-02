@@ -327,12 +327,13 @@ def run(args, tmp: Path) -> int:
     from src import player
     from src.plat import get_audio_ipc_path
 
-    poll = partial(player.poll_audio_properties, socket_path=get_audio_ipc_path())
     started_at = time.time()
     argv = app_argv(args, app_dir, str(tmp / "config.yaml"))
     terminal = (WindowsTerminal if os.name == "nt" else PosixTerminal)(argv, env, str(app_dir))
     session = Session(terminal)
     try:
+        path = get_audio_ipc_path(terminal.pid if os.name == "posix" else None)
+        poll = partial(player.poll_audio_properties, socket_path=path)
         if not check_start(session, poll):
             return 1
         check_pause_and_seek(session, poll)

@@ -57,10 +57,7 @@ class TermTubeApp(App, inherit_bindings=False):
 
     def on_mount(self) -> None:
         from src.plat import reap_orphans
-        try:
-            reap_orphans()
-        except Exception:
-            pass
+        threading.Thread(target=reap_orphans, daemon=True, name="orphan-cleanup").start()
 
         thumbnail.sweep_private()
         self.apply_scroll_speed()

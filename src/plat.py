@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import errno
-import glob
 import os
+import re
 import shutil
-import signal
+import socket
 import stat
 import subprocess
 import sys
@@ -153,12 +153,13 @@ def get_ipc_path() -> str:
     return _ipc_path("termtube-mpv")
 
 
-def get_audio_ipc_path() -> str:
-    return _ipc_path("termtube-mpv-audio")
+def get_audio_ipc_path(owner: int | None = None) -> str:
+    name = "termtube-mpv-audio" if IS_WINDOWS else f"termtube-mpv-{owner or os.getpid()}-audio"
+    return _ipc_path(name)
 
 
 def get_video_ipc_path() -> str:
-    return _ipc_path("termtube-mpv-video")
+    return _ipc_path(f"termtube-mpv-{os.getpid()}-video")
 
 
 def _clipboard_commands() -> list[list[str]]:
@@ -208,6 +209,10 @@ def get_terminal_popen_kwargs() -> dict:
     return {"start_new_session": True}
 
 
+_KILL_WAIT_S = 1.0
+_ORPHAN_SOCKET_TIMEOUT_S = 0.2
+
+
 def terminate_process(proc, *, timeout: float = 3.0) -> None:
     """terminate(), wait up to timeout, then kill(). Accepts None."""
     if proc is None or proc.poll() is not None:
@@ -218,7 +223,7 @@ def terminate_process(proc, *, timeout: float = 3.0) -> None:
     except Exception:
         try:
             proc.kill()
-            proc.wait(timeout=1.0)
+            proc.wait(timeout=_KILL_WAIT_S)
         except Exception:
             pass
 
@@ -297,46 +302,45 @@ def _kill_if_running(proc: subprocess.Popen) -> None:
     try:
         if proc.poll() is None:
             proc.kill()
-    except Exception:
+            proc.wait(timeout=_KILL_WAIT_S)
+    except (OSError, subprocess.TimeoutExpired):
         pass
+
+
+_OWNED_SOCKET = re.compile(r"termtube-mpv-([1-9][0-9]{0,9})-(?:audio|video)(?:-[0-9]+)?\.sock")
 
 
 def reap_orphans() -> None:
-    """Startup: remove stale mpv sockets and SIGTERM mpv processes left by a crashed instance. No-op on Windows."""
+    """Quit players whose owning app has exited. Never signal a process by command-line match."""
     if IS_WINDOWS:
         return
-    _remove_stale_sockets()
-    _terminate_orphan_mpv()
-
-
-def _remove_stale_sockets() -> None:
-    ipc_dir = _unix_ipc_dir()
-    if not os.path.isdir(ipc_dir):
-        return
-    for sock in glob.glob(os.path.join(ipc_dir, "termtube-mpv*.sock")):
+    runtime = private_dir(_unix_ipc_dir())
+    for path in runtime.glob("termtube-mpv-*.sock"):
+        match = _OWNED_SOCKET.fullmatch(path.name)
+        if not match:
+            continue
         try:
-            os.unlink(sock)
-        except OSError:
-            pass
+            os.kill(int(match[1]), 0)
+        except ProcessLookupError:
+            _quit_orphan(path)
+        except (OverflowError, OSError):
+            continue
 
 
-def _terminate_orphan_mpv() -> None:
+def _quit_orphan(path: Path) -> None:
     try:
-        result = subprocess.run(["pgrep", "-f", "mpv.*termtube-mpv"], capture_output=True, text=True, timeout=3)
-    except (FileNotFoundError, subprocess.TimeoutExpired):
+        info = path.lstat()
+        if not stat.S_ISSOCK(info.st_mode) or info.st_uid != os.getuid():
+            return
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as ipc:
+            ipc.settimeout(_ORPHAN_SOCKET_TIMEOUT_S)
+            ipc.connect(str(path))
+            ipc.sendall(b'{"command":["quit"]}\n')
+    except ConnectionRefusedError:
+        pass  # the player is gone too
+    except OSError:
         return
-    for line in result.stdout.split():
-        _terminate_pid(line)
-
-
-def _terminate_pid(text_pid: str) -> None:
-    """SIGTERM the process ``text_pid`` names, unless it is this one."""
-    try:
-        pid = int(text_pid)
-        if pid != os.getpid():
-            os.kill(pid, signal.SIGTERM)
-    except (ProcessLookupError, PermissionError, ValueError):
-        pass
+    cleanup_ipc(str(path))
 
 
 _INSTALL_HINTS: dict[str, dict[str, str]] = {

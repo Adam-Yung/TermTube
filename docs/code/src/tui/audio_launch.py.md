@@ -16,3 +16,5 @@ No notice is raised while the stream resolves or is held: the audio bar's animat
 A private track is not added to the played-video suppression list.
 
 Reviewed: 9c7bf2e4
+
+A worker hands the child to the controller on the UI thread. The session check and storing the process must run together with respect to Stop and track changes.

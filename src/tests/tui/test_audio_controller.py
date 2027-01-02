@@ -65,12 +65,13 @@ async def test_every_screen_receives_progress_while_screens_are_pushed(audio):
 
 async def test_play_stops_old_track_on_its_own_socket_before_the_session_moves(audio, mock_mpv_ipc):
     send, _ = mock_mpv_ipc
-    async with audio.run_test(size=(100, 30)):
+    async with audio.run_test(size=(100, 30)) as pilot:
         controller = audio.audio
         controller.play_audio(ENTRY)
         first_session = controller._session
         controller._proc = fake_proc()
         controller.play_audio(OTHER)
+        await until(pilot, lambda: send.called)
         quits = [c for c in send.call_args_list if c.args[0] == {"command": ["quit"]}]
         assert [c.kwargs["socket_path"] for c in quits] == [_socket_for(first_session)]
         assert controller._session == first_session + 1 and controller.entry is OTHER
@@ -210,3 +211,37 @@ async def test_a_segment_just_ahead_is_skipped_before_the_next_poll_is_due(audio
         await asyncio.to_thread(controller.poll_once, controller._session)
         skip = {"command": ["seek", 20.0, "absolute"]}
         await until(pilot, lambda: any(c.args[0] == skip for c in send.call_args_list))
+
+
+async def test_stop_never_waits_for_the_player_on_the_ui_thread(audio, mock_mpv_ipc):
+    import threading
+
+    send, _ = mock_mpv_ipc
+    threads = []
+    send.side_effect = lambda *args, **kwargs: threads.append(threading.get_ident())
+    async with audio.run_test(size=(100, 30)) as pilot:
+        controller = audio.audio
+        controller.play_audio(ENTRY)
+        controller._proc = proc = fake_proc()
+        proc.wait.side_effect = lambda **kwargs: threads.append(threading.get_ident())
+        controller.stop_audio()
+        await until(pilot, lambda: len(threads) == 2)
+        assert threading.get_ident() not in threads
+
+
+async def test_a_late_poll_does_not_restart_the_bar_after_stop(audio):
+    async with audio.run_test(size=(100, 30)):
+        controller = audio.audio
+        controller.play_audio(ENTRY)
+        controller.stop_audio()
+        controller._publish_progress(controller._session, 1.0, 30.0, False)
+        assert controller.progress is None
+
+
+async def test_finishing_a_track_releases_its_pooled_socket(audio):
+    async with audio.run_test(size=(100, 30)):
+        controller = audio.audio
+        controller.play_audio(ENTRY)
+        with patch("src.player.close_persistent_socket") as close:
+            controller._on_finished(ENTRY, controller._session)
+            close.assert_called_once_with(_socket_for(controller._session))

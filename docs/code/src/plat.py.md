@@ -18,7 +18,8 @@ All OS branching lives here: config/cache/log directories, mpv IPC endpoints, cl
 
 - Windows subprocesses get `CREATE_NEW_PROCESS_GROUP` (and `CREATE_NO_WINDOW` when `headless`) so Ctrl+C in the TUI does not reach mpv.
 - `clip.exe` expects UTF-16LE on stdin; `pbcopy` takes UTF-8; Linux tries `wl-copy`, `xclip`, `xsel` in that order.
-- `reap_orphans` runs at app start (and returns at once on Windows: it relies on `os.getuid`, Unix sockets and `pgrep`, none of which exist there). It deletes `termtube-mpv*.sock` files and SIGTERMs any process matching `pgrep -f "mpv.*termtube-mpv"` except itself. Not run on Windows (no `pgrep`).
+- A Unix player socket carries the PID of the TermTube instance that owns it. The optional owner argument lets the end-to-end test address the child it launched. On startup `reap_orphans` checks that the owner PID is gone and the file is a socket owned by this user in a private directory before sending mpv a quit command. It leaves older unmarked paths alone. This avoids signalling another running instance or a process that happened to mention mpv in its command line. Windows skips this sweep and retains the existing audio pipe.
+- After escalating to a kill, the registry waits for the child again to collect its exit status.
 
 ## Known limits
 

@@ -1,6 +1,6 @@
 # Tests, gates, pipeline and developer tools
 
-> Verified: 2026-12-26 21:01 · Sources: `scripts/verify.sh`, `scripts/check-dead-code.py`, `scripts/dev-setup.sh`, `scripts/e2e-local.py`, `scripts/gate/run.sh`, `.github/workflows/test.yml`, `.deslop.json`, `.framework.json`
+> Verified: 2027-01-02 03:45 · Sources: `scripts/verify.sh`, `scripts/check-dead-code.py`, `scripts/dev-setup.sh`, `scripts/e2e-local.py`, `scripts/gate/run.sh`, `.github/workflows/test.yml`, `.deslop.json`, `.framework.json`
 > State: built
 > Serves: `quality`
 > Owns: `scripts/verify.sh`, `scripts/check-dead-code.py`, `scripts/dev-setup.sh`, `scripts/e2e-local.py`, `scripts/smoke-ipc.py`, `scripts/canary-live.py`, `scripts/bench-sources.py`, `scripts/owner/*.py`

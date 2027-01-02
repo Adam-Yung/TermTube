@@ -5,7 +5,7 @@ owns startup warmup and shutdown cleanup. It sets `HORIZONTAL_BREAKPOINTS` from 
 
 ## Startup (`on_mount`)
 
-1. `plat.reap_orphans()` removes stale mpv sockets and kills mpv processes left by a crashed run.
+1. A background thread asks players left by a crashed instance to quit through their Unix sockets. A slow socket cannot delay the first screen.
 2. Theme: any theme except `crimson` becomes a `theme-<name>` CSS class on the app. `crimson` is the base CSS.
 3. A daemon thread warms yt-dlp's extractor registry. Cookies are not read here; the first home-feed or subscription fetch extracts them (5 to 15 s on a cold profile).
 4. Housekeeping is deferred 60 s with `set_timer` so cache pruning does not compete with the first feed render for disk.

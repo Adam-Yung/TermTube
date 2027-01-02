@@ -21,3 +21,5 @@ The end-to-end check: the real app, in a real pseudo-terminal, playing real audi
 - The screen checks look for text that both looks draw (`seek%` for the player, `Video actions` for the keys): Modern has no box titles.
 
 Reviewed: a5118dbe two expected texts are look-neutral; mirror says so
+
+On Unix the first audio socket includes the PID of the child running TermTube. The Unix launcher uses exec, so that PID survives launch. On Windows the probe uses the audio pipe directly.

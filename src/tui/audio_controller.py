@@ -11,7 +11,7 @@ from textual.timer import Timer
 
 from src import history, player
 from src.entries import Entry
-from src.plat import ProcessRegistry, cleanup_ipc, terminate_process
+from src.plat import cleanup_ipc
 from src.progress import ProgressTracker
 from src.sponsorblock import Segment, fetch_segments_async
 from src.strings import text
@@ -137,6 +137,12 @@ class AudioController(AudioQueueMixin, AudioLaunchMixin):
 
     def _reset_playback(self) -> None:
         self._finish_progress()
+        socket_path = _socket_for(self._session)
+        if self._proc is None or self._proc.poll() is not None:
+            player.close_persistent_socket(socket_path)
+            cleanup_ipc(socket_path)
+        else:
+            player.stop_mpv(self._proc, socket_path)
         self._proc = None
         self._entry = None
         self._progress = None
@@ -168,18 +174,9 @@ class AudioController(AudioQueueMixin, AudioLaunchMixin):
         self._stopped = True
         self._play_pending = False
         self._skipper = SegmentSkipper()
-        socket_path = _socket_for(self._session)
-        proc = self._proc
-        if proc:
-            if proc.poll() is None:
-                player.send_ipc_command({"command": ["quit"]}, socket_path=socket_path)
-                terminate_process(proc, timeout=2.0)
-            ProcessRegistry.get().unregister(proc)
         self._reset_playback()
         if not keep_player_mode:
             self._broadcast_stopped()
-        player.close_persistent_socket(socket_path)
-        cleanup_ipc(socket_path)
 
     def _stop_if_current(self, session: int) -> None:
         if session == self._session:
@@ -198,12 +195,12 @@ class AudioController(AudioQueueMixin, AudioLaunchMixin):
         )
 
     def _apply_segments(self, session: int, segments: list[Segment]) -> None:
-        if session == self._session:
+        if not self._stale(session):
             self._skipper = SegmentSkipper(segments)
             self._broadcast(lambda: AudioSegmentsLoaded(segments))
 
     def _on_finished(self, entry: Entry, session: int) -> None:
-        if session != self._session:
+        if self._stale(session):
             return
         title = entry.get("title", "")
         self.log(f"[dim]Audio finished: {escape_markup(title[:60])}[/dim]")
@@ -220,7 +217,7 @@ class AudioController(AudioQueueMixin, AudioLaunchMixin):
                 self._app.notify(text("audio_controller.finished", title=escape_markup(title[:50])), timeout=4)
 
     def _on_failed(self, entry: Entry, returncode: int | None, stderr: str, session: int) -> None:
-        if session != self._session:
+        if self._stale(session):
             return
         title = entry.get("title", "") or entry.get("id", "")
         self._reset_playback()
@@ -247,13 +244,13 @@ class AudioController(AudioQueueMixin, AudioLaunchMixin):
     def poll_once(self, session: int) -> None:
         """Read mpv's position, apply SponsorBlock skipping and publish progress. Runs off the UI thread."""
         pos, dur, paused = player.poll_audio_properties(socket_path=_socket_for(session))
-        if pos is None or dur is None or session != self._session:
+        if pos is None or dur is None or self._stale(session):
             return
         self._app.call_from_thread(self._publish_progress, session, pos, dur, paused)
         self._skip_sponsor_segment(pos, paused, session)
 
     def _publish_progress(self, session: int, pos: float, dur: float, paused: bool) -> None:
-        if session != self._session:
+        if self._stale(session):
             return
         if self._entry and not self._private and self._history_session != session:
             self._history_session = session

@@ -8,7 +8,7 @@ Background audio: a headless mpv controlled over an IPC socket, with a queue, Sp
 
 - `_play_pending` is true from `_start` until mpv is spawned (1-3 s of URL resolution). `is_playing` includes it, so a second press during that window cannot start a second player. `_clear_pending(session)` clears it on every exit path, but only for the current session so a stale worker cannot clear the flag of the new track.
 - The IPC socket path is a function of the session number (`_socket_for(session)`), and each worker uses the session it holds, never the current one. A dying mpv from the previous track cannot answer polls for the next one, and a stale worker cannot address the new socket.
-- `play_audio` stops the old track first (`_stop` reads the old session's socket, so the `quit` command and socket cleanup hit the right mpv) and `_start` bumps the counter afterwards. Both run in one UI-thread call, so no worker sees a state in between.
+- `play_audio` stops the old track first (`_stop` reads the old session's socket, so the `quit` command and socket cleanup hit the right mpv) and `_start` bumps the counter afterwards. Process adoption runs on the UI thread too, so the old launch cannot overwrite a new session’s process.
 - Completion (`_on_finished`, `_on_failed`) and `_launch_failed`'s stop run on the UI thread through `call_from_thread` and re-check the session, so a late failure of an old track never stops the new one.
 
 `_played` is the stack behind `previous_audio`. `play_audio` and `_advance_queue` push the outgoing track; `previous_audio` pops through `_stop` and `_start` directly, so going back never pushes. `play_many` clears after its `play_audio`, which would otherwise record the track of the list being replaced.
@@ -48,7 +48,7 @@ SponsorBlock auto-skip runs in the poll thread: a `SegmentSkipper` walks the sor
 
 ## Stop
 
-`_stop` sets `_stopped`, sends `quit`, terminates the process, unregisters it from `ProcessRegistry`, resets state, broadcasts `PlayerStateUpdated(playing=False)` (unless `keep_player_mode`, used when a new track follows) and removes the socket.
+`_stop` sets `_stopped`, resets state and broadcasts `PlayerStateUpdated(playing=False)` unless another track follows. A worker sends quit on the old socket and waits for mpv. Natural completion and failures release the pooled socket too. A late poll cannot bring the player bar back after Stop.
 
 ## Sharp edges
 

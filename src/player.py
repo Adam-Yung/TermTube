@@ -6,6 +6,7 @@ import json
 import os
 import subprocess
 import tempfile
+import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -13,9 +14,11 @@ from dataclasses import dataclass
 from src import logger, mpv_ipc
 from src.plat import (
     ProcessRegistry,
+    cleanup_ipc,
     get_ipc_path,
     get_popen_kwargs,
     install_hint,
+    terminate_process,
     tool_path,
 )
 from src.strings import text
@@ -88,11 +91,17 @@ def close_all_sockets() -> None:
     """Close all pooled sockets and delete temp input.conf files (app exit)."""
     mpv_ipc.close_all()
     for path in list(_temp_input_confs):
-        try:
-            os.unlink(path)
-        except OSError:
-            pass
-    _temp_input_confs.clear()
+        remove_input_conf(path)
+
+
+def remove_input_conf(path: str) -> None:
+    try:
+        os.unlink(path)
+    except FileNotFoundError:
+        pass
+    except OSError:
+        return  # keep it for the exit sweep
+    _temp_input_confs.discard(path)
 
 
 def send_ipc_command(cmd: dict, *, socket_path: str = IPC_SOCKET, timeout: float = 1.0) -> dict | None:
@@ -208,6 +217,8 @@ def audio_command(
 # mpv exit codes: 0 end of file, 3 killed by a signal, 4 quit by command.
 _EXIT_EOF, _EXIT_SIGNAL, _EXIT_QUIT = 0, 3, 4
 MPV_MAX_ATTEMPTS = 3
+_QUIT_TIMEOUT_S = 0.2
+_STOP_TIMEOUT_S = 2.0
 
 
 @dataclass(frozen=True)
@@ -239,15 +250,40 @@ def _spawn(cmd: list[str], *, headless: bool, capture_stderr: bool) -> subproces
         return MpvOutcome("launch_error", message=text("player.launch_failed", error=exc))
 
 
-def _wait_for_exit(proc: subprocess.Popen) -> str:
-    """Block until mpv exits, then unregister it. Returns its captured stderr, stripped."""
+def stop_mpv(proc: subprocess.Popen | None, socket_path: str) -> None:
+    """Let the UI move on while the old session shuts down on its own socket."""
+    if proc is not None:
+        threading.Thread(target=_stop_player, args=(proc, socket_path), daemon=True, name="mpv-stop").start()
+
+
+def _stop_player(proc: subprocess.Popen, socket_path: str) -> None:
     try:
-        _, err = proc.communicate()
-    except Exception:
-        err = ""
+        send_ipc_command({"command": ["quit"]}, socket_path=socket_path, timeout=_QUIT_TIMEOUT_S)
     finally:
-        ProcessRegistry.get().unregister(proc)
-    return (err or "").strip()
+        terminate_process(proc, timeout=_STOP_TIMEOUT_S)
+        close_persistent_socket(socket_path)
+        cleanup_ipc(socket_path)
+
+
+def _wait_for_exit(proc: subprocess.Popen, attempt: int, is_stale, on_spawn) -> str:
+    """Keep the child registered until it exits, even if the session went away during Popen."""
+    registry = ProcessRegistry.get()
+    registry.register(proc)
+    try:
+        if is_stale():
+            return ""
+        if on_spawn:
+            on_spawn(proc, attempt)
+        if is_stale():
+            return ""
+        _, err = proc.communicate()
+        return (err or "").strip()
+    finally:
+        if proc.returncode is None:
+            terminate_process(proc, timeout=_STOP_TIMEOUT_S)
+            if proc.stderr:
+                proc.stderr.close()
+        registry.unregister(proc)
 
 
 def _normal_exit(returncode: int | None) -> str | None:
@@ -285,10 +321,7 @@ def run_mpv_with_retries(
         proc = _spawn(cmd, headless=headless, capture_stderr=capture_stderr)
         if isinstance(proc, MpvOutcome):
             return proc
-        ProcessRegistry.get().register(proc)
-        if on_spawn:
-            on_spawn(proc, attempt)
-        stderr = _wait_for_exit(proc)
+        stderr = _wait_for_exit(proc, attempt, is_stale, on_spawn)
         if is_stale():
             return MpvOutcome("stale", proc.returncode, stderr)
         status = _normal_exit(proc.returncode)

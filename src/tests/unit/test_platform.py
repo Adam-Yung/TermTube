@@ -17,6 +17,7 @@ from src.plat import (
     get_popen_kwargs,
     get_video_ipc_path,
     install_hint,
+    reap_orphans,
     terminate_process,
 )
 
@@ -349,7 +350,7 @@ class TestReapOrphansOnWindows:
         monkeypatch.setattr(plat, "IS_WINDOWS", True)
         monkeypatch.setattr(plat, "_unix_ipc_dir", lambda: pytest.fail("os.getuid does not exist on Windows"))
         monkeypatch.setattr(plat.subprocess, "run", lambda *a, **k: pytest.fail("pgrep does not exist on Windows"))
-        plat.reap_orphans()
+        reap_orphans()
 
 
 class TestCacheDirOverride:

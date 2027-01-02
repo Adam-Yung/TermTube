@@ -112,10 +112,7 @@ class AudioLaunchMixin:
         try:
             self._play_with_retries(entry, session, exe, input_conf, stream_url, ytdl_format)
         finally:
-            try:
-                os.unlink(input_conf)
-            except OSError:
-                pass
+            player.remove_input_conf(input_conf)
 
     def _resolve_stream(self, vid: str, session: int, fmt: str) -> str | None:
         urls = streams.resolve_for_playback(
@@ -160,8 +157,12 @@ class AudioLaunchMixin:
         self._handle_outcome(outcome, entry, session)
 
     def _adopt_process(self, session: int, proc: subprocess.Popen, _attempt: int) -> None:
-        self._proc = proc
-        self._clear_pending(session)
+        self._app.call_from_thread(self._set_process, session, proc)
+
+    def _set_process(self, session: int, proc: subprocess.Popen) -> None:
+        if not self._stale(session):
+            self._proc = proc
+            self._clear_pending(session)
 
     def _log_retry(self, attempt: int) -> None:
         self._app.call_from_thread(self.log, f"[dim]Retrying audio ({attempt}/{player.MPV_MAX_ATTEMPTS})…[/dim]")

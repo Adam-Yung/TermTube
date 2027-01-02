@@ -67,3 +67,11 @@ async def test_video(app, launch):
         await until(pilot, lambda: launch["launches"])
     assert launch["launches"] == 1 and launch["waits"] == []
     assert launch["toasts"] == []
+
+
+async def test_completed_launch_drops_its_temp_file_from_shutdown_cleanup(app, launch):
+    before = player._temp_input_confs.copy()
+    async with app.run_test(size=(100, 30)):
+        app.audio._session = 1
+        await asyncio.to_thread(app.audio._launch_worker, ENTRY, 1, "")
+    assert player._temp_input_confs == before
